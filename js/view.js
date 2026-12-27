@@ -2,35 +2,40 @@
 /* How you look at the world: a low camera behind your shoulder that you can swing all the way round, and snapshot mode. */
 
 /* ---------- third person camera ---------- */
-const VW={yaw:0,to:0,pitch:.3,dist:7.4,d:7.4,vx:0,vz:0,still:9,lift:0,drag:null};
+const VW={yaw:0,to:0,pitch:.32,dist:7.6,vx:0,vz:0,ax:0,az:0,go:0,dir:-1,still:9,lift:0,up:0,drag:null};
 const turnTo=(a,b)=>{let d=(b-a)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return d};
-/* the arrow keys mean what they look like on screen: turns a screen direction into a map direction */
+/* the arrow keys mean what they look like on screen: turns a screen direction into a map direction. Goes by where the camera is heading */
 const QTURN={0:2,1:0,2:3,3:1};
-function camDir(d){if(room)return d;let k=((Math.round(VW.yaw/(PI/2))%4)+4)%4;while(k--)d=QTURN[d];return d}
-const camSettle=()=>{Object.assign(VW,{yaw:0,to:0,vx:0,vz:0,still:9})};
-/* is this spot inside a building, and how high does it go there */
-const wallTop=(x,z)=>{const a=Math.floor(x),b=Math.floor(z);if(!W.inb(a,b))return-9;const i=W.I(a,b);return W.solid[i]&&!W.obj[i]&&W.ground[i]&&W.ground[i]!==G.BRIDGE&&W.townAt(a,b)?heightAt(x,z)+3.1:-9};
+function camDir(d){if(room)return d;let k=((Math.round(VW.to/(PI/2))%4)+4)%4;while(k--)d=QTURN[d];return d}
+/* how high a building stands at this spot, with a little room round it */
+const roofAt=(x,z)=>{let h=-99;for(const b of nearBy().buildings)if(x>b.x-.7&&x<b.x+b.w+.7&&z>b.y-.7&&z<b.y+b.h+.7)h=Math.max(h,heightAt(b.dx+.5,b.dy+1.5)+(b.k==='stadium'?4.6:b.k==='house'||b.k==='rest'||b.k==='shop'?3.3:3.9));return h};
+const wallTop=(x,z)=>roofAt(x,z);
 function landCam(px,pz,y,dt){
   if(snapM){snapCamera(px,pz,y,dt);return}
-  const calm=isStill.matches;VW.still+=dt;
+  const walk=P.t<1,w=walk?DIRS[S.dir]:[0,0];VW.still+=dt;
+  if(S.dir!==VW.dir){VW.dir=S.dir;VW.go=0}VW.go=walk?VW.go+dt:Math.max(0,VW.go-dt*3);
   if(storyCast.length)VW.to=0;
-  else if(!S.camFree&&!VW.drag&&VW.still>2.2){
-    /* drift round behind you, slowly enough that you never fight it */
-    const k=Math.min(1,dt*1.9),w=P.t<1?DIRS[S.dir]:[0,0];VW.vx+=(w[0]-VW.vx)*k;VW.vz+=(w[1]-VW.vz)*k;const m=Math.hypot(VW.vx,VW.vz);
-    if(m>.55&&P.t<1)VW.to+=turnTo(VW.to,Math.atan2(-VW.vx,-VW.vz))*Math.min(1,dt*(calm?.6:1.15)*(m-.3)*1.5)}
-  VW.yaw+=turnTo(VW.yaw,VW.to)*Math.min(1,dt*(VW.drag?22:7));
-  const sy=Math.sin(VW.yaw),cy=Math.cos(VW.yaw),eye=1.05,H=VW.dist*Math.cos(VW.pitch),Y=VW.dist*Math.sin(VW.pitch);
-  let u=1,up=0;for(let i=2;i<=16;i++){const t=i/16,x=px+sy*H*t,z=pz+cy*H*t,h=y+eye+Y*t;if(wallTop(x,z)>h-.25){u=Math.max(.26,(i-1.4)/16);break}up=Math.max(up,heightAt(x,z)+.7-h)}
-  const want=VW.dist*u;VW.d+=(want-VW.d)*Math.min(1,dt*(want<VW.d?12:2.6));VW.lift+=(up-VW.lift)*Math.min(1,dt*5);
-  const k=VW.d/VW.dist,near=clamp01((5-VW.d)/3);
-  cam3.aspect=lowW/lowH;cam3.fov=50;cam3.near=.25;cam3.far=330;cam3.updateProjectionMatrix();
-  cam3.position.set(px+sy*H*k,y+eye+Y*k+VW.lift+near*.9,pz+cy*H*k);const a=1.5+VW.dist*.12;cam3.lookAt(px-sy*a,y+eye+.12-near*.3,pz-cy*a);cam3.updateMatrixWorld();
+  /* only if you ask for it in Options: after a good stretch in one direction, one clean quarter or half turn */
+  else if(S.camFollow&&!VW.drag&&VW.still>1.5&&VW.go>1.1){const q=Math.atan2(-DIRS[S.dir][0],-DIRS[S.dir][1]);if(Math.abs(turnTo(VW.to,q))>.2)VW.to+=turnTo(VW.to,q);VW.go=0}
+  VW.yaw+=turnTo(VW.yaw,VW.to)*(1-Math.exp(-dt*(VW.drag?24:5.2)));
+  /* look a little way ahead of where you are going, so walking toward the camera is not walking blind */
+  const ea=1-Math.exp(-dt*2.2),sy=Math.sin(VW.yaw),cy=Math.cos(VW.yaw),back=w[0]*sy+w[1]*cy;VW.ax+=(w[0]*(back>.5?2.1:.9)-VW.ax)*ea;VW.az+=(w[1]*(back>.5?2.1:.9)-VW.az)*ea;
+  /* never dive into a wall: when a building stands where the camera wants to be, rise over it instead */
+  const D=VW.dist,fx=px+VW.ax,fz=pz+VW.az;let need=back>.5?.14:0;
+  for(let i=0;i<12;i++){const p=Math.min(1.15,VW.pitch+need),H=D*Math.cos(p),h=D*Math.sin(p);let ok=roofAt(fx+sy*H,fz+cy*H)+.8<y+1.05+h;
+    for(let t=.3;ok&&t<.95;t+=.16)if(roofAt(px+(fx-px+sy*H)*t,pz+(fz-pz+cy*H)*t)-.5>y+1+h*t)ok=need>.62;
+    if(ok)break;need+=.09}
+  VW.up+=(need-VW.up)*(1-Math.exp(-dt*(need>VW.up?3.4:1.5)));
+  const p=Math.min(1.15,VW.pitch+VW.up),H=D*Math.cos(p),Y=D*Math.sin(p);
+  let lift=0;for(let i=1;i<=8;i++){const t=i/8;lift=Math.max(lift,heightAt(fx+sy*H*t,fz+cy*H*t)+.8-(y+1.05+Y*t))}VW.lift+=(lift-VW.lift)*(1-Math.exp(-dt*3.5));
+  cam3.aspect=lowW/lowH;cam3.fov=48;cam3.near=.25;cam3.far=330;cam3.updateProjectionMatrix();
+  cam3.position.set(fx+sy*H,y+1.05+Y+VW.lift,fz+cy*H);const a=.8+D*.1;cam3.lookAt(fx-sy*a,y+1.1,fz-cy*a);cam3.updateMatrixWorld();
 }
 /* where on the ground a click lands: walk along the ray until it dips under the land */
 function groundPoint(px,py){
   const o=cam3.position,a=_v.set(px/vw*2-1,1-py/vh*2,.5).unproject(cam3).sub(o).normalize(),d=[a.x,a.y,a.z];
   if(room){const t=-(o.y-.05)/d[1];return{x:o.x+d[0]*t,y:o.z+d[2]*t}}
-  let t=1;for(;t<60;t+=.25){const x=o.x+d[0]*t,z=o.z+d[2]*t,h=o.y+d[1]*t;if(h<Math.max(heightAt(x,z),wallTop(x,z)-1.2))break}
+  let t=1;for(;t<60;t+=.25){const x=o.x+d[0]*t,z=o.z+d[2]*t,h=o.y+d[1]*t;if(h<Math.max(heightAt(x,z),wallTop(x,z)-1.6))break}
   return{x:o.x+d[0]*t,y:o.z+d[2]*t};
 }
 const lookFree=()=>mode==='world'&&!room&&$('sheet').hidden;
@@ -42,8 +47,8 @@ for(const k of['pointerup','pointercancel','blur'])addEventListener(k,()=>{VW.dr
 addEventListener('wheel',e=>{if(e.ctrlKey||typeof mode==='undefined')return;if(snapM){if(e.target===V){snapM.fov=clamp(snapM.fov*(e.deltaY>0?1.08:.926),12,75);snapUi()}return}if(lookFree()){VW.dist=clamp(VW.dist*(e.deltaY>0?1.1:.91),4.2,15);if(S)S.camD=VW.dist}},{passive:true});
 function camKey(e){
   const k=e.key.toLowerCase();if(!lookFree())return false;
-  if(k==='q'||k==='e'){VW.still=0;VW.to+=(k==='q'?-1:1)*PI/4;return true}
-  if(k==='v'){VW.still=9;const d=DIRS[S.dir];VW.to=VW.yaw+turnTo(VW.yaw,Math.atan2(-d[0],-d[1]));VW.pitch=.3;return true}
+  if(k==='q'||k==='e'){VW.still=0;const q=PI/2,n=VW.to/q;VW.to=(k==='q'?Math.ceil(n-.02)-1:Math.floor(n+.02)+1)*q;return true}
+  if(k==='v'){VW.still=9;const d=DIRS[S.dir];VW.to=VW.yaw+turnTo(VW.yaw,Math.atan2(-d[0],-d[1]));VW.pitch=.32;return true}
   if(k==='p'){openSnap();return true}return false;
 }
 

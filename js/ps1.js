@@ -39,7 +39,7 @@ void main(){
   vec2 q=vT; if(uFace.x+uFace.y>0.&&q.x>.25&&q.x<.5&&q.y<.3333) q=vec2(q.x-.25+uFace.x*.25,q.y+uFace.y*.3333);   /* swap the painted face */
   vec4 t=texture2D(map,q); float a=clamp((t.a-.5)/max(fwidth(t.a),.02)+.5,0.,1.);
   float k=1.-uFade;
-  if(uStip>.5){vec2 o=gl_FragCoord.xy/uPx-uFocus.xy; o.y*=.8; if(vD<uFocus.w-1.1) k*=(smoothstep(.5,1.2,length(o)/uFocus.z)*.86+.14)*clamp((vD-1.1)/3.2,0.,1.);}   /* whatever stands in front of the player goes thin */
+  if(uStip>.5){vec2 o=gl_FragCoord.xy/uPx-uFocus.xy; o.y*=.8; if(vD<uFocus.w-1.1) k*=smoothstep(.42,1.,length(o)/uFocus.z)*.97+.03*clamp((vD-1.1)/3.2,0.,1.);}   /* whatever stands in front of the player goes thin */
   if(k<.999) a*=clamp(k+(b4(gl_FragCoord.xy)-.47)*.3,0.,1.);
   if(a<.06) discard;
   vec3 N=normalize(vN),V=normalize(-vP); vec3 c=t.rgb*uLum*vC;

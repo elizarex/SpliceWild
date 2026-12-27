@@ -137,7 +137,7 @@ async function play(ev){
         P.hpv=P.en=P.sp=undefined;P.sh=0;P.aw=0;P.fade=1.1;P.s=1;P.flash=0;home(e.side);home(1-e.side);P.idx=e.i;P.id=null;plate(e.side);const c=actor(e.side).c;if(e.side&&c.sp>=0)S.seen[c.sp]=1;
         if(arena.crew[e.side]){cut('crew',e.side,{dim:1});crew(e.side,'point',700);await T(430)}P.fade=1;setMon(e.side,c);await landing(e.side);break}
       case'faint':{
-        const m=body(e.side);cut('high',e.side,{dim:.5});cry(actor(e.side).c,'faint');act(e.side,'ko',1300,{keep:1});crew(e.side,'facepalm',1500);crew(1-e.side,'cheer',1300);snd('miss');await T(840);snd('thud');dustWall(m.x,m.z,.7,e.side);await T(300);dim(.3,[.5,.7,1]);snd('lose');
+        const m=body(e.side);cut('high',e.side,{dim:.5});cry(actor(e.side).c,'faint');act(e.side,'ko',1300,{keep:1});crew(e.side,'facepalm',1500);crew(1-e.side,'cheer',1300);snd('miss');await T(840);snd('thud');dustWall(m.x,m.z,.7,e.side);await T(300);dim(.3,[.5,.7,1]);
         for(let k=0;k<26;k++)arena.glow.add({x:m.x+(Math.random()-.5)*1.7,y:Math.random()*.5,z:m.z+(Math.random()-.5)*1.7,vy:.5+Math.random()*1.5,life:.7+Math.random()*.8,size:.16+Math.random()*.12,cell:'spark',col:[.75,1,.9]});
         await tween(420,q=>{P.flash=q});arena.glow.add({x:m.x,y:.5,z:m.z,life:.5,size:1.7,grow:-2,cell:'glow',col:[.5,.9,.85]});await tween(260,q=>{P.fade=q*1.05;P.s=1-q*.5});
         for(let k=0;k<12;k++)arena.glow.add({x:m.x+(Math.random()-.5)*.3,y:.3+k*.12,z:m.z,vy:1.6+Math.random(),life:.6+k*.03,size:.18,cell:'spark',col:[.5,1,.85]});await T(320);P.flash=0;P.s=1;dim(1);break}

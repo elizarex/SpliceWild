@@ -356,7 +356,8 @@ function musicTick(){
   go(n);
 }
 function musicCue(k,x){
-  const n=k==='lock'?x===3&&'seal':(k==='win'||k==='lose')&&k;if(!n||!B||B===ended||!arena.on)return;ended=B;stinger(n);
+  const n=k==='lock'?x===3&&'seal':(k==='win'||k==='lose')&&k;if(!n||!B||B===ended||!arena.on)return;if(n!=='seal'&&B.b.over!==n)return;   /* only when the whole battle is decided */
+  ended=B;stinger(n);
 }
 if(typeof document!=='undefined'){
   /* browsers only allow sound after a tap or a key */
