@@ -125,9 +125,9 @@ function makeWorld(seed){
   placeTrainers(r1,5,4,8,'r');placeTrainers(r2,6,9,14,'s');
   const TALK={a:[['Wear a wild monster down before you throw a ring. A tired soul pushes back less.','Breeding keeps both parents. Fusing does not, so say goodbye properly.'],
       ['Every move has its own beat. Watch the big square close and hit it when it meets the small one.','Finish the whole combo and the last hit lands much harder.'],
-      ['The door is open at my place. Come in, wipe your feet.','Two wild ones were dancing in the grass this morning. Give it a minute and there will be an egg. Give it a sneak and it could be yours.'],
+      ['The door is open at my place. Come in, wipe your feet.','Two wild ones were dancing in the grass. Give it a minute and there is an egg. Give it a sneak and it could be yours.'],
       [`Take the road to ${tB}. They have a Fusion Lab, a Move Factory and a blacksmith.`]],
-    b:[['Five parts, five donors if you like. Head for the face, torso for the hide, arms for the punch, legs for speed, tail for the second type.','Fusing Temper with Regrowth gives something that refuses to stay down.'],
+    b:[['Five parts, five donors. Head for the face, torso for hide, arms for punch, legs for speed, tail for the second type.','Fusing Temper with Regrowth gives something that refuses to stay down.'],
       ['At the Move Factory I pressed a Fire chip into a Water chip and got steam out of it.','A move you use often gets better. Mastery, they call it.'],
       ['Give your monster a sword. Any monster. The worm next door holds a katana with its mind.','No arms? It will manage. They always manage.'],
       ['The Game Corner takes real coins and gives back stories. Mostly stories.']],
@@ -135,7 +135,7 @@ function makeWorld(seed){
       ['Thick Hide and Adaptive in one fusion. That is all I will say.','Every city breeder keeps a halo or a comet tail hidden in the family.'],
       ['When the square turns red, do not hit. Counter.','Miss a counter and you will feel it.'],
       ['Meet me by the fountain, I said. It is a big fountain.'],['I come to the plaza for the pigeons. They come for me.'],['Somebody walked out of the shop with a Gilded Ring last week. Sneaked right behind the counter. Bold.']]};
-  for(const t of towns)TALK[t.id].forEach((lines,i)=>{for(let k=0;k<90;k++){const x=t.x+r.int(-t.hw+3,t.hw-3),y=t.y+r.int(-4,4);if(buildings.some(b=>Math.abs(b.dx-x)<=1&&(y===b.dy+1))||(x===start.x&&y===start.y)||obj[I(x,y)])continue;if(addN({id:'t'+t.id+i,x,y,dir:0,n:names[nn%names.length],lines,wander:1,town:t.id,hx:x,hy:y,look:r.int(0,LOOKS.length-1)})){nn++;break}}});
+  for(const t of towns)TALK[t.id].forEach((lines,i)=>{for(let k=0;k<90;k++){const x=t.x+r.int(-t.hw+3,t.hw-3),y=t.y+r.int(-4,4);if(buildings.some(b=>Math.abs(b.dx-x)<=1&&(y===b.dy+1))||(x===start.x&&y===start.y)||obj[I(x,y)])continue;if(addN({id:'t'+t.id+i,x,y,dir:0,n:names[nn%names.length],lines,more:TALK_MORE[t.id][i].map(s=>s.map(l=>l.replace('{b}',tB))),wander:1,town:t.id,hx:x,hy:y,look:r.int(0,LOOKS.length-1)})){nn++;break}}});
   /* things lying around */
   const items=[],pool=['ring','ring','ring','tonic','tonic','gring','mutagen','catalyst','revive','coins','coins','chip','chip','chip'];
   for(let k=0;k<36;k++)for(let t=0;t<60;t++){const x=r.int(6,WW-7),y=r.int(6,WH-7),i=I(x,y);if(!free(x,y)||inTown(x,y,1)||obj[i]||ground[i]===G.PATH||items.some(o=>Math.hypot(o.x-x,o.y-y)<6))continue;
@@ -145,6 +145,26 @@ function makeWorld(seed){
     biome:(x,y)=>BIO_KEYS[bio[I(clamp(x,0,WW-1),clamp(y,0,WH-1))]],
     townAt:(x,y)=>towns.find(t=>Math.abs(x-t.x)<=t.hw&&Math.abs(y-t.y)<=t.hh)||null};
 }
+/* second helpings: further sets of lines for the people in TALK, same towns, same order. talkTo goes round them, one set per chat.
+   Safe to add to; TALK itself decides how many people there are and must keep its length. {b} is the second town's name. */
+const TALK_MORE={
+  a:[
+    [['Resist the urge to name them all Biscuit. I have four Biscuits. Mealtimes are chaos.'],['A Gilded Ring holds better than a plain one. It also makes the monster feel expensive.','Ours has been unbearable since.'],['My grandmother tamed her first with a sandwich and patience.','Mostly the sandwich.']],
+    [['I practise my timing on the kettle. I hit it the moment it whistles.','We are on our third kettle.'],['You are tapping your foot. Good. So is your monster. Neither of you is on the beat.'],['I once finished a perfect combo with nobody watching.','I have told everyone. Nobody believes the last hit.']],
+    [['You wiped your feet last time. We talked about it all evening.'],['An egg wants seventy steps. My neighbour did all seventy around her own table.','Healthy chick. Terrible sense of direction.'],['If a nesting pair turns to look at you, stand still and think about being a shrub.','I have been a shrub twice. One bird moved in.']],
+    [['The road is that way. It is also the only road, so you will do fine.'],['I set out for {b} once. I got as far as that tree. Very good tree.'],['Trainers on the road will stop you if they see you coming. I walk past backwards.','It does not work, but they do ask about it.']]],
+  b:[
+    [['I fused for the perfect tail. Now I have the perfect tail, and the rest of it is mostly apology.'],['People ask if fusing hurts. The monsters say no. The paperwork is agony.'],['Pick your donors with care. I once put the brave one\'s arms on the shy one.','It covers its face very bravely now.']],
+    [['I named a move after my sister. It is loud and it hits twice.','She was touched. Also twice.'],['You can type any name you like on a new move. Mine is called Tuesday.','Nobody has ever been ready for Tuesday.'],['The press takes two chips and gives you one. My mother says that is just shopping.']],
+    [['The worm next door has been promoted. It guards the house now.','The dog reports to it.'],['The smith gives newcomers their first sword free. He says it saves time.'],['I asked the smith for something small and tasteful. He sold me a claymore.','It is in the garden. The garden is behind it.']],
+    [['I won forty coins once. I can tell you the date, the weather and what I was wearing.'],['The odds are printed on every machine. I have read them. They read me right back.'],['I only watch the derby now. I shout advice.','The runners have asked me to stop.']]],
+  c:[
+    [['The Cup is won at the ranch, not in the stadium. That is what I tell people who sell me hay.'],['Healers patch your team up before every round. They will not do your nerves. I asked.'],['I lost in the quarterfinal eleven years ago. I think about it only when I am awake.']],
+    [['Traits skip a generation. My wings skipped straight past me and landed on my cousin.'],['Two rare traits can react when you fuse them. I will not say which.','I will raise my eyebrows if you guess right.'],['A judge once asked how I breed such calm monsters. I said I leave the room.']],
+    [['Red square, counter. Red square, counter. I say it in my sleep.','My wife sleeps in the kitchen.'],['I countered a wave at the beach once. We both walked away with respect.'],['Your monster watches your hands, you know. Stop fidgeting. Now it is fidgeting.']],
+    [['Still waiting. I have now met everyone in the city except the one I came to meet.'],['It turns out they were on the other side. They left a note. The note got wet.'],['We met. It was nice. Now I just like the fountain.']],
+    [['That one is Gerald. That one is also Gerald. The big one is the Duchess.'],['I ran out of bread, so I explained why. They held a vote.'],['A wild monster landed among the pigeons last week. They made it wait its turn.']],
+    [['I would never steal. I would simply stand near something until it felt like mine.'],['The shopkeeper does look up from that magazine. Not often. But with great feeling.'],['They got caught in the end. The shopkeeper has two monsters and one of them has a sword.','They had only wanted a tonic.']]]};
 function wildPool(species,biome){
   const o={};for(const s of species){if(s.rar===3||s.queen)continue;const w=[10,4.5,1.6][s.rar];if(s.home===biome)o[s.id]=w;else if(s.rar===0)o[s.id]=.7}
   if(!Object.keys(o).some(i=>species[i].home===biome))for(const s of species)if(s.rar<2&&!s.queen)o[s.id]=(o[s.id]||0)+2;
