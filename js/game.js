@@ -39,7 +39,7 @@ function bootWorld(){
   SP=makeSpecies(S.seed);W=makeWorld(S.seed);S.name=W.name;for(const n of W.nests)if(S.beat['nest'+n.x])W.solid[W.I(n.x,n.y)]=0;
   const rares=SP.filter(s=>s.rar===2&&!s.queen),apex=SP.find(s=>s.rar===3);W.nests.sort((a,b)=>W.dist[W.I(a.x,a.y+1)]-W.dist[W.I(b.x,b.y+1)]);
   W.nests.forEach((n,i)=>{const r=makeRng(S.seed+'nest'+i);n.c=spawn(i===W.nests.length-1?apex:rares[i%rares.length],clamp(W.lvAt(n.x,n.y+1)+2,6,15),r,{special:1});n.c.id=uid()});
-  room=null;Object.assign(P,{fx:S.x,fy:S.y,t:1,path:[],trail:{x:S.x,y:S.y,fx:S.x,fy:S.y,ox:S.x,oy:S.y}});resetWilds();camY=0;openWorldScene();$('title').hidden=true;$('hud').hidden=false;mode='world';hud();
+  storyPlaces();room=null;Object.assign(P,{fx:S.x,fy:S.y,t:1,path:[],trail:{x:S.x,y:S.y,fx:S.x,fy:S.y,ox:S.x,oy:S.y}});resetWilds();camY=0;openWorldScene();$('title').hidden=true;$('hud').hidden=false;mode='world';hud();
 }
 /* saves from earlier versions: same monsters, items and island name, on the redrawn map */
 function upgrade(d){
@@ -53,16 +53,8 @@ function loadGame(d){S=upgrade(d);toRings(S);const fresh=!S.rings;S.rings=1;for(
   else if(fresh)say('Professor Tansy',['Treats are out. Soul rings are in! I swapped the ones in your bag, one for one.','Throw a ring over a tired monster and push to close three locks. Every push also fills a red bar. Let that one fill up and it escapes!','Oh, and watch the tall grass. Wild pairs have started nesting. Sneak up quietly and there may be an egg in it for you.'],TANSY)}
 async function newGame(seed){
   const w=makeWorld(seed);
-  S={v:2,swords:[],shops:{},seenIn:{},clock:0,seed,x:w.start.x,y:w.start.y,dir:0,party:[],box:[],eggs:[],bag:{ring:8,tonic:3},rings:1,chips:[],coins:250,seen:{},own:{},beat:{},got:{},goals:{},visited:{a:1},react:{},myth:{},made:{tamed:0,bred:0,fused:0,moves:0},cup:{n:0,run:null},steps:0,rest:'a'};
-  bootWorld();mode='talk';$('hud').hidden=true;
-  await say('Professor Tansy',[`You made it to ${W.name}! Nobody has mapped this island. Nobody can. It grows a new one every time somebody asks.`,'Fifty kinds of monster live here. Breed two and you get something new. Fuse five and you get something nobody has seen.','Three of them have been sleeping in my hat. One should go with you.'],TANSY);
-  const st=['Grass','Fire','Water'].map(t=>SP.find(s=>s.rar===1&&s.types[0]===t)).map((s,i)=>spawn(s,6,makeRng(seed+'st'+i)));
-  openPanel('Choose your first monster','var(--sun)',()=>[el('div.grid',{style:'grid-template-columns:repeat(3,minmax(0,1fr))'},st.map(c=>{const b=monPick(c,{on:()=>pickStart(c)});b.querySelector('canvas').style.maxWidth='192px';b.append(el('p.tiny',{style:'margin-top:6px'},c.mv.map(m=>m.n).join(', ')),el('div',{style:'margin-top:6px'},c.tr.map(traitTag)));return b})),el('p.tiny',{style:'margin-top:12px'},'The other two kinds live out in the wild, so you can still find them.')]);$('pclose').hidden=true;
-}
-async function pickStart(c){
-  S.party=[c];S.own[c.sp]=S.seen[c.sp]=1;$('sheet').hidden=true;snd('up');setTimeout(()=>cry(c,'love'),350);
-  await say('Professor Tansy',[`${nameOf(c)}! A fine choice. It has been chewing the brim anyway.`,'Soul rings and tonics, for the tall grass. Wear one down, throw a ring, push three locks shut. Too fast and the red bar fills.','One more thing. In a fight, a big square closes in on a small one. Hit when they meet, and keep hitting. That is the whole secret.'],TANSY);
-  mode='world';$('hud').hidden=false;hud();save(true);
+  S={v:2,swords:[],shops:{},seenIn:{},clock:0,seed,x:w.start.x,y:w.start.y,dir:0,party:[],box:[],eggs:[],bag:{},rings:1,chips:[],coins:250,seen:{},own:{},beat:{},got:{},goals:{},visited:{a:1},react:{},myth:{},made:{tamed:0,bred:0,fused:0,moves:0},cup:{n:0,run:null},steps:0,rest:'a'};
+  S.story=1;bootWorld();mode='talk';$('hud').hidden=true;await opening();
 }
 
 /* ---------- heads-up display ---------- */
@@ -73,6 +65,7 @@ function hud(){
   if(room){$('place').textContent=room.n;$('coins').textContent=`${S.coins} coins`+(room.basket.length?` · basket ${room.basket.length} (${room.basket.reduce((s,q)=>s+q.p,0)} coins)`:'')}else{
   const t=W.townAt(S.x,S.y),b=BIOMES[W.biome(S.x,S.y)];$('place').textContent=t?t.n:b.n[0].toUpperCase()+b.n.slice(1);
   $('coins').textContent=`${S.coins} coins · ${dayName()}`+(t?'':` · wild level ${Math.max(3,W.lvAt(S.x,S.y)-1)} to ${W.lvAt(S.x,S.y)+1}`)}
+  if(early()){$('goal').replaceChildren(el('b',"Go to Professor Tansy's lab"),'Purple roof, across the square. Follow the arrow.');return}
   const g=nextGoal();$('goal').replaceChildren(el('b',g?tx(g[1]):'Every goal done'),g?tx(g[2]):'The next Splice Cup is five levels harder.');
 }
 
@@ -127,11 +120,13 @@ function tryStep(d,noDoor){
   S.dir=d;const x=S.x+DIRS[d][0],y=S.y+DIRS[d][1];
   if(room&&d===0&&x===room.ex&&y===room.h+1){if(!noDoor||hold)tryExit();return false}
   if(solidAt(x,y)){if(d===3&&!noDoor){const b=doorAt(x,y);if(b){keys.clear();hold=null;P.path=[];enter(b);return true}}return false}
+  if(storyBlocks(x,y)){P.path=[];after=null;if(!(performance.now()-tryStep.t<3500)){tryStep.t=performance.now();toast('No tall grass, Mom said. The lab first.')}return false}
   const T=P.trail;T.ox=T.x;T.oy=T.y;T.x=S.x;T.y=S.y;P.sx=S.x;P.sy=S.y;S.x=x;S.y=y;P.t=0;return true;
 }
 function arrive(){
   S.steps++;if(S.steps%2&&!sneaking)snd('step');if(room&&room.ease)room.ease=0;
   if(room){for(const e of S.eggs)e.steps++;const e=S.eggs.find(e=>e.steps>=e.need);if(e&&!room.basket.length){P.path=[];after=null;keys.clear();hold=null;hatch(e)}return}
+  if(storyStep())return;
   const it=W.items.find(i=>i.x===S.x&&i.y===S.y&&!S.got[i.id]);
   if(it){S.got[it.id]=1;snd('up');P.cue=['cheer',900];if(P.trail)P.trail.cue=['joy',1000];if(it.it==='coins'){S.coins+=it.n;toast(`Found ${it.n} coins.`)}else if(it.it==='chip'){S.chips.push(chipOf(baseMove(it.mv)));toast(`Found a move chip: ${it.mv}.`)}else{S.bag[it.it]=(S.bag[it.it]||0)+it.n;toast(`Found ${it.n>1?it.n+' ':'a '}${ITEMS[it.it].n}${it.n>1?'s':''}.`)}save()}
   const t=W.townAt(S.x,S.y);if(t&&!S.visited[t.id]){S.visited[t.id]=1;toast(`Welcome to ${t.n}. You can travel here from the map now.`,4500);checkGoals()}

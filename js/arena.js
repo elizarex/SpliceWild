@@ -11,7 +11,7 @@ function startBattle(pTeam,fTeam,opt){
     await wait(isStill.matches?0:260);
     openStage(opt.biome||'meadow',!!opt.stadium,opt);arena.on=true;mode='battle';$('hud').hidden=true;$('battle').hidden=false;plates();$('acts').replaceChildren();
     const foe=b.a(1).c;arena.pose[0].fade=1;if(opt.trainer)arena.pose[1].fade=1;if(opt.ambush)b.a(1).crumbs=2;
-    line(opt.trainer?`${opt.foeName} wants to battle!`:opt.queen?fTeam.length>1?`${nameOf(foe)} and the swarm close in!`:`You slip past the court. ${nameOf(foe)} is alone!`:opt.mates?`${nameOf(foe)} and its mate defend their nest!`:opt.ambush?`You catch ${nameOf(foe)} off guard! It will panic less in a ring.`:`A wild ${nameOf(foe)} looks up!`,1);
+    line(opt.trainer?`${opt.foeName} wants to battle!`:opt.queen?fTeam.length>1?`${nameOf(foe)} and the swarm close in!`:`You slip past the court. ${nameOf(foe)} is alone!`:opt.mates?`${nameOf(foe)} and its mate defend their nest!`:opt.ambush?`You catch ${nameOf(foe)} off guard! It will panic less in a ring.`:opt.story?`${nameOf(foe)} gets up. It looks embarrassed, which makes it worse.`:`A wild ${nameOf(foe)} looks up!`,1);
     if(opt.trainer){cut('crew',1,{again:1});crew(1,'point',900);crew(1,'laugh',900);await wait(S.fast?420:900);line(`${opt.foeName} sends out ${nameOf(foe)}!`,1);await landing(1)}
     else{cut('hero',1,{again:1});act(1,'surprise',700);cry(foe,'ask');await wait(S.fast?200:420);act(1,'roar',900);cry(foe,'call');await wait(S.fast?220:480)}
     line(`Go, ${nameOf(b.a(0).c)}!`,0);cut('crew',0);crew(0,'point',700);await wait(S.fast?180:opt.trainer?430:300);await landing(0);menuBack();
@@ -34,7 +34,7 @@ function menu(){
   const mv=el('div.moves',A.c.mv.map((m,i)=>{
     let note=null;if(m.p){const x=b.raw(A,D,m).x;note=x>1.2?el('small.hit-hard','Strong here'):x<.8?el('small.hit-soft','Weak here'):null}
     return moveCard(m,{off:A.en<costOf(A,m),cost:costOf(A,m),on:()=>go({a:'move',i}),note});}));
-  const can=!B.opt.trainer,court=B.opt.queen&&b.s[1].i<b.s[1].team.length-1;
+  const can=!B.opt.trainer&&!B.opt.story,court=B.opt.queen&&b.s[1].i<b.s[1].team.length-1;
   $('acts').replaceChildren(mv,el('div.cmds',A.sp>=100&&!A.aw?el('button.coral',{onclick:doAwaken},'Awaken'):null,
     el('button.sun',{onclick:()=>go({a:'guard'}),title:'Halves the next hit and restores 4 energy'},'Guard +4'),
     can?el('button.teal',{onclick:ringMenu,disabled:!!court,title:court?'Beat the court first':''},court?'Queen first':'Throw ring'):null,

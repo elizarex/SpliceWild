@@ -75,7 +75,8 @@ function makeRoom(b){
   const who=(x,y,n,lines,o={})=>{const p={id:b.id+'p'+R.npcs.length,x,y,dir:0,n,lines,look:r.int(0,LOOKS.length-1),hx:x,hy:y,...o};R.npcs.push(p);R.solid[I(x,y)]=1;return p};
   const pet=(c,x,y,o={})=>R.mons.push({c,x,y,fx:x,fy:y,sx:x,sy:y,t:1,w:r()*2,yaw:0,...o});
   const folk=()=>r.pick(FOLK);
-  if(b.k==='house'){
+  if(b.role==='home')homeRoom(R,put,who,pet,r);else if(b.role==='lab')labRoom(R,put,who,pet,r);
+  else if(b.k==='house'){
     const T=THEMES[(hashStr(W.seed+b.town)+W.buildings.filter(q=>q.k==='house').indexOf(b)*3)%THEMES.length],flip=r.chance(.5);Object.assign(R,{w:11,h:7,ex:6,wall:T.wall,floor:T.floor,fc:T.fc,theme:T.n});
     const name=folk();R.n=name+'\'s house';const P=(k,x,y,w=1,h=1,o={})=>put(k,flip?R.w+2-x-w:x,y,w,h,o);
     const two=k=>['tv','cauldron','easel','bag','plant'].includes(k)?1:2;
@@ -155,6 +156,7 @@ async function useFurn(f,x,y){
   if(f.act)return f.act();
   if(f.k==='rack'){const q=room.goods.find(g=>g.x===x&&g.y===y);if(!q||goodGone(room,q))return say('Empty shelf',[r1(['Sold out for now. They restock while you are away.','Only a ring of clean wood in the dust. They restock while you are away.','Nothing left but the price tag. More arrives while you are out walking.'])]);
     const k=await say(q.name,[(q.it==='chip'?`Teaches ${q.mv}.`:ITEMS[q.it].t)+` The tag says ${q.p} coins.`],null,['Take one','Leave it']);if(k===0){room.basket.push(q);for(const m of room.goodMesh[q.i]||[])roomScene.remove(m);snd('tap');hud();if(room.basket.length===1)toast('It is in your basket. Pay at the counter.',3600)}return}
+  if(f.mine){const k=await say('Your bed',['It remembers your shape. It has forgiven you for the crumbs.'],null,['Lie down','Not now']);if(k===0){healAll();snd('heal');S.rest='a';save();toast('You all feel rested.')}return}
   if(f.k==='counter'){const n=room.npcs.find(n=>(n.act||n.clerk)&&Math.abs(n.x-x)<=2&&Math.abs(n.y-y)<=1);if(n)return talkTo(n)}
   if(f.k==='swords')return room.npcs[0].act();if(f.k==='register')return talkTo(room.clerk.n);
   const l=LOOKAT[f.k];if(l)return say(f.k==='books'?'Bookshelf':f.k[0].toUpperCase()+f.k.slice(1),[l[hashStr(room.b.id+f.k)%l.length]]);

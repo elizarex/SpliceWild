@@ -7,7 +7,7 @@ const GOALS=[
   ['breed','Lay an egg at the Breeding Ranch','Two parents, one egg. Look for the barn with the egg sign.',{mutagen:1},()=>S.made.bred>0],
   ['nest','Sneak an egg out of a wild nest','Wild pairs court in the tall grass and guard their egg. Sneak in while they look away.',{gring:2},()=>S.made.stolen>0],
   ['townb',()=>`Reach ${W.towns[1].n}`,'Follow the road. Trainers along the way will want a battle.',{tonic:2},()=>S.visited.b],
-  ['home','Step inside somebody\'s house','Doors are open here. Residents like visitors.',{tonic:1},()=>Object.keys(S.seenIn).some(k=>k.includes('house'))],
+  ['home','Step inside somebody\'s house','Doors are open here. Residents like visitors.',{tonic:1},()=>Object.keys(S.seenIn).some(k=>k.includes('house')&&k!==HOME_ID&&k!==LAB_ID)],
   ['sword','Arm a monster with a sword',()=>`The blacksmith in ${W.towns[1].n} gives newcomers their first.`,{ring:3},()=>everyone().some(c=>c.w)],
   ['fuse','Fuse a new monster','The Fusion Lab has the purple dome. Two to five donors, five body parts.',{catalyst:1},()=>S.made.fused>0],
   ['forge','Forge a new move','The Move Factory has the smokestacks.',{gring:2},()=>S.made.moves>0],
