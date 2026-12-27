@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Splicewild</title>
+<meta name="claude:search" content="Splicewild is a monster taming role-playing game in the browser. Each new island is procedurally generated, with its own map, two towns, a stadium city and fifty creatures drawn from genes. The player tames, breeds and fuses monsters, forges new battle moves in a Move Factory arms them with swords, wins fights with timed button combos, explores furnished buildings and enters a tournament. It looks like a 32-bit PlayStation 1 game: low-poly 3D models, wobbling textures, dithered color and pixel-font menus. A creature collector and turn-based RPG.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<canvas id="gl" aria-label="Game view"></canvas>
+<canvas id="view" aria-hidden="true"></canvas>
+
+<section id="title">
+  <h1>Splicewild</h1>
+  <p>Tame them. Breed them. Fuse them. Forge the moves nobody has names for.</p>
+  <div class="row" id="titleBtns">
+    <button class="big sun" id="btnContinue" hidden>Continue</button>
+    <button class="big coral" id="btnNew">New island</button>
+  </div>
+  <label class="seed">Island seed <input id="seed" maxlength="24" autocomplete="off" spellcheck="false"><button id="btnDice" type="button">Shuffle</button></label>
+  <p class="tiny" id="titleNote">Every seed grows a different map and fifty different monsters.</p>
+</section>
+
+<div id="hud" hidden>
+  <div id="where"><b id="place"></b><span id="coins"></span></div>
+  <nav id="menu"></nav>
+  <button id="goal"></button>
+  <button id="act" hidden>Talk</button>
+  <button id="sneak" hidden>Sneak</button>
+</div>
+
+<div id="battle" hidden>
+  <div class="plate foe" id="plate1"></div>
+  <div class="plate me" id="plate0"></div>
+  <div id="cmd"><p id="line" aria-live="polite"></p><div id="acts"></div></div>
+</div>
+
+<div id="sheet" hidden><div id="panel" role="dialog" aria-modal="true"><header><h2 id="ptitle"></h2><button id="pclose" aria-label="Close">Close</button></header><div id="pbody"></div></div></div>
+<div id="talk" hidden><canvas id="face" width="96" height="96"></canvas><div><b id="who"></b><p id="said"></p><div id="choices"></div></div></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="flash"></div>
+<div id="wipe"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/creature.js"></script>
+<script src="js/world.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/ps1.js"></script>
+<script src="js/act.js"></script>
+<script src="js/models.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/arena.js"></script>
+<script src="js/director.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/rooms.js"></script>
+<script src="js/places.js"></script>
+<script src="js/wilds.js"></script>
+<script src="js/arcade.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

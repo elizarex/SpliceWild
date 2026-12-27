@@ -1,0 +1,175 @@
+/* Battle rules with no drawing in them. A turn is a generator: it queues events for the screen to play,
+   and pauses whenever it needs to know how well the player timed a combo or a block. */
+const STATUS_NAME={burn:'burned',venom:'poisoned',chill:'chilled',shock:'shocked'};
+const has=(b,t)=>b.c.tr.includes(t);
+function mkBattler(c){return{c,st:{atk:0,def:0,spd:0},en:6,status:null,shield:0,guard:false,turns:0,echo:null,sturdy:false,phoenix:false,crumbs:0,sp:0,aw:0}}
+const stageMul=n=>n>=0?1+n*.35:1/(1-n*.35);
+const eff=(b,k)=>stat(b.c,k)*stageMul(b.st[k])*(k==='spd'&&b.status==='chill'?.5:1)*(k==='atk'&&b.status==='burn'?.85:1)*(b.aw?{atk:1.35,def:1.25,spd:1.25}[k]:1);
+const costOf=(b,m)=>b.aw?Math.ceil(m.c/2):m.c;
+const swordOf=b=>b.c.w&&SWORDS[b.c.w]||{};
+/* how a combo turns into damage: something for trying, full value for finishing, extra for precision */
+const comboMult=(r,sw={})=>r.hits===0?.35:.5+.5*r.hits/r.n+(r.hits===r.n?.15:0)+r.perfect/r.n*(.06+(sw.perfect||0));
+const EN_MAX=10;
+class Battle{
+  constructor(pTeam,fTeam,opt={}){
+    this.s=[{team:pTeam.map(mkBattler),i:0},{team:fTeam.map(mkBattler),i:0}];
+    this.s[0].i=Math.max(0,pTeam.findIndex(c=>c.hp>0));this.opt=opt;this.rng=opt.rng||live;this.over=null;this.ev=[];this.seen=new Set([this.s[0].i]);this.turn=0;
+  }
+  a(side){const s=this.s[side];return s.team[s.i]}
+  alive(side){return this.s[side].team.filter(b=>b.c.hp>0)}
+  e(k,o={}){this.ev.push({k,...o})}
+  msg(s){this.e('msg',{s})}
+  estimate(side,m){const A=this.a(side),D=this.a(1-side);return this.raw(A,D,m).d}
+  raw(A,D,m){
+    if(!m.p)return{d:0,x:1};
+    const types=typesOf(D.c),q=k=>m.fx.some(f=>f[0]===k);
+    let x=effectiveness(m.t,types);if(has(D,'prism'))x=Math.min(1,x);if(q('pierce'))x=Math.max(1,x);
+    const stab=m.t.some(t=>typesOf(A.c).includes(t))?(has(A,'adapt')?1.75:1.3):1;
+    let d=((2*A.c.lv/5+2)*m.p*eff(A,'atk')/eff(D,'def')/50+2)*stab*x;
+    if(has(A,'temper')&&A.c.hp<maxHp(A.c)/3)d*=1.35;if(has(D,'hide'))d*=.88;if(q('reckless'))d*=1.4;
+    return{d,x};
+  }
+  hurt(side,n,why){
+    const b=this.a(side);n=Math.max(1,Math.round(n));
+    if(b.shield>0&&why==='hit'){const s=Math.min(b.shield,n);b.shield-=s;n-=s;this.e('shield',{side,left:b.shield});if(!n)return 0}
+    if(n>=b.c.hp&&why==='hit'&&has(b,'sturdy')&&!b.sturdy&&b.c.hp===maxHp(b.c)){n=b.c.hp-1;b.sturdy=true;this.sturdyNote=true}
+    n=Math.min(n,b.c.hp);b.c.hp-=n;this.e('hp',{side,hp:b.c.hp,amt:-n,why});return n;
+  }
+  heal(side,n){const b=this.a(side),v=Math.min(Math.round(n),maxHp(b.c)-b.c.hp);if(v>0&&b.c.hp>0){b.c.hp+=v;this.e('hp',{side,hp:b.c.hp,amt:v})}return v}
+  stage(side,k,n){const b=this.a(side),o=b.st[k];b.st[k]=clamp(o+n,-3,3);if(b.st[k]!==o){this.e('stage',{side,stat:k,n});this.msg(`${nameOf(b.c)}'s ${STAT_NAME[k].toLowerCase()} ${n>0?'rose':'fell'}${Math.abs(n)>1?' sharply':''}.`)}}
+  setStatus(side,s){const b=this.a(side);if(b.c.hp<=0||b.status)return;if(has(b,'calm')){this.msg(`${nameOf(b.c)} stays calm.`);return}b.status=s;b.stT=s==='shock'||s==='chill'?4:99;this.e('status',{side,s});this.msg(`${nameOf(b.c)} is ${STATUS_NAME[s]}!`)}
+  *useMove(side,m,opt={}){
+    const A=this.a(side),D=this.a(1-side),r=this.rng;if(A.c.hp<=0||D.c.hp<=0)return;const sw=swordOf(A),dsw=swordOf(D);
+    if(!opt.free)A.en-=costOf(A,m);this.e('energy',{side,en:A.en});
+    this.e('msg',{by:side,s:opt.echo?`The echo of ${m.n} rolls through!`:opt.again?`${nameOf(A.c)} attacks again!`:`${nameOf(A.c)} uses ${m.n}!`});
+    const fx=m.fx.concat(m.p>0&&sw.fx?[sw.fx]:[]),q=k=>fx.find(f=>f[0]===k),alch=has(A,'alchemy')?2:1;let dealt=0,k0=opt.k||1,res=null,blocked=0;
+    if(side===1&&m.p>0&&r()*100>=m.acc){this.e('attack',{side,m,miss:1});this.msg('It missed!');return}
+    if(!opt.free){
+      if(side===0){res=yield{kind:m.p?'atk':'sup',side,m};const full=res.hits===res.n;
+        if(m.p)k0*=comboMult(res,sw)*(1+.05*(mastery(m)-1));m.x=(m.x||0)+(full?2:res.hits?1:0);
+        A.sp=Math.min(100,A.sp+res.hits*6+res.perfect*2+(full?14:0));this.e('sp',{side,sp:A.sp});
+        if(full){this.msg(m.p?(res.perfect===res.n?'Flawless combo!':'Full combo!'):'Right on the beat!');if(!m.p){A.en=Math.min(EN_MAX,A.en+1);this.e('energy',{side,en:A.en})}}else if(res.hits===0)this.msg('The combo falls apart.');
+        if(res.countered){this.hurt(0,maxHp(A.c)*.07,'counter');this.msg(`${nameOf(D.c)} counters!`);if(A.c.hp<=0)return}}
+      else if(m.p>0){res=yield{kind:'def',side,m};blocked=res.block;k0*=1.06*[1,.72,.5][blocked];if(blocked){D.sp=Math.min(100,D.sp+blocked*5);this.e('sp',{side:0,sp:D.sp})}}
+    }
+    this.e('attack',{side,m,res});
+    if(m.p>0){
+      if(has(D,'phase')&&r.chance(.15)){this.msg(`It passes straight through ${nameOf(D.c)}!`);return}
+      const hits=q('twin')?2:1;
+      for(let h=0;h<hits&&D.c.hp>0;h++){
+        const base=this.raw(A,D,m);let d=base.d*r.range(.9,1)*k0*(hits>1?.6:1);if(q('chaos'))d*=r.range(.5,2);
+        const crit=r.chance((q('crit')?.28:.06)*(has(A,'lucky')?3:1)+(sw.crit||0));if(crit)d*=1.5;
+        if(D.guard&&!q('pierce'))d*=.45;if(q('pierce')&&D.shield){D.shield=0;this.e('shield',{side:1-side,left:0})}
+        this.e('impact',{side:1-side,x:base.x,crit,t:m.t[0],b:blocked});const n=this.hurt(1-side,d,'hit');dealt+=n;
+        if(h===0&&blocked===2)this.msg('Perfect block!');else if(h===0&&blocked)this.msg('Blocked.');
+        if(h===0&&base.x>1.2)this.msg('It hits hard!');if(h===0&&base.x<.8)this.msg('It barely stings.');if(crit)this.msg('A critical hit!');
+        if(this.sturdyNote){this.sturdyNote=false;this.msg(`${nameOf(D.c)} hangs on!`)}
+      }
+      if(has(A,'reaper')&&D.c.hp>0&&D.c.hp<maxHp(D.c)*.25){this.hurt(1-side,D.c.hp,'reap');this.msg(`${nameOf(A.c)} reaps what is left.`)}
+      const dr=(q('drain')?q('drain')[1]:0)+(has(A,'vampire')?20:0)+(sw.drain||0);if(dr&&dealt)this.heal(side,dealt*dr/100);
+      if(blocked===2&&dsw.riposte&&A.c.hp>0&&D.c.hp>0){this.hurt(side,Math.max(2,dealt*2*dsw.riposte),'riposte');this.msg(`${nameOf(D.c)} slashes back!`)}
+      if(q('leech')&&dealt){const n=Math.min(2,D.en);D.en-=n;A.en=Math.min(EN_MAX,A.en+n);this.e('energy',{side,en:A.en});this.e('energy',{side:1-side,en:D.en})}
+      if(q('reckless')&&dealt){this.hurt(side,dealt*.22,'recoil');this.msg(`${nameOf(A.c)} is hurt by the recoil.`)}
+      if(has(D,'thorns')&&dealt&&A.c.hp>0){this.hurt(side,dealt*.15,'thorns');this.msg(`Thorns prick ${nameOf(A.c)}.`)}
+      if(has(D,'plague')&&dealt&&A.c.hp>0&&r.chance(.3))this.setStatus(side,r.pick(['burn','venom','chill','shock']));
+      if(q('echo')&&!opt.echo)A.echo=m;
+    }
+    if(!opt.echo)for(const[k,v]of fx){
+      if(['burn','venom','chill','shock'].includes(k)){if(D.c.hp>0&&r.chance(v/100*alch*(blocked===2?.4:1)))this.setStatus(1-side,k)}
+      else if(k.endsWith('Dn')){if(D.c.hp>0&&r.chance(v/100*alch*(blocked===2?.4:1)))this.stage(1-side,k.slice(0,3),-1)}
+      else if(k.endsWith('Up'))this.stage(side,k.slice(0,3),v);
+      else if(k==='heal'){if(this.heal(side,maxHp(A.c)*v/100)>0)this.msg(`${nameOf(A.c)} recovers.`)}
+      else if(k==='shield'){A.shield=Math.max(A.shield,Math.round(maxHp(A.c)*v/100));this.e('shield',{side,left:A.shield});this.msg(`${nameOf(A.c)} raises a shield.`)}
+      else if(k==='energize'){A.en=Math.min(EN_MAX,A.en+v);this.e('energy',{side,en:A.en})}
+    }
+  }
+  *act(side,x){
+    const A=this.a(side);if(A.c.hp<=0||this.over)return;
+    if(x.a==='move'){
+      if(A.status==='shock'&&this.rng.chance(.25)){this.e('status',{side,s:'shock'});this.msg(`${nameOf(A.c)} is locked up by the shock!`);return}
+      if(A.status==='chill'&&this.rng.chance(.15)){this.e('status',{side,s:'chill'});this.msg(`${nameOf(A.c)} is too cold to move!`);return}
+      const m=A.c.mv[x.i];if(!m||A.en<costOf(A,m)){this.guard(side);return}
+      yield*this.useMove(side,m);if(has(A,'double')&&this.rng.chance(.25)&&m.p>0)yield*this.useMove(side,m,{free:1,again:1,k:.6});
+    }
+    if(x.a==='guard')this.guard(side);
+  }
+  /* spend a full Spirit bar: three turns of raised stats and half-price moves */
+  awaken(side){const b=this.a(side);b.aw=3;b.sp=0;this.e('sp',{side,sp:0});this.e('awaken',{side,on:1});this.msg(`${nameOf(b.c)} awakens!`)}
+  guard(side){const A=this.a(side);A.guard=true;A.en=Math.min(EN_MAX,A.en+4);this.e('guard',{side});this.e('energy',{side,en:A.en});this.msg(`${nameOf(A.c)} braces and catches its breath.`)}
+  swap(side,i,forced){const s=this.s[side];if(i===s.i||!s.team[i]||s.team[i].c.hp<=0)return;const o=this.a(side);o.st={atk:0,def:0,spd:0};o.shield=0;o.echo=null;s.i=i;if(side===0)this.seen.add(i);this.e('swap',{side,i,forced});this.msg(side===0?`Go, ${nameOf(this.a(0).c)}!`:this.opt.trainer?`${this.opt.foeName} sends out ${nameOf(this.a(1).c)}!`:`${nameOf(this.a(1).c)} charges in to avenge its mate!`)}
+  /* how many pushes a second it takes just to hold the bar still, for each of the three locks */
+sealCalm(item){const b=this.a(1),rar=b.c.sp>=0?this.opt.species[b.c.sp].rar:2;return clamp((([.1,.24,.42,.6][rar])+.46*b.c.hp/maxHp(b.c))*(b.status?.82:1)-ITEMS[item].hold-b.crumbs*.04,.03,1.15)}
+  sealNeed(item){const D=this.sealCalm(item);return[.45+1.3*D,.6+1.6*D,.75+1.95*D]}
+  flush(){const e=this.ev;this.ev=[];return e}
+  *turnOf(p){
+    this.turn++;const r=this.rng;const boss=this.a(1);if(this.opt.boss&&!this.bossUp&&this.alive(1).length===1&&boss.c.hp<maxHp(boss.c)*.6){this.bossUp=true;this.awaken(1)}
+    const f=this.ai();
+    for(const s of[0,1])this.a(s).guard=false;
+    if(p.a==='run'){const ok=r.chance(clamp(.65+(eff(this.a(0),'spd')-eff(this.a(1),'spd'))/120,.4,.98));if(ok){this.over='run';this.msg('You got away.');return}this.msg('You could not get away!')}
+    if(p.a==='swap')this.swap(0,p.i);
+    if(p.a==='item'){const b=this.s[0].team[p.on??this.s[0].i];if(p.id==='tonic'){if(b===this.a(0))this.heal(0,maxHp(b.c)*.6);else b.c.hp=Math.min(maxHp(b.c),b.c.hp+Math.round(maxHp(b.c)*.6));this.msg(`${nameOf(b.c)} drinks a Tonic.`)}if(p.id==='revive'){b.c.hp=Math.round(maxHp(b.c)/2);this.msg(`${nameOf(b.c)} is back on its feet.`)}}
+    if(p.a==='ring'){const b=this.a(1);this.msg(`You throw a ${ITEMS[p.id].n}!`);const q=yield{kind:'seal',side:0,id:p.id,need:this.sealNeed(p.id),panic:.82+.5*this.sealCalm(p.id)};if(q.ok){this.over='tame';this.msg(`${nameOf(b.c)}'s soul is sealed in the ring!`);return}b.crumbs+=1+q.lv;if(q.panic){b.brk=(b.brk||0)+1;if(b.brk>1&&!this.opt.mates){this.msg(`${nameOf(b.c)} tears out of the ring and bolts!`);this.e('flee',{side:1});this.over='fled';return}this.msg(this.opt.mates?`${nameOf(b.c)} panics and tears out of the ring!`:`${nameOf(b.c)} panics and tears out! Once more and it will run.`)}else this.msg(['The ring slips right off.','One lock held. Then the ring snapped.','Two locks held! It broke free on the third.'][q.lv])}
+    const pr=(s,x)=>{if(x.a==='guard')return 90;if(x.a!=='move')return 99;const b=this.a(s),m=b.c.mv[x.i];return(m&&m.fx.some(q=>q[0]==='first')?10:0)+(has(b,'warp')&&r.chance(.3)?20:0)+eff(b,'spd')/1e4+r()/1e6};
+    const order=[[0,p],[1,f]].map(([s,x])=>[pr(s,x),s,x]).sort((a,b)=>b[0]-a[0]);
+    for(const[,s,x]of order){
+      const was=this.a(s);
+      if(x.a==='move'||x.a==='guard')yield*this.act(s,x);
+      this.downs();if(this.over)return;
+      if(this.a(s)===was&&has(was,'chrono')&&(was.turns+1)%3===0&&x.a==='move'&&was.c.hp>0&&this.a(1-s).c.hp>0){this.msg(`${nameOf(was.c)} bends time!`);const m=was.c.mv[x.i];if(m)yield*this.useMove(s,m,{free:1,k:.8});this.downs();if(this.over)return}
+    }
+    for(const s of[0,1]){const b=this.a(s);if(b.c.hp<=0)continue;b.turns++;
+      if(b.echo){const m=b.echo;b.echo=null;if(this.a(1-s).c.hp>0)yield*this.useMove(s,m,{free:1,echo:1,k:.5})}
+      if(b.status==='burn'||b.status==='venom'){this.hurt(s,maxHp(b.c)*(b.status==='burn'?.06:.085),b.status);this.msg(`${nameOf(b.c)} is hurt by ${b.status==='burn'?'its burn':'poison'}.`)}
+      if(b.status&&--b.stT<=0){b.status=null;this.e('status',{side:s,s:null});this.msg(`${nameOf(b.c)} shakes it off.`)}
+      if(b.c.hp>0&&has(b,'regrow'))this.heal(s,maxHp(b.c)*.055);
+      b.en=Math.min(EN_MAX,b.en+3+(has(b,'battery')?1:0));this.e('energy',{side:s,en:b.en});
+      if(b.aw&&--b.aw===0){this.e('awaken',{side:s,on:0});this.msg(`${nameOf(b.c)} settles down.`)}
+    }
+    this.downs();return;
+  }
+  downs(){
+    for(const s of[1,0]){const b=this.a(s);if(b.c.hp>0||b.down)continue;
+      if(has(b,'phoenix')&&!b.phoenix){b.phoenix=true;b.status=null;b.c.hp=Math.round(maxHp(b.c)*.4);this.e('hp',{side:s,hp:b.c.hp,amt:b.c.hp});this.e('status',{side:s,s:null});this.msg(`${nameOf(b.c)} rises from the ashes!`);continue}
+      b.down=true;this.e('faint',{side:s});this.msg(`${nameOf(b.c)} is worn out!`);
+      if(has(b,'volatile')&&this.a(1-s).c.hp>0){this.msg(`${nameOf(b.c)} explodes!`);this.hurt(1-s,maxHp(this.a(1-s).c)*.25,'boom')}
+      if(s===1)this.reward(b.c);
+    }
+    if(!this.alive(1).length){if(!this.alive(0).length)this.alive0=0;this.over='win';return}
+    if(!this.alive(0).length){this.over='lose';return}
+    if(this.a(1).c.hp<=0){const s=this.s[1];let i=s.team.findIndex(b=>b.c.hp>0);if(this.opt.smart){let best=-1;s.team.forEach((b,j)=>{if(b.c.hp<=0)return;const v=Math.max(...b.c.mv.map(m=>this.raw(b,this.a(0),m).d));if(v>best){best=v;i=j}})}this.swap(1,i,true)}
+    if(this.a(0).c.hp<=0)this.needSwap=true;
+  }
+  reward(foe){
+    for(const[i,b]of this.s[0].team.entries()){const c=b.c;if(c.hp<=0)continue;
+      let x=(16+8.5*foe.lv)*(this.seen.has(i)?1:.7)*(this.opt.trainer?1.3:1)*(foe.sp<0?1.15:1);if(foe.lv>c.lv)x*=1+Math.min(1.2,(foe.lv-c.lv)*.13);else x*=Math.max(.25,1-(c.lv-foe.lv)*.1);
+      const up=gainXp(c,Math.round(x));this.e('xp',{i,x:Math.round(x)});for(const u of up)this.e('level',{i,...u});
+    }
+  }
+  ai(){
+    const A=this.a(1),D=this.a(0),r=this.rng,hp=A.c.hp/maxHp(A.c),sm=this.opt.smart?1:.35;let best={a:'guard'},bs=A.en<=2?14:4;
+    A.c.mv.forEach((m,i)=>{if(costOf(A,m)>A.en)return;let s;
+      if(m.p){const d=this.raw(A,D,m).d*m.acc/100;s=Math.min(1.15,d/Math.max(1,D.c.hp))*100-m.c*1.4;if(d>=D.c.hp)s+=25;for(const[k,v]of m.fx){if(k==='drain')s+=(1-hp)*18;if(FOE_FX.includes(k)&&!D.status)s+=v*.08}}
+      else{s=0;for(const[k,v]of m.fx){if(k==='heal'||k==='shield')s+=(k==='shield'&&A.shield)?0:(1-hp)*v*1.5;if(k.endsWith('Up'))s+=hp>.6&&A.st[k.slice(0,3)]<1?20*v:0;if(k.endsWith('Dn'))s+=D.st[k.slice(0,3)]>-1?.14*v:0;if(['burn','venom','chill','shock'].includes(k))s+=!D.status?.26*v:0}}
+      s+=r()*30*(1.2-sm);if(s>bs){bs=s;best={a:'move',i}}});
+    return best;
+  }
+}
+function gainXp(c,x){
+  const ups=[];c.xp+=x;while(c.xp>=xpNeed(c.lv)&&c.lv<50){c.xp-=xpNeed(c.lv);const o=maxHp(c);c.lv++;c.hp+=maxHp(c)-o;const got=[],chip=[];
+    c.learn=c.learn.filter(([l,n])=>{if(l>c.lv)return true;const m=baseMove(n);if(c.mv.some(k=>k.n===n))return false;if(c.mv.length<4){c.mv.push(m);got.push(n)}else chip.push(m);return false});ups.push({lv:c.lv,got,chip})}
+  return ups;
+}
+/* teams for people you meet */
+function trainerTeam(w,species,n){
+  const r=makeRng(w.seed+n.id),pool=wildPool(species,w.biome(n.x,n.y)),t=[];
+  for(let i=0;i<n.size;i++){const id=+r.weighted(pool);let c=spawn(species[id],Math.max(3,n.lv-(i<n.size-1?1:0)),r);if(n.hyb&&i===n.size-1){const o=spawn(species[+r.weighted(pool)],n.lv,r);c=breed(c,o,r,.3).c;c.lv=n.lv}if(n.sw&&i===n.size-1)c.w=r.pick(['gladius','jian','shamshir','rapier','khopesh']);c.hp=maxHp(c);t.push(c)}
+  return t;
+}
+function boostMoves(c,r,k){for(let i=0;i<k;i++){const a=r.pick(c.mv),b=r.pick(c.mv.filter(m=>m!==a));if(!b)return;const f=fuseMoves(a,b,r,.4).move;if(f.p||!c.mv.some(m=>m.p>0&&m!==a&&m!==b)){c.mv=c.mv.filter(m=>m!==a);c.mv.push(f)}}}
+const CUP_STYLE=['Champion','Alchemist','Beast Whisperer','Gene Baron','Storm Rider','Night Gardener','Iron Chef','Ringmaster'];
+function cupRival(species,seed,round,cup){
+  const r=makeRng(seed+'|cup'+cup+'r'+round),lv=[12,14,16][round]+cup*5,t=[];const n=3;
+  const pool=species.filter(s=>s.rar<=(round===2?3:2)&&(round||s.rar<2));
+  for(let i=0;i<n;i++){let c=spawn(r.pick(pool),lv,r);const fusing=round===2?i>=1:round===1?i===2:false;if(fusing||cup>0&&i>0){const k=[c,spawn(r.pick(pool),lv,r)];if(round===2)k.push(spawn(r.pick(pool),lv,r));c=fuse(k,autoPick(k),r,.3+round*.1).c}c.lv=lv+(i===2?1:0);c.learn=[];if(round||cup)boostMoves(c,r,round+cup>2?2:1);if(i===2||cup>0&&i>0)c.w=r.pick(round===2?['claymore','flamberge','katana']:['rapier','khopesh','ida','macuahuitl']);c.hp=maxHp(c);t.push(c)}
+  return{team:t,lv};
+}

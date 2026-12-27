@@ -1,0 +1,230 @@
+/* Overworld, saving and start-up */
+let mode='title';                     /* title | world | battle | talk */
+let vw=0,vh=0;
+function resize(){vw=innerWidth;vh=innerHeight;sizeGL(vw,vh);V.width=lowW;V.height=lowH}
+addEventListener('resize',resize);resize();
+
+/* ---------- saving: this browser first, the player's private cloud copy when signed in ---------- */
+const KEY='splicewild.save';let cloud=null,cloudT=0,cloudBusy=false,saveT=0,cloudState='';
+const readLocal=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+let localOk=true;
+function save(now){
+  if(!S)return;clearTimeout(saveT);
+  const f=()=>{S.t=Date.now();const j=JSON.stringify(room?{...S,x:room.ox,y:room.oy}:S);try{localStorage.setItem(KEY,j);localOk=true}catch(e){localOk=false}
+    if(cloud&&!cloudBusy&&(now===true||Date.now()-cloudT>20000)){cloudBusy=true;cloudT=Date.now();cloud.set({json:j,t:S.t}).then(()=>cloudState='ok').catch(()=>cloudState='fail').finally(()=>cloudBusy=false)}};
+  now===true?f():saveT=setTimeout(f,500);
+}
+const saveInfo=()=>cloudState==='ok'?'The game saves by itself, in this browser and to your account, so you can pick it up on another device.':localOk?'The game saves by itself in this browser. Copy a save code to move it somewhere else.':'This browser is not letting the game save. Copy a save code before you leave.';
+addEventListener('visibilitychange',()=>{if(document.hidden&&S&&mode!=='title')save(true)});
+async function linkCloud(){
+  try{if(!window.claude||!claude.use)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
+    const ref=db.doc('data/users/'+id+'/save'),snap=await ref.get();const d=snap.exists?snap.data():null,l=readLocal();cloud=ref;cloudState='ok';
+    if(d&&d.json&&(!l||d.t>(l.t||0)+1000)&&mode==='title'&&!S){const g=JSON.parse(d.json);try{localStorage.setItem(KEY,d.json)}catch(e){}pending=g;showContinue()}
+  }catch(e){cloudState='fail'}
+}
+
+/* ---------- title ---------- */
+let pending=null,tSpecies=null,tSeed='';
+const WORDS=[['mossy','salty','velvet','rusty','sleepy','electric','honey','crooked','lunar','spicy','foggy','golden'],['comet','turnip','lantern','otter','teapot','thunder','pebble','walnut','anchor','cactus','biscuit','meteor']];
+const newSeed=()=>live.pick(WORDS[0])+'-'+live.pick(WORDS[1])+'-'+live.int(10,99);
+function setTitleSeed(s){tSeed=s;tSpecies=makeSpecies(s||'island')}
+function showContinue(){const b=$('btnContinue');b.hidden=!pending;if(pending)b.textContent=`Continue on ${pending.name||'your island'}`}
+function toTitle(){if(room){room=null;clearEnts();actScene=worldScene;worldScene.add(glow.mesh,emo.mesh)}glow.list=[];emo.list=[];sneaking=sneakTog=false;S=null;W=null;mode='title';$('hud').hidden=true;$('title').hidden=false;pending=readLocal();showContinue();$('seed').value=newSeed();setTitleSeed($('seed').value)}
+$('seed').oninput=e=>setTitleSeed(e.target.value.trim());$('btnDice').onclick=()=>{$('seed').value=newSeed();setTitleSeed($('seed').value)};
+$('btnContinue').onclick=()=>pending&&loadGame(pending);
+let sureNew=false;
+$('btnNew').onclick=()=>{if(pending&&!sureNew){sureNew=true;$('btnNew').textContent='Replace your saved island?';setTimeout(()=>{sureNew=false;$('btnNew').textContent='New island'},4000);return}sureNew=false;$('btnNew').textContent='New island';newGame($('seed').value.trim()||newSeed())};
+
+function bootWorld(){
+  SP=makeSpecies(S.seed);W=makeWorld(S.seed);S.name=W.name;for(const n of W.nests)if(S.beat['nest'+n.x])W.solid[W.I(n.x,n.y)]=0;
+  const rares=SP.filter(s=>s.rar===2),apex=SP.find(s=>s.rar===3);W.nests.sort((a,b)=>W.dist[W.I(a.x,a.y+1)]-W.dist[W.I(b.x,b.y+1)]);
+  W.nests.forEach((n,i)=>{const r=makeRng(S.seed+'nest'+i);n.c=spawn(i===W.nests.length-1?apex:rares[i%rares.length],clamp(W.lvAt(n.x,n.y+1)+2,6,15),r,{special:1});n.c.id=uid()});
+  room=null;Object.assign(P,{fx:S.x,fy:S.y,t:1,path:[],trail:{x:S.x,y:S.y,fx:S.x,fy:S.y,ox:S.x,oy:S.y}});resetWilds();camY=0;openWorldScene();$('title').hidden=true;$('hud').hidden=false;mode='world';hud();
+}
+/* saves from earlier versions: same monsters, items and island name, on the redrawn map */
+function upgrade(d){
+  if((d.v||1)>=2)return d;for(const c of[...d.party,...d.box,...d.eggs.map(e=>e.c)])upgradeCreature(c);d.chips.forEach(upgradeMove);
+  const re={};for(const k in d.react||{}){const q=pairKey(...k.split('+').map(t=>OLD_TYPE[t]||t));if(REACT[q])re[q]=1}Object.assign(d,{v:2,react:re,seen:{},own:{},beat:{},got:{},swords:[],shops:{},seenIn:{},moved:1});return d;
+}
+/* treats became soul rings */
+function toRings(d){for(const[o,n]of[['treat','ring'],['honey','gring']])if(d.bag[o]!==undefined){d.bag[n]=(d.bag[n]||0)+d.bag[o];delete d.bag[o]}}
+function loadGame(d){S=upgrade(d);toRings(S);const fresh=!S.rings;S.rings=1;for(const[k,v]of Object.entries({goals:{},swords:[],shops:{},seenIn:{},myth:{},clock:0}))if(S[k]===undefined)S[k]=v;
+  const moved=S.moved;delete S.moved;if(moved){const w=makeWorld(S.seed);S.x=w.start.x;S.y=w.start.y;S.visited={a:1};S.rest='a'}bootWorld();save(true);if(moved)say('Professor Tansy',['While you were away the island grew. Towns doubled in size, thirty new kinds of monster moved in, and somebody opened a Game Corner.','Your team is just as you left it. Well, better looking.'],TANSY);
+  else if(fresh)say('Professor Tansy',['Treats are out. Soul rings are in! I swapped the ones in your bag, one for one.','Throw a ring over a tired monster and push to close three locks. Every push also fills a red bar. Let that one fill up and it escapes!','Oh, and watch the tall grass. Wild pairs have started nesting. Sneak up quietly and there may be an egg in it for you.'],TANSY)}
+async function newGame(seed){
+  const w=makeWorld(seed);
+  S={v:2,swords:[],shops:{},seenIn:{},clock:0,seed,x:w.start.x,y:w.start.y,dir:0,party:[],box:[],eggs:[],bag:{ring:8,tonic:3},rings:1,chips:[],coins:250,seen:{},own:{},beat:{},got:{},goals:{},visited:{a:1},react:{},myth:{},made:{tamed:0,bred:0,fused:0,moves:0},cup:{n:0,run:null},steps:0,rest:'a'};
+  bootWorld();mode='talk';$('hud').hidden=true;
+  await say('Professor Tansy',[`You made it to ${W.name}! Nobody has mapped this island. Nobody can. It grows a new one every time somebody asks.`,'Fifty kinds of monster live here, and that is only the start. Breed two and you get something new. Fuse five and you get something nobody has seen.','Three of them have been sleeping in my hat. One should go with you.'],TANSY);
+  const st=['Grass','Fire','Water'].map(t=>SP.find(s=>s.rar===1&&s.types[0]===t)).map((s,i)=>spawn(s,6,makeRng(seed+'st'+i)));
+  openPanel('Choose your first monster','var(--sun)',()=>[el('div.grid',{style:'grid-template-columns:repeat(3,minmax(0,1fr))'},st.map(c=>{const b=monPick(c,{on:()=>pickStart(c)});b.querySelector('canvas').style.maxWidth='192px';b.append(el('p.tiny',{style:'margin-top:6px'},c.mv.map(m=>m.n).join(', ')),el('div',{style:'margin-top:6px'},c.tr.map(traitTag)));return b})),el('p.tiny',{style:'margin-top:12px'},'The other two kinds live out in the wild, so you can still find them.')]);$('pclose').hidden=true;
+}
+async function pickStart(c){
+  S.party=[c];S.own[c.sp]=S.seen[c.sp]=1;$('sheet').hidden=true;snd('up');setTimeout(()=>cry(c,'love'),350);
+  await say('Professor Tansy',[`${nameOf(c)}! A fine choice. It has been chewing the brim anyway.`,'Take these soul rings and tonics. Wild monsters wait in the tall grass outside town. Wear one down, throw a ring, and push until all three locks close. Push too fast and it panics, so watch the red bar.','One more thing. In a fight, a big square closes in on a small one. Hit when they meet, and keep hitting. That is the whole secret.'],TANSY);
+  mode='world';$('hud').hidden=false;hud();save(true);
+}
+
+/* ---------- heads-up display ---------- */
+$('menu').append(...[['Team',teamPanel],['Bag',()=>bagPanel()],['Guide',()=>guidePanel()],['Map',()=>mapPanel()],['Options',()=>settingsPanel()]].map(([n,f])=>el('button',{onclick:()=>mode==='world'&&f()},n)));
+$('goal').onclick=()=>mode==='world'&&goalsPanel();$('act').onclick=()=>interact();$('sneak').onclick=()=>{sneakTog=!sneakTog;sneaking=sneakTog;hud()};
+function hud(){
+  if(!S||!W)return;$('goal').hidden=!!room;$('sneak').hidden=room?room.k!=='shop':!sneaking&&!!W.townAt(S.x,S.y);$('sneak').classList.toggle('sun',sneaking);
+  if(room){$('place').textContent=room.n;$('coins').textContent=`${S.coins} coins`+(room.basket.length?` · basket ${room.basket.length} (${room.basket.reduce((s,q)=>s+q.p,0)} coins)`:'')}else{
+  const t=W.townAt(S.x,S.y),b=BIOMES[W.biome(S.x,S.y)];$('place').textContent=t?t.n:b.n[0].toUpperCase()+b.n.slice(1);
+  $('coins').textContent=`${S.coins} coins · ${dayName()}`+(t?'':` · wild level ${Math.max(3,W.lvAt(S.x,S.y)-1)} to ${W.lvAt(S.x,S.y)+1}`)}
+  const g=nextGoal();$('goal').replaceChildren(el('b',g?tx(g[1]):'Every goal done'),g?tx(g[2]):'The next Splice Cup is five levels harder.');
+}
+
+/* ---------- walking ---------- */
+const P={fx:0,fy:0,t:1,sx:0,sy:0,step:0,path:[],trail:null};
+const DIRS=[[0,1],[-1,0],[1,0],[0,-1]],keys=new Set(),KEYDIR={ArrowDown:0,s:0,S:0,ArrowLeft:1,a:1,A:1,ArrowRight:2,d:2,D:2,ArrowUp:3,w:3,W:3};
+let hold=null,after=null,sneakTog=false;
+const isFree=()=>mode==='world'&&$('sheet').hidden&&$('talk').hidden;
+addEventListener('keydown',e=>{
+  if(e.target.matches&&e.target.matches('input'))return;
+  if(!$('talk').hidden&&talkNext&&[' ','Enter','e','E'].includes(e.key)&&!e.target.closest('#choices')){e.preventDefault();if(!e.repeat)talkNext();return}
+  if(e.key==='Escape'){closePanel();return}
+  if(press){if([' ','Enter','x','X','e','E','j','J'].includes(e.key)){e.preventDefault();if(!e.repeat)hitKey('h',e.timeStamp);return}if(['c','C','q','Q','k','K','Shift'].includes(e.key)){e.preventDefault();if(!e.repeat)hitKey('c',e.timeStamp);return}}
+  if(e.key==='Shift'&&mode==='world'){keys.add('sneak');if(!room||room.k==='shop'){sneaking=true;hud()}}
+  if(mode==='battle'&&B&&B.wait&&/^[1-4]$/.test(e.key)){const b=$('acts').querySelectorAll('.moves button')[+e.key-1];if(b&&!b.disabled)b.click();return}
+  if(!isFree())return;
+  if(e.key in KEYDIR){e.preventDefault();keys.delete(KEYDIR[e.key]);keys.add(KEYDIR[e.key]);P.path=[];after=null;return}
+  if([' ','Enter','e','E'].includes(e.key)&&!(e.target.closest&&e.target.closest('button'))){e.preventDefault();interact()}
+  const f={m:mapPanel,t:teamPanel,b:()=>bagPanel(),g:()=>guidePanel()}[e.key.toLowerCase()];if(f)f();
+});
+addEventListener('keyup',e=>{if(e.key==='Shift'){keys.delete('sneak');if(S&&mode!=='title'){sneaking=sneakTog;hud()}}if(e.key in KEYDIR)keys.delete(KEYDIR[e.key])});addEventListener('blur',()=>{keys.clear();hold=null});
+const toTile=(px,py)=>{const g=groundPoint(px,py);return{x:Math.floor(g.x),y:Math.floor(g.y)}};
+$('battle').addEventListener('pointerdown',e=>{if(press&&!e.target.closest('button'))hitKey('h',e.timeStamp)});
+V.addEventListener('pointerdown',e=>{if(press){hitKey('h',e.timeStamp);return}if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();if(!isFree())return;V.setPointerCapture(e.pointerId);hold={x:e.clientX,y:e.clientY,t:performance.now()};goTo(toTile(e.clientX,e.clientY))});
+V.addEventListener('pointermove',e=>{if(hold){hold.x=e.clientX;hold.y=e.clientY}});
+for(const k of['pointerup','pointercancel'])V.addEventListener(k,()=>hold=null);
+const solidAt=(x,y)=>{const A=area();return!A.inb(x,y)||A.solid[A.I(x,y)]||(room&&room.mons.some(m=>!m.pen&&!m.still&&m.x===x&&m.y===y))};
+const doorAt=(x,y)=>room?null:W.buildings.find(b=>y===b.dy&&(x===b.dx||b.k==='stadium'&&x===b.dx+1));
+const npcAt=(x,y)=>area().npcs.find(n=>n.x===x&&n.y===y),monAt=(x,y)=>room&&room.mons.find(m=>m.x===x&&m.y===y),nestAt=(x,y)=>room?null:W.nests.find(n=>n.x===x&&n.y===y&&!S.beat['nest'+n.x]);
+function findPath(tx,ty,near){
+  const from=new Map([[W.I(S.x,S.y),-1]]),q=[[S.x,S.y]];let best=null,bd=1e9;
+  for(let h=0;h<q.length&&h<5200;h++){const[x,y]=q[h],d=Math.abs(x-tx)+Math.abs(y-ty);if(d<bd){bd=d;best=[x,y]}if(d<=(near?1:0))break;
+    for(const[ox,oy]of DIRS){const nx=x+ox,ny=y+oy;if(solidAt(nx,ny)||from.has(W.I(nx,ny)))continue;from.set(W.I(nx,ny),W.I(x,y));q.push([nx,ny])}}
+  const p=[];let i=W.I(...best);while(i!==-1&&from.get(i)!==-1){p.unshift(i);i=from.get(i)}return{p,d:bd,end:best};
+}
+function goTo({x,y}){
+  after=null;{const n=npcAt(x,y)||npcAt(x,y+1)||room&&monAt(x,y);if(n)n.w=Math.max(n.w||0,4)}
+  if(room){
+    if(y>room.h){const r=findPath(room.ex,room.h);P.path=r.p;after=()=>{S.dir=0;tryExit()};if(!r.p.length&&P.t>=1){const f=after;after=null;f()}return}
+    const f=npcAt(x,y)||monAt(x,y)||npcAt(x,y+1),q=f?null:furnAt(x,y)||furnAt(x,y+1),tx_=f?f.x:q?(furnAt(x,y)?x:x):x,ty_=f?f.y:q?(furnAt(x,y)?y:y+1):y;
+    if(f||q){const r=findPath(tx_,ty_,true);P.path=r.p;if(r.d<=1)after=()=>{face(tx_,ty_);interact()};if(!r.p.length&&after&&P.t>=1){const g=after;after=null;g()}return}
+    P.path=findPath(x,y).p;return}
+  const b=W.buildings.find(b=>x>=b.x-0&&x<b.x+b.w&&y>=b.y-1&&y<b.y+b.h);
+  if(b){const r=findPath(b.dx,b.dy+1);P.path=r.p;if(!r.d)after=()=>{S.dir=3;enter(b)};if(!r.p.length&&after&&P.t>=1){const f=after;after=null;f()}return}
+  {const w=nests.find(n=>!n.gone&&n.x===x&&Math.abs(n.y-y)<=0);if(w){const r=findPath(w.x,w.y,true);P.path=r.p;if(r.d<=1)after=()=>reachEgg();if(!r.p.length&&after&&P.t>=1){const f=after;after=null;f()}return}}
+  const n=npcAt(x,y)||nestAt(x,y)||npcAt(x,y+1);
+  if(n){const r=findPath(n.x,n.y,true);P.path=r.p;if(r.d<=1)after=()=>{face(n.x,n.y);interact()};if(!r.p.length&&after&&P.t>=1){const f=after;after=null;f()}return}
+  P.path=findPath(x,y).p;
+}
+const face=(x,y)=>{const dx=x-S.x,dy=y-S.y;S.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?2:1):(dy>0?0:3)};
+function tryStep(d,noDoor){
+  S.dir=d;const x=S.x+DIRS[d][0],y=S.y+DIRS[d][1];
+  if(room&&d===0&&x===room.ex&&y===room.h+1){if(!noDoor||hold)tryExit();return false}
+  if(solidAt(x,y)){if(d===3&&!noDoor){const b=doorAt(x,y);if(b){keys.clear();hold=null;P.path=[];enter(b);return true}}return false}
+  const T=P.trail;T.ox=T.x;T.oy=T.y;T.x=S.x;T.y=S.y;P.sx=S.x;P.sy=S.y;S.x=x;S.y=y;P.t=0;return true;
+}
+function arrive(){
+  S.steps++;if(S.steps%2&&!sneaking)snd('step');if(room&&room.ease)room.ease=0;
+  if(room){for(const e of S.eggs)e.steps++;const e=S.eggs.find(e=>e.steps>=e.need);if(e&&!room.basket.length){P.path=[];after=null;keys.clear();hold=null;hatch(e)}return}
+  const it=W.items.find(i=>i.x===S.x&&i.y===S.y&&!S.got[i.id]);
+  if(it){S.got[it.id]=1;snd('up');P.cue=['cheer',900];if(P.trail)P.trail.cue=['joy',1000];if(it.it==='coins'){S.coins+=it.n;toast(`Found ${it.n} coins.`)}else if(it.it==='chip'){S.chips.push(chipOf(baseMove(it.mv)));toast(`Found a move chip: ${it.mv}.`)}else{S.bag[it.it]=(S.bag[it.it]||0)+it.n;toast(`Found ${it.n>1?it.n+' ':'a '}${ITEMS[it.it].n}${it.n>1?'s':''}.`)}save()}
+  const t=W.townAt(S.x,S.y);if(t&&!S.visited[t.id]){S.visited[t.id]=1;toast(`Welcome to ${t.n}. You can travel here from the map now.`,4500);checkGoals()}
+  for(const e of S.eggs)e.steps++;const e=S.eggs.find(e=>e.steps>=e.need);if(e){P.path=[];after=null;keys.clear();hold=null;hatch(e);return}
+  if(S.steps%12===0)save();hud();
+  /* trainers look straight ahead */
+  for(const n of W.npcs){if(!n.trainer||S.beat[n.id])continue;const[dx,dy]=DIRS[n.dir];for(let k=1;k<=4;k++){const x=n.x+dx*k,y=n.y+dy*k;if(x===S.x&&y===S.y){spotted(n);return}if(solidAt(x,y))break}}
+}
+function interact(){
+  if(!isFree()||P.t<1)return;const x=S.x+DIRS[S.dir][0],y=S.y+DIRS[S.dir][1];let n=npcAt(x,y),ne=nestAt(x,y),b=S.dir===3&&doorAt(x,y);
+  if(room){const f=furnAt(x,y),m=monAt(x,y);if(!n&&!m&&!f)n=DIRS.map(([a,b])=>npcAt(S.x+a,S.y+b)).find(Boolean);if(n){face(n.x,n.y);talkNpc=n;return talkTo(n)}if(m)return petMon(m);if(f)return useFurn(f,x,y);return}
+  if(!n&&!ne&&!b&&nestNear())return reachEgg();
+  if(!n&&!ne&&!b)for(const[ox,oy]of DIRS){n=n||npcAt(S.x+ox,S.y+oy);ne=ne||nestAt(S.x+ox,S.y+oy)}
+  if(b)return enter(b);if(n){face(n.x,n.y);talkNpc=n;return n.trainer?trainerTalk(n):talkTo(n)}if(ne){face(ne.x,ne.y);return nest(ne)}
+}
+async function talkTo(n){
+  if(n.clerk)return clerkTalk();if(n.act)return n.act();n.dir=[3,2,1,0][S.dir];await say(n.n,n.lines,LOOKS[n.look]);
+  if(n.gift&&!S.got['gift'+room.b.id]){S.got['gift'+room.b.id]=1;const r=makeRng(S.seed+room.b.id+'gift'),it=r.pick(['ring','ring','tonic','tonic','gring','revive','mutagen','catalyst','coins']),k=it==='coins'?r.int(3,8)*10:it==='ring'?3:1;if(it==='coins')S.coins+=k;else S.bag[it]=(S.bag[it]||0)+k;snd('up');await say(n.n,[`Oh, and take this. ${it==='coins'?`${k} coins, found them in the sofa.`:`${k>1?k+' ':'A '}${ITEMS[it].n}${k>1?'s':''}. We have too many.`}`],LOOKS[n.look]);hud();save()}
+}
+async function petMon(m){m.cue=['joy',1100];cry(m.c,'love');P.cue=['cheer',900];await say(nameOf(m.c),[r1(m.still?['It blinks at you through the glass. A bubble comes out.']:['It sniffs your hand and decides you are fine.','It leans on your leg with its whole weight.','It shows you a sock. It does not give you the sock.','It makes a sound like a small door closing.'])],m.c);if(!m.still)for(let i=0;i<5;i++)emote(emo,m.fx+.5+(Math.random()-.5)*.6,.8,m.fy+.6,'heart',[1,.32,.5],{size:.22})}
+const TAUNT=['My team has been waiting all morning for someone to walk by.','You there, with the interesting monster. Show me what it does.','I only just taught mine a new move. Hold still.','Nobody passes without a friendly battle. Fairly friendly.','I bred this one myself. Took eleven eggs.'];
+const LOST=['Back to the ranch for me, then.','That thing you have is not in any book.','Well fought. My lot will sleep tonight.','I need to visit a Fusion Lab.','Eleven eggs. Eleven.'];
+async function spotted(n){P.path=[];after=null;keys.clear();hold=null;mode='talk';snd('alert');n.alert=performance.now();n.cue=['surprise',750];P.cue=['startle',650];talkNpc=n;await wait(780);n.cue=['point',900];await trainerTalk(n)}
+async function trainerTalk(n){
+  const i=hashStr(n.id)%5;
+  if(S.beat[n.id]){mode='world';const k=await say(n.n,[LOST[i],'Want a rematch? We have been training.'],LOOKS[n.look],['Not now','Rematch']);if(k!==1)return}
+  else await say(n.n,[TAUNT[i]],LOOKS[n.look]);
+  if(!S.party.some(c=>c.hp>0)){mode='world';return}
+  const re=S.beat[n.id],o=re?{...n,id:n.id+'x'+re,lv:Math.max(n.lv+1,Math.max(...S.party.map(c=>c.lv))-1),size:Math.min(3,n.size+1)}:n;
+  const r=await startBattle(S.party,trainerTeam(W,SP,o),{trainer:1,foeName:n.n,look:LOOKS[n.look],biome:W.biome(n.x,n.y),smart:n.lv>8});
+  if(await settle(r)){S.beat[n.id]=(re||0)+1;const c=Math.round((40+o.lv*9)*(re?.5:1));S.coins+=c;const m=live.pick(BASE_MOVES);if(!re)S.chips.push(chipOf(m));const tm=r.b.s[1].team,sw=tm[tm.length-1].c.w,win=!re&&sw&&!hasSword(sw);if(win)S.swords.push(sw);toast(`${n.n} pays you ${c} coins${re?'':` and a ${m.n} chip`}${win?`, and hands over a ${SWORDS[sw].n}`:''}.`,5200);hud();save(true)}
+}
+/* what happens after a fight; true if you won */
+async function settle(r){
+  mode='world';$('hud').hidden=false;hud();
+  if(r.over==='lose'){if(room)closeRoom(false);const c=Math.floor(S.coins*.1);S.coins-=c;healAll();const t=W.towns.find(t=>t.id===S.rest)||W.towns[0];const b=W.buildings.find(b=>b.town===t.id&&b.k==='rest');place(b.dx,b.dy+1);save(true);hud();await say('Innkeeper',[`You came in carrying everyone. They are rested now.${c?` You dropped ${c} coins on the way.`:''}`,'New moves help. So does fusing. Or just a few more levels.'],LOOKS[1]);return false}
+  save();return r.over==='win';
+}
+function place(x,y){if(room)closeRoom(false);S.x=x;S.y=y;Object.assign(P,{fx:x,fy:y,t:1,path:[]});P.trail={x,y,fx:x,fy:y,ox:x,oy:y};resetWilds();camY=0;setMood(W.biome(x,y));streamChunks(20)}
+function travel(t){const b=W.buildings.find(b=>b.town===t.id&&b.k==='rest');place(b.dx,b.dy+1);S.dir=0;toast(`You are in ${t.n}.`);hud();save()}
+function addMon(c){const inP=S.party.length<4;(inP?S.party:S.box).push(c);if(c.sp>=0)S.own[c.sp]=S.seen[c.sp]=1;S.made.tamed++;return inP}
+async function wildFight(c,biome,o={}){
+  P.path=[];after=null;keys.clear();hold=null;mode='talk';
+  const r=await startBattle(S.party,[].concat(c),{biome,...o});
+  if(await settle(r)){const n=Math.round((6+2.5*r.b.a(1).c.lv)*(S.party.some(k=>k.tr.includes('forager'))?1.5:1));S.coins+=n;toast(`You find ${n} coins in the grass.`);hud()}
+  if(r.over==='fled')toast('It got away.');if(r.over==='tame'){c=r.b.a(1).c;const inP=addMon(c);cry(c,'love');c.hp=Math.max(c.hp,Math.round(maxHp(c)*.5));const m=isMutant(c)||c.tr.some(t=>TRAITS[t].r);revealPanel('A new friend','var(--teal)',c,m?[isMutant(c)?'a mutation you can see':`the trait ${TRAITS[c.tr.find(t=>TRAITS[t].r)].n}`]:[],inP?`${nameOf(c)} joined your team.`:`Your team is full, so ${nameOf(c)} went to the ranch.`);checkGoals();save(true)}
+  return r.over;
+}
+async function nest(n){
+  mode='talk';cry(n.c,'sleep');const k=await say('A nest',[`Something old is curled up in here. ${nameOf(n.c)}, level ${n.c.lv}. It has already noticed you.`],n.c,['Step closer','Leave it']);if(k!==0){mode='world';return}
+  if(!S.party.some(c=>c.hp>0)){mode='world';return toast('Nobody on your team can fight right now.')}
+  n.c.hp=maxHp(n.c);const o=await wildFight(n.c,n.k);if(o==='tame'){S.beat['nest'+n.x]=1;W.solid[W.I(n.x,n.y)]=0;save(true)}else if(o==='win')toast('It slinks back into its nest. It will be here if you return.');
+}
+
+/* people and pets stroll about, inside and out */
+function stroll(list,dt,pets){
+  const A=area();for(const n of list){
+    if(!pets&&n.fx===undefined){n.fx=n.x;n.fy=n.y;n.t=1;n.w=Math.random()*3}
+    if(n.t<1){n.t=Math.min(1,n.t+dt*(pets?2:1.7));n.fx=n.sx+(n.x-n.sx)*n.t;n.fy=n.sy+(n.y-n.sy)*n.t;continue}
+    if(n.still||!pets&&!n.wander||(n.w-=dt)>0)continue;if(!room&&Math.abs(n.x-S.x)+Math.abs(n.y-S.y)>30)continue;n.w=.5+Math.random()*(pets?2.4:3.6);
+    const i=Math.floor(Math.random()*4),[a,b]=DIRS[i],x=n.x+a,y=n.y+b;n.dir=i;if(pets)n.yaw=Math.atan2(a,b);
+    if(solidAt(x,y)||x===S.x&&y===S.y||P.trail&&x===P.trail.x&&y===P.trail.y||area().npcs.some(q=>q.x===x&&q.y===y)||pets&&room.mons.some(q=>q.x===x&&q.y===y)||n.pen&&(x<7||y>7||y<2))continue;
+    if(!pets&&(Math.abs(x-n.hx)>4||Math.abs(y-n.hy)>4))continue;if(room&&x===room.ex&&y===room.h)continue;if(!room&&(W.buildings.some(q=>q.dx===x&&q.dy+1===y)||!W.townAt(x,y)||W.townAt(x,y).id!==n.town))continue;
+    n.sx=n.x;n.sy=n.y;if(!pets){A.solid[A.I(n.x,n.y)]=0;A.solid[A.I(x,y)]=1}n.x=x;n.y=y;n.t=0}
+}
+/* ---------- frame ---------- */
+let last=performance.now();
+function update(dt){
+  const T=P.trail;
+  if(P.t<1){P.t=Math.min(1,P.t+dt*(sneaking?room?2.6:3:6));const u=P.t;P.fx=P.sx+(S.x-P.sx)*u;P.fy=P.sy+(S.y-P.sy)*u;P.step+=dt*3.2;T.fx=T.ox+(T.x-T.ox)*u;T.fy=T.oy+(T.y-T.oy)*u;if(P.t>=1){arrive();if(!P.path.length&&after&&isFree()){const f=after;after=null;f()}}}
+  if(P.t>=1&&isFree()){
+    const ks=[...keys].filter(k=>k!=='sneak');
+    if(ks.length)tryStep(ks[ks.length-1]);
+    else if(hold&&performance.now()-hold.t>260){P.path=[];after=null;const g=groundPoint(hold.x,hold.y),dx=g.x-P.fx-.5,dy=g.y-P.fy-.5;if(Math.max(Math.abs(dx),Math.abs(dy))>.6){const h=dx>0?2:1,v=dy>0?0:3,o=Math.abs(dx)>Math.abs(dy)?[h,v]:[v,h];if(!tryStep(o[0],true)&&Math.min(Math.abs(dx),Math.abs(dy))>.5)tryStep(o[1],true)}}
+    else if(P.path.length){const i=P.path.shift(),x=i%WW,y=(i/WW)|0;const d=DIRS.findIndex(d=>S.x+d[0]===x&&S.y+d[1]===y);if(d<0||!tryStep(d,true))P.path=[]}
+    if(P.t>=1)P.step=0;
+  }
+  if(isFree()){if(room){if(room.clerk)sneaking=keys.has('sneak')||sneakTog;stroll(room.npcs,dt);stroll(room.mons,dt,true);updateClerk(dt)}else{sneaking=keys.has('sneak')||sneakTog;stroll(W.npcs,dt);updateRoam(dt)}}
+}
+function actButton(){
+  const near=isFree()&&P.t>=1&&(DIRS.some(([a,b])=>npcAt(S.x+a,S.y+b)||nestAt(S.x+a,S.y+b))?'Talk':nestNear()?(nab?null:'Take egg'):doorAt(S.x,S.y-1)?'Enter':room&&S.x===room.ex&&S.y===room.h?'Leave':room&&(furnAt(S.x+DIRS[S.dir][0],S.y+DIRS[S.dir][1])||monAt(S.x+DIRS[S.dir][0],S.y+DIRS[S.dir][1]))?'Look':null),A=$('act');
+  if(!!near===A.hidden)A.hidden=!near;if(near&&A.textContent!==near)A.textContent=near;
+}
+$('act').onclick=()=>{const b=doorAt(S.x,S.y-1);if(b&&$('act').textContent==='Enter')enter(b);else if($('act').textContent==='Leave')tryExit();else interact()};
+function frame(now){
+  const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+  try{if(mode==='title')drawTitle(now,dt);else if(arena.on)drawArena(now,dt);else if(W){update(dt);if(arena.on||!W)return;room?drawRoom(now,dt):drawWorld(now,dt);actButton()}}catch(e){if(!frame.err){frame.err=1;console.error(e)}}
+  finally{requestAnimationFrame(frame)}
+}
+function start(d){
+  if(!R3){$('title').classList.add('nogl');$('titleNote').textContent='This game draws in 3D and your browser has WebGL turned off. Turn on hardware acceleration, or try another browser.';$('btnNew').disabled=true;return}
+  toTitle();linkCloud();if(d&&d.resume&&pending)loadGame(pending);
+  requestAnimationFrame(frame);if(document.fonts&&document.fonts.load)document.fonts.load('8px "Press Start 2P"').catch(()=>{});
+}
+try{window.claude?.hot?.snapshot(()=>({resume:!!S}))}catch(e){}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
