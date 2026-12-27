@@ -110,7 +110,7 @@ function drawWorld(now,dt){
   for(const n of W.nests)if(!S.beat['nest'+n.x]&&near(n.x,n.y))ent('nest'+n.x,()=>monModel(n.c),n.x+.5,n.y+.5,Math.atan2(S.x-n.x,S.y-n.y+.01)*.6,t,0,{scale:1.15,shadow:0});
   drawWilds(t);
   for(const it of W.items)if(!S.got[it.id]&&near(it.x,it.y)){ent(it.id,()=>itemMesh(it.it),it.x+.5,it.y+.5,still?0:t*1.8,t,0,{shadow:.45,scale:1.1});if(!still&&Math.random()<dt*1.4)glow.add({x:it.x+.3+Math.random()*.5,y:heightAt(it.x+.5,it.y+.5)+.5,z:it.y+.6,vy:.4,life:.5,size:.3,cell:'spark',col:[1,.95,.6]})}
-  for(const r of roam){const id='r'+r.c.id;ent(id,()=>monModel(r.c),r.fx+.5,r.fy+.55,r.t<1?Math.atan2(r.x-r.sx,r.y-r.sy):r.yaw||0,t,r.t<1?1:0,{scale:r.baby?.55:.88,shadow:r.baby?.6:.95,actor:r});if(r.t<1)r.yaw=Math.atan2(r.x-r.sx,r.y-r.sy);
+  for(const r of roam){const id='r'+r.c.id;ent(id,()=>monModel(r.c),r.fx+.5,r.fy+.55,r.t<1?Math.atan2(r.x-r.sx,r.y-r.sy):r.yaw||0,t,r.t<1?1:0,{scale:r.baby?.55:r.kind==='queen'?1.12:.88,shadow:r.baby?.6:.95,actor:r});if(r.t<1)r.yaw=Math.atan2(r.x-r.sx,r.y-r.sy);
     if((r.c.tr.some(t=>TRAITS[t].r)||isMutant(r.c))&&Math.random()<dt*7)glow.add({x:r.fx+Math.random(),y:.2+Math.random()*.9,z:r.fy+.7,vy:.5,life:.45,size:.34,cell:'star',col:[1,.95,.7]})}
   dropEnts();if(!still)townLife(now,dt);
   if(!still)drift(b,px,pz,dt);glow.update(dt,cam3);emo.update(dt,cam3);

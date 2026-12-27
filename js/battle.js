@@ -96,7 +96,7 @@ class Battle{
   /* spend a full Spirit bar: three turns of raised stats and half-price moves */
   awaken(side){const b=this.a(side);b.aw=3;b.sp=0;this.e('sp',{side,sp:0});this.e('awaken',{side,on:1});this.msg(`${nameOf(b.c)} awakens!`)}
   guard(side){const A=this.a(side);A.guard=true;A.en=Math.min(EN_MAX,A.en+4);this.e('guard',{side});this.e('energy',{side,en:A.en});this.msg(`${nameOf(A.c)} braces and catches its breath.`)}
-  swap(side,i,forced){const s=this.s[side];if(i===s.i||!s.team[i]||s.team[i].c.hp<=0)return;const o=this.a(side);o.st={atk:0,def:0,spd:0};o.shield=0;o.echo=null;s.i=i;if(side===0)this.seen.add(i);this.e('swap',{side,i,forced});this.msg(side===0?`Go, ${nameOf(this.a(0).c)}!`:this.opt.trainer?`${this.opt.foeName} sends out ${nameOf(this.a(1).c)}!`:`${nameOf(this.a(1).c)} charges in to avenge its mate!`)}
+  swap(side,i,forced){const s=this.s[side];if(i===s.i||!s.team[i]||s.team[i].c.hp<=0)return;const o=this.a(side);o.st={atk:0,def:0,spd:0};o.shield=0;o.echo=null;s.i=i;if(side===0)this.seen.add(i);this.e('swap',{side,i,forced});this.msg(side===0?`Go, ${nameOf(this.a(0).c)}!`:this.opt.trainer?`${this.opt.foeName} sends out ${nameOf(this.a(1).c)}!`:this.opt.queen?this.s[1].i===this.s[1].team.length-1?`The court is broken. ${nameOf(this.a(1).c)} steps in herself!`:`${nameOf(this.a(1).c)} rushes in for the queen!`:`${nameOf(this.a(1).c)} charges in to avenge its mate!`)}
   /* how many pushes a second it takes just to hold the bar still, for each of the three locks */
 sealCalm(item){const b=this.a(1),rar=b.c.sp>=0?this.opt.species[b.c.sp].rar:2;return clamp((([.1,.24,.42,.6][rar])+.46*b.c.hp/maxHp(b.c))*(b.status?.82:1)-ITEMS[item].hold-b.crumbs*.04,.03,1.15)}
   sealNeed(item){const D=this.sealCalm(item);return[.45+1.3*D,.6+1.6*D,.75+1.95*D]}
@@ -136,7 +136,7 @@ sealCalm(item){const b=this.a(1),rar=b.c.sp>=0?this.opt.species[b.c.sp].rar:2;re
     }
     if(!this.alive(1).length){if(!this.alive(0).length)this.alive0=0;this.over='win';return}
     if(!this.alive(0).length){this.over='lose';return}
-    if(this.a(1).c.hp<=0){const s=this.s[1];let i=s.team.findIndex(b=>b.c.hp>0);if(this.opt.smart){let best=-1;s.team.forEach((b,j)=>{if(b.c.hp<=0)return;const v=Math.max(...b.c.mv.map(m=>this.raw(b,this.a(0),m).d));if(v>best){best=v;i=j}})}this.swap(1,i,true)}
+    if(this.a(1).c.hp<=0){const s=this.s[1];let i=s.team.findIndex(b=>b.c.hp>0);if(this.opt.smart&&!this.opt.queen){let best=-1;s.team.forEach((b,j)=>{if(b.c.hp<=0)return;const v=Math.max(...b.c.mv.map(m=>this.raw(b,this.a(0),m).d));if(v>best){best=v;i=j}})}this.swap(1,i,true)}
     if(this.a(0).c.hp<=0)this.needSwap=true;
   }
   reward(foe){

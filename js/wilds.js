@@ -2,7 +2,7 @@
    A nest has two parents who take turns looking around, dozing and fussing. Sneak in while neither is looking. */
 let roam=[],roamT=0,bonds=[],nests=[],bondT=4,loveDry=20,nab=null,nestN=0;const past=new Map();   /* how each pair has got on so far */
 const duo=(a,b)=>[a.c.id,b.c.id].sort().join();
-function resetWilds(){roam=[];bonds=[];nests=[];nab=null;bondT=3;loveDry=Math.max(loveDry,16)}
+function resetWilds(){roam=[];bonds=[];nests=[];nab=null;court_=null;queenDry=Math.min(queenDry,55);bondT=3;loveDry=Math.max(loveDry,16)}
 const wildAt=(x,y,me)=>roam.some(q=>q!==me&&q.x===x&&q.y===y)||nests.some(n=>n.x===x&&n.y===y&&!n.gone);
 const mdist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y),grassy=(x,y)=>W.inb(x,y)&&W.tall[W.I(x,y)]&&!solidAt(x,y);
 const lookAt_=(r,o)=>{r.yaw=Math.atan2(o.x-r.x+.001,o.y-r.y)};
@@ -26,15 +26,16 @@ function stageFor(a,b){const fa=field(a.x,a.y);if(!fa.has(b.x+','+b.y))return nu
 function trek(r,f,sp){let best=null,bd=f.get(r.x+','+r.y)??99;for(const[a,b]of DIRS){const X=r.x+a,Y=r.y+b,d=f.get(X+','+Y);if(d===undefined||d>=bd||wildAt(X,Y,r)||X===S.x&&Y===S.y)continue;bd=d;best=[X,Y]}if(best)stepTo(r,...best,sp);return!!best}
 function updateRoam(dt){
   roamT-=dt;if(roamT<=0){roamT=.5;const keep=r=>Math.hypot(r.x-S.x,r.y-S.y)<(r.nest?30:19);
-    nests=nests.filter(n=>{if(Math.hypot(n.x-S.x,n.y-S.y)<32)return true;for(const r of n.gs)r.nest=null;return false});roam=roam.filter(keep);bonds=bonds.filter(b=>{if(roam.includes(b.a)&&roam.includes(b.b))return true;b.a.bond=b.b.bond=null;return false});
-    for(let k=0;k<14&&roam.filter(r=>!r.nest).length<9;k++){const a=live()*6.3,d=live.range(6,13),x=Math.round(S.x+Math.cos(a)*d),y=Math.round(S.y+Math.sin(a)*d);if(!grassy(x,y)||W.dist[W.I(x,y)]<0||wildAt(x,y)||roam.some(r=>Math.hypot(r.x-x,r.y-y)<2.5))continue;
+    nests=nests.filter(n=>{if(Math.hypot(n.x-S.x,n.y-S.y)<32)return true;for(const r of n.gs)r.nest=null;return false});roam=roam.filter(r=>r.court?Math.hypot(r.x-S.x,r.y-S.y)<30:keep(r));bonds=bonds.filter(b=>{if(roam.includes(b.a)&&roam.includes(b.b))return true;b.a.bond=b.b.bond=null;return false});
+    for(let k=0;k<14&&roam.filter(r=>!r.nest&&!r.court).length<9;k++){const a=live()*6.3,d=live.range(6,13),x=Math.round(S.x+Math.cos(a)*d),y=Math.round(S.y+Math.sin(a)*d);if(!grassy(x,y)||W.dist[W.I(x,y)]<0||wildAt(x,y)||roam.some(r=>Math.hypot(r.x-x,r.y-y)<2.5))continue;
       const pool=wildPool(SP,W.biome(x,y)),c=spawn(SP[+live.weighted(pool)],clamp(W.lvAt(x,y)+live.int(-1,1),2,16));roam.push(mkRoamer(c,x,y))}}
-  pairUp(dt);for(const b of[...bonds])tickBond(b,dt);for(const n of nests)tickNest(n,dt);tickNab(dt);
+  tickQueen(dt);pairUp(dt);for(const b of[...bonds])tickBond(b,dt);for(const n of nests)tickNest(n,dt);tickNab(dt);
   for(const r of roam){
     if(r.t<1){r.t=Math.min(1,r.t+dt*(r.sp||2.4));r.fx=r.sx+(r.x-r.sx)*r.t;r.fy=r.sy+(r.y-r.sy)*r.t}
-    else if(!r.bond&&!r.nest&&(r.w-=dt)<0)wander(r);
+    else if(!r.bond&&!r.nest&&!r.court&&(r.w-=dt)<0)wander(r);
     if(isFree()&&performance.now()-r.born>500&&Math.hypot(r.fx-P.fx,r.fy-P.fy)<.8){
       if(!S.party.some(c=>c.hp>0)){roam=roam.filter(q=>q!==r);toast('Your team is worn out. Head for a Rest House.');break}
+      if(r.court){queenFight(r.court,r===r.court.q);break}
       if(r.nest||r.mad){nestFight(r.nest||r.mad);break}
       const quiet=sneaking&&!r.seen;roam=roam.filter(q=>q!==r);wildFight(r.c,W.biome(r.x,r.y),{ambush:quiet});break}
   }
@@ -42,7 +43,7 @@ function updateRoam(dt){
 function mkRoamer(c,x,y){return{c,x,y,fx:x,fy:y,sx:x,sy:y,t:1,w:live()*2,f:1,born:performance.now(),yaw:live()*6,kind:show('eye',c.g.eye)==='fierce'?'bold':['shy','curious','curious','shy','calm'][hashStr(c.id)%5]}}
 /* a lone monster: strolls, startles, flees, charges or comes over for a sniff */
 function wander(r){
-  const dx=S.x-r.x,dy=S.y-r.y,dist=Math.abs(dx)+Math.abs(dy),bold=r.kind==='bold',ear=sneaking?2:5,to=Math.atan2(dx,dy);
+  const dx=S.x-r.x,dy=S.y-r.y,dist=Math.abs(dx)+Math.abs(dy),bold=r.kind==='bold'&&!myQueen(),ear=sneaking?2:5,to=Math.atan2(dx,dy);
   if(r.mad){r.madT-=.2;if(r.madT>0&&dist<11){r.w=.02;if(!creep(r,S.x,S.y,4.4,false,true))r.w=.3;return}r.mad=null;r.cue=['slump',1200];r.w=2;return}
   if(r.flee>0){r.flee--;r.w=.05;if(!creep(r,r.fx0??S.x,r.fy0??S.y,4,true))r.flee=0;else wildFx(r,'drop',[.5,.8,1],{life:.5});return}
   if(dist<ear&&!r.seen){r.seen=performance.now();r.cue=['surprise',700];r.yaw=to;r.w=.8;cryAt(r.c,bold?'angry':r.kind==='shy'?'hurt':'ask',r.x,r.y);return}
@@ -56,11 +57,11 @@ function wander(r){
 
 /* ---------- getting to know each other ---------- */
 function pairUp(dt){
-  if(!bonds.some(b=>b.k==='love')&&nests.length<2)loveDry+=dt;
+  if(!bonds.some(b=>b.k==='love')&&nests.length<2&&!court_&&queenDry<80)loveDry+=dt;
   bondT-=dt;if(bondT>0||bonds.length>=3)return;bondT=live.range(2,4.5);
-  const ok=roam.filter(r=>!r.bond&&!r.nest&&!r.mad&&!r.flee&&r.t>=1&&(r.rest||0)<performance.now()&&nearYou(r,14)&&!(nearYou(r,sneaking?2:4.5)));let best=null,bd=9;
+  const ok=roam.filter(r=>!r.bond&&!r.nest&&!r.court&&!r.mad&&!r.flee&&r.t>=1&&(r.rest||0)<performance.now()&&nearYou(r,14)&&!(nearYou(r,sneaking?2:4.5)));let best=null,bd=9;
   for(const a of ok)for(const b of ok)if(a!==b){const d=mdist(a,b)+live()*2;if(d<bd){bd=d;best=[a,b]}}
-  if(!best)return;const[a,b]=best,roll=live(),room4=!bonds.some(q=>q.k==='love')&&nests.length<2,fight=(a.kind==='bold')+(b.kind==='bold');
+  if(!best)return;const[a,b]=best,roll=live(),room4=!bonds.some(q=>q.k==='love')&&nests.length<(court_||queenDry>70?1:2),fight=(a.kind==='bold')+(b.kind==='bold');
   const h=past.get(duo(a,b))||0;   /* friends grow fonder, rivals stay rivals */
   const k=h<0&&roll<.75?'rival':room4&&(loveDry>32&&h>=0||roll<.3+h*.22)?'love':h<1&&roll>(fight?.56:.76)?'rival':'pals';  const at=stageFor(a,b);if(!at)return;const B={k,a,b,st:'meet',t:k==='love'?15:10,n:0,at};if(k==='love')loveDry=0;a.bond=b.bond=B;bonds.push(B);
   for(const r of[a,b]){r.cue=['look',700];wildFx(r,k==='rival'?'vein':k==='love'?'heart':'note',k==='rival'?[1,.3,.25]:k==='love'?[1,.34,.52]:[1,.85,.3])}cryAt(a.c,k==='rival'?'angry':'ask',a.x,a.y);
@@ -121,7 +122,7 @@ function tickNest(n,dt){
     if(!sneaking&&P.t<1&&dp<(r.g==='doze'?3:4.6))hears+=r.g==='doze'?1.2:2;else if(!sneaking&&dp<3)hears+=.9;
     if(r.g==='look'||r.g==='walk'){let q=toYou-r.yaw;while(q>PI)q-=2*PI;while(q<-PI)q+=2*PI;if(Math.abs(q)<CONE&&dp<SEE){r.sees=true;sees+=(sneaking?1.05:2.2)*(1.35-dp/SEE)}}
   }
-  if(performance.now()-n.born>240000&&d>3.5&&!nab)return hatchWild(n);
+  if(performance.now()-n.born>(court_||queenDry>70?120000:240000)&&d>3.5&&!nab)return hatchWild(n);
   if(performance.now()<(n.calm||0)){n.sus=0;return}
   const was=n.sus;n.sus=clamp01(n.sus+(sees||hears?(sees+hears)*dt*.95:-dt*.3));if(was<.12&&n.sus>=.12){const r=n.gs.find(r=>r.sees)||n.gs[0];cryAt(r.c,'ask',r.x,r.y);r.cue=['look',700];if(r.g==='doze'){guardState(r,'look');r.aim=Math.atan2(P.fx-r.fx,P.fy-r.fy)}}
   if(n.sus>=1&&isFree())nestFight(n);
@@ -159,22 +160,91 @@ async function nestFight(n){
   if(!n.gone)toast(o==='tame'?'Its mate bolts into the grass. Nobody is watching the egg now.':'The parents limp away. Nobody is watching the egg now.',4600);
 }
 
+/* ---------- queens ----------
+   A queen wanders in, sings, and every wild monster in earshot falls in behind her. With enough of a court she gives
+   orders: lay eggs, or, if she catches you looking, get you. Creep past the court and you can face her alone. */
+let court_=null,queenDry=30;
+const isQueen=c=>c&&c.sp>=0&&SP[c.sp]&&SP[c.sp].queen,myQueen=()=>S.party[0]&&S.party[0].hp>0&&isQueen(S.party[0]);
+const quip=(k,c,n)=>{const l=typeof LINES!=='undefined'&&LINES[k];return l&&l.length?live.pick(l).replaceAll('{q}',nameOf(c)).replaceAll('{n}',n||''):''};
+const COURT_MAX=6;
+function tickQueen(dt){
+  if(!court_){queenDry+=dt;if(queenDry>110&&nests.length<2&&!W.townAt(S.x,S.y)&&!bonds.some(b=>b.k==='love')){queenDry=95;callQueen()}return}
+  const Q=court_,q=Q.q;if(!roam.includes(q)){for(const r of Q.gs)if(r.court){r.court=null;r.w=1}court_=null;queenDry=0;return}
+  Q.gs=Q.gs.filter(r=>roam.includes(r)&&r.court===Q);Q.t-=dt;Q.n-=dt;const d=Math.hypot(q.fx-P.fx,q.fy-P.fy);
+  if(!Q.met&&d<9){Q.met=1;toast(quip('queenSeen',q.c)||`${nameOf(q.c)} is holding court. Every wild thing nearby is listening.`,5200)}
+  if(Q.st!=='swarm'){
+    /* she looks about slowly; loud feet give you away long before that */
+    if(q.t>=1&&Q.st==='hold')q.yaw=Q.aim+Math.sin(performance.now()/1300)*1.1;let a=Math.atan2(P.fx-q.fx,P.fy-q.fy)-q.yaw;while(a>PI)a-=2*PI;while(a<-PI)a+=2*PI;q.sees=d<5.2&&Math.abs(a)<.66;
+    const loud=!sneaking&&d<6;Q.sus=clamp01((Q.sus||0)+(performance.now()<(Q.calm||0)?-1:loud?.95:q.sees?.6*(1.4-d/5.2):-.25)*dt);
+    if(Q.sus>=1&&isFree())return orderSwarm(Q)}
+  if(Q.st==='come'){if(q.t>=1&&!trek(q,Q.at.f,1.9)){Q.st='hold';Q.t=3;Q.n=.4;Q.aim=live()*6.28}return}
+  if(Q.st==='hold'){
+    if(Q.n<=0){Q.n=3.4;q.cue=['beckon',1300];cryAt(q.c,'love',q.x,q.y);Q.pulse=performance.now();for(let i=0;i<5;i++)wildFx(q,i%2?'note':'heart',i%2?[1,.85,.3]:[1,.4,.7],{vx:(live()-.5)*1.6,vy:1+live()*.6});recruit(Q)}
+    if(Q.t<0&&Q.gs.filter(r=>r.t>=1&&mdist(r,q)<=3).length>=4){if(nests.length<3)orderEggs(Q);else Q.t=6}}
+  if(Q.st==='eggs'&&Q.t<0){Q.st='hold';Q.t=26;Q.aim=live()*6.28}
+  Q.gs.forEach((r,i)=>{
+    if(r.t<1)return;if(Q.st==='swarm'){if(!creep(r,S.x,S.y,4.3,false,true)&&(r.w-=dt)<0){r.w=1;r.cue=['roar',700]}return}
+    const n=Math.max(4,Q.gs.length),an=i/n*6.283+.4,tx=Math.round(q.x+Math.sin(an)*2.1),ty=Math.round(q.y+Math.cos(an)*2.1);
+    if(mdist(r,{x:tx,y:ty})>1&&mdist(r,q)>1){if((r.w-=dt)<0){r.w=.05;if(!creep(r,tx,ty,2.8))r.w=.7}}
+    else{lookAt_(r,q);if((r.w-=dt)<0){r.w=2+live()*2.5;r.cue=[live.pick(['bow','dance','joy','wiggle','nod']),1000];if(live.chance(.5))heartAt(r)}}
+  });
+  if(Q.st==='swarm'){if(q.t>=1&&Q.t<8.6)creep(q,S.x,S.y,2.1,false,true);if(Q.t<0||d>15){Q.st='hold';Q.t=9;Q.sus=0;Q.calm=performance.now()+2500;q.cue=['laugh',1100];toast('The court loses interest and drifts back to its queen.',3000)}}
+}
+function callQueen(){
+  const b=W.biome(S.x,S.y),qs=SP.filter(s=>s.queen),sp=qs.find(s=>s.home===b)||live.pick(qs);if(!sp)return;
+  for(let k=0;k<60;k++){const a=live()*6.283,R=live.range(7,11),x=Math.round(S.x+Math.cos(a)*R),y=Math.round(S.y+Math.sin(a)*R);if(!grassy(x,y)||W.dist[W.I(x,y)]<0||wildAt(x,y))continue;const f=field(x,y,14);if(f.size<34)continue;
+    let at=null,bv=-99;for(const[k2,d]of f){const[X,Y]=k2.split(',').map(Number),away=Math.hypot(X-S.x,Y-S.y);if(away<4.5||away>9)continue;const v=clearing(X,Y)-d*.15-Math.max(0,Math.abs(X-S.x)-(vw<vh?2.6:7))*1.6-Math.max(0,S.y-Y-4)*2.2-Math.max(0,Y-S.y-3)*2.2;if(v>bv){bv=v;at={x:X,y:Y}}}if(!at)continue;at.f=field(at.x,at.y,26);
+    const c=spawn(sp,clamp(W.lvAt(x,y)+2,5,18),live,{special:1}),q=mkRoamer(c,x,y);q.kind='queen';court_={q,gs:[],st:'come',t:0,n:0,sus:0,at,aim:0};q.court=court_;roam.push(q);return}
+}
+/* nearby strays fall in line, and a few more come out of the tall grass */
+function recruit(Q){
+  const q=Q.q,join=r=>{r.court=Q;r.seen=performance.now();r.w=live()*.4;r.cue=['surprise',500];heartAt(r);Q.gs.push(r)};
+  for(const r of roam){if(Q.gs.length>=COURT_MAX)return;if(r.court||r.nest||r.bond||r.mad||r.baby||mdist(r,q)>9)continue;join(r);if(live.chance(.5))cryAt(r.c,'love',r.x,r.y);return}
+  if(Q.gs.length>=COURT_MAX)return;for(const[k,d]of field(q.x,q.y,9)){if(d<5)continue;const[x,y]=k.split(',').map(Number);if(wildAt(x,y)||nearYou({x,y},4)||!live.chance(.2))continue;const pool=wildPool(SP,W.biome(x,y)),r=mkRoamer(spawn(SP[+live.weighted(pool)],clamp(W.lvAt(x,y)-1,2,15)),x,y);roam.push(r);join(r);return}
+}
+function orderEggs(Q){
+  const q=Q.q,l=Q.gs.filter(r=>r.t>=1).slice(0,4);q.cue=['command',1100];cryAt(q.c,'call',q.x,q.y);Q.st='eggs';Q.t=2;if(nearYou(q,11))toast(quip('orderEggs',q.c)||`${nameOf(q.c)} points at the grass. Eggs, now.`,4200);
+  setTimeout(()=>{if(court_!==Q||Q.st!=='eggs')return;for(let i=0;i+1<l.length;i+=2){const[a,b]=[l[i],l[i+1]];if(!roam.includes(a)||!roam.includes(b)||a.court!==Q||b.court!==Q||nests.length>=3)continue;a.court=b.court=null;const n0=nests.length;layEgg({k:'love',a,b,royal:1},a,b);if(nests.length>n0)nests[nests.length-1].royal=Q;else{a.court=b.court=Q}}Q.gs=Q.gs.filter(r=>r.court===Q)},1000);
+}
+function orderSwarm(Q){
+  const q=Q.q;Q.st='swarm';Q.t=10;Q.sus=0;q.yaw=Math.atan2(S.x-q.x+.001,S.y-q.y);q.cue=['command',1000];q.seen=performance.now();cry(q.c,'angry');snd('alert');P.cue=['startle',650];
+  toast(quip('orderSwarm',q.c,Q.gs.length)||`${nameOf(q.c)} points at you. The whole court turns around.`,4200);for(const r of Q.gs){r.seen=performance.now();r.w=.35;r.cue=['roar',600];wildFx(r,'vein',[1,.3,.25])}
+}
+async function queenFight(Q,face){
+  if(mode!=='world')return;const q=Q.q,alone=face&&Q.st!=='swarm'&&sneaking;nab=null;P.path=[];after=null;keys.clear();hold=null;mode='talk';
+  const lv=q.c.lv,gs=alone?[]:Q.gs.slice().sort((a,b)=>mdist(a,S)-mdist(b,S)).slice(0,Q.gs.length>3?3:2);for(const r of[q,...gs]){r.yaw=Math.atan2(S.x-r.x+.001,S.y-r.y);r.cue=['roar',800]}
+  cry(q.c,'angry');snd('alert');P.cue=['startle',650];await wait(650);if(!S.party.some(c=>c.hp>0)){mode='world';Q.st='hold';Q.calm=performance.now()+4000;Q.sus=0;for(const r of Q.gs)r.born=performance.now()+4000;q.born=performance.now()+4000;return toast('The queen looks your team over and decides you are not worth the trouble.')}
+  await say(nameOf(q.c),[quip('queenNotice',q.c)||'You there. Kneel, or be knelt.'],q.c);for(const r of gs){r.c.lv=clamp(Math.min(r.c.lv,lv-3),2,50);r.c.hp=maxHp(r.c)}
+  const o=await wildFight([...gs.map(r=>r.c),q.c],W.biome(q.x,q.y),{queen:1,mates:1,smart:lv>7,ambush:alone});
+  if(o==='lose'){court_=null;queenDry=0;return}
+  if(o==='run'){Q.st='hold';Q.t=8;Q.sus=0;Q.calm=performance.now()+5000;for(const r of[q,...Q.gs])r.born=performance.now()+4500;return}
+  /* she is beaten or sealed: the spell breaks */
+  roam=roam.filter(r=>r!==q&&!gs.includes(r));for(const r of Q.gs){r.court=null;r.flee=6;r.fx0=S.x;r.fy0=S.y;r.w=live()*.4;r.cue=['startle',500]}court_=null;queenDry=0;
+  if(o==='win'){const it=live.pick(['mutagen','gring','revive']);S.bag[it]=(S.bag[it]||0)+1;S.made.queens=(S.made.queens||0)+1;toast((quip('queenLoses',q.c)||`${nameOf(q.c)} leaves with her chin up.`)+` She drops a ${ITEMS[it].n}.`,5200);save(true)}
+  else if(o==='tame'){S.made.queens=(S.made.queens||0)+1;toast(quip('queenJoins',q.c)||`${nameOf(q.c)} agrees to travel with you. On conditions.`,5200);checkGoals();save(true)}
+}
+
 /* ---------- drawing ---------- */
 const nestGeo=(()=>{const g=new Geo();g.at(0,0,0);for(let i=0;i<11;i++){const a=i/11*6.283,b=(i+1.25)/11*6.283,h=.1+.05*(i%3);g.limb([Math.sin(a)*.36,h*.6,Math.cos(a)*.36],[Math.sin(b)*.38,h,Math.cos(b)*.38],.1,.08,'hay',i%2?[1,.86,.5]:[.86,.68,.36],{n:4});g.limb([Math.sin(a)*.4,.05,Math.cos(a)*.4],[Math.sin(b)*.44,.09,Math.cos(b)*.44],.08,.06,'hay',[.74,.56,.3],{n:4})}return g.build()})();
 function nestMesh(n){const g=new THREE.Group();g.add(new THREE.Mesh(nestGeo,plainMat));const e=new THREE.Mesh(eggGeo(n.egg.c),plainMat);e.scale.setScalar(.62);e.position.y=.06;g.add(e);g.userData.egg=e;return g}
 function mkCone(){const p=new THREE.BufferGeometry(),N=12;for(const[k,s,v]of[['position',3,0],['normal',3,1],['uv',2,0],['color',3,1],['sway',1,-1]])p.setAttribute(k,new THREE.BufferAttribute(new Float32Array(N*3*s).fill(v),s));const u=fxUv('glow',.5,.5);for(let i=0;i<N*3;i++){p.attributes.uv.array[i*2]=u[0];p.attributes.uv.array[i*2+1]=u[1]}const c=new THREE.Mesh(p,glowMat);c.frustumCulled=false;c.renderOrder=2;return c}
 let cones=null;
+function drawCone(c,r,far,half,col){const p=c.geometry.attributes.position.array,q=c.geometry.attributes.color.array,N=12,x=r.fx+.5,z=r.fy+.55,y0=heightAt(x,z)+.2;c.visible=true;let pr=null;for(let i=0;i<=N;i++){const a=r.yaw-half+2*half*i/N,X=x+Math.sin(a)*far,Z=z+Math.cos(a)*far,v=[X,heightAt(X,Z)+.2,Z];if(pr){const o=(i-1)*9;p.set([x,y0,z,...pr,...v],o);q.set([...col,...mulc(col,.3),...mulc(col,.3)],o)}pr=v}c.geometry.attributes.position.needsUpdate=c.geometry.attributes.color.needsUpdate=true;return 1}
 function drawWilds(t){
   if(!cones){cones=[0,1,2,3].map(mkCone);worldScene.add(...cones)}let ci=0;
   for(const n of nests){if(Math.hypot(n.x-S.x,n.y-S.y)>17)continue;const e=ent('nest_'+n.id,()=>nestMesh(n),n.x+.5,n.y+.5,.4,t,0,{shadow:.8});const g=e.m.userData.egg;g.visible=!n.gone;if(!isStill.matches)g.rotation.z=Math.max(0,Math.sin(t*1.1+n.id)-.8)*Math.sin(t*26)*.5;
     if(!nearYou(n,10)||n.gone)continue;
     for(const r of n.gs){if(r.g!=='look'&&r.g!=='walk'||ci>3)continue;const c=cones[ci++],p=c.geometry.attributes.position.array,q=c.geometry.attributes.color.array,N=12,x=r.fx+.5,z=r.fy+.55,col=r.sees?[.8,.12,.1]:[.36,.32,.06],y0=heightAt(x,z)+.2;c.visible=true;let pr=null;
       for(let i=0;i<=N;i++){const a=r.yaw-CONE+2*CONE*i/N,X=x+Math.sin(a)*SEE,Z=z+Math.cos(a)*SEE,v=[X,heightAt(X,Z)+.2,Z];if(pr){const o=(i-1)*9;p.set([x,y0,z,...pr,...v],o);q.set([...col,...mulc(col,.3),...mulc(col,.3)],o)}pr=v}c.geometry.attributes.position.needsUpdate=c.geometry.attributes.color.needsUpdate=true}}
+  if(court_&&court_.st==='hold'&&nearYou(court_.q,12)&&ci<4)ci=drawCone(cones[ci],court_.q,5.2,.66,court_.q.sees?[.8,.12,.1]:[.42,.16,.38])+ci;
+  if(court_&&!isStill.matches){const q=court_.q,u=(performance.now()-(court_.pulse||0))/1100;if(u<1&&nearYou(q,14))for(let i=0;i<20;i++){const a=i/20*6.283,R=u*7,x=q.fx+.5+Math.sin(a)*R,z=q.fy+.55+Math.cos(a)*R;glow.add({x,y:heightAt(x,z)+.25,z,life:.07,max:.05,size:.42,cell:'glow',col:[.6*(1-u),.22*(1-u),.5*(1-u)]})}}
   for(;ci<4;ci++)cones[ci].visible=false;
 }
 function wildLabels(px,pz,py){
   const at=(r,h)=>project(cam3,r.fx+.5,heightAt(r.fx+.5,r.fy+.6)+h,r.fy+.6);
   for(const n of nests)if(!n.gone&&n.gs.length&&nearYou(n,9))for(const[i,r]of n.gs.entries()){const q=at(r,1.35);q.y-=i*14*(Math.abs(n.gs[0].fx-r.fx)<2.2&&i?1:0);if(n.sus>.12)label(n.sus>.6?'!?':'?',q.x,q.y-12,n.sus>.6?'#c02440':'#ffcf2e',n.sus>.6?'#fff':'#200');else if(r.g==='doze')label('Zz',q.x,q.y-12,'#1c6b3a');else if(r.g==='fuss')label('busy',q.x,q.y-12,'#1c6b3a')}
   const n=nests.reduce((m,q)=>!q.gone&&q.sus>(m?m.sus:.03)?q:m,null);
+  if(court_&&nearYou(court_.q,12)){const q=at(court_.q,1.75),s=court_.sus||0;label(court_.st==='swarm'?'!':s>.12?'?':'Queen',q.x,q.y-14,court_.st==='swarm'?'#c02440':s>.12?'#ffcf2e':'#8a2f8f',s>.12&&court_.st!=='swarm'?'#200':'#fff')}
+  if(!n&&!nab&&court_&&(court_.sus||0)>.03){const u=project(cam3,px,py+1.45,pz);X.fillStyle='#0b0820';X.fillRect(Math.round(u.x)-17,Math.round(u.y)-10,34,6);X.fillStyle='#ff4fa0';X.fillRect(Math.round(u.x)-16,Math.round(u.y)-9,Math.round(32*clamp01(court_.sus)),4)}
   if(n||nab){const u=project(cam3,px,py+1.45,pz),bar=(y,v,col)=>{X.fillStyle='#0b0820';X.fillRect(Math.round(u.x)-17,y,34,6);X.fillStyle=col;X.fillRect(Math.round(u.x)-16,y+1,Math.round(32*clamp01(v)),4)};if(n)bar(Math.round(u.y)-10,n.sus,'#ff4050');if(nab)bar(Math.round(u.y)-18,nab.t,'#60e080')}
 }
