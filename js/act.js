@@ -115,6 +115,9 @@ class Rig{
     const st=this.status;if(st==='chill'){a.x+=Math.sin(t*58)*.022;a.s-=.1;a.aR+=-1.1;a.aL+=-1.1;a.oR-=.4;a.oL-=.4}if(st==='shock'&&Math.sin(t*2.3)>.72){a.x+=Math.sin(t*90)*.05;a.s+=Math.sin(t*70)*.12;a.face='hurt'}if(st==='venom'){a.rz+=Math.sin(t*1.6)*.2;a.hz+=Math.sin(t*1.6+1)*.25;a.face=a.face||'dizzy'}if(st==='burn'&&Math.sin(t*2.1)>.6){a.y+=Math.abs(Math.sin(t*13))*.14;a.aR+=Math.sin(t*30)*.8;a.aL-=Math.sin(t*30)*.8;a.face='hurt'}
     const k=(1-env*.92)*(1-W*.85);for(const i in a)if(i!=='face')o[i]+=a[i]*k;if(!env&&W<.5)o.face=a.face;
     if(W>.02)this.walkPose(o,q,W);
+    /* running for dear life, and the one doing the chasing */
+    if(this.panic){const m=t*17,k=this.panic;o.aR+=(-2.5+Math.sin(m)*.5)*k;o.aL+=(-2.5-Math.sin(m+.6)*.5)*k;o.oR+=.35*k;o.oL+=.35*k;o.jaw+=(.7+Math.sin(m*.9)*.2)*k;o.hz+=Math.sin(m*.5)*.1*k;o.face='shock'}
+    if(this.rage){o.rx+=.16*this.rage;if(this.rage>1){o.x+=Math.sin(t*55)*.02;o.jaw+=.4}o.jaw+=.5+Math.sin(t*9)*.25;o.aR+=-1.5+Math.sin(t*12)*.4;o.aL+=-1.5-Math.sin(t*12)*.4;o.face='angry'}
     if(this.talk&&!env){const m=t*9;o.jaw+=Math.max(0,Math.sin(m*1.7))*.7;o.aR+=-.8+Math.sin(m*.43)*.7;o.oR+=.3;o.aL+=-.4+Math.sin(m*.31+2)*.5;o.oL+=.25;o.hx+=Math.sin(m*.6)*.1;o.hz+=Math.sin(m*.27)*.14;o.s+=Math.sin(m*.8)*.025;o.face=Math.sin(m*1.7)>0?'talk':''}
     if(this.hold==='read'){o.hx+=.5;o.aR+=-1.15;o.aL+=-1.15;o.oR-=.2;o.oL-=.2}if(this.hold==='reach'){o.aR+=-2.3+Math.sin(t*4)*.3;o.aL+=-2-Math.sin(t*4)*.3}
     if(c)CLIPS[c.n](p,o,this);if(this.royal&&o.rx<-.3){const u=1-.7*clamp01((-o.rx-.3)/.5);o.lA*=u;o.lB*=u}if(this.coiled){o.rx*=.45;o.hip*=.4}

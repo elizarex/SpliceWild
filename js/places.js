@@ -57,6 +57,7 @@ function ranchPanel(st){
     S.eggs.length?[el('h3','Your eggs'),el('div.row',S.eggs.map(e=>el('div',{style:'text-align:center;font-size:14px'},eggPic(e,64),`${Math.max(0,e.need-e.steps)} steps`)))]:null]);
 }
 async function hatch(e){
+  trainerXp(12);
   const c=e.c;S.eggs.splice(S.eggs.indexOf(e),1);c.hp=maxHp(c);const inP=S.party.length<4;(inP?S.party:S.box).push(c);if(c.sp>=0){S.seen[c.sp]=1;S.own[c.sp]=1}if(e.myth)S.myth[e.myth]=1;snd('win');music('hatch');setTimeout(()=>cry(c,'baby'),650);
   revealPanel('The egg hatched','#a3402f',c,e.notes||[],inP?`${nameOf(c)} joined your team.`:`${nameOf(c)} is waiting at the ranch.`);
 }

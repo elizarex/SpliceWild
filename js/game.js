@@ -63,6 +63,7 @@ async function newGame(seed){
 $('menu').append(...[['Team',teamPanel],['Bag',()=>bagPanel()],['Guide',()=>guidePanel()],['Map',()=>mapPanel()],['Options',()=>settingsPanel()]].map(([n,f])=>el('button',{onclick:e=>{e.currentTarget.blur();isFree()&&f()}},n)));
 $('goal').onclick=()=>isFree()&&goalsPanel();$('act').onclick=()=>interact();$('sneak').onclick=e=>{e.currentTarget.blur();sneakTog=!sneakTog;sneaking=sneakTog;hud()};
 function hud(){
+  tlBar();
   if(!S||!W)return;$('goal').hidden=!!room;$('sneak').hidden=room?room.k!=='shop':!sneaking&&!!W.townAt(S.x,S.y);$('sneak').classList.toggle('sun',sneaking);
   if(room){$('place').textContent=room.n;$('coins').textContent=`${S.coins} coins`+(room.basket.length?` · basket ${room.basket.length} (${room.basket.reduce((s,q)=>s+q.p,0)} coins)`:'')}else{
   const t=W.townAt(S.x,S.y),b=BIOMES[W.biome(S.x,S.y)];$('place').textContent=t?t.n:b.n[0].toUpperCase()+b.n.slice(1);
@@ -229,7 +230,10 @@ function frame(now){
   try{if(mode==='title')drawTitle(now,dt);else if(arena.on)drawArena(now,dt);else if(W){update(dt);if(arena.on||!W)return;room?drawRoom(now,dt):drawWorld(now,dt);actButton()}}catch(e){if(!frame.err){frame.err=1;console.error(e)}}
   finally{requestAnimationFrame(frame)}
 }
+/* this one is for keyboards and mice */
+const pcOnly=()=>matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches;
 function start(d){
+  if(pcOnly()){document.body.replaceChildren(el('div',{id:'pconly'},el('h1','Splicewild'),el('p','This is a PC game. Open it on a computer with a keyboard and mouse.'),el('p.tiny','Your monsters will wait. Most of them are asleep anyway.')));return}
   if(!R3){$('title').classList.add('nogl');$('titleNote').textContent='This game draws in 3D and your browser has WebGL turned off. Turn on hardware acceleration, or try another browser.';$('btnNew').disabled=true;return}
   toTitle();linkCloud();if(d&&d.resume&&pending)loadGame(pending);
   requestAnimationFrame(frame);if(document.fonts&&document.fonts.load)document.fonts.load('8px "Press Start 2P"').catch(()=>{});
