@@ -20,7 +20,7 @@ function checkGoals(){
   hud();
 }
 const nextGoal=()=>GOALS.find(g=>!S.goals[g[0]]);
-function goalsPanel(){openPanel('Goals','var(--sun)',()=>[el('div.list',GOALS.map(([k,n,t,rw])=>el('div.item',{style:S.goals[k]?'opacity:.55':''},el('div',el('b',(S.goals[k]?'Done: ':'')+(typeof n==='function'?n():n)),el('small',tx(t))),el('span.tag',Object.entries(rw).map(([i,c])=>`${c} × ${ITEMS[i].n}`).join(', ')))))])}
+function goalsPanel(){openPanel('Goals','var(--sun)',()=>[el('div.list',GOALS.map(([k,n,t,rw])=>el('div.item',{style:S.goals[k]?'opacity:.55':''},el('div',el('b',(S.goals[k]?'Done: ':'')+(typeof n==='function'?n():n)),el('small',tx(t))),el('span.tag',Object.entries(rw).map(([i,c])=>`${c} × ${ITEMS[i].n}`).join(', '))))),...questSection()])}
 
 const enter=b=>enterRoom(b);
 async function restHouse(){

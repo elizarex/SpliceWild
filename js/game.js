@@ -39,7 +39,7 @@ function bootWorld(){
   SP=makeSpecies(S.seed);W=makeWorld(S.seed);S.name=W.name;for(const n of W.nests)if(S.beat['nest'+n.x])W.solid[W.I(n.x,n.y)]=0;
   const rares=SP.filter(s=>s.rar===2),apex=SP.find(s=>s.rar===3);W.nests.sort((a,b)=>W.dist[W.I(a.x,a.y+1)]-W.dist[W.I(b.x,b.y+1)]);
   W.nests.forEach((n,i)=>{const r=makeRng(S.seed+'nest'+i);n.c=spawn(i===W.nests.length-1?apex:rares[i%rares.length],clamp(W.lvAt(n.x,n.y+1)+2,6,15),r,{special:1});n.c.id=uid()});
-  room=null;Object.assign(P,{fx:S.x,fy:S.y,t:1,path:[],trail:{x:S.x,y:S.y,fx:S.x,fy:S.y,ox:S.x,oy:S.y}});resetWilds();camY=0;openWorldScene();$('title').hidden=true;$('hud').hidden=false;mode='world';hud();
+  room=null;placeQuests();Object.assign(P,{fx:S.x,fy:S.y,t:1,path:[],trail:{x:S.x,y:S.y,fx:S.x,fy:S.y,ox:S.x,oy:S.y}});resetWilds();camY=0;openWorldScene();$('title').hidden=true;$('hud').hidden=false;mode='world';hud();
 }
 /* saves from earlier versions: same monsters, items and island name, on the redrawn map */
 function upgrade(d){
@@ -146,6 +146,7 @@ function interact(){
   if(!n&&!ne&&!b&&nestNear())return reachEgg();
   if(!n&&!ne&&!b)for(const[ox,oy]of DIRS){n=n||npcAt(S.x+ox,S.y+oy);ne=ne||nestAt(S.x+ox,S.y+oy)}
   if(b)return enter(b);if(n){face(n.x,n.y);talkNpc=n;return n.trainer?trainerTalk(n):talkTo(n)}if(ne){face(ne.x,ne.y);return nest(ne)}
+  return questLook();
 }
 async function talkTo(n){
   if(n.clerk)return clerkTalk();if(n.act)return n.act();n.dir=[3,2,1,0][S.dir];await say(n.n,n.lines,LOOKS[n.look]);
@@ -209,10 +210,10 @@ function update(dt){
     else if(P.path.length){const i=P.path.shift(),x=i%WW,y=(i/WW)|0;const d=DIRS.findIndex(d=>S.x+d[0]===x&&S.y+d[1]===y);if(d<0||!tryStep(d,true))P.path=[]}
     if(P.t>=1)P.step=0;
   }
-  if(isFree()){if(room){if(room.clerk)sneaking=keys.has('sneak')||sneakTog;stroll(room.npcs,dt);stroll(room.mons,dt,true);updateClerk(dt)}else{sneaking=keys.has('sneak')||sneakTog;stroll(W.npcs,dt);updateRoam(dt)}}
+  if(isFree()){if(room){if(room.clerk)sneaking=keys.has('sneak')||sneakTog;stroll(room.npcs,dt);stroll(room.mons,dt,true);updateClerk(dt)}else{sneaking=keys.has('sneak')||sneakTog;stroll(W.npcs,dt);questTick(dt);if(isFree())updateRoam(dt)}}
 }
 function actButton(){
-  const near=isFree()&&P.t>=1&&(DIRS.some(([a,b])=>npcAt(S.x+a,S.y+b)||nestAt(S.x+a,S.y+b))?'Talk':nestNear()?(nab?null:'Take egg'):doorAt(S.x,S.y-1)?'Enter':room&&S.x===room.ex&&S.y===room.h?'Leave':room&&(furnAt(S.x+DIRS[S.dir][0],S.y+DIRS[S.dir][1])||monAt(S.x+DIRS[S.dir][0],S.y+DIRS[S.dir][1]))?'Look':null),A=$('act');
+  const near=isFree()&&P.t>=1&&(DIRS.some(([a,b])=>npcAt(S.x+a,S.y+b)||nestAt(S.x+a,S.y+b))?'Talk':nestNear()?(nab?null:'Take egg'):doorAt(S.x,S.y-1)?'Enter':room&&S.x===room.ex&&S.y===room.h?'Leave':room&&(furnAt(S.x+DIRS[S.dir][0],S.y+DIRS[S.dir][1])||monAt(S.x+DIRS[S.dir][0],S.y+DIRS[S.dir][1]))||questNear()?'Look':null),A=$('act');
   if(!!near===A.hidden)A.hidden=!near;if(near&&A.textContent!==near)A.textContent=near;
 }
 $('act').onclick=()=>{const b=doorAt(S.x,S.y-1);if(b&&$('act').textContent==='Enter')enter(b);else if($('act').textContent==='Leave')tryExit();else interact()};

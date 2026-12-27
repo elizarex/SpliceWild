@@ -106,7 +106,7 @@ function drawWorld(now,dt){
   actScene=worldScene;used=new Set();const still=isStill.matches,near=(x,y,r=17)=>Math.abs(x-S.x)<r&&Math.abs(y-S.y)<r;
   const walking=P.t<1||keys.size&&isFree();ent('me',()=>personModel(HERO,5),px,pz,YAW[S.dir],t,walking&&P.t<1?1:0,{shadow:.62,person:1,actor:P}).m.scale.set(1,sneaking?.8:1,1);
   const lead=S.party[0];if(lead&&P.trail){const T=P.trail,k='lead'+lead.id+(lead.w||'');if(T.fx!==P.fx||T.fy!==P.fy)ent(k,()=>monModel(lead),T.fx+.5,T.fy+.55,Math.atan2(P.fx-T.fx,P.fy-T.fy),t,P.t<1?1:0,{scale:.76,shadow:.85,actor:P.trail})}
-  for(const n of W.npcs)if(near(n.x,n.y))ent('n'+n.id,()=>personModel(LOOKS[n.look],hashStr(n.id)),(n.fx??n.x)+.5,(n.fy??n.y)+.6,YAW[n.dir],t,n.t<1?1:0,{shadow:.62,person:1,actor:n});
+  for(const n of W.npcs)if(near(n.x,n.y))ent('n'+n.id,()=>personModel(LOOKS[n.look],hashStr(n.id)),(n.fx??n.x)+.5,(n.fy??n.y)+.6,YAW[n.dir],t,n.t<1?1:0,{shadow:.62,scale:n.small?.72:1,person:1,actor:n});
   for(const n of W.nests)if(!S.beat['nest'+n.x]&&near(n.x,n.y))ent('nest'+n.x,()=>monModel(n.c),n.x+.5,n.y+.5,Math.atan2(S.x-n.x,S.y-n.y+.01)*.6,t,0,{scale:1.15,shadow:0});
   drawWilds(t);
   for(const it of W.items)if(!S.got[it.id]&&near(it.x,it.y)){ent(it.id,()=>itemMesh(it.it),it.x+.5,it.y+.5,still?0:t*1.8,t,0,{shadow:.45,scale:1.1});if(!still&&Math.random()<dt*1.4)glow.add({x:it.x+.3+Math.random()*.5,y:heightAt(it.x+.5,it.y+.5)+.5,z:it.y+.6,vy:.4,life:.5,size:.3,cell:'spark',col:[1,.95,.6]})}
@@ -121,7 +121,7 @@ function drawWorld(now,dt){
   S.clock=(S.clock||0)+dt;
   for(const n of W.npcs)if(n.trainer&&!S.beat[n.id]&&near(n.x,n.y,13)){const al=n.alert&&now-n.alert<900,q=project(cam3,n.x+.5,heightAt(n.x+.5,n.y+.6)+1.3,n.y+.6);label(al?'!':'Lv'+n.lv,q.x,q.y-14,al?'#ffcf2e':'#c02440',al?'#200':'#fff')}
   for(const r of roam)if(r.seen&&now-r.seen<750){const q=project(cam3,r.fx+.5,heightAt(r.fx+.5,r.fy+.6)+1.35,r.fy+.6);label(r.kind==='shy'?'?!':'!',q.x,q.y-12,r.kind==='bold'?'#c02440':'#ffcf2e',r.kind==='bold'?'#fff':'#200')}
-  wildLabels(px,pz,py);
+  wildLabels(px,pz,py);questLabels();
   for(const d of W.buildings){if(d.k==='house'||Math.hypot(d.dx-P.fx,d.dy+1-P.fy)>6)continue;const q=project(cam3,d.x+d.w/2,0,d.y+d.h+.1);label(BUILD[d.k].n,q.x,q.y+3,'#1c2f9c')}
 }
 let camY=0;
