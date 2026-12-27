@@ -255,6 +255,7 @@ class Glow{
    lowW x lowH is the coordinate system of the label overlay (about 248 units high); the 3D picture has GLK pixels per unit. */
 const GFX={lines:560,aa:4,bloom:1,blur:1,auto:true};
 const POST={map:{value:null},bl:{value:null},uPix:{value:new THREE.Vector2()},uBloom:{value:.85},uSoft:{value:1}};
+if(window.GFX_LOW)Object.assign(GFX,{lines:200,aa:0,auto:false});
 let lowW=320,lowH=240,PXS=3,GLK=1,glW=0,glH=0,sceneRT=null,bloomRT=null;
 function setGfx(o={}){Object.assign(GFX,o);fitGL(true)}
 function fitGL(force){if(!R3)return;const h=Math.round(Math.min(innerHeight*Math.min(2,devicePixelRatio||1),GFX.lines)),w=Math.round(h*lowW/lowH);if(w===glW&&h===glH&&!force)return;glW=w;glH=h;GLK=h/lowH;R3.setPixelRatio(1);R3.setSize(w,h,false);
