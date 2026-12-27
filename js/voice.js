@@ -1,7 +1,7 @@
 /* Monster cries. No recordings: every cry is synthesized from the monster's genes, so children and fusions
    sound like the parts they are made of.
-     torso and size  how deep the voice is           head   how many syllables, and their rhythm
-     mouth           the vowel the throat makes      type   FM ratio, grit, noise and how hard it is crushed */
+     torso and size  how deep the voice is           head and body   which animals it takes after
+     hue, ears, tail its own pitch and phrasing      type            the texture: crackle, bubbles, wind, bells, static */
 const VT={
   /*        ratio  index noise  bend  vibrato      hold bits  extra */
   Fire:  {r:1.41, i:4.6, z:.34, b:-.28, v:[0,0],     h:2, q:5, growl:38},
@@ -18,12 +18,6 @@ const VT={
   Normie:{r:2,    i:2,   z:.05, b:.06,  v:[5,.02],   h:2, q:5}
 };
 const V_SIZE={anthro:1.05,biped:1.2,quad:1,snake:.92,worm:.8,blob:.86,bird:.5,bug:.46,floater:.68,brute:1.75,queen:1.32};
-/* [syllables, seconds each, gap, contour: a rise, f fall, h hill, v valley] */
-const V_HEAD={round:[2,.17,.05,'ha'],canine:[2,.15,.06,'ff'],feline:[1,.5,0,'v'],dragon:[2,.34,.03,'hf'],avian:[4,.075,.035,'afaf'],deer:[1,.46,0,'h'],frog:[2,.13,.07,'aa'],insect:[7,.038,.022,'aaaaaaf'],robot:[4,.085,.02,'afha'],maw:[1,.62,0,'f'],rodent:[5,.055,.028,'aafaf']};
-Object.assign(V_HEAD,{shark:[1,.5,0,'v'],trunk:[1,.72,0,'a'],owl:[2,.26,.09,'hf'],skull:[5,.06,.05,'afaff'],croc:[1,.58,0,'f'],boar:[3,.11,.05,'fvf'],squid:[3,.16,.03,'vhv'],pumpkin:[2,.22,.05,'vf'],hammer:[2,.12,.12,'ff'],duck:[3,.1,.06,'fff'],moon:[1,.6,0,'h'],helm:[2,.18,.04,'ha']});
-/* mouth shapes: two resonances, start and end */
-const V_MOUTH={smile:[[420,2300],[340,2500]],fang:[[620,1150],[480,980]],cat:[[380,1900],[760,1150]],open:[[520,950],[840,1250]],grin:[[560,1800],[430,2050]]};
-Object.assign(V_MOUTH,{tache:[[480,1300],[430,1200]],tongue:[[700,1500],[560,1350]],stitch:[[300,900],[290,850]],zig:[[640,2100],[520,1700]]});
 const V_MOOD={
   call: {p:1,   t:1},
   hurt: {p:1.42,t:.75,one:1,bend:-.45,z:.16,i:1.25},
@@ -38,42 +32,92 @@ function voiceOf(c){
   const k=n=>show(n,c.g[n]),types=typesOf(c),torso=k('torso'),head=k('head'),mouth=k('mouth'),body=Math.pow((c.g.bw[0]||1)*(c.g.bh[0]||1),.6);
   return{torso,head,mouth,types,body,seed:hashStr([torso,head,mouth,types.join(),Math.round(c.g.hue[0]/12),k('ear'),k('tail')].join('|'))};
 }
+/* ---------- animal voices ----------
+   Built the way throats work: a buzzing or whistling source, roughness, breath, and mouth resonances that move.
+   Times in seconds, pitches in Hz for a medium-sized animal. Each entry returns syllables:
+   s source (v voice, t whistle, n breath, c clicks, b bell)   f pitch points   F mouth resonances, each a list of points
+   n breath mixed in   ro [rate, depth] roughness   vi [rate, depth] vibrato   a attack   e fade shape   g loudness */
+const ANIMAL={
+  bark:r=>Array.from({length:r.int(1,3)},(_,i)=>({at:i*r.range(.2,.27),d:r.range(.11,.16),f:[330,560,250],F:[[450,950,480],[1050,1750,1100],[2500]],n:.28,ro:[74,.35],a:.004,e:.8})),
+  howl:r=>[{at:0,d:r.range(1,1.5),f:[260,540,r.range(520,600),520,330],F:[[380,620,520],[850,1050,800]],vi:[5.2,.018],n:.05,a:.12,e:.5}],
+  yip:r=>Array.from({length:r.int(3,5)},(_,i)=>({at:i*.115,d:.07,f:[700,1150,820],F:[[800,1300],[2100,2700]],n:.1,a:.004,e:.7})),
+  meow:r=>[{at:0,d:r.range(.45,.75),f:[470,760,r.range(600,700),400],F:[[320,980,430],[2400,1500,850],[3300]],vi:[6,.012],n:.05,a:.05,e:.6}],
+  purr:r=>[{at:0,d:1,f:[92,105,88],F:[[300,360],[900]],ro:[25,.9],n:.25,a:.1,e:.4,g:.8},{at:.95,d:.2,f:[480,820],F:[[600,900],[1900]],a:.02,e:.7,g:.6}],
+  roar:r=>[{at:0,d:r.range(.85,1.25),f:[105,r.range(170,210),150,82],F:[[420,820,380],[950,1350,780],[2400]],n:.5,ro:[r.range(24,34),.6],sub:.6,a:.06,e:.6}],
+  snarl:r=>[{at:0,d:.5,f:[95,120],F:[[380,520],[1250]],n:.35,ro:[27,.85],a:.05,e:.3},{at:.5,d:.24,f:[210,340,170],F:[[600,1050,500],[1600]],n:.45,ro:[60,.5],a:.004,e:.8}],
+  chirp:r=>{const up=r.chance(.5),b=r.range(2100,3000);return Array.from({length:r.int(3,7)},(_,i)=>({at:i*r.range(.09,.13),d:r.range(.045,.085),s:'t',f:up?[b,b*1.55,b*1.3]:[b*1.6,b*.95,b*1.15],a:.006,e:.7,g:i%2?.7:1}))},
+  warble:r=>[{at:0,d:.34,s:'t',f:[1700,2300,1900],vi:[r.range(24,34),.13],a:.02,e:.4},{at:.4,d:.16,s:'t',f:[2700,1500],a:.01,e:.6},{at:.6,d:.3,s:'t',f:[1500,2600,2900],vi:[17,.06],a:.02,e:.5}],
+  screech:r=>[{at:0,d:r.range(.5,.8),f:[1150,1950,1700,1050],F:[[1700,2500,1600],[3300,3900,3000]],n:.4,ro:[118,.45],a:.012,e:.7}],
+  hoot:r=>[[0,.13],[.2,.1],[.36,.42]].slice(r.int(0,1)).map(([at,d],i,l)=>({at:at-l[0][0],d,s:'t',f:[330,375,340],h:.22,n:.1,vi:[6,.01],a:.03,e:.4,g:d>.2?1:.7})),
+  ribbit:r=>Array.from({length:r.int(1,2)},(_,i)=>[{at:i*.42,d:.13,f:[190,230],F:[[520,700],[1300]],ro:[52,.85],a:.006,e:.3},{at:i*.42+.15,d:.14,f:[300,470],F:[[700,1250],[1700,2300]],ro:[60,.7],a:.006,e:.6}]).flat(),
+  squeak:r=>Array.from({length:r.int(2,5)},(_,i)=>({at:i*r.range(.1,.15),d:.07,f:[1250,r.range(1900,2300),1600],F:[[1800,2400],[3600]],n:.05,a:.006,e:.7})),
+  cricket:r=>{const b=r.range(3300,4600),k=r.int(2,4);return Array.from({length:k},(_,i)=>({at:i*.24,d:.17,s:'t',f:[b,b*1.02],ro:[r.range(42,75),.95],a:.02,e:.3}))},
+  clicks:r=>[{at:0,d:.6,s:'c',cr:[14,60],f:[1500,2300],a:.003,e:.4},{at:.55,d:.34,s:'t',f:[1700,3300,2200],a:.02,e:.6,g:.7}],
+  whale:r=>[{at:0,d:r.range(.8,1.1),s:'t',f:[210,430,300],h:.45,vi:[4,.02],a:.14,e:.3},{at:.85,d:r.range(.6,.9),s:'t',f:[520,260,380,190],h:.35,vi:[6,.03],a:.1,e:.5,g:.85}],
+  trumpet:r=>[{at:0,d:r.range(.6,.95),f:[360,650,r.range(680,760),620,430],F:[[850,1150],[1900,2300],[3100]],n:.18,ro:[96,.35],vi:[9,.02],a:.02,e:.5}],
+  neigh:r=>[{at:0,d:r.range(.8,1.1),f:[620,1180,980,640,360],F:[[900,1300,700],[2100,1700]],vi:[r.range(9,12),.11],n:.16,a:.02,e:.5},{at:1,d:.18,s:'n',f:[1],F:[[500],[1300]],ro:[26,.8],a:.02,e:.6,g:.5}],
+  bleat:r=>[{at:0,d:r.range(.45,.75),f:[330,410,360],F:[[720,820],[1550,1400],[2600]],vi:[8,.055],ro:[8.5,.45],n:.06,a:.02,e:.4}],
+  low:r=>[{at:0,d:r.range(.9,1.3),f:[118,172,160,112],F:[[290,560,360],[760,980,700]],n:.06,sub:.25,vi:[4,.01],a:.12,e:.4}],
+  snort:r=>[...Array.from({length:r.int(1,3)},(_,i)=>({at:i*.19,d:.12,f:[150,110],F:[[420],[1500]],n:.65,ro:[39,.8],a:.005,e:.5})),{at:.6,d:.26,f:[640,1250,900],F:[[1000,1500],[2600]],n:.15,ro:[80,.3],a:.01,e:.6}],
+  quack:r=>Array.from({length:r.int(2,4)},(_,i)=>({at:i*.17,d:.115,f:[295*(1-i*.05),230],F:[[980,1150],[2050]],n:.12,ro:[62,.25],a:.005,e:.7,g:1-i*.14})),
+  rattle:r=>[{at:0,d:.8,s:'c',cr:r.chance(.5)?[9,30]:[26,8],f:[900,1500],a:.002,e:.2},{at:.72,d:.3,s:'n',f:[1],F:[[3800],[5600]],a:.04,e:.5,g:.5}],
+  hiss:r=>[{at:0,d:r.range(.5,.8),s:'n',f:[1],F:[[3600,5200],[6400]],ro:[r.range(28,50),.35],a:.05,e:.5,g:.8},{at:.1,d:.4,f:[130,160,110],F:[[500],[1400]],ro:[33,.8],n:.3,a:.1,e:.4,g:.5}],
+  moan:r=>[{at:0,d:r.range(.9,1.4),s:'t',f:[290,430,350,240],h:.3,n:.3,vi:[4.6,.045],a:.2,e:.3}],
+  chime:r=>[0,.13,.3].map((at,i)=>({at,d:.55,s:'b',f:[r.pick([620,740,930])*[1,1.26,1.5][i]],a:.002,e:1.6,g:1-i*.15})),
+  robot:r=>Array.from({length:r.int(3,6)},(_,i)=>({at:i*.1,d:.085,s:'q',f:[r.pick([220,330,440,660,880])],F:[[900],[2100]],a:.003,e:.1}))
+};
+/* who sounds like what: from the head first, sometimes from the body */
+const V_KIND={round:['warble','bleat','hoot','quack','yip'],canine:['bark','howl','snarl','yip'],feline:['meow','purr','snarl'],dragon:['roar','screech'],avian:['chirp','warble','screech'],deer:['bleat','trumpet','low'],frog:['ribbit'],insect:['cricket','clicks'],robot:['robot'],maw:['roar','snarl'],rodent:['squeak','chirp'],shark:['whale','snarl'],trunk:['trumpet'],owl:['hoot','screech'],skull:['rattle','moan'],croc:['snarl','roar','hiss'],boar:['snort'],squid:['clicks','whale'],pumpkin:['moan','roar'],hammer:['low','quack'],duck:['quack'],moon:['moan','chime'],helm:['robot','trumpet']},
+  V_BODY={quad:['neigh','bark','low'],bug:['cricket','clicks'],snake:['hiss'],wyrm:['hiss','whale'],worm:['squeak','ribbit'],bird:['chirp'],floater:['warble','chime'],brute:['roar','low'],queen:['meow','warble'],seahorse:['whale','warble'],centaur:['neigh'],jelly:['whale','chime'],turtle:['low','ribbit'],mantis:['cricket'],hand:['moan'],totem:['rattle','hoot'],beetle:['clicks'],ray:['whale'],shroom:['ribbit','low'],clock:['chime'],snail:['squeak'],crab:['clicks','rattle'],sauro:['low','trumpet'],starfish:['chime'],jar:['moan'],ghost:['moan'],raptor:['screech','roar'],cloud:['warble'],tree:['low','rattle'],urchin:['squeak'],stilt:['screech','quack']};
 /* the raw samples, between -1 and 1 */
-function cryData(c,mood='call',sr=22050){
-  const v=voiceOf(c),r=makeRng('cry'+v.seed),A=VT[v.types[0]]||VT.Normie,B=VT[v.types[1]]||A,mix=(a,b)=>(a??0)*.68+(b??0)*.32,M=V_MOOD[mood]||V_MOOD.call;
-  const H=V_HEAD[v.head]||V_HEAD.round,low=(A.low||1)*(A.high||1),semis=r.range(-2.5,2.5);
-  let f0=292/((V_SIZE[v.torso]||V_SIZE_NEW[v.torso]||1)*v.body)*low*Math.pow(2,semis/12)*M.p;f0=clamp(f0,70,1250);
-  const ratio=A.r*(r.chance(.3)?r.pick([.5,1.5,2]):1),idx=mix(A.i,B.i)*(M.i||1),nz=clamp(mix(A.z,B.z)+(M.z||0),0,.8),bend=mix(A.b,B.b)+(M.bend||0),vib=[A.v[0]||6,A.v[1]+(M.v||0)];
-  const hold=Math.max(1,Math.round(mix(A.h,B.h)+(M.h||0))),lev=Math.pow(2,Math.round(mix(A.q,B.q))),growl=A.growl||B.growl||(M.growl?46:0),F=V_MOUTH[v.mouth]||V_MOUTH.smile;
-  let n=H[0]+(H[0]>2?r.int(-1,1):0);if(M.one)n=1;if(M.max)n=Math.min(n,M.max);n=Math.max(1,n);
-  const syl=[];let len=0;for(let i=0;i<n;i++){const d=(M.one?Math.max(H[1],.2):H[1])*M.t*r.range(.85,1.18)*(i===n-1&&n>1?1.45:1);syl.push({at:len,d,p:Math.pow(2,r.range(-3.2,3.2)/12)*(M.fall?Math.pow(1-M.fall,i/Math.max(1,n)):1),shape:H[3][i%H[3].length],k:r.range(.7,1.2)});len+=d+H[2]*M.t}
-  const tail=A.ringy?.16:.05,N=Math.ceil((len+tail)*sr),out=new Float32Array(N);
-  /* two resonant filters, tuned to the mouth */
-  let cp=0,mp=0,sp=0,fb=0,nv=0,np=0,lp=0,gp=0;const R1=band(),R2=band();
-  function band(){let lo=0,bd=0;return(x,f,q)=>{const w=2*Math.sin(Math.PI*Math.min(f,sr*.2)/sr);lo+=w*bd;const hi=x-lo-q*bd;bd+=w*hi;return bd}}
-  const noise=makeRng('nz'+v.seed),TAU=6.283185;
-  for(const s of syl){
-    const i0=Math.floor(s.at*sr),L=Math.floor(s.d*sr),T=Math.floor(tail*sr);
-    for(let j=0;j<L+T&&i0+j<N;j++){
-      const u=Math.min(1,j/L),t=(i0+j)/sr;
-      let c1=s.shape==='a'?-.22+.44*u:s.shape==='f'?.24-.5*u:s.shape==='h'?.3*Math.sin(u*3.1416)-.08:.22-.34*Math.sin(u*3.1416);
-      c1+=bend*(u-.35);if(M.fall)c1-=M.fall*u*1.3;if(A.step)c1=Math.round(c1*7)/7+((Math.floor(u*6)%3)*.16);
-      const f=f0*s.p*Math.pow(2,c1)*(1+vib[1]*Math.sin(TAU*vib[0]*t))*(A.bubble?1+.22*Math.sin(TAU*23*t)*(1-u):1);
-      const mouth=Math.sin(Math.min(1,u*1.06)*3.1416),env=Math.min(1,j/(sr*.006))*(j<L?(M.soft?.35+.65*mouth:Math.pow(1-u*.72,1.1)):.3*Math.pow(1-(j-L)/T,2));
-      cp+=f/sr;mp+=f*ratio/sr;sp+=f*.5/sr;np+=f*(A.airy?9:6)/sr;gp+=growl/sr;
-      if(np>=1){np-=Math.floor(np);nv=noise()*2-1}
-      const mod=Math.sin(TAU*mp+fb*.5),car=Math.sin(TAU*cp+idx*s.k*(.22+.78*mouth)*mod);fb=car;
-      let x=car*(1-nz*.7)+nv*nz*(A.airy?.5+.5*mouth:1.1)+(A.sub||0)*.5*(sp%1<.5?1:-1);
-      if(growl)x*=1-.55*(gp%1<.5?1:0)*(.4+.6*u);
-      lp+=(x-lp)*.62;x=lp;
-      const m1=F[0][0]+(F[1][0]-F[0][0])*u,m2=F[0][1]+(F[1][1]-F[0][1])*u,k=1/Math.sqrt(Math.max(.6,v.body));
-      x=x*.52+R1(x,m1*k,.32)*.62+R2(x,m2*k,.36)*.4;
-      out[i0+j]+=x*env;
+function cryData(c,mood='call',sr=22050,take=0){
+  const v=voiceOf(c),r=makeRng('beast'+v.seed),M=V_MOOD[mood]||V_MOOD.call,A=VT[v.types[0]]||VT.Normie,B=VT[v.types[1]]||A,big=(V_SIZE[v.torso]||V_SIZE_NEW[v.torso]||1)*v.body*((c.g.sz||[1])[0]);
+  const K1=V_KIND[v.head]||V_KIND.round,K2=V_BODY[v.torso]||K1,main=v.torso==='ray'?'whale':r.pick(r.chance(.62)?K1:K2),second=r.pick(K2.concat(K1).filter(k=>k!==main).concat(main)),pitch=Math.pow(1/big,.62)*(A.high||1)*Math.pow(A.low||1,.6)*Math.pow(2,r.range(-4.5,4.5)/12)*M.p,mouth=Math.pow(1/big,.34)*r.range(.88,1.14);
+  let L=ANIMAL[main](r).map(q=>({...q,g:q.g??1}));const end=Math.max(...L.map(q=>q.at+q.d)),add=r.chance(.5)&&second!==main;
+  if(add&&!M.one){const X=ANIMAL[second](r).slice(0,3),before=r.chance(.3),x1=Math.max(...X.map(q=>q.at+q.d));if(before){L.forEach(q=>q.at+=x1*.8);L=X.map(q=>({...q,g:(q.g??1)*.55})).concat(L)}else L=L.concat(X.map(q=>({...q,at:q.at+end*.92,g:(q.g??1)*.55})))}
+  /* no two calls are quite the same */
+  const j=makeRng('take'+v.seed+mood+take);if(M.one)L=[L.reduce((a,b)=>b.d*b.g>a.d*a.g?b:a)].map(q=>({...q,at:0,d:Math.min(q.d,.55)}));if(M.max&&L.length>M.max)L=L.slice(0,M.max);const t0=Math.min(...L.map(q=>q.at));
+  L=L.map(q=>({...q,at:(q.at-t0)*M.t*j.range(.92,1.1),d:q.d*M.t*j.range(.88,1.16),pj:j.range(.94,1.07)}));
+  const types=new Set(v.types),room=big>1.5||types.has('Dark')||types.has('Magic')?.5:.12,len=Math.min((c.g.sz||[1])[0]>1.35||M.fall||mood==='sleep'?2.8:1.9,Math.max(...L.map(q=>q.at+q.d))),N=Math.ceil((len+room)*sr),out=new Float32Array(N),TAU=6.283185,nz=makeRng('air'+v.seed+take);
+  const at=(P,u)=>{if(P.length===1)return P[0];const x=clamp(u,0,1)*(P.length-1),i=Math.min(P.length-2,Math.floor(x)),w=x-i,e=w*w*(3-2*w);return P[i]+(P[i+1]-P[i])*e};
+  for(const q of L){
+    const i0=Math.floor(q.at*sr),n=Math.floor(q.d*sr);if(n<8)continue;const F=q.F||null,st=F?F.map(()=>[0,0]):0,ro=q.ro||(M.growl?[44,.4]:null),rd=ro?clamp(ro[1]+(M.growl?.18:0),0,.95):0,br=clamp((q.n||0)+(M.z||0)*(q.s==='t'?.4:1),0,.85),vi=q.vi||[5.5,.006];
+    let ph=0,p2=0,p3=0,jit=0,lp=0,cl=0,ck=0;const bell=[1,2.76,5.4,8.93],bp=[0,0,0,0];
+    for(let i=0;i<n&&i0+i<N;i++){
+      const u=i/n,t=i/sr;if((i&63)===0)jit+=(nz()-.5)*.02-jit*.12;
+      let f=at(q.f,u)*pitch*q.pj*(1+vi[1]*Math.sin(TAU*vi[0]*t)*(M.v?1.5:1)+jit)*Math.pow(2,(M.bend||0)*(u-.3))*(M.fall?Math.pow(1-M.fall*.75,u):1);f=clamp(f,38,7800);
+      if(types.has('Cyber')&&q.s!=='n')f*=Math.pow(2,Math.round((Math.sin(u*9)*.12)*8)/8);
+      ph+=f/sr;if(ph>=1)ph-=1;const w=nz()*2-1,dt=f/sr;let x;
+      if(q.s==='t'){x=Math.sin(TAU*ph)+(q.h||.08)*Math.sin(TAU*ph*2)+(q.h||0)*.5*Math.sin(TAU*ph*3)}
+      else if(q.s==='n')x=w*1.2;
+      else if(q.s==='c'){const rate=at(q.cr,u)*Math.pow(1/big,.2);ck+=rate/sr;if(ck>=1){ck-=1;cl=1}cl*=.986;p2+=f/sr;x=cl*(Math.sin(TAU*p2)*1.5+w*.5)}
+      else if(q.s==='b'){x=0;for(let k=0;k<4;k++){bp[k]+=Math.min(f*bell[k],sr*.45)/sr;x+=Math.sin(TAU*bp[k])*Math.exp(-t*(3+k*4))/(k+1)}}
+      else if(q.s==='q')x=(ph<.5?1:-1)*.8;
+      else{/* a throat: a sawtooth with its corner rounded off, softened */x=2*ph-1;if(ph<dt){const a=ph/dt;x-=a+a-a*a-1}else if(ph>1-dt){const a=(ph-1)/dt;x-=a*a+a+a+1}lp+=(x-lp)*clamp(.18+f*2.6/sr*6,.1,.9);x=lp*1.5;if(q.sub){p3+=f*.5/sr;x+=q.sub*(p3%1<.5?.7:-.7)}}
+      if(br)x=x*(1-br*.7)+w*br*(.5+.5*Math.abs(Math.sin(Math.PI*ph)));
+      if(ro){const a=(t*ro[0]*Math.pow(1/big,.25)*(1+jit*3))%1;x*=1-rd*(a<.5?a*2:2-a*2)}
+      if(F){let y=x*.16;for(let k=0;k<F.length;k++){const fc=clamp(at(F[k],u)*mouth,90,sr*.21),W=2*Math.sin(Math.PI*fc/sr),Q=.16+k*.05,z=st[k];z[0]+=W*z[1];const hi=x-z[0]-Q*z[1];z[1]+=W*hi;y+=z[1]*[.55,.42,.24][k]}x=y}
+      const at_=q.a*(M.soft?1.8:1),env=Math.min(1,t/at_)*Math.min(1,(n-i)/(sr*.018))*Math.pow(1-u*.92,q.e*(M.soft?.7:1))*(q.d>.3?.72+.28*Math.sin(Math.PI*Math.min(1,u*1.15)):1);
+      out[i0+i]+=x*env*q.g*(q.s==='t'?.62:q.s==='c'?1.1:1);
     }
   }
-  /* crush: hold samples, then round them to a few levels */
-  let held=0,mx=0,dc=0;for(let i=0;i<N;i++){dc+=(out[i]-dc)*.002;out[i]-=dc;mx=Math.max(mx,Math.abs(out[i]))}
-  const g=1.35/(mx||1);for(let i=0;i<N;i++){if(i%hold===0)held=Math.round(Math.tanh(out[i]*g)*lev)/lev;out[i]=held*.86*Math.min(1,(N-i)/(sr*.012))}
+  /* what it is made of leaves a texture on the voice */
+  const T=len*sr|0,tex=(k,amt)=>{
+    if(k==='Fire'){let e=0;for(let i=0;i<T;i++){if(nz()<.0016)e=nz();e*=.985;out[i]+=(nz()*2-1)*e*.5*amt}}
+    if(k==='Water')for(let b=0;b<5;b++){const s=Math.floor(nz()*T*.9),f=420+nz()*700;let p=0;for(let i=0;i<sr*.06&&s+i<N;i++){const u=i/(sr*.06);p+=f*(1+u*1.4)/sr;out[s+i]+=Math.sin(TAU*p)*Math.sin(Math.PI*u)*.3*amt}}
+    if(k==='Wind'){let l=0;for(let i=0;i<N;i++){l+=((nz()*2-1)-l)*(.1+.08*Math.sin(i/sr*7));out[i]+=l*.7*amt*Math.sin(Math.PI*i/N)}}
+    if(k==='Grass'){let e=0,l=0;for(let i=0;i<T;i++){if(nz()<.0007)e=.8;e*=.997;const w=nz()*2-1;l+=(w-l)*.5;out[i]+=(w-l)*e*.4*amt}}
+    if(k==='Earth')for(const s of[0,.32]){let p=0;for(let i=0;i<sr*.24&&(s*sr|0)+i<N;i++){const u=i/(sr*.24);p+=(74-34*u)/sr;out[(s*sr|0)+i]+=Math.sin(TAU*p)*(1-u)*(1-u)*.5*amt}}
+    if(k==='Metal'||k==='Magic'){const base=(k==='Metal'?510:1240)*Math.pow(2,Math.floor(nz()*7)/12),R=k==='Metal'?[1,2.76,5.4]:[1,1.5,2,3];for(let q=0;q<R.length;q++){const s=k==='Magic'?q*.07*sr|0:0;let p=0;for(let i=0;s+i<N;i++){p+=base*R[q]/sr;out[s+i]+=Math.sin(TAU*p)*Math.exp(-i/sr*(k==='Metal'?6+q*4:5))*.22*amt/(1+q*.4)}}}
+    if(k==='Dark'){let p=0;for(let i=0;i<N;i++){p+=(52+9*Math.sin(i/sr*3))/sr;out[i]+=Math.sin(TAU*p)*.17*amt*Math.sin(Math.PI*i/N)}}
+    if(k==='Mental'){const D=.011*sr|0,src=out.slice();for(let i=D*2;i<N;i++)out[i]+=src[i-(D+Math.sin(i/sr*8)*D*.7|0)]*.65*amt}
+    if(k==='Melee')for(let i=0;i<sr*.05&&i<N;i++)out[i]+=(nz()*2-1)*(1-i/(sr*.05))*.7*amt};
+  tex(v.types[0],M.soft?.4:.75);if(v.types[1])tex(v.types[1],M.soft?.25:.45);
+  /* big ones and strange ones ring in the open air */
+  if(room>.2)for(const[d,g]of[[.061,.3],[.097,.24],[.143,.18]]){const D=d*sr|0;for(let i=D;i<N;i++)out[i]+=out[i-D]*g*.75}
+  /* warm late-90s chip sound: gentle top end, eight-bit steps, a little more crunch for machines */
+  let dc=0,l=0,mx=0;const lv=types.has('Cyber')?14:96,hold=types.has('Cyber')?2:1;let held=0,e2=0;for(let i=0;i<N;i++){dc+=(out[i]-dc)*.004;l+=(out[i]-dc-l)*.78;out[i]=l;e2+=l*l;mx=Math.max(mx,Math.abs(l))}
+  const g=Math.min(1.9/(mx||1),.26/(Math.sqrt(e2/N)||1));for(let i=0;i<N;i++){if(i%hold===0)held=Math.round(Math.tanh(out[i]*g)*lv)/lv;out[i]=held*.9*Math.min(1,(N-i)/(sr*.09))}
   return out;
 }
 /* ---------- playing them ---------- */
@@ -82,8 +126,8 @@ function cry(c,mood='call',o={}){
   if(!c||S&&S.mute)return;const now=performance.now();if(o.far&&now-cryLast<260)return;cryLast=now;
   try{
     AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
-    const key=voiceOf(c).seed+mood;let b=cryCache.get(key);
-    if(!b){const d=cryData(c,mood);b=AC.createBuffer(1,d.length,22050);b.getChannelData(0).set(d);cryCache.set(key,b);if(cryCache.size>70)cryCache.delete(cryCache.keys().next().value)}
+    const take=Math.floor(Math.random()*3),key=voiceOf(c).seed+mood+take+((c.g.sz||[1])[0]);let b=cryCache.get(key);
+    if(!b){const d=cryData(c,mood,22050,take);b=AC.createBuffer(1,d.length,22050);b.getChannelData(0).set(d);cryCache.set(key,b);if(cryCache.size>110)cryCache.delete(cryCache.keys().next().value)}
     const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.playbackRate.value=.97+Math.random()*.06;g.gain.value=.2*(o.vol??1);s.connect(g);
     if(o.pan&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=clamp(o.pan,-.8,.8);g.connect(p).connect(AC.destination)}else g.connect(AC.destination);s.start();
   }catch(e){}
