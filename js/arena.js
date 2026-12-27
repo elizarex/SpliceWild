@@ -187,7 +187,7 @@ async function assault(s,m,ms,o={}){
   const P=arena.pose[s],T0=arena.mon[s]&&arena.mon[s].m.userData.f.torso||'anthro',wp=armed(s),melee=m.d==='slam'||wp,dirs=o.from??0;
   if(melee){
     const end=reachOf(s),st=Math.max(Math.hypot(P.x,P.z),dirs),near=st>end-.3;cam.blur=ms/1000+.05;
-    const clip=wp?'leapSlash':pickOf(['anthro','biped','brute'].includes(T0)?['overhead','uppercut','kick']:T0==='quad'?['pounce','headbutt']:['slam','headbutt']),lead=near?.42:.5;
+    const clip=wp?'leapSlash':pickOf(T0==='queen'?['overhead','uppercut','spin']:['anthro','biped','brute'].includes(T0)?['overhead','uppercut','kick']:T0==='quad'?['pounce','headbutt']:['slam','headbutt']),lead=near?.42:.5;
     if(near){act(s,clip,ms/lead,{at:0});await wait(ms);return}
     setTimeout(()=>B&&act(s,clip,ms*1.35,{at:.12}),ms*.35);if(ms>420)act(s,'hop',ms*.4);
     await tween(S.fast&&!arena.real?ms*1.8:ms,q=>{const e=q<.35?q*.5:.175+(q-.35)/.65*.825;slide(s,st+(end-st)*e,q>.35?Math.sin((q-.35)/.65*3.1416)*.55:0);if(Math.random()<.5&&P.y<.2){const b=body(s);arena.smk.add({x:b.x,y:.1,z:b.z,vy:.3,life:.4,size:.35,grow:.7,cell:'smoke',col:[.94,.94,.86],a:.7})}});return}
