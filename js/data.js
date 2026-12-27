@@ -54,7 +54,7 @@ const FX={
   energize:{w:.55,t:v=>`gives back ${v} energy`},first:{w:.8,t:()=>'strikes first'},crit:{w:.7,t:()=>'often lands critical hits'},
   /* ---- round two: things that need a memory. battle.js keeps the promises made here ---- */
   multi:{w:.22,t:v=>`splits into ${v} quick hits`},build:{w:.9,t:()=>'hits three times, each harder than the last'},
-  bomb:{w:-.95,t:v=>`lands ${v} turns later, and guarding does not help`},grudge:{w:.017,t:v=>`up to ${v}% stronger the more hurt you are`},
+  bomb:{w:-1.25,t:v=>`lands ${v} turns later, and guarding does not help`},grudge:{w:.017,t:v=>`up to ${v}% stronger the more hurt you are`},
   hunt:{w:.017,t:v=>`${v}% stronger once the foe is below half health`},avenge:{w:.014,t:v=>`${v}% stronger if you were hit this turn`},rush:{w:.017,t:v=>`up to ${v}% stronger the faster you are than the foe`},
   bulk:{w:.4,t:()=>'hits with defense instead of attack'},shatter:{w:.6,t:()=>'smashes shields before it lands'},recoil:{w:-.045,t:v=>`you take ${v}% of the damage back`},
   counter:{w:.036,t:v=>`until you act again, sends back ${v}% of any hit`},seed:{w:.24,t:v=>`saps ${v}% health a turn for 3 turns and feeds it to you`},tire:{w:.5,t:v=>`drains ${v} energy from the foe`},
@@ -129,7 +129,7 @@ const NEW_MOVES=[
   mk('Earworm','Mental',36,100,'wave',[['seed',4]]),mk('Intrusive Thought','Mental',116,100,'beam',[['bomb',2],['atkDn',25]],2),mk('Final Exam','Mental',90,90,'burst',[['hunt',50]],3),mk('Overthink','Mental',0,100,'aura',[['focus',100]]),mk('Switcheroo','Mental',0,100,'aura',[['swapSt',1],['energize',2]]),
   mk('Low Battery','Cyber',58,100,'beam',[['tire',2]],2),mk('Loading Bar','Cyber',92,85,'beam',[['build',1]],3),mk('Undo','Cyber',0,100,'aura',[['cleanse',1],['shield',25]]),mk('Copy Paste','Cyber',0,100,'aura',[['copySt',1],['atkUp',1]]),
   mk('Card Shuffle','Magic',38,100,'bolt',[['multi',2],['crit',1]]),mk('Borrowed Time','Magic',176,100,'burst',[['bomb',3]],3),mk('Northern Lights','Magic',0,100,'aura',[['aurora',1],['shield',15]]),mk('Mirror Dance','Magic',0,100,'aura',[['counter',50],['spdUp',1]]),
-  mk('Pickpocket','Dark',40,100,'bolt',[['tire',2]]),mk('Vulture Circle','Dark',62,100,'swarm',[['hunt',60]],2),mk('Midnight Debt','Dark',122,90,'beam',[['recoil',22]],3),mk('Dusk Bell','Dark',0,100,'aura',[['dusk',1],['spdDn',100]]),
+  mk('Pickpocket','Dark',40,100,'bolt',[['tire',2]]),mk('Vulture Circle','Dark',62,100,'swarm',[['hunt',60]],2),mk('Midnight Debt','Dark',122,90,'beam',[['recoil',28]],3),mk('Dusk Bell','Dark',0,100,'aura',[['dusk',1],['spdDn',100]]),
   mk('Elbow Nudge','Normie',42,100,'slam',[['hunt',40]]),mk('Awkward Silence','Normie',58,100,'wave',[['tire',2]],2),mk('Family Reunion','Normie',96,85,'swarm',[['multi',5]],3),mk('Potluck','Normie',0,100,'aura',[['heal',25],['energize',3]]),mk('Casual Friday','Normie',0,100,'aura',[['cleanse',1],['defUp',1],['spdUp',1]])
 ];
 for(const m of NEW_MOVES){m.nu=1;BASE_MOVES.push(m)}
