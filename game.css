@@ -124,3 +124,4 @@ body:has(#talk:not([hidden])) #goal{visibility:hidden}
 .sbar.hot{height:26px;border-color:#ffb0b8}.sbar.hot u{background:repeating-linear-gradient(90deg,#e01830 0 12px,#ff4458 12px 24px)}.sbar.hot.pull{border-color:#fff;box-shadow:0 0 18px #ff2840}
 @media (max-width:720px){#battle .plate{padding:5px 8px 6px}#battle .plate .n{font-size:18px}#battle .plate .sub .ty,#battle .plate .sub .tag{font-size:13px;padding:0 5px}#battle .plate .hpn{font-size:15px}.beat button{min-height:78px;font-size:30px}}
 #cmd:has(.beat) #line,#cmd:has(.seal) #line{display:table;margin:0 auto 8px;padding:2px 12px;background:rgba(10,12,60,.72);font-size:20px}
+.mv b,.slot b,.moves button b{overflow-wrap:anywhere}

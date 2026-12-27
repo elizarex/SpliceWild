@@ -155,7 +155,7 @@ const furnAt=(x,y)=>room&&room.furn.find(f=>FURN[f.k]&&x>=f.x&&x<f.x+f.w&&y>=f.y
 async function useFurn(f,x,y){
   if(f.act)return f.act();
   if(f.k==='rack'){const q=room.goods.find(g=>g.x===x&&g.y===y);if(!q||goodGone(room,q))return say('Empty shelf',[r1(['Sold out for now. They restock while you are away.','Only a ring of clean wood in the dust. They restock while you are away.','Nothing left but the price tag. More arrives while you are out walking.'])]);
-    const k=await say(q.name,[(q.it==='chip'?`Teaches ${q.mv}.`:ITEMS[q.it].t)+` The tag says ${q.p} coins.`],null,['Take one','Leave it']);if(k===0){room.basket.push(q);for(const m of room.goodMesh[q.i]||[])roomScene.remove(m);snd('tap');hud();if(room.basket.length===1)toast('It is in your basket. Pay at the counter.',3600)}return}
+    const k=await say(q.name,[(q.it==='chip'?`Teaches ${q.mv}.`:ITEMS[q.it].t)+` The tag says ${q.p} coins.`],null,['Take one','Leave it']);if(k===0&&room){room.basket.push(q);for(const m of room.goodMesh[q.i]||[])roomScene.remove(m);snd('tap');hud();if(room.basket.length===1)toast('It is in your basket. Pay at the counter.',3600)}return}
   if(f.mine){const k=await say('Your bed',['It remembers your shape. It has forgiven you for the crumbs.'],null,['Lie down','Not now']);if(k===0){healAll();snd('heal');S.rest='a';save();toast('You all feel rested.')}return}
   if(f.k==='counter'){const n=room.npcs.find(n=>(n.act||n.clerk)&&Math.abs(n.x-x)<=2&&Math.abs(n.y-y)<=1);if(n)return talkTo(n)}
   if(f.k==='swords')return room.npcs[0].act();if(f.k==='register')return talkTo(room.clerk.n);

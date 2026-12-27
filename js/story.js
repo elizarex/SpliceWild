@@ -6,7 +6,7 @@ LOOKS.prof=TANSY;
 const HOME_ID='ahouse5_6',LAB_ID='ahouse3_-9',MOM='Mom',DAD='Dad';
 const storyB=role=>W.buildings.find(b=>b.role===role),early=()=>S&&S.story===1&&!S.party.length;
 /* two of the first town's houses get new owners; the map itself does not change */
-function storyPlaces(){for(const b of W.buildings)if(b.id===HOME_ID)b.role='home';else if(b.id===LAB_ID)b.role='lab';if(!S.story)S.story=S.party.length?2:1;storyCast=[];sceneZoom=zoomK=0}
+function storyPlaces(){for(const b of W.buildings)if(b.id===HOME_ID)b.role='home';else if(b.id===LAB_ID)b.role='lab';if(!S.story)S.story=S.party.length?2:1;if(!S.party.length&&!S.box.length)S.story=1;storyCast=[];sceneZoom=zoomK=0}
 const roleName=b=>b.role==='home'?'Home':b.role==='lab'?"Professor Tansy's Lab":null;
 
 /* ---------- inside ---------- */
