@@ -1,7 +1,7 @@
 /* Overworld, saving and start-up */
 let mode='title';                     /* title | world | battle | talk */
 let vw=0,vh=0;
-function resize(){vw=innerWidth;vh=innerHeight;sizeGL(vw,vh);V.width=lowW;V.height=lowH}
+function resize(){vw=innerWidth;vh=innerHeight;sizeGL(vw,vh);sizeView(V,X)}
 addEventListener('resize',resize);resize();
 
 /* ---------- saving: this browser first, the player's private cloud copy when signed in ---------- */
@@ -230,7 +230,7 @@ function frame(now){
 function start(d){
   if(!R3){$('title').classList.add('nogl');$('titleNote').textContent='This game draws in 3D and your browser has WebGL turned off. Turn on hardware acceleration, or try another browser.';$('btnNew').disabled=true;return}
   toTitle();linkCloud();if(d&&d.resume&&pending)loadGame(pending);
-  requestAnimationFrame(frame);if(document.fonts&&document.fonts.load)document.fonts.load('8px "Press Start 2P"').catch(()=>{});
+  requestAnimationFrame(frame);if(document.fonts&&document.fonts.load)document.fonts.load('20px "Lilita One"').catch(()=>{});
 }
 try{window.claude?.hot?.snapshot(()=>({resume:!!S}))}catch(e){}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

@@ -2,8 +2,11 @@
 const V=document.getElementById('view'),X=V.getContext('2d');           /* pixel overlay for labels and numbers */
 const worldScene=new THREE.Scene(),cam3=new THREE.PerspectiveCamera(36,1.4,.5,70);
 const glow=new Glow(),emo=new Glow(220,solidMat);worldScene.add(glow.mesh,emo.mesh);
-const LB='8px "Press Start 2P",monospace';
-function label(s,px,py,bg,fg='#fff'){X.font=LB;const w=Math.ceil(X.measureText(s).width)+7,x=Math.round(px-w/2),y=Math.round(py);X.fillStyle='#0b0820';X.fillRect(x-1,y-1,w+2,15);X.fillStyle='#fff';X.fillRect(x,y,w,13);X.fillStyle=bg;X.fillRect(x+1,y+1,w-2,11);X.fillStyle=fg;X.textAlign='left';X.fillText(s,x+4,y+11)}
+const LFONT='"Lilita One","Baloo 2","Trebuchet MS",sans-serif',LB='9px '+LFONT;
+/* rounded, glossy name tag; coordinates are in lowW x lowH units */
+function pill(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+const shade=(c,k)=>{let n=c.length===4?c.slice(1).split('').map(q=>parseInt(q+q,16)):[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));return'rgb('+n.map(v=>Math.round(k>0?v+(255-v)*k:v*(1+k))).join()+')'};
+function label(s,px,py,bg,fg='#fff'){X.font=LB;const w=X.measureText(s).width+11,h=13,x=px-w/2,y=py;X.save();X.fillStyle='rgba(10,8,34,.4)';pill(X,x-.6,y+1.2,w+1.2,h+.8,7);X.fill();X.fillStyle='#fff';pill(X,x-1.1,y-1.1,w+2.2,h+2.2,7.6);X.fill();const g=X.createLinearGradient(0,y,0,y+h);g.addColorStop(0,shade(bg,.42));g.addColorStop(.48,shade(bg,.08));g.addColorStop(.52,bg);g.addColorStop(1,shade(bg,-.28));X.fillStyle=g;pill(X,x,y,w,h,6.5);X.fill();X.textAlign='center';X.textBaseline='middle';if(fg==='#fff'){X.strokeStyle='rgba(10,8,34,.55)';X.lineWidth=1.8;X.strokeText(s,px,y+h/2+.4)}X.fillStyle=fg;X.fillText(s,px,y+h/2+.4);X.restore();X.textAlign='left'}
 const _v=new THREE.Vector3();
 function project(cam,x,y,z,h=lowH,top=0){_v.set(x,y,z).project(cam);return{x:(_v.x*.5+.5)*lowW,y:top+(.5-_v.y*.5)*h,w:_v.z}}
 

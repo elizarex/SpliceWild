@@ -9,7 +9,7 @@ function el(tag,props,...kids){
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* bitmaps are cached, so the page always gets its own copy */
-function pic(c,size,sil){const s=monSnap(c,sil),v=document.createElement('canvas');v.width=v.height=96;v.getContext('2d').drawImage(s,0,0);v.setAttribute('role','img');v.setAttribute('aria-label',sil?'Unknown monster':c.nm?c.nm.join(''):'Monster');return v}
+function pic(c,size,sil){const s=monSnap(c,sil),v=document.createElement('canvas');v.width=v.height=SNAP;v.getContext('2d').drawImage(s,0,0);v.setAttribute('role','img');v.setAttribute('aria-label',sil?'Unknown monster':c.nm?c.nm.join(''):'Monster');return v}
 function copyOf(cv,css){const v=document.createElement('canvas');v.width=cv.width;v.height=cv.height;v.getContext('2d').drawImage(cv,0,0);if(css)v.style.cssText=css;return v}
 const ty=t=>el('span.ty.'+t,{style:`background:${TYPES[t].c}`},t);
 const traitTag=t=>el('span.tag.r'+TRAITS[t].r,{title:TRAITS[t].t},TRAITS[t].n);
@@ -43,7 +43,7 @@ function say(who,lines,look,opts){
   lines=[].concat(lines);
   return new Promise(res=>{
     let i=0,n=0,tm=null;const box=$('talk'),x=$('face').getContext('2d');$('face').hidden=!look;
-    const pic_=open=>{if(!look)return;x.clearRect(0,0,96,96);x.drawImage(look.g?monSnap(look):personSnap(look,open?'talk':''),0,0)};
+    const pic_=open=>{if(!look)return;x.clearRect(0,0,SNAP,SNAP);x.drawImage(look.g?monSnap(look):personSnap(look,open?'talk':''),0,0)};
     const stop=()=>{clearInterval(tm);tm=null;typing=false;n=1e9;$('said').textContent=lines[i];pic_(false)};
     const draw=()=>{clearInterval(tm);$('who').textContent=who;$('choices').replaceChildren(...(opts&&i===lines.length-1?opts.map((o,k)=>el('button'+(k?'':'.sun'),{onclick:e=>{e.stopPropagation();done(k)}},o)):[]));pic_(false);
       if(isStill.matches||S&&S.text==='instant'){stop();return}n=0;typing=true;$('said').textContent='';tm=setInterval(()=>{n+=2;const l=lines[i];$('said').textContent=l.slice(0,n);if(n%6===0){pic_(n%12===0);snd('blip')}if(n>=l.length)stop()},24)};
@@ -143,7 +143,7 @@ function mapPanel(){
   const k=4,m=worldMap(W,k),x=m.getContext('2d');m.id='map';m.setAttribute('role','img');m.setAttribute('aria-label','Map of the island');
   const dot=(a,b,r,c)=>{x.fillStyle='#17102c';x.fillRect(a-r-1,b-r-1,r*2+2,r*2+2);x.fillStyle=c;x.fillRect(a-r,b-r,r*2,r*2)};
   for(const n of W.nests)if(!S.beat['nest'+n.x])dot((n.x+.5)*k,(n.y+.5)*k,3,'#ff4fb0');
-  x.font='8px "Press Start 2P",monospace';for(const t of W.towns){const w=x.measureText(t.n).width,a=Math.round(clamp(t.x*k-w/2,2,WW*k-w-2)),y=Math.round(Math.min((t.y+t.hh+3.4)*k,WH*k-4));x.fillStyle='#17102c';for(const[p,q]of[[-1,0],[1,0],[0,-1],[0,1],[1,1]])x.fillText(t.n,a+p,y+q);x.fillStyle='#fff';x.fillText(t.n,a,y)}
+  x.font='8px "Lilita One","Baloo 2","Trebuchet MS",sans-serif';for(const t of W.towns){const w=x.measureText(t.n).width,a=Math.round(clamp(t.x*k-w/2,2,WW*k-w-2)),y=Math.round(Math.min((t.y+t.hh+3.4)*k,WH*k-4));x.fillStyle='#17102c';for(const[p,q]of[[-1,0],[1,0],[0,-1],[0,1],[1,1]])x.fillText(t.n,a+p,y+q);x.fillStyle='#fff';x.fillText(t.n,a,y)}
   {const o=room?[room.ox,room.oy]:[S.x,S.y];dot(Math.round((o[0]+.5)*k),Math.round((o[1]+.5)*k),4,'#ffcf2e')}
   openPanel(W.name+' island','#1f6fb0',()=>[m,el('p.tiny',{style:'margin:8px 0 12px'},`You are the yellow dot. Pink dots are nests with something unusual inside. Seed: ${W.seed}`),
     el('div.row',W.towns.map(t=>el('button'+(S.visited[t.id]?'.sun':''),{disabled:!S.visited[t.id],onclick:()=>{closePanel();travel(t)}},S.visited[t.id]?'Travel to '+t.n:t.n+' (not visited)')))]);
