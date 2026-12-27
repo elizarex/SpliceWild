@@ -18,6 +18,7 @@ function toast(s,ms=3200){const d=el('div',s);$('toasts').append(d);while($('toa
 /* ---------- sound: short synthesized blips ---------- */
 let AC=null;
 function snd(k,x=0){
+  musicCue(k,x);
   if(S&&S.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime;
   const tone=(f,d,at=0,type='square',v=.05,to)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t+at);if(to)o.frequency.exponentialRampToValueAtTime(to,t+at+d);g.gain.setValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(.0001,t+at+d);o.connect(g).connect(AC.destination);o.start(t+at);o.stop(t+at+d)};
   const rush=(d,v,f0,f1)=>{const n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),q=b.getChannelData(0);let h=0;for(let i=0;i<n;i++){if(i%5===0)h=Math.random()*2-1;q[i]=Math.round(h*6)/6}const s=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;l.type='lowpass';l.frequency.setValueAtTime(f0,t);l.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(l).connect(g).connect(AC.destination);s.start(t)};
@@ -151,6 +152,7 @@ function settingsPanel(){
   let sure=false;const code=el('input.name',{id:'savecode',style:'font-size:16px',placeholder:'Paste a save code',ariaLabel:'Save code'});
   openPanel('Options','#4a4a68',()=>[
     el('div.row',el('button',{onclick:()=>{S.mute=!S.mute;settingsPanel()}},S.mute?'Sound is off':'Sound is on'),el('button',{onclick:()=>{S.fast=!S.fast;settingsPanel()}},S.fast?'Battles: fast':'Battles: normal speed'),el('button',{onclick:()=>{S.text=S.text==='instant'?'':'instant';settingsPanel()}},S.text==='instant'?'Text: instant':'Text: typed out')),
+    el('h3','Music volume'),el('div.row',[['off','Off'],['low','Low'],['normal','Normal']].map(([k,n])=>el('button'+((S.music||'normal')===k?'.sun':''),{onclick:()=>{S.music=k;settingsPanel()}},n))),
     el('h3','Combo timing'),el('div.row',[['normal','Normal'],['relaxed','Relaxed'],['auto','Automatic']].map(([k,n])=>el('button'+((S.timing||'normal')===k?'.sun':''),{onclick:()=>{S.timing=k;settingsPanel()}},n))),el('p.tiny',{style:'margin-top:6px'},'Relaxed widens the window, slows the squares, and calms the red bar, and lets you hold the button to push a ring. Automatic plays both for you.'),
     el('h3','Controls'),el('p','Click or tap the ground to walk, or hold to keep walking. On a keyboard use the arrow keys or WASD, and E or Space to talk. M opens the map, T the team, B the bag, G the guide. In battle, Space hits and blocks, C counters. To seal a monster, tap Push or Space in bursts and let the red bar cool. Hold Shift to sneak, in shops and in the wild.'),
     el('h3','Saving'),el('p',{id:'saveinfo'},saveInfo()),
