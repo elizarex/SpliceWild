@@ -278,11 +278,11 @@ async function defend(q){
    let the lock run dry and the ring slips; let the red one fill and it tears its way out. */
 const SEAL={gain:[.1,.085,.072],panic:[.082,.096,.11],yank:[.04,.065,.09],cool:.78};
 async function seal(q){
-  const c=B.b.a(1).c,P=arena.pose[1],M=arena.mon[1],a=body(0),z=mid(1),gold=q.id==='gring',tm=S.timing||'normal',ez=tm==='relaxed'?.7:1,still=isStill.matches,wide=clamp((M?M.top:1)*.62,.62,1.05),hue=gold?[1,.85,.35]:[.55,.9,1],V=axes(1);
+  const c=B.b.a(1).c,P=arena.pose[1],M=arena.mon[1],a=body(0),z=mid(1),gold=q.id==='gring',tm=S.timing||'normal',ez=tm==='relaxed'?.8:1,still=isStill.matches,wide=clamp((M?M.top:1)*.62,.62,1.05),hue=gold?[1,.85,.35]:[.55,.9,1],V=axes(1);
   const H=arena.hoop={k:q.id,x:a.x,y:a.y,z:a.z,r:.2,rx:0,ry:0,rz:0,th:1,sh:0};arena.real=1;arena.lock=0;cut('crew',0,{dim:1});crew(0,'point',700);await wait(260);cut('ring',1,{dim:.8});snd('dash');act(1,'look',500);
   await tween(420,u=>{H.x=a.x+(z.x-a.x)*u;H.y=a.y+(z.y+.9-a.y)*u+Math.sin(u*3.14)*1.5;H.z=a.z+(z.z-a.z)*u;H.rx=u*12.566;H.r=.2+u*.25});
   await tween(190,u=>{H.r=.45+(wide+.12-.45)*u;H.y=z.y+.9*(1-u)});snd('block');cry(c,'hurt');act(1,'startle',600);burst(z,'Magic',12);arena.punch=.8;dustWall(z.x,z.z,.7,1);
-  let v=.4,red=0,lv=0,last=performance.now(),t0=last,yank=last+1700,pull=0,lastPush=0,alive=true,rest=false;const rk=q.panic*(tm==='relaxed'?.68:1);
+  let v=.4,red=0,lv=0,last=performance.now(),t0=last,yank=last+1700,pull=0,lastPush=0,alive=true,rest=false;const rk=q.panic*(tm==='relaxed'?.8:1);
   const gems=[0,1,2].map(()=>el('i')),fill=el('u'),bar=el('div.sbar',fill,el('b','LOCK')),heat=el('u'),hot=el('div.sbar.hot',heat,el('b','PANIC'));
   const push=()=>{const n=performance.now();if(!alive||n-lastPush<38)return;lastPush=n;v+=SEAL.gain[lv];red+=SEAL.panic[lv]*rk;H.th=1.6;snd('push',v+lv*.35);if(!still)arena.shake=Math.max(arena.shake,.03+red*.05);if(btn.animate&&!still)btn.animate([{transform:'scale(.95) translateY(4px)',filter:'brightness(1.6)'},{transform:'none',filter:'none'}],{duration:90})};
   let held=false;const btn=el('button.big.teal',{onpointerdown:e=>{e.preventDefault();e.stopPropagation();held=true;push()},onclick:e=>{if(e.detail===0)push()}},el('span','Push!'),el('small','tap in bursts, or space'));

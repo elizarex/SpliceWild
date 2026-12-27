@@ -347,8 +347,11 @@ const LOOKS=[['#ff5c5c','#f6c79c','#5a3320',null],['#2fa7c9','#8a5a3a','#241a2e'
 const HERO={shirt:'#ffd23f',skin:'#e8b083',hair:'#3d2233',hat:'#ff4f5e',pants:'#2b3a67',bag:'#28b5a5'};
 const TANSY={...LOOKS[3],shirt:'#f2f0ff',hair:'#d9d3ea',hat:'#7b55d1'};
 const PFACES=['face','face_shut','face_happy','face_shock','face_angry','face_talk'];
+/* people are drawn from the same few shapes again and again, so keep them */
+const folkGeo=new Map();
 function personModel(l,seed=1){
-  const g=new THREE.Group(),rt=new THREE.Group(),c=k=>hex(l[k]),mesh=(pv,f,host=rt)=>{const G=new Geo();G.at(-pv[0],-pv[1],-pv[2]);f(G);const m=new THREE.Mesh(G.build(),plainMat);m.position.set(...pv);host.add(m);return m};g.add(rt);
+  const gk=JSON.stringify(l)+seed,kept=folkGeo.get(gk),shapes=kept||[];let gi=0;if(!kept){if(folkGeo.size>160)folkGeo.delete(folkGeo.keys().next().value);folkGeo.set(gk,shapes)}
+  const g=new THREE.Group(),rt=new THREE.Group(),c=k=>hex(l[k]),mesh=(pv,f,host=rt)=>{if(!shapes[gi]){const G=new Geo();G.at(-pv[0],-pv[1],-pv[2]);f(G);shapes[gi]=G.build()}const m=new THREE.Mesh(shapes[gi++],plainMat);m.position.set(...pv);host.add(m);return m};g.add(rt);
   mesh([0,0,0],G=>{G.limb([0,.3,0],[0,.66,0],.19,.15,'fur',c('shirt'),{n:8,cap:1,flatten:1});G.limb([0,.29,0],[0,.33,0],.185,.192,'fur',c('pants'),{n:8});G.box(-.13,.36,-.27,.13,.62,-.13,'fur',c('bag'),{back:1});if(l.apron)G.quad([-.14,.27,.2],[.14,.27,.2],[.1,.58,.175],[-.1,.58,.175],'fur',c('apron'),{n:[0,.3,.95]})});
   const head=mesh([0,.68,0],G=>{G.ellipsoid(0,.9,0,.25,.25,.235,'fur',c('skin'),{seg:10,ring:7});for(const s of[-1,1])G.ellipsoid(s*.25,.88,-.01,.035,.055,.04,'fur',mulc(c('skin'),.93),{seg:6,ring:4});G.ellipsoid(0,.87,.24,.03,.028,.03,'fur',mulc(c('skin'),.92),{seg:6,ring:4});
     G.ellipsoid(0,.93,-.035,.268,.262,.255,'fur',c('hair'),{seg:10,ring:4,lo:.38});G.ellipsoid(0,.9,-.07,.262,.25,.23,'fur',c('hair'),{seg:10,ring:4,rot:-1.1,lo:.1});if(!l.hat)for(const[x,z,h]of[[0,.12,.1],[-.1,.06,.08],[.11,.02,.09],[.02,-.08,.08]])G.limb([x,1.12,z],[x*1.5+.03,1.14+h,z+.05],.07,0,'fur',mulc(c('hair'),1.1),{n:5});if(l.hat){G.ellipsoid(0,.98,-.02,.285,.25,.28,'fur',c('hat'),{seg:10,ring:3,lo:.32});G.fan([[-.19,1.08,.17],[.19,1.08,.17],[.14,1.09,.38],[-.14,1.09,.38]],'fur',mulc(c('hat'),.85),{n:[0,1,.2]})}

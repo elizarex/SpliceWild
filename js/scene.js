@@ -34,7 +34,7 @@ const clearEnts=()=>{for(const e of ents.values()){e.sc.remove(e.o);freeModel(e.
 const GCELL={1:'sand',2:'grass',3:'grass',4:'crack',5:'crag',6:'dirt',7:'snow',8:'pave',9:'dirt',10:'plank'};
 const h2=(a,b,s=0)=>((Math.imul(a*73856093^b*19349663^s*83492791,2654435761)>>>0)%1000)/1000;
 function openWorldScene(){
-  for(const c of chunkMesh.values()){worldScene.remove(c.g);c.g.traverse(m=>m.geometry&&m.geometry.dispose())}chunkMesh.clear();clearEnts();actScene=worldScene;worldScene.add(glow.mesh,emo.mesh);birds=null;
+  for(const c of chunkMesh.values()){worldScene.remove(c.g);c.g.traverse(m=>m.geometry&&m.geometry.dispose())}chunkMesh.clear();clearEnts();actScene=worldScene;worldScene.add(glow.mesh,emo.mesh);birds?.forEach(q=>worldScene.remove(q.o));birds=null;
   const n=makeNoise(W.seed+'hill'),at=(x,y)=>W.inb(x,y)?W.ground[W.I(x,y)]:0;HG=new Float32Array((WW+1)*(WH+1));
   for(let y=0;y<=WH;y++)for(let x=0;x<=WW;x++){let water=0,flat=0;for(const[a,b]of[[x-1,y-1],[x,y-1],[x-1,y],[x,y]]){const g=at(a,b);if(!g)water=1;if(g>=8||W.townAt(a,b))flat=1}HG[y*(WW+1)+x]=water?-.36:flat?0:Math.max(-.05,(n(x*.23,y*.23)-.36)*1.25)}
   setMood(W.biome(S.x,S.y));for(let i=0;i<30;i++)streamChunks(99);

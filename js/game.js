@@ -8,9 +8,11 @@ addEventListener('resize',resize);resize();
 const KEY='splicewild.save';let cloud=null,cloudT=0,cloudBusy=false,saveT=0,cloudState='';
 const readLocal=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
 let localOk=true;
+/* what gets saved: indoors, you stand at the door outside */
+const snapshot=()=>room?{...S,x:room.ox,y:room.oy}:S;
 function save(now){
   if(!S)return;clearTimeout(saveT);
-  const f=()=>{S.t=Date.now();const j=JSON.stringify(room?{...S,x:room.ox,y:room.oy}:S);try{localStorage.setItem(KEY,j);localOk=true}catch(e){localOk=false}
+  const f=()=>{S.t=Date.now();const j=JSON.stringify(snapshot());try{localStorage.setItem(KEY,j);localOk=true}catch(e){localOk=false}
     if(cloud&&!cloudBusy&&(now===true||Date.now()-cloudT>20000)){cloudBusy=true;cloudT=Date.now();cloud.set({json:j,t:S.t}).then(()=>cloudState='ok').catch(()=>cloudState='fail').finally(()=>cloudBusy=false)}};
   now===true?f():saveT=setTimeout(f,500);
 }
@@ -58,8 +60,8 @@ async function newGame(seed){
 }
 
 /* ---------- heads-up display ---------- */
-$('menu').append(...[['Team',teamPanel],['Bag',()=>bagPanel()],['Guide',()=>guidePanel()],['Map',()=>mapPanel()],['Options',()=>settingsPanel()]].map(([n,f])=>el('button',{onclick:()=>mode==='world'&&f()},n)));
-$('goal').onclick=()=>mode==='world'&&goalsPanel();$('act').onclick=()=>interact();$('sneak').onclick=()=>{sneakTog=!sneakTog;sneaking=sneakTog;hud()};
+$('menu').append(...[['Team',teamPanel],['Bag',()=>bagPanel()],['Guide',()=>guidePanel()],['Map',()=>mapPanel()],['Options',()=>settingsPanel()]].map(([n,f])=>el('button',{onclick:e=>{e.currentTarget.blur();isFree()&&f()}},n)));
+$('goal').onclick=()=>isFree()&&goalsPanel();$('act').onclick=()=>interact();$('sneak').onclick=e=>{e.currentTarget.blur();sneakTog=!sneakTog;sneaking=sneakTog;hud()};
 function hud(){
   if(!S||!W)return;$('goal').hidden=!!room;$('sneak').hidden=room?room.k!=='shop':!sneaking&&!!W.townAt(S.x,S.y);$('sneak').classList.toggle('sun',sneaking);
   if(room){$('place').textContent=room.n;$('coins').textContent=`${S.coins} coins`+(room.basket.length?` · basket ${room.basket.length} (${room.basket.reduce((s,q)=>s+q.p,0)} coins)`:'')}else{
@@ -152,7 +154,7 @@ function banter(){
 /* people take turns through their sets of lines, the first set first; S.chat remembers how often you have talked */
 function linesFor(n){const sets=[n.lines,...(n.more||[]).filter(l=>l[0]!==n.lines[0])],C=S.chat=S.chat||{},k=C[n.id]||0;C[n.id]=(k+1)%sets.length;return sets[k%sets.length]}
 async function talkTo(n){
-  if(n.clerk)return clerkTalk();if(n.act)return n.act();n.dir=[3,2,1,0][S.dir];await say(n.n,linesFor(n),LOOKS[n.look]);
+  if(n.clerk)return clerkTalk();if(n.act)return n.act();const R=room;n.dir=[3,2,1,0][S.dir];await say(n.n,linesFor(n),LOOKS[n.look]);if(room!==R)return;
   if(n.gift&&!S.got['gift'+room.b.id]){S.got['gift'+room.b.id]=1;const r=makeRng(S.seed+room.b.id+'gift'),it=r.pick(['ring','ring','tonic','tonic','gring','revive','mutagen','catalyst','coins']),k=it==='coins'?r.int(3,8)*10:it==='ring'?3:1;if(it==='coins')S.coins+=k;else S.bag[it]=(S.bag[it]||0)+k;snd('up');await say(n.n,[`Oh, and take this. ${it==='coins'?`${k} coins, found them in the sofa.`:`${k>1?k+' ':'A '}${ITEMS[it].n}${k>1?'s':''}. We have too many.`}`],LOOKS[n.look]);hud();save()}
 }
 async function petMon(m){m.cue=['joy',1100];cry(m.c,'love');P.cue=['cheer',900];await say(nameOf(m.c),[r1(m.still?['It blinks at you through the glass. A bubble comes out.','It presses one foot to the glass. You press your hand. It takes its foot away.','It turns a slow circle and seems pleased with how that went.','You wave. It waves a different part.']:['It sniffs your hand and decides you are fine.','It leans on your leg with its whole weight.','It shows you a sock. It does not give you the sock.','It makes a sound like a small door closing.','It has brought you a leaf. It would like the leaf back.','It closes its eyes. You are not allowed to stop now.','It smells faintly of toast. There is no toast here.','You scratch behind an ear. It turns out not to be an ear. Everyone is fine with it.','It offers you a paw, then looks at your hand as if you started it.','It sits on your foot. You live here now.','It sneezes, then looks at you for an explanation.'])],m.c);if(!m.still)for(let i=0;i<5;i++)emote(emo,m.fx+.5+(Math.random()-.5)*.6,.8,m.fy+.6,'heart',[1,.32,.5],{size:.22})}
