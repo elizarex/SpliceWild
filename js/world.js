@@ -129,7 +129,7 @@ function makeWorld(seed){
   const cany=new Float32Array(N).fill(99);cut(LAND.canyon,(i,d)=>{if(d<cany[i])cany[i]=d});for(let i=0;i<N;i++)if(cany[i]<LAND.canyon.w){ground[i]=G.WATER;lava[i]=0}else if(cany[i]<20&&ground[i]<2)ground[i]=BIOMES[BIO_KEYS[bio[i]]].g;
   /* two mountains with a bowl on top: one holds a lake, the other does not hold its temper */
   const cones=[{m:M.crater,r:34,lake:8,lv:5.2},{m:M.volcano,r:38,lake:7,lv:7.6}],high=new Float32Array(N);
-  for(const c of cones){const{cx,cy}=c.m,R=c.r+4;for(let y=Math.max(1,cy-R);y<Math.min(WH-1,cy+R);y++)for(let x=Math.max(1,cx-R);x<Math.min(WW-1,cx+R);x++){const i=I(x,y),d=Math.hypot(x-cx,y-cy)+(nC(x*.12,y*.12)-.5)*3;
+  for(const c of cones){const{cx,cy}=c.m;for(let y=-3;y<=3;y++)for(let x=-4;x<=4;x++)lock[I(cx+x,cy+c.lake+3+y)]=1;const R=c.r+4;for(let y=Math.max(1,cy-R);y<Math.min(WH-1,cy+R);y++)for(let x=Math.max(1,cx-R);x<Math.min(WW-1,cx+R);x++){const i=I(x,y),d=Math.hypot(x-cx,y-cy)+(nC(x*.12,y*.12)-.5)*3;
     if(d<c.r*.72&&ground[i]<2)ground[i]=BIOMES[c.m.biome].g;if(d<c.r*.8){bio[i]=BIO_KEYS.indexOf(c.m.biome);if(isWild(ground[i]))ground[i]=BIOMES[c.m.biome].g}if(d<c.lake){ground[i]=G.WATER;high[i]=c.lv;lava[i]=c.m.id==='volcano'?1:0}}c.m.fx=cx;c.m.fy=cy+c.lake+3}
   /* ---------- settlements: each keeps its own plan ---------- */
   const buildings=[],decor=[],signs=[];
@@ -171,7 +171,11 @@ function makeWorld(seed){
     return path;
   }
   const gate=(t,o)=>{const s=Math.sign(o.x-t.x)||1;return{x:t.x+s*t.hw,y:t.y+(t.city?1:0)}};
-  const roads=[];for(const[a,b]of LAND.roads){const A=T[a],B=T[b],p=route(gate(A,B),gate(B,A),true);roads.push({a,b,p})}
+  /* one straight bridge over the canyon, at the narrowest place near the middle of the line */
+  let ford=null;{let bs=1e9;const c0=mx(192);for(let x=c0-34;x<=c0+34;x++){let y=my(245),n=0;while(n<44&&cany[I(x,clamp(y+n,1,WH-2))]>=LAND.canyon.w&&cany[I(x,clamp(y-n,1,WH-2))]>=LAND.canyon.w)n++;if(n>=44)continue;if(cany[I(x,y+n)]<LAND.canyon.w)y+=n;else y-=n;let a=y,b=y;while(b<y+40&&(cany[I(x,b)]<21||cany[I(x+1,b)]<21))b++;while(a>y-40&&(cany[I(x,a)]<21||cany[I(x+1,a)]<21))a--;if(b>=y+40||a<=y-40)continue;const s=b-a+Math.abs(x-c0)*.25;if(s<bs){bs=s;ford={x,y,a,b}}}}
+  const roads=[];for(const[a,b]of LAND.roads){const A=T[a],B=T[b];let p;
+    if(a==='b'&&b==='f'&&ford){const{x}=ford,l=[],s=down>0?{x,y:ford.b}:{x,y:ford.a},n=down>0?{x,y:ford.a}:{x,y:ford.b},p1=route(gate(A,s),s,true);for(let y=s.y;y!==n.y;y+=Math.sign(n.y-s.y)){for(const q of[I(x,y),I(x+1,y)]){ground[q]=ground[q]===G.WATER?G.BRIDGE:G.PATH;lock[q]=1}l.push(I(x,y))}p=[...p1,...l,...route(n,gate(B,n),true)]}
+    else p=route(gate(A,B),gate(B,A),true);roads.push({a,b,p})}
   /* a pier on the sea side of the harbour */
   {const t=T.e;for(let s=1;s<=15;s++){const y=t.y+down*(t.hh+s);for(const x of[t.x,t.x+1])if(inb(x,y)){const i=I(x,y);if(ground[i]===G.WATER)ground[i]=G.BRIDGE;else if(!solid[i]&&ground[i]!==G.BRIDGE)ground[i]=G.PATH;lock[i]=1}}for(let y=1;y<=t.hh;y++)for(const x of[t.x,t.x+1]){const i=I(x,t.y+down*y);if(!solid[i]&&!isPaved(ground[i]))ground[i]=G.PATH}}
   /* where the road crosses the canyon */
@@ -215,6 +219,7 @@ function makeWorld(seed){
   const wet=(a,b)=>inb(a,b)&&ground[I(a,b)]===G.WATER?1+high[I(a,b)]:0;
   for(let y=0;y<=WH;y++)for(let x=0;x<=WW;x++){const c=y*HW+x,w=Math.max(wet(x-1,y-1),wet(x,y-1),wet(x-1,y),wet(x,y));if(w)hgt[c]=w-1-.36;else if(!inb(x-1,y-1)||!inb(x,y))hgt[c]=-.36;else if(hgt[c]>hgt[c-HW]+.5)hgt[c]=hgt[c-HW]+.5}
   for(const t of towns)for(let y=Math.max(0,t.y-t.hh-12);y<=Math.min(WH,t.y+t.hh+13);y++)for(let x=Math.max(0,t.x-t.hw-12);x<=Math.min(WW,t.x+t.hw+13);x++){const d=Math.max(t.x-t.hw-1-x,x-t.x-t.hw-2,t.y-t.hh-1-y,y-t.y-t.hh-2,0);if(d>=11)continue;const c=y*HW+x;if(d>0&&hgt[c]<-.2)continue;hgt[c]+=(t.h-hgt[c])*(1-smooth01(d/11))}
+  for(const m of marks)if(m.w){const x0=m.cx-(m.w>>1),y0=m.cy-(m.h>>1),lv=m.id==='wreck'||m.id==='lighthouse'?.35:hill(m.cx,y0+m.h+1);for(let y=Math.max(1,y0-10);y<=Math.min(WH-1,y0+m.h+12);y++)for(let x=Math.max(1,x0-10);x<=Math.min(WW-1,x0+m.w+10);x++){const d=Math.max(x0-1-x,x-x0-m.w-1,y0-1-y,y-y0-m.h-3,0),c=y*HW+x;if(d>=8||hgt[c]<-.2)continue;hgt[c]+=(lv-hgt[c])*(1-smooth01(d/8))}}
   /* bridges: level with their ends, and high above the canyon */
   const deck=new Float32Array(N).fill(.06);
   for(let i=0;i<N;i++)if((ground[i]===G.PATH||ground[i]===G.BRIDGE)&&cany[i]<20){const x=i%WW,y=(i/WW)|0,c=y*HW+x;if(Math.min(hgt[c],hgt[c+1],hgt[c+HW],hgt[c+HW+1])<TOP-.25){ground[i]=G.BRIDGE;deck[i]=TOP+.03}}

@@ -18,7 +18,8 @@ const MOOD={
 const mood={fog:[.62,.84,.95],amb:[.58,.58,.68],sun:[.62,.58,.46]};
 function setMood(b,k=1){const m=MOOD[b];for(const q of['fog','amb','sun'])mood[q]=mixc(mood[q],m[q],k);applyMood(15,28,nightness())}
 /* one island day takes ten minutes of walking around */
-const dayT=()=>((S&&S.clock||0)/600+.18)%1,nightness=()=>clamp01((-Math.sin(dayT()*2*PI)+.12)*2.2),dayName=()=>{const d=dayT();return d<.08?'dawn':d<.42?'day':d<.54?'dusk':'night'};
+let duskK=0;   /* the second city never gets past evening */
+const dayT=()=>((S&&S.clock||0)/600+.18)%1,nightness=()=>Math.max(duskK*.62,clamp01((-Math.sin(dayT()*2*PI)+.12)*2.2)),dayName=()=>{const d=dayT();return d<.08?'dawn':d<.42?'day':d<.54?'dusk':'night'};
 function applyMood(near=15,far=28,n=0){U.uNight.value=n;U.uFogC.value.setRGB(...mixc(mood.fog,[.05,.07,.2],n*.86));U.uAmb.value.set(...mixc(mood.amb,[.27,.32,.58],n));U.uSunC.value.set(...mixc(mood.sun,[.12,.16,.3],n));U.uFog.value.set(near,far);if(R3)R3.setClearColor(U.uFogC.value,1)}
 function drift(b,x,z,dt){
   const r=Math.random;if(r()>dt*16)return;const p={x:x+(r()-.5)*15,z:z+(r()-.5)*12};
@@ -122,7 +123,7 @@ function townLife(now,dt){
   for(const b of nearBy().buildings){if(Math.abs(b.x-S.x)>13||Math.abs(b.y-S.y)>13)continue;const by=heightAt(b.dx+.5,b.dy+1.5);const c={house:[[2.2,2.75,.87]],smith:[[.75,3.05,.8]],factory:[[.9,3.6,.8],[1.7,3.6,.8]],rest:[]}[b.k];if(c)for(const[x,y,z]of c)if(Math.random()<dt*2.2)glow.add({x:b.x+x,y:by+y,z:b.y+z,vy:.55,vx:.22,life:2,size:.2,grow:.3,cell:'puff',col:[.2,.2,.23]})}
 }
 function drawWorld(now,dt){
-  const t=now/1000,b=W.biome(S.x,S.y),px=P.fx+.5,pz=P.fy+.6;U.uTime.value=t;const nb=nearBy(),tn=W.townAt(S.x,S.y);setMood(tn&&'abc'.includes(tn.id)&&b!=='gloom'?'meadow':b,Math.min(1,dt*1.6));streamChunks(1);lavaMat.uniforms.uScroll.value.set(Math.floor(t*2)/64,Math.floor(t*3)/64);
+  const t=now/1000,b=W.biome(S.x,S.y),px=P.fx+.5,pz=P.fy+.6;U.uTime.value=t;const nb=nearBy(),tn=W.townAt(S.x,S.y);duskK+=((tn&&tn.id==='i'?1:0)-duskK)*Math.min(1,dt*1.2);setMood(tn&&'abc'.includes(tn.id)&&b!=='gloom'?'meadow':b,Math.min(1,dt*1.6));streamChunks(1);lavaMat.uniforms.uScroll.value.set(Math.floor(t*2)/64,Math.floor(t*3)/64);
   waterMat.uniforms.uScroll.value.set(Math.floor(t*5)/32,Math.floor(t*3)/32);sea.position.set(Math.round(px/2)*2,-.17,Math.round(pz/2)*2-4);
   const asp=lowW/lowH,k=asp<.8?1.16:1;cam3.aspect=asp;cam3.fov=38;cam3.updateProjectionMatrix();const py=heightAt(px,pz);
   camY+=(py-camY)*Math.min(1,dt*5);if(farView())landCam(px,pz,camY,dt);else{cam3.position.set(px,camY+9.3*k,pz+9.1*k);cam3.lookAt(px,camY+.55,pz-.5);cam3.updateMatrixWorld()}storyCam(px,pz,dt);
