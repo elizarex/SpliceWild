@@ -52,17 +52,29 @@ const FX={
   atkUp:{w:1.5,t:v=>`raises your attack${v>1?' a lot':''}`},defUp:{w:1.3,t:v=>`raises your defense${v>1?' a lot':''}`},spdUp:{w:1.1,t:v=>`raises your speed${v>1?' a lot':''}`},
   drain:{w:.035,t:v=>`heals you for ${v}% of the damage`},heal:{w:.075,t:v=>`restores ${v}% health`},shield:{w:.07,t:v=>`shield worth ${v}% health`},
   energize:{w:.55,t:v=>`gives back ${v} energy`},first:{w:.8,t:()=>'strikes first'},crit:{w:.7,t:()=>'often lands critical hits'},
+  /* ---- round two: things that need a memory. battle.js keeps the promises made here ---- */
+  multi:{w:.22,t:v=>`splits into ${v} quick hits`},build:{w:.9,t:()=>'hits three times, each harder than the last'},
+  bomb:{w:-.95,t:v=>`lands ${v} turns later, and guarding does not help`},grudge:{w:.017,t:v=>`up to ${v}% stronger the more hurt you are`},
+  hunt:{w:.017,t:v=>`${v}% stronger once the foe is below half health`},avenge:{w:.014,t:v=>`${v}% stronger if you were hit this turn`},rush:{w:.017,t:v=>`up to ${v}% stronger the faster you are than the foe`},
+  bulk:{w:.4,t:()=>'hits with defense instead of attack'},shatter:{w:.6,t:()=>'smashes shields before it lands'},recoil:{w:-.045,t:v=>`you take ${v}% of the damage back`},
+  counter:{w:.036,t:v=>`until you act again, sends back ${v}% of any hit`},seed:{w:.24,t:v=>`saps ${v}% health a turn for 3 turns and feeds it to you`},tire:{w:.5,t:v=>`drains ${v} energy from the foe`},
+  focus:{w:.024,t:v=>`your next attack is ${v}% stronger`},cleanse:{w:1.2,t:()=>'clears your ailments and lowered stats'},swapSt:{w:1.2,t:()=>'swaps raised and lowered stats with the foe'},copySt:{w:1.2,t:()=>'copies every raised stat the foe has'},
+  heat:{w:1.1,t:()=>'brings a heat wave for 5 turns'},rain:{w:1.1,t:()=>'brings rain for 5 turns'},gale:{w:1.1,t:()=>'brings a gale for 5 turns'},dusk:{w:1.1,t:()=>'brings an early dusk for 5 turns'},aurora:{w:1.1,t:()=>'brings an aurora for 5 turns'},
   /* quirks: only the Move Factory makes these */
   twin:{w:.9,q:'Twin',t:()=>'hits twice at 60% power'},pierce:{w:.7,q:'Piercing',t:()=>'ignores resistance, shields and guard'},
   echo:{w:.7,q:'Echoing',t:()=>'repeats at half power next turn'},chaos:{w:0,q:'Chaotic',t:()=>'power swings from half to double'},
   reckless:{w:-.4,q:'Reckless',t:()=>'+40% power, but you take recoil'},leech:{w:.8,q:'Hungry',t:()=>'steals 2 energy'}
 };
 const QUIRKS=Object.keys(FX).filter(k=>FX[k].q);
+/* weather leans on two types and lifts two others, for both sides alike */
+const WEATHER={heat:{n:'Heat wave',up:['Fire','Earth'],dn:['Water','Magic'],c:[1,.62,.25]},rain:{n:'Rain',up:['Water','Cyber'],dn:['Fire','Earth'],c:[.45,.68,1]},gale:{n:'Gale',up:['Wind','Grass'],dn:['Metal','Melee'],c:[.7,1,.86]},dusk:{n:'Early dusk',up:['Dark','Mental'],dn:['Normie','Wind'],c:[.62,.4,.9]},aurora:{n:'Aurora',up:['Magic','Metal'],dn:['Dark','Grass'],c:[.6,1,.9]}};
+/* effects whose number is a switch or a count, so fusing keeps the bigger one instead of adding them up */
+const FLAG_FX=new Set(['first','crit','twin','pierce','echo','chaos','reckless','leech','build','bulk','shatter','cleanse','swapSt','copySt',...Object.keys(WEATHER)]),COUNT_FX=new Set(['multi','bomb','tire','seed']);
 const FOE_FX=['burn','venom','chill','shock','atkDn','defDn','spdDn'];
 const SHAPES={bolt:['Lance','Dart','Shot'],wave:['Surge','Wave','Rush'],slam:['Crash','Hammer','Quake'],beam:['Ray','Beam','Laser'],swarm:['Swarm','Barrage','Flurry'],burst:['Nova','Burst','Blast'],aura:['Rite','Aura','Charm']};
 
 function moveCost(m){
-  let c=m.p/21+m.fx.reduce((s,[k,v])=>s+FX[k].w*(k in {first:1,crit:1,twin:1,pierce:1,echo:1,chaos:1,reckless:1,leech:1}?1:v),0);
+  let c=m.p/21+m.fx.reduce((s,[k,v])=>s+FX[k].w*(FLAG_FX.has(k)?1:v),0);
   c-=(100-m.acc)/22; if(m.t.length>1)c+=.4; c-=(m.tier-1)*.7;
   return clamp(Math.round(c),1,9);
 }
@@ -105,8 +117,24 @@ const BASE_MOVES=[
   mk('Awkward Bump','Normie',44,100,'slam'),mk('Loud Yawn','Normie',50,100,'wave',[['spdDn',35]]),mk('Belly Flop','Normie',78,95,'slam',[],2),mk('Group Chat','Normie',66,100,'swarm',[['atkDn',25]],2),
   mk('Monday Morning','Normie',108,80,'burst',[['spdDn',40]],3),mk('Snack Break','Normie',0,100,'aura',[['heal',30],['defUp',1]])
 ];
+/* fifty more. They sit after the old ones and carry nu:1, so the first fifty-three species never learn them by accident */
+const NEW_MOVES=[
+  mk('Kettle Whistle','Fire',42,100,'wave',[['avenge',50]]),mk('Slow Fuse','Fire',116,100,'burst',[['bomb',2],['burn',20]],2),mk('Scorched Pride','Fire',86,90,'slam',[['grudge',70]],3),mk('Heat Wave','Fire',0,100,'aura',[['heat',1],['atkUp',1]]),
+  mk('Skipping Stone','Water',46,100,'bolt',[['multi',3]]),mk('Barnacle Grip','Water',52,100,'slam',[['seed',5]],2),mk('High Tide','Water',94,90,'wave',[['rush',40]],3),mk('Rain Check','Water',0,100,'aura',[['rain',1],['heal',20]]),
+  mk('Nettle Hug','Grass',42,100,'slam',[['counter',45]]),mk('Compost Heap','Grass',68,100,'burst',[['cleanse',1]],2),mk('Old Growth','Grass',98,85,'slam',[['bulk',1]],3),mk('Seed Bank','Grass',0,100,'aura',[['seed',8],['shield',15]]),
+  mk('Shell Game','Earth',44,100,'slam',[['bulk',1]]),mk('Stalactite','Earth',68,95,'bolt',[['shatter',1]],2),mk('Aftershock','Earth',92,85,'wave',[['build',1]],3),mk('Boulder Nap','Earth',0,100,'aura',[['heal',30],['defUp',1]]),
+  mk('Paper Cuts','Wind',46,100,'swarm',[['multi',4]]),mk('Slipstream','Wind',68,100,'beam',[['rush',60]],2),mk('Weathervane','Wind',0,100,'aura',[['gale',1],['spdUp',1]]),mk('Second Wind','Wind',0,100,'aura',[['heal',25],['cleanse',1],['energize',1]]),
+  mk('Can Opener','Metal',47,100,'slam',[['shatter',1]]),mk('Clock Out','Metal',122,100,'slam',[['bomb',2]],2),mk('Scrap Avalanche','Metal',94,85,'swarm',[['multi',4]],3),mk('Spring Trap','Metal',0,100,'aura',[['counter',60],['defUp',1]]),
+  mk('Receipt','Melee',40,100,'slam',[['avenge',60]]),mk('Drum Solo','Melee',62,95,'swarm',[['build',1]],2),mk('Last Round','Melee',86,90,'slam',[['grudge',80]],3),mk('Rope-a-Dope','Melee',0,100,'aura',[['shield',20],['focus',50]]),
+  mk('Earworm','Mental',36,100,'wave',[['seed',4]]),mk('Intrusive Thought','Mental',116,100,'beam',[['bomb',2],['atkDn',25]],2),mk('Final Exam','Mental',90,90,'burst',[['hunt',50]],3),mk('Overthink','Mental',0,100,'aura',[['focus',100]]),mk('Switcheroo','Mental',0,100,'aura',[['swapSt',1],['energize',2]]),
+  mk('Low Battery','Cyber',58,100,'beam',[['tire',2]],2),mk('Loading Bar','Cyber',92,85,'beam',[['build',1]],3),mk('Undo','Cyber',0,100,'aura',[['cleanse',1],['shield',25]]),mk('Copy Paste','Cyber',0,100,'aura',[['copySt',1],['atkUp',1]]),
+  mk('Card Shuffle','Magic',38,100,'bolt',[['multi',2],['crit',1]]),mk('Borrowed Time','Magic',176,100,'burst',[['bomb',3]],3),mk('Northern Lights','Magic',0,100,'aura',[['aurora',1],['shield',15]]),mk('Mirror Dance','Magic',0,100,'aura',[['counter',50],['spdUp',1]]),
+  mk('Pickpocket','Dark',40,100,'bolt',[['tire',2]]),mk('Vulture Circle','Dark',62,100,'swarm',[['hunt',60]],2),mk('Midnight Debt','Dark',122,90,'beam',[['recoil',22]],3),mk('Dusk Bell','Dark',0,100,'aura',[['dusk',1],['spdDn',100]]),
+  mk('Elbow Nudge','Normie',42,100,'slam',[['hunt',40]]),mk('Awkward Silence','Normie',58,100,'wave',[['tire',2]],2),mk('Family Reunion','Normie',96,85,'swarm',[['multi',5]],3),mk('Potluck','Normie',0,100,'aura',[['heal',25],['energize',3]]),mk('Casual Friday','Normie',0,100,'aura',[['cleanse',1],['defUp',1],['spdUp',1]])
+];
+for(const m of NEW_MOVES){m.nu=1;BASE_MOVES.push(m)}
 const cloneMove=m=>({n:m.n,t:m.t.slice(),p:m.p,acc:m.acc,d:m.d,fx:m.fx.map(f=>f.slice()),tier:m.tier,c:m.c,x:m.x||0});
-const movesOf=(t,lv)=>BASE_MOVES.filter(m=>m.t[0]===t&&(lv===undefined||(lv===0?m.p===0:m.lv===lv&&m.p>0)));
+const movesOf=(t,lv)=>BASE_MOVES.filter(m=>!m.nu&&m.t[0]===t&&(lv===undefined||(lv===0?m.p===0:m.lv===lv&&m.p>0)));
 
 /* ---------- type reactions: what two moves make when they meet ---------- */
 const REACT={
@@ -138,7 +166,7 @@ function fuseMoves(A,B,rng,quirkChance,qr=rng){
   const map=new Map();
   for(const[k,v]of[...A.fx,...B.fx,...(re?[[re[1],re[2]]]:[])]){
     const flag=v===1&&!['atkUp','defUp','spdUp','energize'].includes(k);
-    map.set(k,map.has(k)?(flag?1:['atkUp','defUp','spdUp','energize'].includes(k)?Math.min(3,map.get(k)+v):Math.min(100,Math.round(map.get(k)+v*.6))):v);
+    map.set(k,map.has(k)?(COUNT_FX.has(k)?Math.max(map.get(k),v):flag?1:['atkUp','defUp','spdUp','energize'].includes(k)?Math.min(3,map.get(k)+v):Math.min(100,Math.round(map.get(k)+v*.6))):v);
   }
   /* a hit that also carries a full-strength support effect gets a softened version of it */
   if(p>0)for(const[k,v]of map){if(FOE_FX.includes(k)&&v>60)map.set(k,60);if((k==='heal'||k==='shield')&&v>25)map.set(k,25)}

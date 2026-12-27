@@ -13,7 +13,7 @@ const EN_MAX=10;
 class Battle{
   constructor(pTeam,fTeam,opt={}){
     this.s=[{team:pTeam.map(mkBattler),i:0},{team:fTeam.map(mkBattler),i:0}];
-    this.s[0].i=Math.max(0,pTeam.findIndex(c=>c.hp>0));this.opt=opt;this.rng=opt.rng||live;this.over=null;this.ev=[];this.seen=new Set([this.s[0].i]);this.turn=0;
+    this.s[0].i=Math.max(0,pTeam.findIndex(c=>c.hp>0));this.opt=opt;this.rng=opt.rng||live;this.over=null;this.ev=[];this.seen=new Set([this.s[0].i]);this.turn=0;this.wx=null;this.bombs=[];
   }
   a(side){const s=this.s[side];return s.team[s.i]}
   alive(side){return this.s[side].team.filter(b=>b.c.hp>0)}
@@ -27,7 +27,14 @@ class Battle{
     const stab=m.t.some(t=>typesOf(A.c).includes(t))?(has(A,'adapt')?1.75:1.3):1;
     let d=((2*A.c.lv/5+2)*m.p*eff(A,'atk')/eff(D,'def')/60+2)*stab*x;
     if(has(A,'temper')&&A.c.hp<maxHp(A.c)/3)d*=1.35;if(has(D,'hide'))d*=.88;if(q('reckless'))d*=1.4;
+    if(m.p&&m.fx.length||this.wx||A.focus)d*=this.lean(A,D,m,q);
     return{d,x};
+  }
+  /* everything that depends on the moment: weather, grudges, speed, a bit of focus */
+  lean(A,D,m,q){
+    let k=1;const v=n=>{const f=m.fx.find(f=>f[0]===n);return f?f[1]/100:0},w=this.wx&&WEATHER[this.wx.k];if(w)k*=m.t.some(t=>w.up.includes(t))?1.25:m.t.some(t=>w.dn.includes(t))?.8:1;
+    if(q('grudge'))k*=1+v('grudge')*(1-A.c.hp/maxHp(A.c));if(q('hunt')&&D.c.hp<maxHp(D.c)/2)k*=1+v('hunt');if(q('avenge')&&A.hitT===this.turn)k*=1+v('avenge');
+    if(q('rush'))k*=1+v('rush')*clamp((eff(A,'spd')/eff(D,'spd')-1)*1.6,0,1);if(q('bulk'))k*=eff(A,'def')/eff(A,'atk');if(A.focus)k*=1+A.focus/100;return k;
   }
   hurt(side,n,why){
     const b=this.a(side);n=Math.max(1,Math.round(n));
@@ -41,7 +48,7 @@ class Battle{
   *useMove(side,m,opt={}){
     const A=this.a(side),D=this.a(1-side),r=this.rng;if(A.c.hp<=0||D.c.hp<=0)return;const sw=swordOf(A),dsw=swordOf(D);
     if(!opt.free)A.en-=costOf(A,m);this.e('energy',{side,en:A.en});
-    this.e('msg',{by:side,s:opt.echo?`The echo of ${m.n} rolls through!`:opt.again?`${nameOf(A.c)} attacks again!`:`${nameOf(A.c)} uses ${m.n}!`});
+    this.e('msg',{by:side,s:opt.echo?`The echo of ${m.n} rolls through!`:opt.again?`${nameOf(A.c)} attacks again!`:opt.boom?`${m.n}!`:`${nameOf(A.c)} uses ${m.n}!`});
     const fx=m.fx.concat(m.p>0&&sw.fx?[sw.fx]:[]),q=k=>fx.find(f=>f[0]===k),alch=has(A,'alchemy')?2:1;let dealt=0,k0=opt.k||1,res=null,blocked=0;
     if(side===1&&m.p>0&&r()*100>=m.acc){this.e('attack',{side,m,miss:1});this.msg('It missed!');return}
     if(!opt.free){
@@ -52,19 +59,22 @@ class Battle{
         if(res.countered){this.hurt(0,maxHp(A.c)*.07,'counter');this.msg(`${nameOf(D.c)} counters!`);if(A.c.hp<=0)return}}
       else if(m.p>0){res=yield{kind:'def',side,m};blocked=res.block;k0*=1.06*[1,.72,.5][blocked];if(blocked){D.sp=Math.min(100,D.sp+blocked*5);this.e('sp',{side:0,sp:D.sp})}}
     }
-    this.e('attack',{side,m,res});
+    /* a delayed blow: set the clock and walk away */
+    if(q('bomb')&&m.p>0&&!opt.boom&&!opt.echo){const t=q('bomb')[1];this.bombs.push({side,m,t:t+1,k:k0*(1+(A.focus||0)/100)});A.focus=0;this.e('attack',{side,m,res,plant:1});this.e('bomb',{side:1-side,t,m});this.msg(`${m.n} will land in ${t} turns.`);return}
+    this.e('attack',{side,m,res,boom:opt.boom});
     if(m.p>0){
       if(has(D,'phase')&&r.chance(.15)){this.msg(`It passes straight through ${nameOf(D.c)}!`);return}
-      const hits=q('twin')?2:1;
+      const RH=q('build')?[.24,.38,.62]:q('multi')?Array(q('multi')[1]).fill(1.12/q('multi')[1]):null,hits=RH?RH.length:q('twin')?2:1;if(q('shatter')&&D.shield){D.shield=0;this.e('shield',{side:1-side,left:0});this.msg('The shield shatters!')}
       for(let h=0;h<hits&&D.c.hp>0;h++){
-        const base=this.raw(A,D,m);let d=base.d*r.range(.9,1)*k0*(hits>1?.6:1);if(q('chaos'))d*=r.range(.5,2);
+        const base=this.raw(A,D,m);let d=base.d*r.range(.9,1)*k0*(RH?RH[h]:hits>1?.6:1);if(RH&&q('twin'))d*=1.2;if(q('chaos'))d*=r.range(.5,2);
         const crit=r.chance((q('crit')?.28:.06)*(has(A,'lucky')?3:1)+(sw.crit||0));if(crit)d*=1.5;
-        if(D.guard&&!q('pierce'))d*=.45;if(q('pierce')&&D.shield){D.shield=0;this.e('shield',{side:1-side,left:0})}
+        if(D.guard&&!q('pierce')&&!opt.boom)d*=.45;if(q('pierce')&&D.shield){D.shield=0;this.e('shield',{side:1-side,left:0})}
         this.e('impact',{side:1-side,x:base.x,crit,t:m.t[0],b:blocked});const n=this.hurt(1-side,d,'hit');dealt+=n;
         if(h===0&&blocked===2)this.msg('Perfect block!');else if(h===0&&blocked)this.msg('Blocked.');
-        if(h===0&&base.x>1.2)this.msg('It hits hard!');if(h===0&&base.x<.8)this.msg('It barely stings.');if(crit)this.msg('A critical hit!');
+        if(h===0&&base.x>1.2)this.msg('It hits hard!');if(h===0&&base.x<.8)this.msg('It barely stings.');if(crit&&(!RH||h===hits-1))this.msg('A critical hit!');
         if(this.sturdyNote){this.sturdyNote=false;this.msg(`${nameOf(D.c)} hangs on!`)}
       }
+      if(RH&&dealt)this.msg(`${hits} hits!`);if(dealt)D.hitT=this.turn;A.focus=0;
       if(has(A,'reaper')&&D.c.hp>0&&D.c.hp<maxHp(D.c)*.25){this.hurt(1-side,D.c.hp,'reap');this.msg(`${nameOf(A.c)} reaps what is left.`)}
       const dr=(q('drain')?q('drain')[1]:0)+(has(A,'vampire')?20:0)+(sw.drain||0);if(dr&&dealt)this.heal(side,dealt*dr/100);
       if(blocked===2&&dsw.riposte&&A.c.hp>0&&D.c.hp>0){this.hurt(side,Math.max(2,dealt*2*dsw.riposte),'riposte');this.msg(`${nameOf(D.c)} slashes back!`)}
@@ -72,6 +82,8 @@ class Battle{
       if(q('reckless')&&dealt){this.hurt(side,dealt*.22,'recoil');this.msg(`${nameOf(A.c)} is hurt by the recoil.`)}
       if(has(D,'thorns')&&dealt&&A.c.hp>0){this.hurt(side,dealt*.15,'thorns');this.msg(`Thorns prick ${nameOf(A.c)}.`)}
       if(has(D,'plague')&&dealt&&A.c.hp>0&&r.chance(.3))this.setStatus(side,r.pick(['burn','venom','chill','shock']));
+      if(q('recoil')&&dealt&&A.c.hp>0){this.hurt(side,dealt*q('recoil')[1]/100,'recoil');this.msg(`${nameOf(A.c)} pays for it.`)}
+      if(D.stance&&dealt&&A.c.hp>0&&D.c.hp>0&&!opt.boom){this.hurt(side,Math.max(1,dealt*D.stance/100),'counter');this.msg(`${nameOf(D.c)} sends some of it back!`)}
       if(q('echo')&&!opt.echo)A.echo=m;
     }
     if(!opt.echo)for(const[k,v]of fx){
@@ -80,11 +92,19 @@ class Battle{
       else if(k.endsWith('Up'))this.stage(side,k.slice(0,3),v);
       else if(k==='heal'){if(this.heal(side,maxHp(A.c)*v/100)>0)this.msg(`${nameOf(A.c)} recovers.`)}
       else if(k==='shield'){A.shield=Math.max(A.shield,Math.round(maxHp(A.c)*v/100));this.e('shield',{side,left:A.shield});this.msg(`${nameOf(A.c)} raises a shield.`)}
+      else if(k==='counter'){if(A.c.hp>0){A.stance=v;this.e('stance',{side,on:1});this.msg(`${nameOf(A.c)} is ready for it.`)}}
+      else if(k==='seed'){if(D.c.hp>0&&!D.seed){D.seed={v,t:3};this.e('seed',{side:1-side});this.msg(`Something takes hold of ${nameOf(D.c)}.`)}}
+      else if(k==='tire'){const n=Math.min(v,D.en);if(n&&D.c.hp>0){D.en-=n;this.e('energy',{side:1-side,en:D.en});this.msg(`${nameOf(D.c)} loses ${n} energy.`)}}
+      else if(k==='focus'){A.focus=v;this.e('focus',{side});this.msg(`${nameOf(A.c)} lines up the next one.`)}
+      else if(k==='cleanse'){const was=A.status||STATS.some(s=>A.st[s]<0)||A.seed;if(A.status){A.status=null;this.e('status',{side,s:null})}A.seed=null;for(const s of['atk','def','spd'])if(A.st[s]<0)A.st[s]=0;if(was){this.e('clean',{side});this.msg(`${nameOf(A.c)} shakes everything off.`)}}
+      else if(k==='swapSt'){if(D.c.hp>0){[A.st,D.st]=[D.st,A.st];this.e('swapst',{side});this.msg('Their stat changes trade places!')}}
+      else if(k==='copySt'){for(const s of['atk','def','spd'])if(D.st[s]>A.st[s])this.stage(side,s,D.st[s]-A.st[s])}
+      else if(WEATHER[k]){this.wx={k,t:5};this.e('weather',{k});this.msg({heat:'The air starts to shimmer. A heat wave!',rain:'It starts to rain.',gale:'The wind gets up. A gale!',dusk:'The light goes early.',aurora:'The sky fills with slow light.'}[k])}
       else if(k==='energize'){A.en=Math.min(EN_MAX,A.en+v);this.e('energy',{side,en:A.en})}
     }
   }
   *act(side,x){
-    const A=this.a(side);if(A.c.hp<=0||this.over)return;
+    const A=this.a(side);if(A.c.hp<=0||this.over)return;if(A.stance){A.stance=0;this.e('stance',{side,on:0})}
     if(x.a==='move'){
       if(A.status==='shock'&&this.rng.chance(.25)){this.e('status',{side,s:'shock'});this.msg(`${nameOf(A.c)} is locked up by the shock!`);return}
       if(A.status==='chill'&&this.rng.chance(.15)){this.e('status',{side,s:'chill'});this.msg(`${nameOf(A.c)} is too cold to move!`);return}
@@ -96,7 +116,7 @@ class Battle{
   /* spend a full Spirit bar: three turns of raised stats and half-price moves */
   awaken(side){const b=this.a(side);b.aw=3;b.sp=0;this.e('sp',{side,sp:0});this.e('awaken',{side,on:1});this.msg(`${nameOf(b.c)} awakens!`)}
   guard(side){const A=this.a(side);A.guard=true;A.en=Math.min(EN_MAX,A.en+4);this.e('guard',{side});this.e('energy',{side,en:A.en});this.msg(`${nameOf(A.c)} braces and catches its breath.`)}
-  swap(side,i,forced){const s=this.s[side];if(i===s.i||!s.team[i]||s.team[i].c.hp<=0)return;const o=this.a(side);o.st={atk:0,def:0,spd:0};o.shield=0;o.echo=null;s.i=i;if(side===0)this.seen.add(i);this.e('swap',{side,i,forced});this.msg(side===0?`Go, ${nameOf(this.a(0).c)}!`:this.opt.trainer?`${this.opt.foeName} sends out ${nameOf(this.a(1).c)}!`:this.opt.queen?this.s[1].i===this.s[1].team.length-1?(this.words('queenBattle')||`The court is broken. ${nameOf(this.a(1).c)} steps in herself!`):`${nameOf(this.a(1).c)} rushes in for the queen!`:`${nameOf(this.a(1).c)} charges in to avenge its mate!`)}
+  swap(side,i,forced){const s=this.s[side];if(i===s.i||!s.team[i]||s.team[i].c.hp<=0)return;const o=this.a(side);o.st={atk:0,def:0,spd:0};o.shield=0;o.echo=null;o.stance=0;o.focus=0;o.seed=null;s.i=i;if(side===0)this.seen.add(i);this.e('swap',{side,i,forced});this.msg(side===0?`Go, ${nameOf(this.a(0).c)}!`:this.opt.trainer?`${this.opt.foeName} sends out ${nameOf(this.a(1).c)}!`:this.opt.queen?this.s[1].i===this.s[1].team.length-1?(this.words('queenBattle')||`The court is broken. ${nameOf(this.a(1).c)} steps in herself!`):`${nameOf(this.a(1).c)} rushes in for the queen!`:`${nameOf(this.a(1).c)} charges in to avenge its mate!`)}
   /* how many pushes a second it takes just to hold the bar still, for each of the three locks */
 sealCalm(item){const b=this.a(1),rar=b.c.sp>=0?this.opt.species[b.c.sp].rar:2;return clamp((([.1,.3,.5,.6][rar])+.46*b.c.hp/maxHp(b.c))*(b.status?.82:1)-ITEMS[item].hold-b.crumbs*.04,.03,1.15)}
   sealNeed(item){const D=this.sealCalm(item);return[.45+1.3*D,.6+1.6*D,.75+1.95*D]}
@@ -120,11 +140,14 @@ sealCalm(item){const b=this.a(1),rar=b.c.sp>=0?this.opt.species[b.c.sp].rar:2;re
     for(const s of[0,1]){const b=this.a(s);if(b.c.hp<=0)continue;b.turns++;
       if(b.echo){const m=b.echo;b.echo=null;if(this.a(1-s).c.hp>0)yield*this.useMove(s,m,{free:1,echo:1,k:.5})}
       if(b.status==='burn'||b.status==='venom'){this.hurt(s,maxHp(b.c)*(b.status==='burn'?.06:.085),b.status);this.msg(`${nameOf(b.c)} is hurt by ${b.status==='burn'?'its burn':'poison'}.`)}
+      if(b.seed&&b.c.hp>0){const n=this.hurt(s,maxHp(b.c)*b.seed.v/100,'venom');this.msg(`${nameOf(b.c)} is being sapped.`);if(this.a(1-s).c.hp>0)this.heal(1-s,n);if(--b.seed.t<=0)b.seed=null;if(b.c.hp<=0)continue}
       if(b.status&&--b.stT<=0){b.status=null;this.e('status',{side:s,s:null});this.msg(`${nameOf(b.c)} shakes it off.`)}
       if(b.c.hp>0&&has(b,'regrow'))this.heal(s,maxHp(b.c)*.055);
       b.en=Math.min(EN_MAX,b.en+3+(has(b,'battery')?1:0));this.e('energy',{side:s,en:b.en});
       if(b.aw&&--b.aw===0){this.e('awaken',{side:s,on:0});this.msg(`${nameOf(b.c)} settles down.`)}
     }
+    for(const q of[...this.bombs]){if(--q.t>0){this.e('bomb',{side:1-q.side,t:q.t,m:q.m,tick:1});continue}this.bombs.splice(this.bombs.indexOf(q),1);this.e('bomb',{side:1-q.side,t:0,m:q.m});if(this.a(q.side).c.hp>0&&this.a(1-q.side).c.hp>0){this.msg(`${q.m.n} goes off!`);yield*this.useMove(q.side,q.m,{free:1,boom:1,k:q.k})}}
+    if(this.wx&&--this.wx.t<=0){this.msg({heat:'The heat breaks.',rain:'The rain stops.',gale:'The wind drops.',dusk:'The light comes back.',aurora:'The aurora fades.'}[this.wx.k]);this.wx=null;this.e('weather',{k:null})}
     this.downs();return;
   }
   words(k,n){return typeof quip==='function'?quip(k,this.a(1).c,n):''}
@@ -150,8 +173,8 @@ sealCalm(item){const b=this.a(1),rar=b.c.sp>=0?this.opt.species[b.c.sp].rar:2;re
   ai(){
     const A=this.a(1),D=this.a(0),r=this.rng,hp=A.c.hp/maxHp(A.c),sm=this.opt.smart?1:.35;let best={a:'guard'},bs=A.en<=2?14:4;
     A.c.mv.forEach((m,i)=>{if(costOf(A,m)>A.en)return;let s;
-      if(m.p){const d=this.raw(A,D,m).d*m.acc/100;s=Math.min(1.15,d/Math.max(1,D.c.hp))*100-m.c*1.4;if(d>=D.c.hp)s+=25;for(const[k,v]of m.fx){if(k==='drain')s+=(1-hp)*18;if(FOE_FX.includes(k)&&!D.status)s+=v*.08}}
-      else{s=0;for(const[k,v]of m.fx){if(k==='heal'||k==='shield')s+=(k==='shield'&&A.shield)?0:(1-hp)*v*1.5;if(k.endsWith('Up'))s+=hp>.6&&A.st[k.slice(0,3)]<1?20*v:0;if(k.endsWith('Dn'))s+=D.st[k.slice(0,3)]>-1?.14*v:0;if(['burn','venom','chill','shock'].includes(k))s+=!D.status?.26*v:0}}
+      if(m.p){const d=this.raw(A,D,m).d*m.acc/100;s=Math.min(1.15,d/Math.max(1,D.c.hp))*100-m.c*1.4;if(d>=D.c.hp)s+=25;for(const[k,v]of m.fx){if(k==='drain')s+=(1-hp)*18;if(FOE_FX.includes(k)&&!D.status)s+=v*.08;if(k==='bomb')s=s*.72-(this.bombs.some(q=>q.side===1)?25:0);if(k==='recoil')s-=(1-hp)*v*.6;if(k==='seed'&&!D.seed)s+=5;if(k==='tire'&&D.en>1)s+=5;if(k==='counter')s+=5}}
+      else{s=0;for(const[k,v]of m.fx){if(k==='heal'||k==='shield')s+=(k==='shield'&&A.shield)?0:(1-hp)*v*1.5;if(k.endsWith('Up'))s+=hp>.6&&A.st[k.slice(0,3)]<1?20*v:0;if(k.endsWith('Dn'))s+=D.st[k.slice(0,3)]>-1?.14*v:0;if(['burn','venom','chill','shock'].includes(k))s+=!D.status?.26*v:0;const S=b=>b.st.atk+b.st.def+b.st.spd;if(k==='counter')s+=.4*v;if(k==='seed'&&!D.seed)s+=3*v;if(k==='focus')s+=A.focus||hp<.4?0:.24*v;if(k==='cleanse')s+=A.status||S(A)<0||A.seed?24:0;if(k==='swapSt')s+=(S(D)-S(A))*14;if(k==='copySt')s+=Math.max(0,S(D))*12;if(WEATHER[k]&&(!this.wx||this.wx.k!==k))s+=typesOf(A.c).some(t=>WEATHER[k].up.includes(t))?16:4}}
       s+=r()*30*(1.2-sm);if(s>bs){bs=s;best={a:'move',i}}});
     return best;
   }
