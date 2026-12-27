@@ -17,7 +17,7 @@ const VT={
   Dark:  {r:.707, i:6.6, z:.2,  b:-.42, v:[3,.05],   h:4, q:4, sub:.6, low:.7, growl:24},
   Normie:{r:2,    i:2,   z:.05, b:.06,  v:[5,.02],   h:2, q:5}
 };
-const V_SIZE={anthro:1.05,biped:1.2,quad:1,snake:.92,worm:.8,blob:.86,bird:.5,bug:.46,floater:.68,brute:1.75};
+const V_SIZE={anthro:1.05,biped:1.2,quad:1,snake:.92,worm:.8,blob:.86,bird:.5,bug:.46,floater:.68,brute:1.75,queen:1.32};
 /* [syllables, seconds each, gap, contour: a rise, f fall, h hill, v valley] */
 const V_HEAD={round:[2,.17,.05,'ha'],canine:[2,.15,.06,'ff'],feline:[1,.5,0,'v'],dragon:[2,.34,.03,'hf'],avian:[4,.075,.035,'afaf'],deer:[1,.46,0,'h'],frog:[2,.13,.07,'aa'],insect:[7,.038,.022,'aaaaaaf'],robot:[4,.085,.02,'afha'],maw:[1,.62,0,'f'],rodent:[5,.055,.028,'aafaf']};
 /* mouth shapes: two resonances, start and end */

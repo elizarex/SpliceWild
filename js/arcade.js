@@ -28,7 +28,7 @@ function hiloPanel(st){
 }
 /* the derby: five monsters, odds from their real speed */
 function derbyPanel(st){
-  if(!st||!st.run){const r=live,run=r.shuffle(SP.filter(s=>s.rar<3)).slice(0,5).map(s=>spawn(s,10,r)),w=run.map(c=>stat(c,'spd')**2.2),t=w.reduce((a,b)=>a+b);st={run,p:w.map(v=>v/t),bet:25,pick:0,busy:0,pos:[0,0,0,0,0],msg:'Pick a runner. Faster ones pay less.'}}
+  if(!st||!st.run){const r=live,run=r.shuffle(SP.filter(s=>s.rar<3&&!s.queen)).slice(0,5).map(s=>spawn(s,10,r)),w=run.map(c=>stat(c,'spd')**2.2),t=w.reduce((a,b)=>a+b);st={run,p:w.map(v=>v/t),bet:25,pick:0,busy:0,pos:[0,0,0,0,0],msg:'Pick a runner. Faster ones pay less.'}}
   const re=()=>derbyPanel(st),odds=i=>Math.max(1.1,.9/st.p[i]);
   openPanel('Monster derby','#b4581c',()=>[purse(),el('div.list',{style:'margin:10px 0',id:'lanes'},st.run.map((c,i)=>el('button.lane2'+(st.pick===i?'.sel':''),{disabled:st.busy,onclick:()=>{st.pick=i;re()}},el('span.nm',nameOf(c),el('small',`pays x${odds(i).toFixed(1)}`)),el('span.track',(()=>{const v=pic(c);v.style.left=`calc(${st.pos[i]*100}% - ${st.pos[i]*56}px)`;return v})())))),
     el('p',{style:'text-align:center;font-size:24px;min-height:30px'},st.msg),el('div.row',{style:'justify-content:center'},st.done?el('button.big.sun',{onclick:()=>derbyPanel()},'Next race'):[bets(st,re),el('button.big.coral',{disabled:st.busy||S.coins<st.bet,onclick:race},'Race')]),el('p.tiny',{style:'margin-top:10px'},'Odds come from each runner\'s real speed. The house keeps about 10 coins in 100.'),netLine()]);

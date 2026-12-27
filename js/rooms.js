@@ -186,7 +186,7 @@ async function caught(why){
   const R=room,c=R.clerk,n=c.n,sum=R.basket.reduce((s,q)=>s+q.p,0),goods=R.basket;if(R.busted)return;R.busted=1;R.ease=0;c.sus=0;P.path=[];after=null;keys.clear();hold=null;mode='talk';snd('alert');n.alert=performance.now();n.cue=['surprise',700];talkNpc=n;P.cue=['gasp',900];await wait(650);n.cue=['stomp',1100];
   await say(n.n,[why,'That is not paid for. Nobody walks out on my stock.'],LOOKS[n.look]);
   if(!S.party.some(c=>c.hp>0)){R.basket=[];R.busted=0;mode='world';buildRoomScene(R);clearEnts();return say(n.n,['Your team can barely stand. Put it down and go.'],LOOKS[n.look])}
-  const lv=Math.max(5,...S.party.map(c=>c.lv)),r=live,mk=()=>spawn(r.pick(SP.filter(s=>s.rar===1||s.rar===2)),lv,r),b=mk();b.lv=lv+1;b.w=r.pick(['gladius','khopesh','ida']);b.hp=maxHp(b);
+  const lv=Math.max(5,...S.party.map(c=>c.lv)),r=live,mk=()=>spawn(r.pick(SP.filter(s=>(s.rar===1||s.rar===2)&&!s.queen)),lv,r),b=mk();b.lv=lv+1;b.w=r.pick(['gladius','khopesh','ida']);b.hp=maxHp(b);
   const res=await startBattle(S.party,[mk(),b],{trainer:1,smart:1,foeName:n.n,look:LOOKS[n.look],biome:'meadow',indoor:1});const sh=S.shops[R.b.id]=S.shops[R.b.id]||{gone:{}};
   if(res.over==='win'){mode='world';$('hud').hidden=false;for(const q of goods){pocket(q);sh.gone[q.i]=S.steps}R.basket=[];sh.fine=sum*2;S.made.lifted=(S.made.lifted||0)+goods.length;await say(n.n,[`Take it, then. But this goes on your bill: ${sum*2} coins. You will not buy so much as a crumb here until it is paid.`],LOOKS[n.look]);wipe(()=>{closeRoom();save(true)})}
   else{R.basket=[];await settle(res)}

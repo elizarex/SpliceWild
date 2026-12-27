@@ -135,7 +135,7 @@ function guidePanel(tab='mon',pick){
   }[tab]();
   openPanel('Field guide','#6a4fc2',()=>[tabs,...body.flat()]);
 }
-function speciesCard(s){return el('div.item',{style:'align-items:center;flex-wrap:wrap'},(()=>{const p=pic(s,300);p.style.width='168px';p.style.height='168px';return p})(),el('div',{style:'min-width:200px'},el('b',{style:'font-size:22px'},s.nm.join('')),el('div.row',{style:'gap:6px;margin:4px 0'},s.types.map(ty),el('span.tag',RARITY[s.rar])),el('small',s.rar===3?'Lives in a nest, and there is only one.':`Lives in the ${BIOMES[s.home].n}${s.rar===0?' and strays elsewhere':''}.`),el('small','Common traits: '+s.traits.map(t=>TRAITS[t].n).join(', ')+'.'),el('button',{style:'margin-top:8px',onclick:()=>cry(spawn(s,5,makeRng('cry'+s.id)))},'Hear its cry')))}
+function speciesCard(s){return el('div.item',{style:'align-items:center;flex-wrap:wrap'},(()=>{const p=pic(s,300);p.style.width='168px';p.style.height='168px';return p})(),el('div',{style:'min-width:200px'},el('b',{style:'font-size:22px'},s.nm.join('')),el('div.row',{style:'gap:6px;margin:4px 0'},s.types.map(ty),el('span.tag',RARITY[s.rar])),el('small',s.rar===3?'Lives in a nest, and there is only one.':s.queen?`A queen of the ${BIOMES[s.home].n}. Wild monsters gather around her and do as she says.`:`Lives in the ${BIOMES[s.home].n}${s.rar===0?' and strays elsewhere':''}.`),el('small','Common traits: '+s.traits.map(t=>TRAITS[t].n).join(', ')+'.'),el('button',{style:'margin-top:8px',onclick:()=>cry(spawn(s,5,makeRng('cry'+s.id)))},'Hear its cry')))}
 
 /* ---------- map and settings ---------- */
 function mapPanel(){
