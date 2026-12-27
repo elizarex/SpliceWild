@@ -207,16 +207,16 @@ const ITEMS={
 /* ---------- swords ---------- */
 /* st: stat bonuses as fractions. perk: what else it does. len and w shape the model in models.js */
 const SWORDS={
-  gladius:{n:'Gladius',o:'Rome',p:220,st:{atk:.1,def:.1},t:'Short and forgiving. Wider timing window on every hit.',win:30},
+  gladius:{n:'Gladius',o:'Rome',p:220,st:{atk:.06,def:.06},t:'Short and forgiving. Wider timing window on every hit.',win:30},
   jian:{n:'Jian',o:'China',p:340,st:{atk:.12,spd:.14},t:'Straight, light, quick on the draw.'},
   shamshir:{n:'Shamshir',o:'Persia',p:380,st:{atk:.14,spd:.1},t:'A deep curve. Turns a good block into a slash back.',riposte:.3},
-  rapier:{n:'Rapier',o:'Spain',p:420,st:{atk:.1,spd:.18},t:'All point. Perfect hits count for more.',perfect:.1},
+  rapier:{n:'Rapier',o:'Spain',p:420,st:{atk:.1,spd:.18},t:'All point. Perfect hits count for more.',perfect:.2},
   khopesh:{n:'Khopesh',o:'Egypt',p:440,st:{atk:.17,def:.06},t:'The hook pulls shields aside. May lower defense.',fx:['defDn',20]},
   katana:{n:'Katana',o:'Japan',p:520,st:{atk:.2,spd:.06},t:'Critical hits come far more often.',crit:.16},
-  ida:{n:'Ida',o:'Yorubaland',p:540,st:{atk:.16,hp:.1},t:'A broad leaf blade. Heals a little of what it cuts.',drain:12},
-  macuahuitl:{n:'Macuahuitl',o:'Aztec Empire',p:600,st:{atk:.24},t:'Oak edged with obsidian. Its cuts keep hurting.',fx:['venom',20]},
-  flamberge:{n:'Flamberge',o:'Holy Roman Empire',p:760,st:{atk:.27,spd:-.05},t:'A blade like a flame, and it burns like one.',fx:['burn',22]},
-  claymore:{n:'Claymore',o:'Scotland',p:900,st:{atk:.34,def:.06,spd:-.1},t:'Taller than most of its owners. Heavy, slow, final.'}
+  ida:{n:'Ida',o:'Yorubaland',p:680,st:{atk:.16,hp:.1},t:'A broad leaf blade. Heals a little of what it cuts.',drain:12},
+  macuahuitl:{n:'Macuahuitl',o:'Aztec Empire',p:600,st:{atk:.3},t:'Oak edged with obsidian. Its cuts keep hurting.',fx:['venom',20]},
+  flamberge:{n:'Flamberge',o:'Holy Roman Empire',p:760,st:{atk:.36,spd:-.05},t:'A blade like a flame, and it burns like one.',fx:['burn',22]},
+  claymore:{n:'Claymore',o:'Scotland',p:900,st:{atk:.46,def:.06,spd:-.1},t:'Taller than most of its owners. Heavy, slow, final.'}
 };
 
 /* ---------- names ---------- */
