@@ -218,6 +218,7 @@ function actButton(){
 $('act').onclick=()=>{const b=doorAt(S.x,S.y-1);if(b&&$('act').textContent==='Enter')enter(b);else if($('act').textContent==='Leave')tryExit();else interact()};
 function frame(now){
   const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+  try{musicTick()}catch(e){if(!frame.merr){frame.merr=1;console.error(e)}}
   try{if(mode==='title')drawTitle(now,dt);else if(arena.on)drawArena(now,dt);else if(W){update(dt);if(arena.on||!W)return;room?drawRoom(now,dt):drawWorld(now,dt);actButton()}}catch(e){if(!frame.err){frame.err=1;console.error(e)}}
   finally{requestAnimationFrame(frame)}
 }
