@@ -4,18 +4,6 @@ const netLine=()=>el('p.tiny',{style:'margin-top:10px'},!S.arc||!S.arc.net?'You 
 const bets=(st,re,l=[10,25,50,100])=>el('div.row',l.map(b=>el('button'+(st.bet===b?'.sun':''),{disabled:S.coins<b||st.busy,onclick:()=>{st.bet=b;re()}},`Bet ${b}`)));
 const purse=()=>el('p',{style:'font-size:24px'},`${S.coins} coins`);
 
-/* slots: three reels, five symbols */
-function slotsPanel(st){
-  if(!st||!st.bet)st={bet:10,reel:[0,1,2],busy:0,msg:'Match three. Two of a kind gives your bet back.'};
-  const sym=[SP[0],SP[8],SP[15]],pics=[...sym.map(s=>monSnap(s)),propSnap('crown',()=>{const g=new Geo();g.at(0,0,0);for(let i=0;i<8;i++){const a=i/8*6.283,b=(i+1)/8*6.283,p=(q,y,R=.55)=>[Math.sin(q)*R,y,Math.cos(q)*R];g.quad(p(a,.1),p(b,.1),p(b,.5),p(a,.5),'gold',WHITE,{n:[Math.sin(a),.3,Math.cos(a)]});if(i%2)g.tri(p(a,.48),p(b,.48),p((a+b)/2,1,.62),'gold',WHITE,{n:[Math.sin(a),.3,Math.cos(a)]})}return g.build()},{y:.5,d:3.6}),propSnap('star',()=>{const g=new Geo();g.at(0,0,0);for(let i=0;i<5;i++){const a=i/5*6.283,p=(q,r)=>[Math.sin(q)*r,.6+Math.cos(q)*r,0];for(const s of[-1,1]){g.tri([0,.6,.16],p(a,.66),p(a+s*.628,.28),'gold',s>0?[1,1,1]:[.8,.8,.8],{n:[s*.5,.4,.8]})}}return g.build()},{y:.6,d:3.4,ry:.2})],W5=[3,3,3,2,1],roll=()=>{let q=live()*12;for(let i=0;i<5;i++){q-=W5[i];if(q<0)return i}return 0},re=()=>slotsPanel(st);
-  const cell=i=>copyOf(pics[st.reel[i]],'width:100%;max-width:150px;background:#0a1040;border:2px solid #9fb0ff');
-  openPanel('Slots','#a82458',()=>[purse(),el('div',{style:'display:grid;grid-template-columns:repeat(3,1fr);gap:10px;justify-items:center;margin:12px 0',id:'reels'},[0,1,2].map(cell)),el('p',{style:'text-align:center;font-size:24px;min-height:32px'},st.msg),
-    el('div.row',{style:'justify-content:center;margin:10px 0'},bets(st,re),el('button.big.coral',{disabled:st.busy||S.coins<st.bet,onclick:spin},st.busy?'Spinning':'Spin')),
-    el('p.tiny','Three of a monster pays 6 times the bet, three crowns 15, three stars 50. Over many spins the machine returns about 89 coins for every 100.'),netLine()]);
-  async function spin(){if(S.coins<st.bet)return;tally(-st.bet);st.busy=1;st.msg='';re();const out=[roll(),roll(),roll()];
-    for(let i=0;i<3;i++){const n=isStill.matches?1:7+i*4;for(let q=0;q<n;q++){for(let j=i;j<3;j++)st.reel[j]=(st.reel[j]+1+(q+j)%2)%5;const R=$('reels');if(!R){st.busy=0;finish();return}R.replaceChildren(...[0,1,2].map(cell));await wait(55)}st.reel[i]=out[i];const R=$('reels');if(R)R.replaceChildren(...[0,1,2].map(cell));snd('hit')}finish();
-    function finish(){st.reel=out;st.busy=0;const[a,b,c]=out,k=a===b&&b===c?[6,6,6,15,50][a]:a===b||b===c||a===c?1:0;if(k)tally(st.bet*k);snd(k>1?'win':k?'tap':'lose');st.msg=k>1?`${st.bet*k} coins!`:k?r1(['Two alike. Bet returned.','Two alike. You get your bet back, and a look.','So close to three. Bet returned.']):r1(['Nothing this time.','Three strangers. Nothing.','The machine makes a sorry noise. It is not sorry.']);save();if($('reels'))re();else if(k>1)toast(`The slots paid ${st.bet*k} coins.`)}}
-}
 /* high or low: the pot grows with every right call, and you can stop whenever you like */
 const CARD=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 function hiloPanel(st){

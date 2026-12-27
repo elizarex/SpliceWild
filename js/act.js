@@ -119,7 +119,7 @@ class Rig{
     if(this.panic){const m=t*17,k=this.panic;o.aR+=(-2.5+Math.sin(m)*.5)*k;o.aL+=(-2.5-Math.sin(m+.6)*.5)*k;o.oR+=.35*k;o.oL+=.35*k;o.jaw+=(.7+Math.sin(m*.9)*.2)*k;o.hz+=Math.sin(m*.5)*.1*k;o.face='shock'}
     if(this.rage){o.rx+=.16*this.rage;if(this.rage>1){o.x+=Math.sin(t*55)*.02;o.jaw+=.4}o.jaw+=.5+Math.sin(t*9)*.25;o.aR+=-1.5+Math.sin(t*12)*.4;o.aL+=-1.5-Math.sin(t*12)*.4;o.face='angry'}
     if(this.talk&&!env){const m=t*9;o.jaw+=Math.max(0,Math.sin(m*1.7))*.7;o.aR+=-.8+Math.sin(m*.43)*.7;o.oR+=.3;o.aL+=-.4+Math.sin(m*.31+2)*.5;o.oL+=.25;o.hx+=Math.sin(m*.6)*.1;o.hz+=Math.sin(m*.27)*.14;o.s+=Math.sin(m*.8)*.025;o.face=Math.sin(m*1.7)>0?'talk':''}
-    if(this.hold==='read'){o.hx+=.5;o.aR+=-1.15;o.aL+=-1.15;o.oR-=.2;o.oL-=.2}if(this.hold==='reach'){o.aR+=-2.3+Math.sin(t*4)*.3;o.aL+=-2-Math.sin(t*4)*.3}
+    if(this.hold==='tray'){o.aL=-1.42+Math.sin(t*2.2)*.03;o.oL=.12}if(this.hold==='read'){o.hx+=.5;o.aR+=-1.15;o.aL+=-1.15;o.oR-=.2;o.oL-=.2}if(this.hold==='reach'){o.aR+=-2.3+Math.sin(t*4)*.3;o.aL+=-2-Math.sin(t*4)*.3}
     if(c)CLIPS[c.n](p,o,this);if(this.royal&&o.rx<-.3){const u=1-.7*clamp01((-o.rx-.3)/.5);o.lA*=u;o.lB*=u}if(this.coiled){o.rx*=.45;o.hip*=.4}
     if(!c&&!walk&&!quiet&&t>this.next){this.next=t+3+Math.random()*5;const f=(this.fids||P.fid);const n=f[Math.floor(Math.random()*f.length)];if(!this.low&&!this.talk&&!this.hold)this.play(n,{dance:1900,flexing:1500,laugh:1100,yawn:2100,look:1700,scratch:1300,preen:2600,joy:1000,tap:1800,sneeze:1200,roar:1000,flip:1000,stomp:1100}[n]||800,{fid:1})}
     /* loose parts trail behind */

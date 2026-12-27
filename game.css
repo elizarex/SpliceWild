@@ -157,3 +157,11 @@ h1,h2,h3{font-weight:400;text-shadow:0 2px 0 rgba(8,10,50,.7);letter-spacing:.01
 #mini{border:3px solid #fff;border-radius:50%;outline:0;box-shadow:0 5px 0 rgba(10,12,50,.5);image-rendering:auto}#snap .sinfo{width:max-content;margin:0 auto;padding:3px 16px;border-radius:14px;background:rgba(14,16,60,.78)}
 #title p{text-shadow:0 2px 3px rgba(10,20,60,.8)}#titleNote{border-radius:12px}
 .seed{border:3px solid #fff!important;border-radius:16px;outline:0!important;box-shadow:0 5px 0 rgba(10,12,50,.5)!important}
+
+/* casino */
+.slotwrap{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:16px;align-items:center}#slotcv{width:100%;border-radius:18px;border:4px solid #fff;box-shadow:0 6px 0 #14195c;image-rendering:auto}.slside{display:grid;gap:14px;text-align:center}.jack{background:#2a0a20;border:3px solid #ffd25a;border-radius:16px;padding:10px}.jack small{display:block;color:#ffb0c8}.jack b{font:400 34px var(--head);color:#ffe27a}#slmsg{min-height:80px;font-size:19px}
+.eggs{text-align:center;margin-top:12px}.eggs button{font-size:30px;border-radius:50% 50% 46% 46%/60% 60% 40% 40%;min-width:78px;min-height:92px}
+.denrow{display:flex;gap:12px;align-items:stretch;justify-content:center;margin-top:10px}.dencard{flex:1;display:grid;justify-items:center;align-content:start;gap:5px;padding:12px 8px;background:linear-gradient(180deg,#4a5ec8,#2a318a);text-align:center;height:auto}.dencard b{font:400 22px var(--head)}.dencard small{font-size:14px;opacity:.9}.dencard.sel{border-color:#ffd23c;box-shadow:0 0 0 4px #ffd23c,0 5px 0 #14195c}.odds{font:400 20px var(--head);color:#ffe27a}.vs{align-self:center;font:400 30px var(--head)}
+.crowd{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}.crowd span{padding:3px 12px;border-radius:12px;font-size:15px;background:#7a2338}.crowd .yes{background:#1d6b4c}
+#spec{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:7;display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:16px;background:rgba(14,16,60,.8);border:3px solid #fff}#spec b{color:#ffe27a;margin-right:4px}
+#slgo small{display:block;font-size:13px}

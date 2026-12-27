@@ -120,7 +120,7 @@ class Battle{
   /* spend a full Spirit bar: three turns of raised stats and half-price moves */
   awaken(side){const b=this.a(side);b.aw=3;b.sp=0;this.e('sp',{side,sp:0});this.e('awaken',{side,on:1});this.msg(`${nameOf(b.c)} awakens!`)}
   guard(side){const A=this.a(side);A.guard=true;A.en=Math.min(EN_MAX,A.en+4);this.e('guard',{side});this.e('energy',{side,en:A.en});this.msg(`${nameOf(A.c)} braces and catches its breath.`)}
-  swap(side,i,forced){const s=this.s[side];if(i===s.i||!s.team[i]||s.team[i].c.hp<=0)return;const o=this.a(side);o.st={atk:0,def:0,spd:0};o.shield=0;o.echo=null;o.stance=0;o.focus=0;o.seed=null;s.i=i;if(side===0)this.seen.add(i);this.e('swap',{side,i,forced});this.msg(side===0?`Go, ${nameOf(this.a(0).c)}!`:this.opt.trainer?`${this.opt.foeName} sends out ${nameOf(this.a(1).c)}!`:this.opt.queen?this.s[1].i===this.s[1].team.length-1?(this.words('queenBattle')||`The court is broken. ${nameOf(this.a(1).c)} steps in herself!`):`${nameOf(this.a(1).c)} rushes in for the queen!`:`${nameOf(this.a(1).c)} charges in to avenge its mate!`)}
+  swap(side,i,forced){const s=this.s[side];if(i===s.i||!s.team[i]||s.team[i].c.hp<=0)return;const o=this.a(side);o.st={atk:0,def:0,spd:0};o.shield=0;o.echo=null;o.stance=0;o.focus=0;o.seed=null;s.i=i;if(side===0)this.seen.add(i);this.e('swap',{side,i,forced});this.msg(side===0?(this.opt.myName?`${this.opt.myName} sends in ${nameOf(this.a(0).c)}!`:`Go, ${nameOf(this.a(0).c)}!`):this.opt.trainer?`${this.opt.foeName} sends out ${nameOf(this.a(1).c)}!`:this.opt.queen?this.s[1].i===this.s[1].team.length-1?(this.words('queenBattle')||`The court is broken. ${nameOf(this.a(1).c)} steps in herself!`):`${nameOf(this.a(1).c)} rushes in for the queen!`:`${nameOf(this.a(1).c)} charges in to avenge its mate!`)}
   /* how many pushes a second it takes just to hold the bar still, for each of the three locks */
 sealCalm(item){const b=this.a(1),rar=b.c.sp>=0?this.opt.species[b.c.sp].rar:2;return clamp(((b.c.g.sz&&b.c.g.sz[0]>1.35?.1:0)+([.1,.3,.5,.6][rar])+.46*b.c.hp/maxHp(b.c))*(b.status?.82:1)-ITEMS[item].hold-b.crumbs*.04,.03,1.15)/(this.opt.odds||1)}
   sealNeed(item){const D=this.sealCalm(item);return[.45+1.3*D,.6+1.6*D,.75+1.95*D]}
@@ -169,15 +169,16 @@ sealCalm(item){const b=this.a(1),rar=b.c.sp>=0?this.opt.species[b.c.sp].rar:2;re
     if(this.a(0).c.hp<=0)this.needSwap=true;
   }
   reward(foe){
+    if(this.opt.spectate)return;
     for(const[i,b]of this.s[0].team.entries()){const c=b.c;if(c.hp<=0)continue;
       let x=(16+8.5*foe.lv)*(this.seen.has(i)?1:.7)*(this.opt.trainer?1.3:1)*(foe.sp<0?1.15:1);if(foe.lv>c.lv)x*=1+Math.min(1.2,(foe.lv-c.lv)*.13);else x*=Math.max(.25,1-(c.lv-foe.lv)*.1);
       const up=gainXp(c,Math.round(x));this.e('xp',{i,x:Math.round(x)});for(const u of up)this.e('level',{i,...u});
     }
   }
-  ai(){
-    const A=this.a(1),D=this.a(0),r=this.rng,hp=A.c.hp/maxHp(A.c),sm=this.opt.smart?1:.35;let best={a:'guard'},bs=A.en<=2?14:4;
+  ai(side=1){
+    const A=this.a(side),D=this.a(1-side),r=this.rng,hp=A.c.hp/maxHp(A.c),sm=this.opt.smart?1:.35;let best={a:'guard'},bs=A.en<=2?14:4;
     A.c.mv.forEach((m,i)=>{if(costOf(A,m)>A.en)return;let s;
-      if(m.p){const d=this.raw(A,D,m).d*m.acc/100;s=Math.min(1.15,d/Math.max(1,D.c.hp))*100-m.c*1.4;if(d>=D.c.hp)s+=25;for(const[k,v]of m.fx){if(k==='drain')s+=(1-hp)*18;if(FOE_FX.includes(k)&&!D.status)s+=v*.08;if(k==='bomb')s=s*.72-(this.bombs.some(q=>q.side===1)?25:0);if(k==='recoil')s-=(1-hp)*v*.6;if(k==='seed'&&!D.seed)s+=5;if(k==='tire'&&D.en>1)s+=5;if(k==='counter')s+=5}}
+      if(m.p){const d=this.raw(A,D,m).d*m.acc/100;s=Math.min(1.15,d/Math.max(1,D.c.hp))*100-m.c*1.4;if(d>=D.c.hp)s+=25;for(const[k,v]of m.fx){if(k==='drain')s+=(1-hp)*18;if(FOE_FX.includes(k)&&!D.status)s+=v*.08;if(k==='bomb')s=s*.72-(this.bombs.some(q=>q.side===side)?25:0);if(k==='recoil')s-=(1-hp)*v*.6;if(k==='seed'&&!D.seed)s+=5;if(k==='tire'&&D.en>1)s+=5;if(k==='counter')s+=5}}
       else{s=0;for(const[k,v]of m.fx){if(k==='heal'||k==='shield')s+=(k==='shield'&&A.shield)?0:(1-hp)*v*1.5;if(k.endsWith('Up'))s+=hp>.6&&A.st[k.slice(0,3)]<1?20*v:0;if(k.endsWith('Dn'))s+=D.st[k.slice(0,3)]>-1?.14*v:0;if(['burn','venom','chill','shock'].includes(k))s+=!D.status?.26*v:0;const S=b=>b.st.atk+b.st.def+b.st.spd;if(k==='counter')s+=.4*v;if(k==='seed'&&!D.seed)s+=3*v;if(k==='focus')s+=A.focus||hp<.4?0:.24*v;if(k==='cleanse')s+=A.status||S(A)<0||A.seed?24:0;if(k==='swapSt')s+=(S(D)-S(A))*14;if(k==='copySt')s+=Math.max(0,S(D))*12;if(WEATHER[k]&&(!this.wx||this.wx.k!==k))s+=typesOf(A.c).some(t=>WEATHER[k].up.includes(t))?16:4}}
       s+=r()*30*(1.2-sm);if(s>bs){bs=s;best={a:'move',i}}});
     return best;

@@ -11,10 +11,10 @@ function startBattle(pTeam,fTeam,opt){
     await wait(isStill.matches?0:260);
     openStage(opt.biome||'meadow',!!opt.stadium,opt);arena.on=true;mode='battle';$('hud').hidden=true;$('battle').hidden=false;plates();$('acts').replaceChildren();
     const foe=b.a(1).c;arena.pose[0].fade=1;if(opt.trainer)arena.pose[1].fade=1;if(opt.ambush)b.a(1).crumbs=2;
-    line(opt.trainer?`${opt.foeName} wants to battle!`:opt.queen?fTeam.length>1?`${nameOf(foe)} and the swarm close in!`:`You slip past the court. ${nameOf(foe)} is alone!`:opt.mates?`${nameOf(foe)} and its mate defend their nest!`:opt.ambush?`You catch ${nameOf(foe)} off guard! It will panic less in a ring.`:opt.story?`${nameOf(foe)} gets up. It looks embarrassed, which makes it worse.`:`A wild ${nameOf(foe)} looks up!`,1);
+    if(opt.spectate)specBar(opt);line(opt.spectate?`${opt.myName} against ${opt.foeName}!`:opt.trainer?`${opt.foeName} wants to battle!`:opt.queen?fTeam.length>1?`${nameOf(foe)} and the swarm close in!`:`You slip past the court. ${nameOf(foe)} is alone!`:opt.mates?`${nameOf(foe)} and its mate defend their nest!`:opt.ambush?`You catch ${nameOf(foe)} off guard! It will panic less in a ring.`:opt.story?`${nameOf(foe)} gets up. It looks embarrassed, which makes it worse.`:`A wild ${nameOf(foe)} looks up!`,1);
     if(opt.trainer){cut('crew',1,{again:1});crew(1,'point',900);crew(1,'laugh',900);await wait(S.fast?420:900);line(`${opt.foeName} sends out ${nameOf(foe)}!`,1);await landing(1)}
     else{cut('hero',1,{again:1});act(1,'surprise',700);cry(foe,'ask');await wait(S.fast?200:420);act(1,'roar',900);cry(foe,'call');await wait(S.fast?220:480)}
-    line(`Go, ${nameOf(b.a(0).c)}!`,0);cut('crew',0);crew(0,'point',700);await wait(S.fast?180:opt.trainer?430:300);await landing(0);menuBack();
+    line(opt.spectate?`${opt.myName} sends out ${nameOf(b.a(0).c)}!`:`Go, ${nameOf(b.a(0).c)}!`,0);cut('crew',0);crew(0,'point',700);await wait(S.fast?180:opt.trainer?430:300);await landing(0);menuBack();
   });
 }
 const line=(s,by)=>{$('line').textContent=s;const c=$('cmd');c.classList.toggle('mine',by===0);c.classList.toggle('foes',by===1);if(!$('acts').childElementCount&&c.animate&&!isStill.matches)c.animate([{clipPath:'inset(46% 34%)'},{clipPath:'inset(0 0)'}],{duration:110})};
@@ -48,7 +48,7 @@ function ringMenu(){
   $('acts').replaceChildren(el('div.moves',{style:'grid-template-columns:repeat(2,minmax(0,1fr))'},ks.map(k=>{const[g,c]=gripOf(b.sealNeed(k));return el('button.ringpick',{onclick:()=>{S.bag[k]--;go({a:'ring',id:k})}},ringPic(k),el('span',`${ITEMS[k].n} × ${S.bag[k]}`,el('small',{style:`color:${c}`},g)))})),el('div.cmds',el('button',{onclick:menuBack},'Back')));
 }
 async function doAwaken(){if(!B.wait)return;B.wait=false;$('acts').replaceChildren();B.b.awaken(0);await play(B.b.flush());menuBack()}
-const menuBack=()=>{line(`What should ${nameOf(B.b.a(0).c)} do?`);menu()};
+const menuBack=()=>{if(B.opt.spectate)return void specTurn();line(`What should ${nameOf(B.b.a(0).c)} do?`);menu()};
 function swapMenu(forced){
   const b=B.b;if(forced)line('Who goes in next?');
   $('acts').replaceChildren(...[el('div.moves',b.s[0].team.map((t,i)=>{const c=t.c;return el('button',{disabled:c.hp<=0||i===b.s[0].i,style:'display:flex;gap:8px;align-items:center;text-align:left;padding:4px 10px;line-height:1.2',onclick:()=>go({a:'swap',i,forced})},(()=>{const p=pic(c,110);p.style.cssText='width:48px;height:48px;flex:none';return p})(),el('span',el('b',{style:'font:400 16px var(--head);display:block'},nameOf(c)),`Lv ${c.lv}, ${c.hp}/${maxHp(c)}`))})),forced?null:el('div.cmds',el('button',{onclick:menuBack},'Back'))].filter(Boolean));
@@ -62,15 +62,17 @@ function itemMenu(){
 async function go(x){
   if(!B||!B.wait)return;B.wait=false;$('acts').replaceChildren();const b=B.b;
   if(x.forced){b.flush();b.swap(0,x.i,true);b.needSwap=false;await play(b.flush());return menuBack()}
-  const g=b.turnOf(x);let n=g.next();while(!n.done){await play(b.flush());n=g.next(await({def:defend,seal,chase:runAway}[n.value.kind]||combo)(n.value))}
+  const g=b.turnOf(x);let n=g.next();while(!n.done){await play(b.flush());n=g.next(b.opt.spectate?specAct(n.value,b.opt.skill):await({def:defend,seal,chase:runAway}[n.value.kind]||combo)(n.value))}
   await play(b.flush());
   if(b.over)return finish();
+  if(b.needSwap&&b.opt.spectate){b.swap(0,b.s[0].team.findIndex(t=>t.c.hp>0),true);b.needSwap=false;await play(b.flush());return menuBack()}
   if(b.needSwap){B.wait=true;return swapMenu(true)}
   menuBack();
 }
 async function runAway(q){line('Run for it!',0);return{ok:S.quickRun?Math.random()<q.odds:await chaseRun(B.b)}}
 async function finish(){
-  const b=B.b,o=b.over,r=B.res;battleXp({over:o,b},B.opt);noButtons();if(o==='win')snd('win');if(o==='lose')snd('lose');if(o==='tame')snd('up');home(0);
+  const b=B.b,o=b.over,r=B.res;const spec=B.opt.spectate;if(spec)$('spec')?.remove();else battleXp({over:o,b},B.opt);noButtons();if(o==='win'&&!spec)snd('win');if(o==='lose'&&!spec)snd('lose');if(o==='tame')snd('up');home(0);
+  if(spec&&B.skip){B=null;arena.on=false;sharp(0);GLC.classList.remove('soft');$('battle').hidden=true;arena.hoop=null;return r({over:o,b})}
   if(o==='win'){const R=rigOf(0);cut('hero',0,{dim:1,again:1});act(0,R&&R.persona==='cocky'?'flexing':R&&R.persona==='goofy'?'dance':'flip',1500);cry(b.a(0).c,'love',{vol:.8});crew(0,'cheer',1500);crew(1,'slump',1600,{keep:1});await wait(S.fast?400:1150);if(arena.crew[1]){cut('crew',1);crew(1,'slump',1600,{keep:1});await wait(S.fast?250:650)}cut('crew',0);crew(0,'cheer',1300);await wait(S.fast?250:600)}
   if(o==='lose'){cut('crew',0,{dim:.7});crew(0,'slump',1600,{keep:1});crew(1,'cheer',1500);act(1,'laugh',1400);await wait(S.fast?300:900)}
   if(o==='tame'){act(0,'joy',1300);crew(0,'cheer',1300);cut('crew',0);await wait(S.fast?350:900)}
@@ -105,6 +107,7 @@ const actor=s=>B.b.s[s].team[arena.pose[s].idx??B.b.s[s].i];
 /* what is still to come for this fighter in this batch: decides whether it gets back up yet */
 function coming(ev,i,s){for(let j=i+1;j<ev.length;j++){const e=ev[j];if(e.k==='attack')return null;if(e.side===s&&(e.k==='impact'||e.k==='faint'||e.k==='hp'&&e.amt<0))return e.k}return null}
 async function play(ev){
+  if(B&&B.skip)return;
   for(let i=0;i<ev.length;i++){
     const e=ev[i],P=arena.pose[e.side],on=(k,o)=>{if(cam.s!==e.side||!['hero','hit','drop'].includes(cam.k))cut(k,e.side,o)};
     switch(e.k){
@@ -342,7 +345,7 @@ function openStage(biome,stadium,opt={}){
   const k=stadium?'cup':biome;arena.biome=biome;arena.stadium=stadium;sharp(1);GLC.classList.add('soft');
   if(!stage.cache[k]){const s=new THREE.Scene();s.add(fieldOf(biome,stadium));stage.cache[k]=s}
   if(stage.scene)stage.scene.remove(arena.smk.mesh,arena.sol.mesh,...arena.crew.filter(Boolean).map(c=>c.g),arena.glow.mesh,...arena.mon.filter(Boolean).map(m=>m.g));stage.scene=stage.cache[k];stage.scene.add(arena.glow.mesh,arena.smk.mesh,arena.sol.mesh);arena.glow.list=[];arena.sol.list=[];arena.smk.list=[];arena.zaps=[];arena.pops=[];arena.stop=arena.punch=arena.lines=0;arena.orb=arena.flow=arena.air=null;arena.fin=0;arena.lock=0;arena.off=Math.floor(Math.random()*9);
-  const cast=(l,sd)=>{const g=new THREE.Group(),m=personModel(l,sd);g.add(m,shadowMesh(.75));stage.scene.add(g);return{g,m}};arena.crew=[cast(HERO,1),opt.look?cast(opt.look,hashStr(opt.foeName||'x')):null];
+  const cast=(l,sd)=>{const g=new THREE.Group(),m=personModel(l,sd);g.add(m,shadowMesh(.75));stage.scene.add(g);return{g,m}};arena.crew=[cast(opt.myLook||HERO,opt.myLook?hashStr(opt.myName):1),opt.look?cast(opt.look,hashStr(opt.foeName||'x')):null];
   for(const s of[0,1]){if(arena.mon[s])freeModel(arena.mon[s].m);arena.mon[s]=null;setMon(s,B.b.a(s).c);arena.pose[s].idx=B.b.s[s].i}
   if(!stage.bub){const g=new Geo();g.map=fxUv;g.quad([-1,-.1,0],[1,-.1,0],[1,1.9,0],[-1,1.9,0],'orb',[.25,.55,.7],{s:-1});const m=new THREE.Mesh(g.build(),glowMat);m.renderOrder=4;stage.bub=[m,m.clone()]}
   arena.hoop=null;Object.assign(cam,{k:'wide',s:0,t0:performance.now(),from:null,shift:0,cmd:0,beat:0,blur:0});dim(1,WHITE,1);

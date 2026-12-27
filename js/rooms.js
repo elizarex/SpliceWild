@@ -117,9 +117,10 @@ function makeRoom(b){
     who(8,2,'Cup Official',[''],{act:()=>stadiumPanel(),look:5});who(4,6,folk(),['I have a ticket for every round. I have had them since spring.'],{more:[['I cheer for whoever looks saddest. It has been a wonderful season.'],['I brought a flag. It turns out it is a tablecloth. I am committed now.'],['Row F, seat nine. If I am not in it, something has happened to me.']],wander:1});who(12,6,folk(),['Watch the champion\'s last monster. When it glows, guard.'],{more:[['I have studied the champion for years. Left-handed. Fond of jam. That is all I have.'],['Put your slowest monster last. Then it has time to worry properly.'],['If the crowd goes quiet, do not look up. Just guard.']],wander:1});pet(spawn(r.pick(SP),9,r),11,6);
   }
   if(b.k==='arcade'){
-    Object.assign(R,{w:15,h:9,ex:8,n:'Game Corner',wall:[.36,.2,.52],cell:'paper',floor:'carpet',fc:[.42,.22,.62]});for(let i=0;i<4;i++){put('slot',2+i,1,1,1,{act:slotsPanel});if(i%2===0)put('stool',2+i,2)}put('bigscreen',9,1,5,1,{act:derbyPanel});put('counter',10,4,3,1);put('cards',4,5,2,1,{act:hiloPanel});put('counter',13,7,3,1);put('plant',1,1);put('plant',7,1);put('plant',1,9);
+    Object.assign(R,{w:17,h:9,ex:8,n:'Game Corner',wall:[.36,.2,.52],cell:'paper',floor:'carpet',fc:[.42,.22,.62]});for(let i=0;i<4;i++){put('slot',2+i,1,1,1,{act:slotsPanel});if(i%2===0)put('stool',2+i,2)}put('bigscreen',9,1,5,1,{act:derbyPanel});put('counter',10,4,3,1);put('cards',4,5,2,1,{act:hiloPanel});put('counter',13,7,3,1);put('plant',1,1);put('plant',7,1);put('plant',1,9);
     who(11,3,'Bookie',[''],{act:derbyPanel,look:7});who(5,4,'Dealer',[''],{act:hiloPanel,look:4});who(14,6,'Prize desk',[''],{act:prizePanel,look:6});who(3,7,folk(),['I am one spin away. I have been one spin away since Tuesday.'],{more:[['This machine and I have an understanding. It understands me perfectly.'],['It is Tuesday again. I feel good about this one.'],['Two crowns and a worm. Story of my life.']],wander:1});who(9,7,folk(),['Never bet what you need for tonics. That is my whole system.'],{more:[['I bet on the slow one. The slow one looked at me.'],['I set aside ten coins and one hour. I still have the hour.'],['When I am ahead, I go home. I have seen my home twice.']],wander:1});
   }
+  if(b.k==='arcade')arcadeExtras(R,put,who,makeRng(W.seed+b.id+'bun'));if(b.k==='den')denRoom(R,put,who,pet,makeRng(W.seed+b.id));
   put('mat',R.ex,R.h);return R;
 }
 /* ---------- scene ---------- */
@@ -149,6 +150,7 @@ function tryExit(){
     if(sneaking){if(!R.ease){R.ease=.01;toast('You ease the door open. Do not get seen.',2200)}return}
     return caught('The bell over the door rings.');
   }
+  if(R.b.den)return enterRoom(R.b.den);
   snd('door');wipe(()=>{closeRoom();save()});
 }
 const furnAt=(x,y)=>room&&room.furn.find(f=>FURN[f.k]&&x>=f.x&&x<f.x+f.w&&y>=f.y&&y<f.y+f.h);
@@ -195,7 +197,7 @@ async function caught(why){
 }
 /* ---------- drawing ---------- */
 function drawRoom(now,dt){
-  const R=room,t=now/1000,px=P.fx+.5,pz=P.fy+.6,asp=lowW/lowH,k=asp<.8?1.12:1,still=isStill.matches;U.uTime.value=t;mood.fog=[.03,.025,.07];mood.amb=[.66,.62,.7];mood.sun=[.5,.46,.38];applyMood(40,70);U.uNight.value=0;
+  const R=room;if(R.tick&&isFree())R.tick(now/1000,dt);const t=now/1000,px=P.fx+.5,pz=P.fy+.6,asp=lowW/lowH,k=asp<.8?1.12:1,still=isStill.matches;U.uTime.value=t;mood.fog=[.03,.025,.07];mood.amb=[.66,.62,.7];mood.sun=[.5,.46,.38];applyMood(40,70);U.uNight.value=0;
   const hw=(R.w+2)/2,vis=Math.min(1,(asp*4.3*k)/hw),tx=(R.w+2)/2+(px-(R.w+2)/2)*(asp<.8?.86:Math.max(0,1-vis)*.9+.12),tz=(R.h+1)/2+.9+(pz-(R.h+1)/2)*.42;
   cam3.aspect=asp;cam3.fov=38;cam3.updateProjectionMatrix();const lift=asp<.8?.2:1.15;cam3.position.set(tx,8.3*k,tz-lift+7.6*k);cam3.lookAt(tx,.4,tz-lift-.7);cam3.updateMatrixWorld();actScene=roomScene;used=new Set();
   const e=ent('me',()=>personModel(HERO,5),px,pz,YAW[S.dir],t,P.t<1?1:0,{shadow:.62,person:1,actor:P});e.m.scale.set(1,sneaking?.8:1,1);const lead=S.party[0];if(lead&&P.trail){const T=P.trail;if(T.fx!==P.fx||T.fy!==P.fy)ent('lead'+lead.id+(lead.w||''),()=>monModel(lead),T.fx+.5,T.fy+.55,Math.atan2(P.fx-T.fx,P.fy-T.fy),t,P.t<1?1:0,{scale:.76,shadow:.85,actor:P.trail})}
