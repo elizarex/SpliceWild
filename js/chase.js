@@ -143,6 +143,6 @@ function drawChase(now,dt){
     if(a===C.it&&!C.still&&a.rig.rage&&Math.random()<dt*5)emote(C.glow,a.x+.1,a.m.userData.top*a.m.scale.x+a.y+.1,a.z,'vein',[1,.3,.25],{life:.4,size:.24})}
   C.it.g.visible=C.shot!=='ah';chaseCam(C,asp,now);C.glow.update(dt,C.cam);C.smoke.update(dt,C.cam);draw(C.scene,C.cam);
   X.clearRect(0,0,lowW,lowH);C.words=C.words.filter(w=>(w.l-=dt)>0);
-  for(const w of C.words){w.a=(w.a||0)+dt;const k=w.a<.08?w.a/.08*1.3:w.a<.16?1.14:1,f=Math.round(lowH*(w.big?.085:.05));X.save();X.translate(lowW*w.x+(C.still?0:(Math.random()-.5)*(w.big?2:0)),lowH*w.y);X.rotate(-.06);X.scale(k,k);X.font=f+'px "Press Start 2P",monospace';X.textAlign='center';X.lineJoin='round';X.lineWidth=f*.34;X.strokeStyle='#14082c';X.strokeText(w.s,0,0);X.fillStyle=w.c;X.fillText(w.s,0,0);X.restore()}
+  for(const w of C.words){w.a=(w.a||0)+dt;const k=w.a<.08?w.a/.08*1.3:w.a<.16?1.14:1,f=Math.round(lowH*(w.big?.085:.05));X.save();X.translate(lowW*w.x+(C.still?0:(Math.random()-.5)*(w.big?2:0)),lowH*w.y);X.rotate(-.06);X.scale(k,k);X.font=f+'px "Lilita One","Baloo 2","Trebuchet MS",sans-serif';X.textAlign='center';X.lineJoin='round';X.lineWidth=f*.34;X.strokeStyle='#14082c';X.strokeText(w.s,0,0);X.fillStyle=w.c;X.fillText(w.s,0,0);X.restore()}
   if(!C.still&&C.state==='run'&&C.speed>5){X.fillStyle='rgba(255,255,255,.22)';for(let i=0;i<5;i++){const y=(h2(i,Math.floor(t*14),3))*lowH,w=lowW*(.12+h2(i,Math.floor(t*14),5)*.2),x=h2(i,Math.floor(t*14),7)*lowW;X.fillRect(x,y,w,1)}}
 }

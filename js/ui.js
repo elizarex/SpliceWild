@@ -9,7 +9,7 @@ function el(tag,props,...kids){
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* bitmaps are cached, so the page always gets its own copy */
-function pic(c,size,sil){const s=monSnap(c,sil),v=document.createElement('canvas');v.width=v.height=96;v.getContext('2d').drawImage(s,0,0);v.setAttribute('role','img');v.setAttribute('aria-label',sil?'Unknown monster':c.nm?c.nm.join(''):'Monster');return v}
+function pic(c,size,sil){const s=monSnap(c,sil),v=document.createElement('canvas');v.width=v.height=SNAP;v.getContext('2d').drawImage(s,0,0);v.setAttribute('role','img');v.setAttribute('aria-label',sil?'Unknown monster':c.nm?c.nm.join(''):'Monster');return v}
 function copyOf(cv,css){const v=document.createElement('canvas');v.width=cv.width;v.height=cv.height;v.getContext('2d').drawImage(cv,0,0);if(css)v.style.cssText=css;return v}
 const ty=t=>el('span.ty.'+t,{style:`background:${TYPES[t].c}`},t);
 const traitTag=t=>el('span.tag.r'+TRAITS[t].r,{title:TRAITS[t].t},TRAITS[t].n);
@@ -43,7 +43,7 @@ function say(who,lines,look,opts){
   lines=[].concat(lines);
   return new Promise(res=>{
     let i=0,n=0,tm=null;const box=$('talk'),x=$('face').getContext('2d');$('face').hidden=!look;
-    const pic_=open=>{if(!look)return;x.clearRect(0,0,96,96);x.drawImage(look.g?monSnap(look):personSnap(look,open?'talk':''),0,0)};
+    const pic_=open=>{if(!look)return;x.clearRect(0,0,SNAP,SNAP);x.drawImage(look.g?monSnap(look):personSnap(look,open?'talk':''),0,0)};
     const stop=()=>{clearInterval(tm);tm=null;typing=false;n=1e9;$('said').textContent=lines[i];pic_(false)};
     const draw=()=>{clearInterval(tm);$('who').textContent=who;$('choices').replaceChildren(...(opts&&i===lines.length-1?opts.map((o,k)=>el('button'+(k?'':'.sun'),{onclick:e=>{e.stopPropagation();done(k)}},o)):[]));pic_(false);
       if(isStill.matches||S&&S.text==='instant'){stop();return}n=0;typing=true;$('said').textContent='';tm=setInterval(()=>{n+=2;const l=lines[i];$('said').textContent=l.slice(0,n);if(n%6===0){pic_(n%12===0);snd('blip')}if(n>=l.length)stop()},24)};
@@ -146,7 +146,8 @@ function settingsPanel(){
     el('h3','Music volume'),el('div.row',[['off','Off'],['low','Low'],['normal','Normal']].map(([k,n])=>el('button'+((S.music||'normal')===k?'.sun':''),{onclick:()=>{S.music=k;settingsPanel()}},n))),
     el('h3','Combo timing'),el('div.row',[['normal','Normal'],['relaxed','Relaxed'],['auto','Automatic']].map(([k,n])=>el('button'+((S.timing||'normal')===k?'.sun':''),{onclick:()=>{S.timing=k;settingsPanel()}},n))),el('p.tiny',{style:'margin-top:6px'},'Relaxed widens the window, slows the squares, and calms the red bar, and lets you hold the button to push a ring. Automatic plays both for you.'),
     ...captureOptions(settingsPanel),
-    el('h3','Controls'),el('p','Click the ground to walk, or hold to keep walking. On a keyboard use the arrow keys or WASD, and E or Space to talk. M opens the map, T the team, B the bag, G the guide. In battle, Space hits and blocks, C counters. To seal a monster, press Space in bursts and let the red bar cool. Hold Shift to run. Press C to sneak, in shops and in the wild, and C again to stand up. R gets you onto your lead monster once you own a saddle. N hides the little map.'),
+    el('h3','Picture'),el('div.row',el('button'+(S.zbuf?'':'.sun'),{onclick:()=>{S.zbuf=false;U.uSort.value=1;save();settingsPanel()}},'Z-buffer off'),el('button'+(S.zbuf?'.sun':''),{onclick:()=>{S.zbuf=true;U.uSort.value=0;save();settingsPanel()}},'Z-buffer on'),el('button'+(S.camFree?'':'.sun'),{onclick:()=>{S.camFree=!S.camFree;save();settingsPanel()}},S.camFree?'Camera stays put':'Camera follows you')),
+    el('h3','Controls'),el('p','WASD or the arrow keys walk, or click the ground. Hold Shift to run. Drag with the right mouse button, or press Q and E, to swing the camera. The wheel zooms, V puts the camera behind you. Space or F talks. P opens snapshot mode, M the map, T the team, B the bag, G the guide, N hides the little map. C sneaks, and C again stands up. R rides your lead monster once you own a saddle. In battle, Space hits and blocks, C counters. To seal a monster, press Space in bursts and let the red bar cool. In a chase, Space jumps the hurdles.'),
     el('h3','Saving'),el('p',{id:'saveinfo'},saveInfo()),
     el('div.row',{style:'margin-top:10px'},el('button',{onclick:async()=>{const c=btoa(unescape(encodeURIComponent(JSON.stringify(snapshot()))));try{await navigator.clipboard.writeText(c);toast('Save code copied.')}catch(e){code.value=c;code.select();toast('Copy the code from the box.')}}},'Copy save code'),code,el('button',{onclick:()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob(code.value.trim()))));if(!d.seed||!d.party)throw 0;$('sheet').hidden=true;loadGame(d)}catch(e){toast('That code does not work.')}}},'Load code')),
     el('h3','Start over'),el('button',{onclick:e=>{if(!sure){sure=true;e.target.textContent='Leave this island? Your current save stays until you start a new one.';return}save(true);$('sheet').hidden=true;toTitle()}},'Back to the title screen')]);

@@ -1,7 +1,7 @@
 /* Overworld, saving and start-up */
 let mode='title';                     /* title | world | battle | talk */
 let vw=0,vh=0;
-function resize(){vw=innerWidth;vh=innerHeight;sizeGL(vw,vh);V.width=lowW;V.height=lowH}
+function resize(){vw=innerWidth;vh=innerHeight;sizeGL(vw,vh);sizeView(V,X)}
 addEventListener('resize',resize);resize();
 
 /* ---------- saving: this browser first, the player's private cloud copy when signed in ---------- */
@@ -59,7 +59,7 @@ function upgrade(d){
 }
 /* treats became soul rings */
 function toRings(d){for(const[o,n]of[['treat','ring'],['honey','gring']])if(d.bag[o]!==undefined){d.bag[n]=(d.bag[n]||0)+d.bag[o];delete d.bag[o]}}
-function loadGame(d){S=upgrade(d);toRings(S);const fresh=!S.rings;S.rings=1;for(const[k,v]of Object.entries({goals:{},swords:[],shops:{},seenIn:{},myth:{},clock:0}))if(S[k]===undefined)S[k]=v;
+function loadGame(d){S=upgrade(d);toRings(S);U.uSort.value=S.zbuf?0:1;if(S.camD)VW.dist=S.camD;const fresh=!S.rings;S.rings=1;for(const[k,v]of Object.entries({goals:{},swords:[],shops:{},seenIn:{},myth:{},clock:0}))if(S[k]===undefined)S[k]=v;
   const moved=S.moved;delete S.moved;let w=null;if(moved){w=makeWorld(S.seed);S.x=w.start.x;S.y=w.start.y;S.visited=moved===2?{...S.visited,a:1}:{a:1};S.rest='a';S.gen=WGEN}bootWorld(w);save(true);
   if(moved===2)say('Professor Tansy',['Do not panic. The island grew in the night. It is about twenty times the size and it did not ask me.','Your towns are where they were, roughly. Everything past them is new: ten towns, a lighthouse, a mountain with a cough.','Your team is just as you left it. Hold Shift to run. You will want to run.'],TANSY);else if(moved)say('Professor Tansy',['While you were away the island grew. Bigger towns, thirty new kinds of monster, and somebody opened a Game Corner.','Your team is just as you left it. Well, better looking.'],TANSY);
   else if(fresh)say('Professor Tansy',['Treats are out. Soul rings are in! I swapped the ones in your bag, one for one.','Throw a ring over a tired monster and push to close three locks. Every push also fills a red bar. Let that one fill up and it escapes!','Oh, and watch the tall grass. Wild pairs have started nesting. Sneak up quietly and there may be an egg in it for you.'],TANSY)}
@@ -70,7 +70,7 @@ async function newGame(seed){
 }
 
 /* ---------- heads-up display ---------- */
-$('menu').append(...[['Team',teamPanel],['Bag',()=>bagPanel()],['Guide',()=>guidePanel()],['Map',()=>mapPanel()],['Options',()=>settingsPanel()]].map(([n,f])=>el('button',{onclick:e=>{e.currentTarget.blur();isFree()&&f()}},n)));
+$('menu').append(...[['Team',teamPanel],['Bag',()=>bagPanel()],['Guide',()=>guidePanel()],['Map',()=>mapPanel()],['Snap',()=>openSnap()],['Options',()=>settingsPanel()]].map(([n,f])=>el('button',{onclick:e=>{e.currentTarget.blur();isFree()&&f()}},n)));
 $('goal').onclick=()=>isFree()&&goalsPanel();$('act').onclick=()=>interact();$('sneak').onclick=e=>{e.currentTarget.blur();sneakTog=!sneakTog;sneaking=sneakTog;hud()};
 function hud(){
   tlBar();
@@ -85,7 +85,7 @@ function hud(){
 /* ---------- walking ---------- */
 const P={fx:0,fy:0,t:1,sx:0,sy:0,step:0,path:[],trail:null};
 const DIRS=[[0,1],[-1,0],[1,0],[0,-1]],keys=new Set(),KEYDIR={ArrowDown:0,s:0,S:0,ArrowLeft:1,a:1,A:1,ArrowRight:2,d:2,D:2,ArrowUp:3,w:3,W:3};
-let hold=null,after=null,sneakTog=false;
+let keymap={},hold=null,after=null,sneakTog=false;
 const isFree=()=>mode==='world'&&$('sheet').hidden&&$('talk').hidden;
 addEventListener('keydown',e=>{
   if(e.target.matches&&e.target.matches('input'))return;
@@ -95,14 +95,15 @@ addEventListener('keydown',e=>{
   if(e.key==='Shift'&&mode==='world')keys.add('run');
   if(mode==='battle'&&B&&B.wait&&/^[1-4]$/.test(e.key)){const b=$('acts').querySelectorAll('.moves button')[+e.key-1];if(b&&!b.disabled)b.click();return}
   if(!isFree())return;
-  if(e.key in KEYDIR){e.preventDefault();keys.delete(KEYDIR[e.key]);keys.add(KEYDIR[e.key]);P.path=[];after=null;return}
-  if([' ','Enter','e','E'].includes(e.key)&&!(e.target.closest&&e.target.closest('button'))){e.preventDefault();interact()}
+  if(e.key in KEYDIR){e.preventDefault();if(e.repeat)return;const k=e.key.toLowerCase(),d=camDir(KEYDIR[e.key]);keymap[k]=d;keys.delete(d);keys.add(d);P.path=[];after=null;return}
+  if(!e.repeat&&camKey(e)){e.preventDefault();return}
+  if([' ','Enter','f','F'].includes(e.key)&&!(e.target.closest&&e.target.closest('button'))){e.preventDefault();interact()}
   if(e.key==='c'||e.key==='C'){if(!e.repeat&&(!room||room.k==='shop')){riding=false;sneakTog=!sneakTog;sneaking=sneakTog;hud()}return}
   if(e.key==='r'||e.key==='R'){if(!e.repeat)toggleRide();return}
   if(e.key==='n'||e.key==='N'){S.nomini=S.nomini?0:1;return}
   const f={m:mapPanel,t:teamPanel,b:()=>bagPanel(),g:()=>guidePanel()}[e.key.toLowerCase()];if(f){e.preventDefault();f()}
 });
-addEventListener('keyup',e=>{if(e.key==='Shift')keys.delete('run');if(e.key in KEYDIR)keys.delete(KEYDIR[e.key])});addEventListener('blur',()=>{keys.clear();hold=null});
+addEventListener('keyup',e=>{if(e.key==='Shift')keys.delete('run');{const k=e.key.toLowerCase();if(k in keymap){const d=keymap[k];delete keymap[k];if(!Object.values(keymap).includes(d))keys.delete(d)}}});addEventListener('blur',()=>{keymap={};keys.clear();hold=null});
 const toTile=(px,py)=>{const g=groundPoint(px,py);return{x:Math.floor(g.x),y:Math.floor(g.y)}};
 $('battle').addEventListener('pointerdown',e=>{if(press&&!e.target.closest('button'))hitKey('h',e.timeStamp)});
 V.addEventListener('pointerdown',e=>{if(press){hitKey('h',e.timeStamp);return}if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();if(!isFree())return;V.setPointerCapture(e.pointerId);hold={x:e.clientX,y:e.clientY,t:performance.now()};const at=toTile(e.clientX,e.clientY),T=P.trail;if(at&&T&&S.party.length&&!room&&P.t>=1&&at.x===Math.round(T.fx)&&at.y===Math.round(T.fy)&&(at.x!==S.x||at.y!==S.y)){hold=null;return banter()}goTo(at)});
@@ -249,7 +250,7 @@ function start(d){
   if(pcOnly()){document.body.replaceChildren(el('div',{id:'pconly'},el('h1','Splicewild'),el('p','This is a PC game. Open it on a computer with a keyboard and mouse.'),el('p.tiny','Your monsters will wait. Most of them are asleep anyway.')));return}
   if(!R3){$('title').classList.add('nogl');$('titleNote').textContent='This game draws in 3D and your browser has WebGL turned off. Turn on hardware acceleration, or try another browser.';$('btnNew').disabled=true;return}
   toTitle();linkCloud();if(d&&d.resume&&pending)loadGame(pending);
-  requestAnimationFrame(frame);if(document.fonts&&document.fonts.load)document.fonts.load('8px "Press Start 2P"').catch(()=>{});
+  requestAnimationFrame(frame);if(document.fonts&&document.fonts.load)document.fonts.load('20px "Lilita One"').catch(()=>{});
 }
 try{window.claude?.hot?.snapshot(()=>({resume:!!S}))}catch(e){}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
