@@ -101,7 +101,7 @@ const BLADE=['slashDown','slashUp','thrust','spin','leapSlash'];
 /* ---------- the rig ---------- */
 const _pv=new THREE.Vector3(),_eu=new THREE.Euler(0,0,0,'YXZ');
 class Rig{
-  constructor(o){Object.assign(this,{jaw:null,ears:null,head:null,legA:[],legB:[],tails:[],wingL:null,wingR:null,armR:null,armL:null,segs:[],tent:[],hover:0,n:1,mid:.5,gait:'walk',persona:'bouncy',seed:0,face:()=>{}},o);this.low4=['trot','scuttle','inch','hop','glide'].includes(this.gait);this.flat=['slither','hop'].includes(this.gait)||!!this.coiled;this.royal=this.gait==='sway';this.t=0;this.w=0;this.clip=null;this.calm=0;this.next=2+Math.random()*4;this.vy=this.py=0;this.sp={};this.look=null;this.status=null;this.low=false;this.talk=0;this.hold=null;if(this.inner)this.inner.rotation.order='YXZ'}
+  constructor(o){Object.assign(this,{jaw:null,ears:null,head:null,legA:[],legB:[],tails:[],wingL:null,wingR:null,armR:null,armL:null,segs:[],tent:[],hover:0,n:1,mid:.5,gait:'walk',persona:'bouncy',seed:0,face:()=>{}},o);this.low4=['trot','scuttle','inch','hop','glide','plod','creep','sidle','soar','swim','roll','strut'].includes(this.gait);this.flat=['slither','hop','pulse','drift','bob'].includes(this.gait)||!!this.coiled;this.royal=this.gait==='sway';this.t=0;this.w=0;this.clip=null;this.calm=0;this.next=2+Math.random()*4;this.vy=this.py=0;this.sp={};this.look=null;this.status=null;this.low=false;this.talk=0;this.hold=null;if(this.inner)this.inner.rotation.order='YXZ'}
   /* ms is how long the clip lasts; held clips stay on their last pose */
   play(n,ms=600,o={}){if(!CLIPS[n])return this;{const d=Math.max(.05,ms/1000);this.clip={n,s:this.t-(o.at||0)*d,d,...o}}this.next=this.t+2.5+Math.random()*4;return this}
   busy(){return this.clip&&!this.clip.fid}
@@ -136,14 +136,15 @@ class Rig{
     if(g==='inch'){const b=t*7;o.long+=Math.sin(b)*.16*W;o.s+=-Math.sin(b)*.12*W;o.hx+=Math.sin(b+1)*.12*W}
     if(g==='scuttle'){const b=t*24;o.lA+=Math.sin(b)*.6*W;o.lB+=-Math.sin(b)*.6*W;o.rz+=Math.sin(b)*.05*W;o.y+=Math.abs(Math.sin(b))*.025*W;o.ry+=Math.sin(t*6)*.08*W}
     if(g==='stomp'){const b=t*7.6,s=Math.sin(b);o.rz+=s*.15*W;o.y+=Math.abs(s)*.09*W;o.s+=(Math.abs(s)<.25?-.12:.03)*W;o.lA+=s*.8*W;o.lB+=-s*.8*W;o.aR+=-s*.7*W;o.aL+=s*.7*W;o.ry+=s*.16*W}
+    if(typeof beastWalk==='function')beastWalk(g,o,t,W);
     if(g==='glide'){o.rx+=.32*W;o.rz+=Math.sin(t*4)*.08*W;o.y+=Math.sin(t*6)*.05*W}
   }
   apply(o,t,L){
     const n=this.n,s=clamp(o.s,-.6,.8),l=clamp(o.long,-.4,.9),I=this.inner,sy=1+s,sx=(1-s*.55)*(1-l*.24),sz=(1-s*.55)*(1+l);I.scale.set(n*sx,n*sy*(1-l*.14),n*sz);
     /* turn around the middle of the body, squash from the feet */
     _eu.set(o.rx,o.ry,o.rz);const m=this.mid*(1+s),big=Math.abs(o.rx)>.7||Math.abs(o.rz)>.7?1:Math.max(Math.abs(o.rx),Math.abs(o.rz))/.7;_pv.set(0,m*big,0).applyEuler(_eu);I.rotation.copy(_eu);
-    const lay=Math.abs(o.rx)>1.2?-this.mid*.55*clamp01((Math.abs(o.rx)-1.2)/.35)*(this.clip&&!this.low4&&(this.clip.n==='ko'||this.clip.n==='stumble')?1:0):this.royal&&!this.coiled&&Math.abs(o.rz)>.3&&this.clip?-this.mid*.62*clamp01((Math.abs(o.rz)-.3)/1.1):0;
-    I.position.set(o.x-_pv.x,Math.max(-.05,o.y+(this.hover?this.hover+Math.sin(t*2.1)*.06:0)+m*big-_pv.y+lay),o.z-_pv.z);
+    const hv=this.hover*(this.clip&&this.clip.n==='ko'?1-clamp01(((t-this.clip.s)/this.clip.d-.45)/.23):1),lay=Math.abs(o.rx)>1.2?-this.mid*.55*clamp01((Math.abs(o.rx)-1.2)/.35)*(this.clip&&!this.low4&&(this.clip.n==='ko'||this.clip.n==='stumble')?1:0):this.royal&&!this.coiled&&Math.abs(o.rz)>.3&&this.clip?-this.mid*.62*clamp01((Math.abs(o.rz)-.3)/1.1):0;
+    I.position.set(o.x-_pv.x,Math.max(-.05,o.y+(this.hover?hv+Math.sin(t*2.1)*.06*(hv/this.hover):0)+m*big-_pv.y+lay),o.z-_pv.z);
     if(this.head){const lk=this.look==null?0:this.look;this.lk=(this.lk||0)+(lk-(this.lk||0))*.12;this.head.rotation.set(o.hx+L.hd+(this.tilt||0),o.hy+this.lk,o.hz)}
     if(this.ears)this.ears.rotation.set(L.ear,0,Math.sin(t*2.7)*.03);if(this.jaw)this.jaw.rotation.x=clamp01(o.jaw)*.62+(this.head?0:0);
     const F=this.armWings?Math.abs(Math.sin(t*3.1))*.3+L.W*.5:0;if(this.armR)this.armR.rotation.set(o.aR+(this.armed&&!this.clip?-.3:0),0,-(o.oR+F));if(this.armL)this.armL.rotation.set(o.aL,0,o.oL+F);
@@ -155,6 +156,7 @@ class Rig{
     for(const m of this.tent){m.rotation.x=Math.sin(t*2.4)*.16+o.rx*-.5+L.tu*.6;m.rotation.z=Math.cos(t*1.8)*.12}
     for(const[m,pv,i]of this.segs){const v=L.W>.3?7:2.6,am=(i<7?1:.4);m.position.x=pv[0]+Math.sin(t*(v*.8)-i*.75)*.05*am;m.position.y=pv[1]+Math.max(0,Math.sin(t*v-i*.8))*(.03+L.W*.07)*am;m.position.z=pv[2]}
     if(this.free){const b=this.free,c=this.clip,sw=c&&BLADE.concat(STRIKES.worm,STRIKES.floater).includes(c.n)?o.aR+o.rx*2.2+(o.ry||0):0;b.position.y=this.freeY+Math.sin(t*2.3)*.06;b.rotation.set(.35+(c?clamp(sw,-3,2):Math.sin(t*1.4)*.1),c?0:t*.6,0)}
+    if(this.beast)beastAnim(this,this.beast,o,t,L);
     /* faces */
     const bl=(t*.31+this.seed*.13)%1>.962;this.face(this.faceNow=o.face||(bl?'shut':this.mood||''));
   }
