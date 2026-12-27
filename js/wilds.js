@@ -167,6 +167,9 @@ let court_=null,queenDry=30;
 const isQueen=c=>c&&c.sp>=0&&SP[c.sp]&&SP[c.sp].queen,myQueen=()=>S.party[0]&&S.party[0].hp>0&&isQueen(S.party[0]);
 const quip=(k,c,n)=>{const l=typeof LINES!=='undefined'&&LINES[k];return l&&l.length?live.pick(l).replaceAll('{q}',nameOf(c)).replaceAll('{n}',n||''):''};
 const COURT_MAX=6;
+/* the swarm finds its way round trees: steps to you from everywhere near, refreshed as you move */
+function huntMap(){const f=new Map([[S.x+','+S.y,0]]),q=[[S.x,S.y]];for(let h=0;h<q.length&&h<700;h++){const[a,b]=q[h],d=f.get(a+','+b);for(const[i,j]of DIRS){const X=a+i,Y=b+j,k=X+','+Y;if(!f.has(k)&&!solidAt(X,Y)&&!W.townAt(X,Y)){f.set(k,d+1);q.push([X,Y])}}}return f}
+function hunt(r,f,sp){let best=null,bd=f.get(r.x+','+r.y)??999;for(const[a,b]of DIRS){const X=r.x+a,Y=r.y+b,d=f.get(X+','+Y);if(d===undefined||d>=bd||wildAt(X,Y,r))continue;bd=d;best=[X,Y]}if(best)stepTo(r,...best,sp);return!!best}
 function tickQueen(dt){
   if(!court_){queenDry+=dt;if(queenDry>110&&nests.length<2&&!W.townAt(S.x,S.y)&&!bonds.some(b=>b.k==='love')){queenDry=95;callQueen()}return}
   const Q=court_,q=Q.q;if(!roam.includes(q)){for(const r of Q.gs)if(r.court){r.court=null;r.w=1}court_=null;queenDry=0;return}
@@ -182,13 +185,14 @@ function tickQueen(dt){
     if(Q.n<=0){Q.n=3.4;q.cue=['beckon',1300];cryAt(q.c,'love',q.x,q.y);Q.pulse=performance.now();for(let i=0;i<5;i++)wildFx(q,i%2?'note':'heart',i%2?[1,.85,.3]:[1,.4,.7],{vx:(live()-.5)*1.6,vy:1+live()*.6});recruit(Q)}
     if(Q.t<0&&Q.gs.filter(r=>r.t>=1&&mdist(r,q)<=3).length>=4){if(nests.length<3)orderEggs(Q);else Q.t=6}}
   if(Q.st==='eggs'&&Q.t<0){Q.st='hold';Q.t=26;Q.aim=live()*6.28}
+  if(Q.st==='swarm'&&(Q.hx!==S.x||Q.hy!==S.y||!Q.hm)){Q.hx=S.x;Q.hy=S.y;Q.hm=huntMap()}
   Q.gs.forEach((r,i)=>{
-    if(r.t<1)return;if(Q.st==='swarm'){if(!creep(r,S.x,S.y,4.3,false,true)&&(r.w-=dt)<0){r.w=1;r.cue=['roar',700]}return}
+    if(r.t<1)return;if(Q.st==='swarm'){if(!hunt(r,Q.hm,4.3)&&(r.w-=dt)<0){r.w=1;r.cue=['roar',700]}return}
     const n=Math.max(4,Q.gs.length),an=i/n*6.283+.4,tx=Math.round(q.x+Math.sin(an)*2.1),ty=Math.round(q.y+Math.cos(an)*2.1);
     if(mdist(r,{x:tx,y:ty})>1&&mdist(r,q)>1){if((r.w-=dt)<0){r.w=.05;if(!creep(r,tx,ty,2.8))r.w=.7}}
     else{lookAt_(r,q);if((r.w-=dt)<0){r.w=2+live()*2.5;r.cue=[live.pick(['bow','dance','joy','wiggle','nod']),1000];if(live.chance(.5))heartAt(r)}}
   });
-  if(Q.st==='swarm'){if(q.t>=1&&Q.t<8.6)creep(q,S.x,S.y,2.1,false,true);if(Q.t<0||d>15){Q.st='hold';Q.t=9;Q.sus=0;Q.calm=performance.now()+2500;q.cue=['laugh',1100];toast('The court loses interest and drifts back to its queen.',3000)}}
+  if(Q.st==='swarm'){if(q.t>=1&&Q.t<8.6)hunt(q,Q.hm,2.1);if(Q.t<0||d>15){Q.st='hold';Q.t=9;Q.sus=0;Q.calm=performance.now()+2500;q.cue=['laugh',1100];toast('The court loses interest and drifts back to its queen.',3000)}}
 }
 function callQueen(){
   const b=W.biome(S.x,S.y),qs=SP.filter(s=>s.queen),sp=qs.find(s=>s.home===b)||live.pick(qs);if(!sp)return;
