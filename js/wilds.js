@@ -166,6 +166,7 @@ async function nestFight(n){
 let court_=null,queenDry=30;
 const isQueen=c=>c&&c.sp>=0&&SP[c.sp]&&SP[c.sp].queen,myQueen=()=>S.party[0]&&S.party[0].hp>0&&isQueen(S.party[0]);
 const quip=(k,c,n)=>{const l=typeof LINES!=='undefined'&&LINES[k];return l&&l.length?live.pick(l).replaceAll('{q}',nameOf(c)).replaceAll('{n}',n||''):''};
+const voiced=(k,c,n)=>{const t=quip(k,c,n);return t?`${nameOf(c)}: "${t}"`:''};
 const COURT_MAX=6;
 /* the swarm finds its way round trees: steps to you from everywhere near, refreshed as you move */
 function huntMap(){const f=new Map([[S.x+','+S.y,0]]),q=[[S.x,S.y]];for(let h=0;h<q.length&&h<700;h++){const[a,b]=q[h],d=f.get(a+','+b);for(const[i,j]of DIRS){const X=a+i,Y=b+j,k=X+','+Y;if(!f.has(k)&&!solidAt(X,Y)&&!W.townAt(X,Y)){f.set(k,d+1);q.push([X,Y])}}}return f}
@@ -174,6 +175,7 @@ function tickQueen(dt){
   if(!court_){queenDry+=dt;if(queenDry>110&&nests.length<2&&!W.townAt(S.x,S.y)&&!bonds.some(b=>b.k==='love')){queenDry=95;callQueen()}return}
   const Q=court_,q=Q.q;if(!roam.includes(q)){for(const r of Q.gs)if(r.court){r.court=null;r.w=1}court_=null;queenDry=0;return}
   Q.gs=Q.gs.filter(r=>roam.includes(r)&&r.court===Q);Q.t-=dt;Q.n-=dt;const d=Math.hypot(q.fx-P.fx,q.fy-P.fy);
+  if(d<6)Q.near=1;if(Q.near&&!Q.past&&d>9.5&&Q.st==='hold'&&!Q.seen){Q.past=1;const t=quip('queenIgnored',q.c);if(t)toast(t,4600)}
   if(!Q.met&&d<9){Q.met=1;toast(quip('queenSeen',q.c)||`${nameOf(q.c)} is holding court. Every wild thing nearby is listening.`,5200)}
   if(Q.st!=='swarm'){
     /* she looks about slowly; loud feet give you away long before that */
@@ -197,8 +199,8 @@ function tickQueen(dt){
 function callQueen(){
   const b=W.biome(S.x,S.y),qs=SP.filter(s=>s.queen),sp=qs.find(s=>s.home===b)||live.pick(qs);if(!sp)return;
   for(let k=0;k<60;k++){const a=live()*6.283,R=live.range(7,11),x=Math.round(S.x+Math.cos(a)*R),y=Math.round(S.y+Math.sin(a)*R);if(!grassy(x,y)||W.dist[W.I(x,y)]<0||wildAt(x,y))continue;const f=field(x,y,14);if(f.size<34)continue;
-    let at=null,bv=-99;for(const[k2,d]of f){const[X,Y]=k2.split(',').map(Number),away=Math.hypot(X-S.x,Y-S.y);if(away<4.5||away>9)continue;const v=clearing(X,Y)-d*.15-Math.max(0,Math.abs(X-S.x)-(vw<vh?2.6:7))*1.6-Math.max(0,S.y-Y-4)*2.2-Math.max(0,Y-S.y-3)*2.2;if(v>bv){bv=v;at={x:X,y:Y}}}if(!at)continue;at.f=field(at.x,at.y,26);
-    const c=spawn(sp,clamp(W.lvAt(x,y)+2,5,18),live,{special:1}),q=mkRoamer(c,x,y);q.kind='queen';court_={q,gs:[],st:'come',t:0,n:0,sus:0,at,aim:0};q.court=court_;roam.push(q);return}
+    let at=null,bv=-99;for(const[k2,d]of f){const[X,Y]=k2.split(',').map(Number),away=Math.hypot(X-S.x,Y-S.y);if(away<4.5||away>9)continue;const v=clearing(X,Y)-d*.15-Math.max(0,Math.abs(X-S.x)-(vw<vh?2.6:5.6))*1.6-Math.max(0,S.y-Y-4)*2.2-Math.max(0,Y-S.y-3)*2.2;if(v>bv){bv=v;at={x:X,y:Y}}}if(!at)continue;at.f=field(at.x,at.y,26);
+    const c=spawn(sp,clamp(W.lvAt(x,y)+1,5,18),live,{special:1}),q=mkRoamer(c,x,y);q.kind='queen';court_={q,gs:[],st:'come',t:0,n:0,sus:0,at,aim:0};q.court=court_;roam.push(q);return}
 }
 /* nearby strays fall in line, and a few more come out of the tall grass */
 function recruit(Q){
@@ -207,25 +209,27 @@ function recruit(Q){
   if(Q.gs.length>=COURT_MAX)return;for(const[k,d]of field(q.x,q.y,9)){if(d<5)continue;const[x,y]=k.split(',').map(Number);if(wildAt(x,y)||nearYou({x,y},4)||!live.chance(.2))continue;const pool=wildPool(SP,W.biome(x,y)),r=mkRoamer(spawn(SP[+live.weighted(pool)],clamp(W.lvAt(x,y)-1,2,15)),x,y);roam.push(r);join(r);return}
 }
 function orderEggs(Q){
-  const q=Q.q,l=Q.gs.filter(r=>r.t>=1).slice(0,4);q.cue=['command',1100];cryAt(q.c,'call',q.x,q.y);Q.st='eggs';Q.t=2;if(nearYou(q,11))toast(quip('orderEggs',q.c)||`${nameOf(q.c)} points at the grass. Eggs, now.`,4200);
+  const q=Q.q,l=Q.gs.filter(r=>r.t>=1).slice(0,4);q.cue=['command',1100];cryAt(q.c,'call',q.x,q.y);Q.st='eggs';Q.t=2;if(nearYou(q,11))toast(voiced('orderEggs',q.c)||`${nameOf(q.c)} points at the grass. Eggs, now.`,4200);
   setTimeout(()=>{if(court_!==Q||Q.st!=='eggs')return;for(let i=0;i+1<l.length;i+=2){const[a,b]=[l[i],l[i+1]];if(!roam.includes(a)||!roam.includes(b)||a.court!==Q||b.court!==Q||nests.length>=3)continue;a.court=b.court=null;const n0=nests.length;layEgg({k:'love',a,b,royal:1},a,b);if(nests.length>n0)nests[nests.length-1].royal=Q;else{a.court=b.court=Q}}Q.gs=Q.gs.filter(r=>r.court===Q)},1000);
 }
 function orderSwarm(Q){
-  const q=Q.q;Q.st='swarm';Q.t=10;Q.sus=0;q.yaw=Math.atan2(S.x-q.x+.001,S.y-q.y);q.cue=['command',1000];q.seen=performance.now();cry(q.c,'angry');snd('alert');P.cue=['startle',650];
-  toast(quip('orderSwarm',q.c,Q.gs.length)||`${nameOf(q.c)} points at you. The whole court turns around.`,4200);for(const r of Q.gs){r.seen=performance.now();r.w=.35;r.cue=['roar',600];wildFx(r,'vein',[1,.3,.25])}
+  const q=Q.q;Q.seen=1;Q.st='swarm';Q.t=10;Q.sus=0;q.yaw=Math.atan2(S.x-q.x+.001,S.y-q.y);q.cue=['command',1000];q.seen=performance.now();cry(q.c,'angry');snd('alert');P.cue=['startle',650];
+  toast(voiced('orderSwarm',q.c,Q.gs.length)||`${nameOf(q.c)} points at you. The whole court turns around.`,4200);for(const r of Q.gs){r.seen=performance.now();r.w=.35;r.cue=['roar',600];wildFx(r,'vein',[1,.3,.25])}
 }
 async function queenFight(Q,face){
   if(mode!=='world')return;const q=Q.q,alone=face&&Q.st!=='swarm'&&sneaking;nab=null;P.path=[];after=null;keys.clear();hold=null;mode='talk';
   const lv=q.c.lv,gs=alone?[]:Q.gs.slice().sort((a,b)=>mdist(a,S)-mdist(b,S)).slice(0,Q.gs.length>3?3:2);for(const r of[q,...gs]){r.yaw=Math.atan2(S.x-r.x+.001,S.y-r.y);r.cue=['roar',800]}
   cry(q.c,'angry');snd('alert');P.cue=['startle',650];await wait(650);if(!S.party.some(c=>c.hp>0)){mode='world';Q.st='hold';Q.calm=performance.now()+4000;Q.sus=0;for(const r of Q.gs)r.born=performance.now()+4000;q.born=performance.now()+4000;return toast('The queen looks your team over and decides you are not worth the trouble.')}
   await say(nameOf(q.c),[quip('queenNotice',q.c)||'You there. Kneel, or be knelt.'],q.c);for(const r of gs){r.c.lv=clamp(Math.min(r.c.lv,lv-3),2,50);r.c.hp=maxHp(r.c)}
-  const o=await wildFight([...gs.map(r=>r.c),q.c],W.biome(q.x,q.y),{queen:1,mates:1,smart:lv>7,ambush:alone});
-  if(o==='lose'){court_=null;queenDry=0;return}
+  const o=await wildFight([...gs.map(r=>r.c),q.c],W.biome(q.x,q.y),{queen:1,boss:1,mates:1,smart:lv>7,ambush:alone});
+  const says=k=>voiced(k,q.c);
+  if(o==='lose'){court_=null;queenDry=0;const t=says('queenWins');if(t)toast(t,5200);return}
   if(o==='run'){Q.st='hold';Q.t=8;Q.sus=0;Q.calm=performance.now()+5000;for(const r of[q,...Q.gs])r.born=performance.now()+4500;return}
   /* she is beaten or sealed: the spell breaks */
   roam=roam.filter(r=>r!==q&&!gs.includes(r));for(const r of Q.gs){r.court=null;r.flee=6;r.fx0=S.x;r.fy0=S.y;r.w=live()*.4;r.cue=['startle',500]}court_=null;queenDry=0;
-  if(o==='win'){const it=live.pick(['mutagen','gring','revive']);S.bag[it]=(S.bag[it]||0)+1;S.made.queens=(S.made.queens||0)+1;toast((quip('queenLoses',q.c)||`${nameOf(q.c)} leaves with her chin up.`)+` She drops a ${ITEMS[it].n}.`,5200);save(true)}
-  else if(o==='tame'){S.made.queens=(S.made.queens||0)+1;toast(quip('queenJoins',q.c)||`${nameOf(q.c)} agrees to travel with you. On conditions.`,5200);checkGoals();save(true)}
+  if(Q.gs.filter(r=>roam.includes(r)).length>1)setTimeout(()=>mode==='world'&&toast(quip('courtScared',q.c,Q.gs.filter(r=>!gs.includes(r)).length),4600),5400);
+  if(o==='win'){const it=live.pick(['mutagen','gring','revive']),k=40+12*lv;S.bag[it]=(S.bag[it]||0)+1;S.coins+=k;S.made.queens=(S.made.queens||0)+1;toast((says('queenLoses')||`${nameOf(q.c)} leaves with her chin up.`)+` She drops a ${ITEMS[it].n} and ${k} coins.`,5200);hud();save(true)}
+  else if(o==='tame'){S.made.queens=(S.made.queens||0)+1;toast(says(live.pick(['queenJoins','queenSealed']))||`${nameOf(q.c)} agrees to travel with you. On conditions.`,5200);checkGoals();save(true)}
 }
 
 /* ---------- drawing ---------- */

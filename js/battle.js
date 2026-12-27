@@ -96,7 +96,7 @@ class Battle{
   /* spend a full Spirit bar: three turns of raised stats and half-price moves */
   awaken(side){const b=this.a(side);b.aw=3;b.sp=0;this.e('sp',{side,sp:0});this.e('awaken',{side,on:1});this.msg(`${nameOf(b.c)} awakens!`)}
   guard(side){const A=this.a(side);A.guard=true;A.en=Math.min(EN_MAX,A.en+4);this.e('guard',{side});this.e('energy',{side,en:A.en});this.msg(`${nameOf(A.c)} braces and catches its breath.`)}
-  swap(side,i,forced){const s=this.s[side];if(i===s.i||!s.team[i]||s.team[i].c.hp<=0)return;const o=this.a(side);o.st={atk:0,def:0,spd:0};o.shield=0;o.echo=null;s.i=i;if(side===0)this.seen.add(i);this.e('swap',{side,i,forced});this.msg(side===0?`Go, ${nameOf(this.a(0).c)}!`:this.opt.trainer?`${this.opt.foeName} sends out ${nameOf(this.a(1).c)}!`:this.opt.queen?this.s[1].i===this.s[1].team.length-1?`The court is broken. ${nameOf(this.a(1).c)} steps in herself!`:`${nameOf(this.a(1).c)} rushes in for the queen!`:`${nameOf(this.a(1).c)} charges in to avenge its mate!`)}
+  swap(side,i,forced){const s=this.s[side];if(i===s.i||!s.team[i]||s.team[i].c.hp<=0)return;const o=this.a(side);o.st={atk:0,def:0,spd:0};o.shield=0;o.echo=null;s.i=i;if(side===0)this.seen.add(i);this.e('swap',{side,i,forced});this.msg(side===0?`Go, ${nameOf(this.a(0).c)}!`:this.opt.trainer?`${this.opt.foeName} sends out ${nameOf(this.a(1).c)}!`:this.opt.queen?this.s[1].i===this.s[1].team.length-1?(this.words('queenBattle')||`The court is broken. ${nameOf(this.a(1).c)} steps in herself!`):`${nameOf(this.a(1).c)} rushes in for the queen!`:`${nameOf(this.a(1).c)} charges in to avenge its mate!`)}
   /* how many pushes a second it takes just to hold the bar still, for each of the three locks */
 sealCalm(item){const b=this.a(1),rar=b.c.sp>=0?this.opt.species[b.c.sp].rar:2;return clamp((([.1,.3,.5,.6][rar])+.46*b.c.hp/maxHp(b.c))*(b.status?.82:1)-ITEMS[item].hold-b.crumbs*.04,.03,1.15)}
   sealNeed(item){const D=this.sealCalm(item);return[.45+1.3*D,.6+1.6*D,.75+1.95*D]}
@@ -108,7 +108,7 @@ sealCalm(item){const b=this.a(1),rar=b.c.sp>=0?this.opt.species[b.c.sp].rar:2;re
     if(p.a==='run'){const ok=r.chance(clamp(.65+(eff(this.a(0),'spd')-eff(this.a(1),'spd'))/120,.4,.98));if(ok){this.over='run';this.msg('You got away.');return}this.msg('You could not get away!')}
     if(p.a==='swap')this.swap(0,p.i);
     if(p.a==='item'){const b=this.s[0].team[p.on??this.s[0].i];if(p.id==='tonic'){if(b===this.a(0))this.heal(0,maxHp(b.c)*.6);else b.c.hp=Math.min(maxHp(b.c),b.c.hp+Math.round(maxHp(b.c)*.6));this.msg(`${nameOf(b.c)} drinks a Tonic.`)}if(p.id==='revive'){b.c.hp=Math.round(maxHp(b.c)/2);this.msg(`${nameOf(b.c)} is back on its feet.`)}}
-    if(p.a==='ring'){const b=this.a(1);this.msg(`You throw a ${ITEMS[p.id].n}!`);const q=yield{kind:'seal',side:0,id:p.id,need:this.sealNeed(p.id),panic:.82+.5*this.sealCalm(p.id)};if(q.ok){this.over='tame';this.msg(`${nameOf(b.c)}'s soul is sealed in the ring!`);return}b.crumbs+=1+q.lv;if(q.panic){b.brk=(b.brk||0)+1;if(b.brk>1&&!this.opt.mates){this.msg(`${nameOf(b.c)} tears out of the ring and bolts!`);this.e('flee',{side:1});this.over='fled';return}this.msg(this.opt.mates?`${nameOf(b.c)} panics and tears out of the ring!`:`${nameOf(b.c)} panics and tears out! Once more and it will run.`)}else this.msg(['The ring slips right off.','One lock held. Then the ring snapped.','Two locks held! It broke free on the third.'][q.lv])}
+    if(p.a==='ring'){const b=this.a(1);this.msg(`You throw a ${ITEMS[p.id].n}!`);const q=yield{kind:'seal',side:0,id:p.id,need:this.sealNeed(p.id),panic:.82+.5*this.sealCalm(p.id)};if(q.ok){this.over='tame';this.msg(`${nameOf(b.c)}'s soul is sealed in the ring!`);return}b.crumbs+=1+q.lv;if(q.panic){b.brk=(b.brk||0)+1;if(b.brk>1&&!this.opt.mates){this.msg(`${nameOf(b.c)} tears out of the ring and bolts!`);this.e('flee',{side:1});this.over='fled';return}this.msg(this.opt.mates?`${nameOf(b.c)} panics and tears out of the ring!`:`${nameOf(b.c)} panics and tears out! Once more and it will run.`)}else this.msg(['The ring slips right off.','One lock held. Then the ring snapped.','Two locks held! It broke free on the third.'][q.lv]);const w=r.chance(.4)&&this.words('ringTaunt');if(w)this.msg(w)}
     const pr=(s,x)=>{if(x.a==='guard')return 90;if(x.a!=='move')return 99;const b=this.a(s),m=b.c.mv[x.i];return(m&&m.fx.some(q=>q[0]==='first')?10:0)+(has(b,'warp')&&r.chance(.3)?20:0)+eff(b,'spd')/1e4+r()/1e6};
     const order=[[0,p],[1,f]].map(([s,x])=>[pr(s,x),s,x]).sort((a,b)=>b[0]-a[0]);
     for(const[,s,x]of order){
@@ -127,8 +127,10 @@ sealCalm(item){const b=this.a(1),rar=b.c.sp>=0?this.opt.species[b.c.sp].rar:2;re
     }
     this.downs();return;
   }
+  words(k,n){return typeof quip==='function'?quip(k,this.a(1).c,n):''}
   downs(){
-    for(const s of[1,0]){const b=this.a(s);if(b.c.hp>0||b.down)continue;
+    /* the foe is checked twice: your own monster's last blast can take it down */
+    for(const s of[1,0,1]){const b=this.a(s);if(b.c.hp>0||b.down)continue;
       if(has(b,'phoenix')&&!b.phoenix){b.phoenix=true;b.status=null;b.c.hp=Math.round(maxHp(b.c)*.4);this.e('hp',{side:s,hp:b.c.hp,amt:b.c.hp});this.e('status',{side:s,s:null});this.msg(`${nameOf(b.c)} rises from the ashes!`);continue}
       b.down=true;this.e('faint',{side:s});this.msg(`${nameOf(b.c)} is worn out!`);
       if(has(b,'volatile')&&this.a(1-s).c.hp>0){this.msg(`${nameOf(b.c)} explodes!`);this.hurt(1-s,maxHp(this.a(1-s).c)*.25,'boom')}

@@ -89,7 +89,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(e.key==='Shift'){keys.delete('sneak');if(S&&mode!=='title'){sneaking=sneakTog;hud()}}if(e.key in KEYDIR)keys.delete(KEYDIR[e.key])});addEventListener('blur',()=>{keys.clear();hold=null});
 const toTile=(px,py)=>{const g=groundPoint(px,py);return{x:Math.floor(g.x),y:Math.floor(g.y)}};
 $('battle').addEventListener('pointerdown',e=>{if(press&&!e.target.closest('button'))hitKey('h',e.timeStamp)});
-V.addEventListener('pointerdown',e=>{if(press){hitKey('h',e.timeStamp);return}if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();if(!isFree())return;V.setPointerCapture(e.pointerId);hold={x:e.clientX,y:e.clientY,t:performance.now()};goTo(toTile(e.clientX,e.clientY))});
+V.addEventListener('pointerdown',e=>{if(press){hitKey('h',e.timeStamp);return}if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();if(!isFree())return;V.setPointerCapture(e.pointerId);hold={x:e.clientX,y:e.clientY,t:performance.now()};const at=toTile(e.clientX,e.clientY),T=P.trail;if(at&&T&&S.party.length&&!room&&P.t>=1&&at.x===Math.round(T.fx)&&at.y===Math.round(T.fy)&&(at.x!==S.x||at.y!==S.y)){hold=null;return banter()}goTo(at)});
 V.addEventListener('pointermove',e=>{if(hold){hold.x=e.clientX;hold.y=e.clientY}});
 for(const k of['pointerup','pointercancel'])V.addEventListener(k,()=>hold=null);
 const solidAt=(x,y)=>{const A=area();return!A.inb(x,y)||A.solid[A.I(x,y)]||(room&&room.mons.some(m=>!m.pen&&!m.still&&m.x===x&&m.y===y))};
@@ -141,7 +141,13 @@ function interact(){
   if(!n&&!ne&&!b&&nestNear())return reachEgg();
   if(!n&&!ne&&!b)for(const[ox,oy]of DIRS){n=n||npcAt(S.x+ox,S.y+oy);ne=ne||nestAt(S.x+ox,S.y+oy)}
   if(b)return enter(b);if(n){face(n.x,n.y);talkNpc=n;return n.trainer?trainerTalk(n):talkTo(n)}if(ne){face(ne.x,ne.y);return nest(ne)}
-  return questLook();
+  return questNear()?questLook():banter();
+}
+/* talk to the monster walking behind you, with nobody else in reach: what it says depends on who it is */
+function banter(){
+  const c=S.party[0],T=P.trail;if(!c||c.hp<=0||room||!T)return;const m=monBuild(c),f=m.f,k=f.torso==='queen'?0:personaOf(hashStr(m.key)>>>4,f.eye);
+  if(T.fx!==S.x||T.fy!==S.y)S.dir=T.fx>S.x?2:T.fx<S.x?1:T.fy>S.y?0:3;T.cue=[f.torso==='queen'?'preen':'joy',1100];cry(c,'love');emote(emo,T.fx+.5,.9,T.fy+.6,'heart',[1,.32,.5],{size:.24});
+  return say(nameOf(c),[k?r1(LINES.monster[k]):quip('queenJoins',c)],c);
 }
 /* people take turns through their sets of lines, the first set first; S.chat remembers how often you have talked */
 function linesFor(n){const sets=[n.lines,...(n.more||[]).filter(l=>l[0]!==n.lines[0])],C=S.chat=S.chat||{},k=C[n.id]||0;C[n.id]=(k+1)%sets.length;return sets[k%sets.length]}
