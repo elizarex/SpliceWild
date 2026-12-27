@@ -132,3 +132,8 @@ body:has(#talk:not([hidden])) #goal{visibility:hidden}
 .chint{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);margin:0;font-size:22px;color:#fff;text-shadow:2px 2px 0 #000,-1px -1px 0 #000;transition:opacity .4s}.chint kbd{font:inherit;padding:1px 12px;border:2px solid #fff;border-radius:6px;background:#1c2f9c}#chase.gone{opacity:0;transition:opacity .15s}
 #whiteout{position:fixed;inset:0;background:#fff;z-index:9;pointer-events:none}#whiteout.go{opacity:0;transition:opacity .28s}
 #pconly{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:14px;padding:28px;background:linear-gradient(160deg,#1c2f9c,#0b0c34);color:#fff;font-size:22px}#pconly h1{font-size:48px}
+
+/* the map and the little map */
+#mini{right:14px;top:64px;width:132px;height:132px;border:2px solid #fff;outline:2px solid #6a78b8;box-shadow:0 0 0 4px #05061c;image-rendering:pixelated;cursor:pointer;background:#1a1e4a}
+#mapbox{position:relative}#map{touch-action:none;cursor:grab;image-rendering:auto}#map:active{cursor:grabbing}#mapbtns{position:absolute;right:10px;top:10px;display:grid;gap:7px}#mapbtns button{padding:4px 11px;min-width:46px}
+#mapinfo{display:flex;gap:12px;align-items:center;flex-wrap:wrap;min-height:44px;margin:8px 0 10px;font-size:18px}#mapinfo b{font-size:21px;color:var(--sun)}

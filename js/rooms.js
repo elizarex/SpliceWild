@@ -69,7 +69,7 @@ const THEMES=[
   {n:'family',wall:[1,.88,.82],floor:'plank',fc:[1,.94,.86],a:'tv',b:'books',rug:[.95,.55,.5],sofa:[.85,.5,.35],bed:[.95,.6,.6],lines:['Dinner is at six. It is always at six.','The little one wants a worm with a sword. I said maybe for a birthday.'],more:[['We have one rule at the table. No fusing at the table.'],['It is quiet. I do not like it when it is quiet. Who has the scissors?'],['Dinner is still at six. There was talk of half past. We do not speak of it now.']]}
 ];
 function makeRoom(b){
-  const r=makeRng(W.seed+b.id),N=WW*WH,R={b,k:b.k,n:b.k==='house'?'':BUILD[b.k].n,w:11,h:8,ex:6,solid:new Uint8Array(N),tallB:new Uint8Array(N),furn:[],npcs:[],mons:[],wall:[.9,.86,.8],cell:'paper',floor:'plank',fc:WHITE,basket:[],goods:[]};
+  const r=makeRng(W.seed+b.id),N=WW*24,R={b,k:b.k,n:b.k==='house'?'':BUILD[b.k].n,w:11,h:8,ex:6,solid:new Uint8Array(N),tallB:new Uint8Array(N),furn:[],npcs:[],mons:[],wall:[.9,.86,.8],cell:'paper',floor:'plank',fc:WHITE,basket:[],goods:[]};
   const I=(x,y)=>y*WW+x;R.I=I;R.inb=(x,y)=>x>=1&&y>=1&&x<=R.w&&y<=R.h;
   const put=(k,x,y,w=1,h=1,o={})=>{R.furn.push({k,x,y,w,h,...o});if(FURN[k])for(let j=0;j<h;j++)for(let i=0;i<w;i++){R.solid[I(x+i,y+j)]=1;if(['rack','books','wardrobe','fridge'].includes(k))R.tallB[I(x+i,y+j)]=1}};
   const who=(x,y,n,lines,o={})=>{const p={id:b.id+'p'+R.npcs.length,x,y,dir:0,n,lines,look:r.int(0,LOOKS.length-1),hx:x,hy:y,...o};R.npcs.push(p);R.solid[I(x,y)]=1;return p};

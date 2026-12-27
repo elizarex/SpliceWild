@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Splicewild</title>
-<meta name="claude:search" content="Splicewild is a monster taming role-playing game in the browser. Each new island is procedurally generated, with its own map, two towns, a stadium city and fifty creatures drawn from genes. The player tames, breeds and fuses monsters, forges new battle moves in a Move Factory arms them with swords, wins fights with timed button combos, explores furnished buildings and enters a tournament. It looks like a 32-bit PlayStation 1 game: low-poly 3D models, wobbling textures, dithered color and pixel-font menus. A creature collector and turn-based RPG.">
+<meta name="claude:search" content="Splicewild is a monster taming role-playing game in the browser. Each new island is procedurally generated, with its own map, ten towns, two cities and fifty creatures drawn from genes. The player tames, breeds and fuses monsters, forges new battle moves in a Move Factory arms them with swords, wins fights with timed button combos, explores furnished buildings and enters a tournament. It looks like a 32-bit PlayStation 1 game: low-poly 3D models, wobbling textures, dithered color and pixel-font menus. A creature collector and turn-based RPG.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Press+Start+2P&display=swap">
 <link rel="stylesheet" href="game.css">
@@ -24,6 +24,7 @@
 </section>
 
 <div id="hud" hidden>
+  <canvas id="mini" width="132" height="132" aria-hidden="true"></canvas>
   <div id="where"><b id="place"></b><span id="coins"></span><div id="tlv"><b></b><i><u></u></i></div></div>
   <nav id="menu"></nav>
   <button id="goal"></button>
@@ -54,6 +55,7 @@
 <script src="js/act.js"></script>
 <script src="js/models.js"></script>
 <script src="js/beasts.js"></script>
+<script src="js/wildlands.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/voice.js"></script>
 <script src="js/music.js"></script>
@@ -64,6 +66,7 @@
 <script src="js/places.js"></script>
 <script src="js/quests.js"></script>
 <script src="js/wilds.js"></script>
+<script src="js/journey.js"></script>
 <script src="js/story.js"></script>
 <script src="js/chase.js"></script>
 <script src="js/arcade.js"></script>

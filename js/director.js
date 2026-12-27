@@ -27,7 +27,7 @@ function fieldOf(b,stadium){
     /* a rail fence round the right and back, a rock wall round the left */
     const wood=b==='gloom'?[.42,.32,.5]:b==='frost'?[.66,.52,.44]:b==='badlands'?[.72,.42,.26]:[.62,.34,.2];g.at(0,0,0);
     for(let i=0;i<17;i++){const a=1.35+i*.115,b2_=a+.115,[x,z]=at(a,9.6),[X,Z]=at(b2_,9.6),y=lift(x,z),Yy=lift(X,Z);g.box(x-.07,y,z-.07,x+.07,y+.78,z+.07,'bark',wood);for(const h of[.34,.62])g.limb([x,y+h,z],[X,Yy+h,Z],.05,.05,'bark',mulc(wood,1.12),{n:4})}
-    const rock={meadow:[.62,.5,.32],marsh:[.4,.5,.42],badlands:[.86,.46,.28],storm:[.46,.48,.66],gloom:[.4,.32,.52],frost:[.78,.88,.98]}[b],top=hex(BIOMES[b].col);
+    const rock={meadow:[.62,.5,.32],marsh:[.4,.5,.42],badlands:[.86,.46,.28],storm:[.46,.48,.66],gloom:[.4,.32,.52],frost:[.78,.88,.98],amber:[.6,.42,.28],reef:[.9,.78,.66],canopy:[.36,.46,.34],glass:[.8,.84,.9],bone:[.86,.8,.68],ember:[.26,.2,.22]}[b],top=hex(BIOMES[b].col);
     for(let i=0;i<20;i++){const w=j=>{const a=3.42+j*.088,R=10.2+h2(j,3,5)*.7,[x,z]=at(a,R),[X,Z]=at(a,R+1.6),h=Math.min(1,Math.min(j,20-j)/4+.35)*(2.1+h2(j,7,2)*.9);return{f:[x,0,z],m:[x*1.015+h2(j,1,1)*.2,h*.55,z*1.015],t:[x*1.05,h,z*1.05],b:[X*1.1,h*1.02,Z*1.1]}},A=w(i),C=w(i+1),n=[-A.f[0],3,-A.f[2]].map(v=>v/12),sh=.82+(i%2)*.16;
       g.quad(A.f,C.f,C.m,A.m,'crag',mulc(rock,sh*.8),{n});g.quad(A.m,C.m,C.t,A.t,'crag',mulc(rock,sh),{n});g.quad(A.t,C.t,C.b,A.b,'grass',mulc(top,1.05),{n:[0,1,0]})}
     /* big trees frame each end, smaller ones run along the back */

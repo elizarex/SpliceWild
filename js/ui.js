@@ -138,16 +138,7 @@ function guidePanel(tab='mon',pick){
 }
 function speciesCard(s){return el('div.item',{style:'align-items:center;flex-wrap:wrap'},(()=>{const p=pic(s,300);p.style.width='168px';p.style.height='168px';return p})(),el('div',{style:'min-width:200px'},el('b',{style:'font-size:22px'},s.nm.join('')),el('div.row',{style:'gap:6px;margin:4px 0'},s.types.map(ty),el('span.tag',RARITY[s.rar])),el('small',s.rar===3?'Lives in a nest, and there is only one.':s.queen?`A queen of the ${BIOMES[s.home].n}. Wild monsters gather around her and do as she says.`:`Lives in the ${BIOMES[s.home].n}${s.rar===0?' and strays elsewhere':''}.`),el('small','Common traits: '+s.traits.map(t=>TRAITS[t].n).join(', ')+'.'),el('button',{style:'margin-top:8px',onclick:()=>cry(spawn(s,5,makeRng('cry'+s.id)))},'Hear its cry')))}
 
-/* ---------- map and settings ---------- */
-function mapPanel(){
-  const k=4,m=worldMap(W,k),x=m.getContext('2d');m.id='map';m.setAttribute('role','img');m.setAttribute('aria-label','Map of the island');
-  const dot=(a,b,r,c)=>{x.fillStyle='#17102c';x.fillRect(a-r-1,b-r-1,r*2+2,r*2+2);x.fillStyle=c;x.fillRect(a-r,b-r,r*2,r*2)};
-  for(const n of W.nests)if(!S.beat['nest'+n.x])dot((n.x+.5)*k,(n.y+.5)*k,3,'#ff4fb0');
-  x.font='8px "Press Start 2P",monospace';for(const t of W.towns){const w=x.measureText(t.n).width,a=Math.round(clamp(t.x*k-w/2,2,WW*k-w-2)),y=Math.round(Math.min((t.y+t.hh+3.4)*k,WH*k-4));x.fillStyle='#17102c';for(const[p,q]of[[-1,0],[1,0],[0,-1],[0,1],[1,1]])x.fillText(t.n,a+p,y+q);x.fillStyle='#fff';x.fillText(t.n,a,y)}
-  {const o=room?[room.ox,room.oy]:[S.x,S.y];dot(Math.round((o[0]+.5)*k),Math.round((o[1]+.5)*k),4,'#ffcf2e')}
-  openPanel(W.name+' island','#1f6fb0',()=>[m,el('p.tiny',{style:'margin:8px 0 12px'},`You are the yellow dot. Pink dots are nests with something unusual inside. Seed: ${W.seed}`),
-    el('div.row',W.towns.map(t=>el('button'+(S.visited[t.id]?'.sun':''),{disabled:!S.visited[t.id],onclick:()=>{closePanel();travel(t)}},S.visited[t.id]?'Travel to '+t.n:t.n+' (not visited)')))]);
-}
+/* ---------- settings (the map is in journey.js) ---------- */
 function settingsPanel(){
   let sure=false;const code=el('input.name',{id:'savecode',style:'font-size:16px',placeholder:'Paste a save code',ariaLabel:'Save code'});
   openPanel('Options','#4a4a68',()=>[
@@ -155,7 +146,7 @@ function settingsPanel(){
     el('h3','Music volume'),el('div.row',[['off','Off'],['low','Low'],['normal','Normal']].map(([k,n])=>el('button'+((S.music||'normal')===k?'.sun':''),{onclick:()=>{S.music=k;settingsPanel()}},n))),
     el('h3','Combo timing'),el('div.row',[['normal','Normal'],['relaxed','Relaxed'],['auto','Automatic']].map(([k,n])=>el('button'+((S.timing||'normal')===k?'.sun':''),{onclick:()=>{S.timing=k;settingsPanel()}},n))),el('p.tiny',{style:'margin-top:6px'},'Relaxed widens the window, slows the squares, and calms the red bar, and lets you hold the button to push a ring. Automatic plays both for you.'),
     ...captureOptions(settingsPanel),
-    el('h3','Controls'),el('p','Use the arrow keys or WASD to walk, or click the ground. E or Space talks. M opens the map, T the team, B the bag, G the guide. In battle, Space hits and blocks, C counters. To seal a monster, press Space in bursts and let the red bar cool. When you run from a wild monster, Space jumps the hurdles. Hold Shift to sneak, in shops and in the wild.'),
+    el('h3','Controls'),el('p','Click the ground to walk, or hold to keep walking. On a keyboard use the arrow keys or WASD, and E or Space to talk. M opens the map, T the team, B the bag, G the guide. In battle, Space hits and blocks, C counters. To seal a monster, press Space in bursts and let the red bar cool. Hold Shift to run. Press C to sneak, in shops and in the wild, and C again to stand up. R gets you onto your lead monster once you own a saddle. N hides the little map.'),
     el('h3','Saving'),el('p',{id:'saveinfo'},saveInfo()),
     el('div.row',{style:'margin-top:10px'},el('button',{onclick:async()=>{const c=btoa(unescape(encodeURIComponent(JSON.stringify(snapshot()))));try{await navigator.clipboard.writeText(c);toast('Save code copied.')}catch(e){code.value=c;code.select();toast('Copy the code from the box.')}}},'Copy save code'),code,el('button',{onclick:()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob(code.value.trim()))));if(!d.seed||!d.party)throw 0;$('sheet').hidden=true;loadGame(d)}catch(e){toast('That code does not work.')}}},'Load code')),
     el('h3','Start over'),el('button',{onclick:e=>{if(!sure){sure=true;e.target.textContent='Leave this island? Your current save stays until you start a new one.';return}save(true);$('sheet').hidden=true;toTitle()}},'Back to the title screen')]);
