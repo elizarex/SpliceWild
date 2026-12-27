@@ -121,6 +121,7 @@ function makeRoom(b){
     who(11,3,'Bookie',[''],{act:derbyPanel,look:7});who(5,4,'Dealer',[''],{act:hiloPanel,look:4});who(14,6,'Prize desk',[''],{act:prizePanel,look:6});who(3,7,folk(),['I am one spin away. I have been one spin away since Tuesday.'],{more:[['This machine and I have an understanding. It understands me perfectly.'],['It is Tuesday again. I feel good about this one.'],['Two crowns and a worm. Story of my life.']],wander:1});who(9,7,folk(),['Never bet what you need for tonics. That is my whole system.'],{more:[['I bet on the slow one. The slow one looked at me.'],['I set aside ten coins and one hour. I still have the hour.'],['When I am ahead, I go home. I have seen my home twice.']],wander:1});
   }
   if(b.k==='arcade')arcadeExtras(R,put,who,makeRng(W.seed+b.id+'bun'));if(b.k==='den')denRoom(R,put,who,pet,makeRng(W.seed+b.id));
+  if(b.k==='stadium')ringLobby(R,who,b.town);
   if(b.k==='league')leagueRoom(R,put,who,pet,r);
   put('mat',R.ex,R.h);return R;
 }

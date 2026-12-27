@@ -49,37 +49,17 @@ function ribbonPic(id,on=true,w=64){
 const ribbonCase=()=>el('div',{style:'display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:10px 0'},W.towns.map(t=>{const on=!!rib().won[t.id];return el('div',{style:'text-align:center;line-height:1.15'},ribbonPic(t.id,on,60),el('small',{style:'display:block;'+(on?'':'opacity:.6')},on?LEAD[t.id].r:S.visited[t.id]?t.n:'Somewhere'))}));
 const ribLine=()=>{const n=ribN();return n>=NEED?`You hold ${n} ribbons. The Spliceleague is open to you.`:`You hold ${n} of the ${NEED} ribbons you need. Any ${NEED} towns will do.`};
 /* what the map says about a town */
-const ringInfo=t=>rib().won[t.id]?` You have its ${LEAD[t.id].r}.`:` Stadium: ${LEAD[t.id].l}${LEAD[t.id].t?`, ${LEAD[t.id].t} type`:''}, around level ${t.id==='c'?14:stadLv(t)}.`;
+const ringInfo=t=>rib().won[t.id]?` You have its ${LEAD[t.id].r}.`:` Stadium: ${LEAD[t.id].l}${LEAD[t.id].t?`, ${LEAD[t.id].t} type`:''}, around level ${ringBase(t.id)}, ${fieldOfRib(t.id)} entrants right now.`;
 function giveRibbon(id){
   const R=rib(),first=!R.won[id];R.won[id]=1;if(first)trainerXp(60);const n=ribN();if(first)toast(n===NEED?`Seven ribbons! The doors of the Spliceleague are open. Climb the stairs in the middle of the island.`:`${LEAD[id].r}! That is ribbon ${n}.`,6000);return first;
 }
 
-/* ---------- a town tournament: two challengers, then the leader ---------- */
-const RINGERS=['Hopeful','Local Favourite','Regular','Bruiser','Show-off','Dark Horse','Underdog','Two-Time Finalist'];
-const ringFoe=(t,q)=>{const r=makeRng(W.seed+'ring'+t.id+q);return q===2?{n:LEAD[t.id].l,look:'ld_'+t.id}:{n:r.pick(RINGERS)+' '+r.pick(TRAINER_FIRST),look:r.int(0,7)}};
 function trioPick(back){return S.party.length>=3?el('div.grid',{style:'grid-template-columns:repeat(3,minmax(0,150px))'},S.party.slice(0,3).map(c=>monPick(c,{on:()=>monPanel(c,back)}))):el('p','You need three monsters on your team to enter.')}
 const ladder=(names,done)=>el('div.bracket',{style:'margin:14px 0'},names.map(([h,n],i)=>el('div',{style:'justify-content:flex-start'},el('b.bh',h),el('div.lane',el('div.bk'+(i<done?'.out':i===done?'.you':''),n)))));
-function ringPanel(id){
-  const t=W.towns.find(q=>q.id===id),D=LEAD[id],R=rib(),run=R.run&&R.run.t===id?R.run:null,done=run?run.done:0,lv=stadLv(t),re=()=>ringPanel(id);
-  openPanel(t.n+' Stadium',shade(D.c,-.25),()=>[
-    el('div',{style:'display:flex;gap:14px;align-items:center'},ribbonPic(id,!!R.won[id],84),el('div',el('b',D.r),el('p',R.won[id]?'Already yours. You can play again for coins, five levels harder.':`Beat two challengers, then ${D.l}. ${D.t?`The house loves ${D.t}: ${D.t} moves hit 15% harder on this floor, for both sides.`:'Nobody knows what the leader will bring. The leader does not know either.'}`),el('small',`Levels ${lv} to ${Math.min(50,lv+4)}. Your team is healed before every round.`))),
-    ladder([['Round 1',ringFoe(t,0).n],['Round 2',ringFoe(t,1).n],['Leader',D.l]],done),el('h3','Your three'),trioPick(re),el('p.tiny',{style:'margin:10px 0'},ribLine()),
-    el('div.row',el('button.big.coral',{disabled:S.party.length<3,onclick:()=>ringRound(id)},run?done===2?`Face ${D.l}`:'Play round 2':'Enter the tournament'),run?el('button',{onclick:()=>{R.run=null;re()}},'Withdraw'):null)]);
-}
 /* one battle on a stadium floor; true if you won it */
 async function bout(foe,team,o){
   healAll();save();$('sheet').hidden=true;panelClose=null;mode='talk';await say(foe.n,foe.hi,LOOKS[foe.look]);mode='talk';
   const r=await startBattle(S.party.slice(0,3),team,{trainer:1,smart:1,stadium:1,foeName:foe.n,look:LOOKS[foe.look],...o});healAll();mode='world';$('hud').hidden=false;hud();return r.over==='win';
-}
-async function ringRound(id){
-  const t=W.towns.find(q=>q.id===id),D=LEAD[id],R=rib();if(!R.run||R.run.t!==id)R.run={t:id,done:0};const q=R.run.done,f=ringFoe(t,q),lv=stadLv(t)+[0,1,3][q],types=D.t?[D.t]:null;
-  f.hi=q===2?D.hi:[r1(['I grew up two streets from here. This is MY floor.','My whole family is watching. There are nine of them. Please make it look close.','The leader says I am ready. The leader says a lot of things.','I sharpened my sword, brushed my worm and had a good breakfast.'])];
-  const day=D.t?'':Math.floor((S.steps||0)/150),won=await bout(f,themeTeam('ringT'+id+q+day+(R.won[id]?'x':''),types,Math.min(49,lv),q),{hall:id,floor:D.t,boss:q===2});
-  if(!won){R.run=null;save();await say(f.n,q===2?D.no:[r1(['The crowd was very polite about it. Come back.','I did not expect that either. Again some time?'])],LOOKS[f.look]);return ringPanel(id)}
-  const prize=Math.round([6,9,22][q]*lv*(R.won[id]?.6:1));S.coins+=prize;R.run.done++;
-  if(q<2){toast(`Round won. ${prize} coins.`);save();hud();return ringPanel(id)}
-  R.run=null;await say(D.l,D.bye,LOOKS['ld_'+id]);const first=giveRibbon(id);if(first){const g=lv<18?'gring':lv<32?'mutagen':'catalyst';S.bag[g]=(S.bag[g]||0)+2;S.bag.revive=(S.bag.revive||0)+1}
-  snd('win');P.cue=['cheer',1200];checkGoals();save();ribbonShow(id,`${D.l} pins it on you${first?`, along with ${prize} coins and a bag of supplies`:` again, and hands over ${prize} coins`}.`);
 }
 function ribbonShow(id,s){openPanel(LEAD[id].r,shade(LEAD[id].c,-.25),()=>[el('div',{style:'text-align:center'},ribbonPic(id,true,150),el('h2',{style:'font-size:30px'},LEAD[id].r),el('p',s),el('p',ribLine())),ribbonCase(),el('div.row',{style:'justify-content:center'},el('button.sun',{onclick:closePanel},'Onward'))])}
 
@@ -96,12 +76,12 @@ function leaguePanel(){
 }
 async function leagueRound(){
   const G=rib().lg;if(!G.run)G.run={done:0};const q=G.run.done,m=MASTERS[q],lv=Math.min(49,leagueLv()+q+(q===4?1:0)),look='lm_'+q;
-  if(!await bout({n:m.n,look,hi:m.hi},themeTeam('lg'+q+'n'+G.n,m.t,lv,q===4?3:2),{hall:'league',boss:q===4||q===2})){G.run=null;save();await say(m.n,[q===4?'So close. I mean it. I was already thinking about where I would live.':r1(['The stairs are still there. So am I.','That was a good one. Go down, come up. It builds character. Mostly calves.'])],LOOKS[look]);return leaguePanel()}
+  if(!await bout({n:m.n,look,hi:q===4&&!G.n?champHi(m):m.hi},themeTeam('lg'+q+'n'+G.n,m.t,lv,q===4?3:2),{hall:'league',boss:q===4||q===2})){G.run=null;save();await say(m.n,[q===4?'So close. I mean it. I was already thinking about where I would live.':r1(['The stairs are still there. So am I.','That was a good one. Go down, come up. It builds character. Mostly calves.'])],LOOKS[look]);return leaguePanel()}
   const prize=[400,500,600,800,3000][q];S.coins+=prize;G.run.done++;trainerXp(40);save();hud();
   if(q<4){toast(`${m.n} steps aside. ${prize} coins.`);return leaguePanel()}
   G.run=null;G.n++;S.bag.mutagen=(S.bag.mutagen||0)+3;S.bag.catalyst=(S.bag.catalyst||0)+3;S.bag.gring=(S.bag.gring||0)+5;trainerXp(200);
   (G.hall=G.hall||[]).unshift({t:S.party.slice(0,3).map(c=>nameOf(c)),lv:Math.max(...S.party.slice(0,3).map(c=>c.lv))});G.hall.length=Math.min(8,G.hall.length);
-  await say(m.n,['Listen to that. That is for you. They have not made that noise since me.','Nine hundred and eighty-four steps, seven ribbons and one absolute menace of a team. Champion.','I will be at the bottom of the stairs tomorrow morning. It is my turn to climb.'],LOOKS[look]);
+  await say(m.n,['Listen to that. That is for you. They have not made that noise since me.','Nine hundred and eighty-four steps, seven ribbons and one absolute menace of a team. Champion.','I will be at the bottom of the stairs tomorrow morning. It is my turn to climb.'],LOOKS[look]);if(G.n===1)await epilogue();
   snd('win');checkGoals();save();
   openPanel('Champion of the Spliceleague','#a8741a',()=>[el('div.stage',null,trophy(),el('h2',{style:'font-size:34px;margin-top:6px'},'You are the Champion'),el('div.row',{style:'justify-content:center;margin-top:8px'},S.party.slice(0,3).map(c=>{const p=pic(c,260);p.style.width='31%';p.style.maxWidth='150px';return p}))),el('p',{style:'margin:14px 0'},`Your team goes up on the wall of the dome. ${prize} coins, five Gilded Rings, and more supplies than you can carry gracefully. Next time, everyone is three levels stronger.`),ribbonCase(),el('div.row',el('button.sun',{onclick:closePanel},'Take a bow'))]);
 }
@@ -112,7 +92,7 @@ function leagueRoom(R,put,who,pet,r){
   who(10,2,'League Registrar',[''],{act:()=>leaguePanel(),look:4});
   [[6,5],[14,5],[6,8],[14,8]].forEach(([x,y],i)=>{const m=MASTERS[i],w=who(x,y,m.n,[r1(['Register at the desk. I will be waiting. I am good at it.','I like your ribbons. I had those ribbons.'])],{look:'lm_'+i,more:[['Heal up. Eat something. Then lose with dignity, or do not.']]});w.dir=x<10?2:1});
   who(4,10,'Gatekeeper Humphrey',['Seven ribbons. In you come. I practised saying that.'],{look:6,more:[['The dome was gold on the plan. Then they found the price of gold. It is mostly brass and confidence.']]});
-  who(16,10,r.pick(FOLK),['I climbed up to watch one battle. That was in March.'],{wander:1,more:[['I stopped for a rest on the second landing and was challenged four times.'],['You can see my house from here. I can see I left the window open.']]});
+  who(16,10,'Wren Thistle',met('pim').m?['Pim sent you? Obviously he did. Tell him... tell him I climbed up to watch one battle, and then I was going to go home when I had won one. I have not won one.']:['I climbed up to watch one battle. That was in March. My brother is going to be furious.'],{look:'wren',wander:1,more:[['I stopped for a rest on the second landing and was challenged four times.'],['You can see my house from here. I can see I left the window open.']]});
 }
 
 /* ---------- the mountain, seen ---------- */

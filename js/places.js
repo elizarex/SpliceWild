@@ -12,8 +12,8 @@ const GOALS=[
   ['fuse','Fuse a new monster','The Fusion Lab has the purple dome. Two to five donors, five body parts.',{catalyst:1},()=>S.made.fused>0],
   ['forge','Forge a new move','The Move Factory has the smokestacks.',{gring:2},()=>S.made.moves>0],
   ['city',()=>`Reach ${W.towns[2].n}`,'The road past the second town ends at the city.',{revive:2},()=>S.visited.c],
-  ['cup','Win the Splice Cup','Three rounds in the Stadium. Bring three monsters around level 14 or higher.',{mutagen:2,catalyst:2},()=>S.cup.n>0],
-  ['ribbon','Win a town ribbon','Every town has a stadium. Beat two challengers and the leader to earn its ribbon.',{gring:3},()=>ribN()>0],
+  ['cup','Win the Splice Cup','Single elimination in the city Stadium. Bring three monsters around level 14 or higher.',{mutagen:2,catalyst:2},()=>S.cup.n>0],
+  ['ribbon','Win a town ribbon','Every town has a stadium. Win its knockout tournament. The field grows with every ribbon you hold.',{gring:3},()=>ribN()>0],
   ['seven','Collect seven ribbons',()=>ribLine(),{revive:3,catalyst:2},()=>ribN()>=NEED],
   ['league','Win the Spliceleague','Climb the great stairs in the middle of the island and beat everyone inside the dome.',{mutagen:5},()=>rib().lg.n>0]
 ];
@@ -130,40 +130,15 @@ async function doForge(st){
   checkGoals();
 }
 /* ---------- stadium ---------- */
-const ROUND=['Quarterfinal','Semifinal','Final'];
-function rivals(){const r=makeRng(W.seed+'cup'+S.cup.n),n=r.shuffle(TRAINER_FIRST),st=r.shuffle(CUP_STYLE.slice(1));return[0,1,2,3,4,5,6].map(i=>({n:(i===4?'Champion':st[i>4?i-1:i])+' '+n[i],look:r.int(0,LOOKS.length-1)}))}
-const FOES=[0,1,4];
-function bracket(done){
-  const v=rivals(),you='You',c=(n,o)=>el('div.bk'+(n===you?'.you':'')+(o?'.out':''),n),tbd=()=>el('div.bk.tbd','To play');
-  const col=(h,...k)=>el('div',{style:'justify-content:flex-start'},el('b.bh',h),el('div.lane',k));
-  return el('div.bracket',{style:'margin:14px 0'},
-    col('Quarterfinal',c(you),c(v[0].n,done>0),c(v[1].n),c(v[2].n,done>0),c(v[3].n,done>0),c(v[4].n),c(v[5].n),c(v[6].n,done>0)),
-    col('Semifinal',done>0?[c(you),c(v[1].n,done>1),c(v[4].n),c(v[5].n,done>1)]:[tbd(),tbd(),tbd(),tbd()]),
-    col('Final',done>1?[c(you),c(v[4].n,done>2)]:[tbd(),tbd()]),col('Champion',done>2?c(you):tbd()));
-}
-function stadiumPanel(){
-  if(room&&room.b.town!=='c')return ringPanel(room.b.town);
-  const run=S.cup.run,done=run?run.done:0,ready=S.party.length>=3,lv=[12,14,16].map(l=>l+S.cup.n*5);
-  openPanel('Stadium','#d63447',()=>[
-    el('p',run?`You are in the Splice Cup. Next up: the ${ROUND[done].toLowerCase()}.`:`The Splice Cup: eight trainers, three rounds, three monsters each. Rivals run from level ${lv[0]} to ${lv[2]+1}. Your team is healed before every round.${S.cup.n?` You have won ${S.cup.n} time${S.cup.n>1?'s':''}, so everyone has trained harder.`:''}`),
-    bracket(done),
-    el('h3','Your three'),ready?el('div.grid',{style:'grid-template-columns:repeat(3,minmax(0,150px))'},S.party.slice(0,3).map(c=>monPick(c,{on:()=>monPanel(c,stadiumPanel)}))):el('p','You need three monsters on your team to enter.'),
-    el('p.tiny',{style:'margin:10px 0'},'The first three on your team compete. Change the order from the Team screen.'),
-    el('div.row',el('button.big.coral',{disabled:!ready,onclick:cupRound},run?`Play the ${ROUND[done].toLowerCase()}`:'Enter the Splice Cup'),run?el('button',{onclick:()=>{S.cup.run=null;stadiumPanel()}},'Withdraw'):null)]);
-}
-async function cupRound(){
-  if(!S.cup.run)S.cup.run={done:0};const q=S.cup.run.done,v=rivals()[FOES[q]],foe=cupRival(SP,W.seed,q,S.cup.n);healAll();save();$('sheet').hidden=true;panelClose=null;mode='talk';
-  await say(v.n,r1([['First round nerves? Mine are all fused out of me.','I have a dinner booked at seven. I told them I might be early.','My monster has a warm-up routine. It was the nap you just saw.'],['You got this far on luck or on breeding. Let us find out which.','Everyone here has a favourite. I asked around. It is neither of us.','I watched your last round. I took notes. One of them says "uh oh".'],['Nobody has taken this cup from me. My monsters were built for this floor.','I polish that cup every morning. I have grown very attached to my own reflection.','They have already engraved my name. It would be such a bother to change it.']][q]),LOOKS[v.look]);
-  const r=await startBattle(S.party.slice(0,3),foe.team,{trainer:1,smart:1,stadium:1,foeName:v.n,look:LOOKS[v.look],boss:q===2});healAll();mode='world';$('hud').hidden=false;
-  if(r.over!=='win'){S.cup.run=null;save();hud();await say(v.n,[r1(['Good fight. Fuse something, forge something, come back.','You made me stand up. Nobody makes me stand up. Come back soon.','Close. I will describe it as closer when I tell it. Come back.'])],LOOKS[v.look]);return stadiumPanel()}
-  const prize=[120,200,500][q];S.coins+=prize;S.cup.run.done++;
-  if(q<2){toast(`You win the ${ROUND[q].toLowerCase()} and ${prize} coins.`);save();hud();return stadiumPanel()}
-  S.cup.n++;S.cup.run=null;giveRibbon('c');
+function stadiumPanel(){return ringPanel(room&&room.b.town||'c')}
+/* the city's prize, on top of its ribbon */
+function cupPrize(host,prize){
+  S.cup.n++;S.cup.run=null;
   const k=live.pick(Object.keys(MUTANT)),base=spawn(live.pick(SP.filter(s=>s.rar>=1&&s.rar<3&&!s.queen)),8,live,{special:1});base.g[k]=[MUTANT[k],MUTANT[k]];base.made=['egg'];base.gen=0;
   S.eggs.length<4?S.eggs.push({c:base,notes:[`a mutant ${PART_LABEL[k].toLowerCase()}: ${PART_NAME[MUTANT[k]]}`],steps:0,need:60,label:'Prize egg of the Splice Cup'}):S.box.push(base);
   const pz=S.cup.n===1&&!hasSword('claymore')?'claymore':Object.keys(SWORDS).find(id=>!hasSword(id));if(pz)S.swords.push(pz);
   snd('win');checkGoals();save();
   openPanel('Splice Cup champion','var(--sun)',()=>[el('div.stage',null,trophy(),el('h2',{style:'font-size:36px;margin-top:6px'},'You won the Splice Cup'),el('div.row',{style:'justify-content:center;margin-top:8px'},S.party.slice(0,3).map(c=>{const p=pic(c,260);p.style.width='31%';p.style.maxWidth='150px';return p}))),
-    el('p',{style:'margin:14px 0'},`${v.n} hands over the cup, ${prize} coins${pz?`, a ${SWORDS[pz].n}`:''} and a prize egg with something strange moving inside. Next season everyone comes back five levels stronger.`),el('div.row',el('button.sun',{onclick:closePanel},'Back to the city'),el('button',{onclick:()=>{$('sheet').hidden=true;save(true);toTitle()}},'Grow a new island'))]);
+    el('p',{style:'margin:14px 0'},`${host} hands over the cup, ${prize} coins${pz?`, a ${SWORDS[pz].n}`:''} and a prize egg with something strange moving inside. Next season everyone comes back five levels stronger.`),el('div.row',el('button.sun',{onclick:closePanel},'Back to the city'),el('button',{onclick:()=>{$('sheet').hidden=true;save(true);toTitle()}},'Grow a new island'))]);
 }
 function trophy(){return copyOf(propSnap('trophy',trophyGeo,{y:.62,d:4.4,ry:.35}),'width:192px;height:192px')}
