@@ -14,7 +14,7 @@ function slotsPanel(st){
     el('p.tiny','Three of a monster pays 6 times the bet, three crowns 15, three stars 50. Over many spins the machine returns about 89 coins for every 100.'),netLine()]);
   async function spin(){if(S.coins<st.bet)return;tally(-st.bet);st.busy=1;st.msg='';re();const out=[roll(),roll(),roll()];
     for(let i=0;i<3;i++){const n=isStill.matches?1:7+i*4;for(let q=0;q<n;q++){for(let j=i;j<3;j++)st.reel[j]=(st.reel[j]+1+(q+j)%2)%5;const R=$('reels');if(!R){st.busy=0;finish();return}R.replaceChildren(...[0,1,2].map(cell));await wait(55)}st.reel[i]=out[i];const R=$('reels');if(R)R.replaceChildren(...[0,1,2].map(cell));snd('hit')}finish();
-    function finish(){st.reel=out;st.busy=0;const[a,b,c]=out,k=a===b&&b===c?[6,6,6,15,50][a]:a===b||b===c||a===c?1:0;if(k)tally(st.bet*k);snd(k>1?'win':k?'tap':'lose');st.msg=k>1?`${st.bet*k} coins!`:k?'Two alike. Bet returned.':'Nothing this time.';save();if($('reels'))re();else if(k>1)toast(`The slots paid ${st.bet*k} coins.`)}}
+    function finish(){st.reel=out;st.busy=0;const[a,b,c]=out,k=a===b&&b===c?[6,6,6,15,50][a]:a===b||b===c||a===c?1:0;if(k)tally(st.bet*k);snd(k>1?'win':k?'tap':'lose');st.msg=k>1?`${st.bet*k} coins!`:k?r1(['Two alike. Bet returned.','Two alike. You get your bet back, and a look.','So close to three. Bet returned.']):r1(['Nothing this time.','Three strangers. Nothing.','The machine makes a sorry noise. It is not sorry.']);save();if($('reels'))re();else if(k>1)toast(`The slots paid ${st.bet*k} coins.`)}}
 }
 /* high or low: the pot grows with every right call, and you can stop whenever you like */
 const CARD=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
@@ -36,7 +36,7 @@ function derbyPanel(st){
     tally(-st.bet);st.busy=1;st.msg='They are off!';re();let q=live(),win=0;for(let i=0;i<5;i++){q-=st.p[i];if(q<0){win=i;break}}
     const end=st.run.map((_,i)=>i===win?1:.72+live()*.23),ph=st.run.map(()=>live()*6),t0=performance.now(),D=isStill.matches?300:5200;let step=0;
     while(performance.now()-t0<D&&$('lanes')){const u=(performance.now()-t0)/D;st.run.forEach((_,i)=>{const v=clamp01(end[i]*(u+Math.sin(u*9+ph[i])*.05*(1-u)*Math.min(1,u*6)));st.pos[i]=v;const c=$('lanes').children[i].querySelector('canvas');c.style.left=`calc(${v*100}% - ${v*56}px)`;c.style.transform=`translateY(${-Math.abs(Math.sin(u*46+ph[i]))*9}px)`});if(++step%9===0)snd('step');await wait(33)}
-    st.pos=end;st.busy=0;st.done=1;const ok=win===st.pick,w=ok?Math.round(st.bet*odds(win)):0;if(w)tally(w);snd(ok?'win':'lose');st.msg=`${nameOf(st.run[win])} wins! ${ok?`You collect ${w} coins.`:'Not yours.'}`;save();if($('lanes'))re();else toast(st.msg);
+    st.pos=end;st.busy=0;st.done=1;const ok=win===st.pick,w=ok?Math.round(st.bet*odds(win)):0;if(w)tally(w);snd(ok?'win':'lose');st.msg=`${nameOf(st.run[win])} wins! ${ok?`You collect ${w} coins.`:r1(['Not yours.','Yours stopped to look at a cloud.','Yours is still running, bless it.'])}`;save();if($('lanes'))re();else toast(st.msg);
   }
 }
 function prizePanel(){

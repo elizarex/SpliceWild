@@ -25,7 +25,7 @@ function goalsPanel(){openPanel('Goals','var(--sun)',()=>[el('div.list',GOALS.ma
 const enter=b=>enterRoom(b);
 async function restHouse(){
   S.rest=room?room.b.town:'a';
-  const k=await say('Innkeeper',['Beds are made and soup is on. Shall I look after your team?'],LOOKS[1],['Yes, please','Not now']);if(k!==0)return;healAll();snd('heal');save();await say('Innkeeper',['There. Everyone is back to full health, the ones at the ranch too.'],LOOKS[1]);
+  const k=await say('Innkeeper',[r1(['Beds are made and soup is on. Shall I look after your team?','You look tired. Your team looks worse. Shall I see to them?','One of yours is already in a bed. Shall I do the rest?','Clean sheets, warm soup, no questions about the mud. Shall I look after them?'])],LOOKS[1],['Yes, please','Not now']);if(k!==0)return;healAll();snd('heal');save();await say('Innkeeper',[r1(['There. Everyone is back to full health, the ones at the ranch too.','All mended, ranch included. One of them made its own bed. Badly, but still.','Full health, all of them, even at the ranch. They had seconds. I admire that.'])],LOOKS[1]);
 }
 /* ---------- shop ---------- */
 function shopPanel(b){
@@ -148,9 +148,9 @@ function stadiumPanel(){
 }
 async function cupRound(){
   if(!S.cup.run)S.cup.run={done:0};const q=S.cup.run.done,v=rivals()[FOES[q]],foe=cupRival(SP,W.seed,q,S.cup.n);healAll();save();$('sheet').hidden=true;panelClose=null;mode='talk';
-  await say(v.n,[[`First round nerves? Mine are all fused out of me.`],['You got this far on luck or on breeding. Let us find out which.'],['Nobody has taken this cup from me. My monsters were built for this floor.']][q],LOOKS[v.look]);
+  await say(v.n,r1([['First round nerves? Mine are all fused out of me.','I have a dinner booked at seven. I told them I might be early.','My monster has a warm-up routine. It was the nap you just saw.'],['You got this far on luck or on breeding. Let us find out which.','Everyone here has a favourite. I asked around. It is neither of us.','I watched your last round. I took notes. One of them says "uh oh".'],['Nobody has taken this cup from me. My monsters were built for this floor.','I polish that cup every morning. I have grown very attached to my own reflection.','They have already engraved my name. It would be such a bother to change it.']][q]),LOOKS[v.look]);
   const r=await startBattle(S.party.slice(0,3),foe.team,{trainer:1,smart:1,stadium:1,foeName:v.n,look:LOOKS[v.look],boss:q===2});healAll();mode='world';$('hud').hidden=false;
-  if(r.over!=='win'){S.cup.run=null;save();hud();await say(v.n,['Good fight. Fuse something, forge something, come back.'],LOOKS[v.look]);return stadiumPanel()}
+  if(r.over!=='win'){S.cup.run=null;save();hud();await say(v.n,[r1(['Good fight. Fuse something, forge something, come back.','You made me stand up. Nobody makes me stand up. Come back soon.','Close. I will describe it as closer when I tell it. Come back.'])],LOOKS[v.look]);return stadiumPanel()}
   const prize=[120,200,500][q];S.coins+=prize;S.cup.run.done++;
   if(q<2){toast(`You win the ${ROUND[q].toLowerCase()} and ${prize} coins.`);save();hud();return stadiumPanel()}
   S.cup.n++;S.cup.run=null;
