@@ -338,7 +338,7 @@ function pickSong(){
   if(!S||!W||mode==='title')return'title';
   if(room){const k=room.b&&room.b.k;return k==='arcade'?'corner':'indoor'}
   const n=nightness();night=night?n>.35:n>.6;const t=W.townAt(S.x,S.y);
-  return(t?t.city?'city':'town':'field-'+W.biome(S.x,S.y))+(night?'-night':'');
+  return(t?t.city?'city':'town':'field-'+(BIOMES[W.biome(S.x,S.y)].mu||W.biome(S.x,S.y)))+(night?'-night':'');
 }
 function musicTick(){
   if(!AC)return;const now=performance.now(),v=volume();

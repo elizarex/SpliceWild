@@ -184,7 +184,7 @@ function questTick(dt){
   if(Math.random()<dt*7)glow.add({x:g.x+.3+Math.random()*.4,y:h+.5+Math.random()*.4,z:g.y+.6,vy:.25,life:.9,size:.42,cell:'star',col:[.7,1,.75]});
   if(sneaking&&P.t>=1&&S.x===g.x&&S.y===g.y)questLight();
 }
-function questLabels(){for(const n of W.npcs)if(n.mark&&Math.abs(n.x-S.x)<13&&Math.abs(n.y-S.y)<13){const q=project(cam3,n.x+.5,heightAt(n.x+.5,n.y+.6)+(n.small?1.05:1.3),n.y+.6);label(n.mark,q.x,q.y-14,n.mark==='!'?'#ffcf2e':'#1c6b3a',n.mark==='!'?'#200':'#fff')}}
+function questLabels(){for(const n of nearBy().npcs)if(n.mark&&Math.abs(n.x-S.x)<13&&Math.abs(n.y-S.y)<13){const q=project(cam3,n.x+.5,heightAt(n.x+.5,n.y+.6)+(n.small?1.05:1.3),n.y+.6);label(n.mark,q.x,q.y-14,n.mark==='!'?'#ffcf2e':'#1c6b3a',n.mark==='!'?'#200':'#fff')}}
 /* told by the grass and by the shop door */
 function questEvent(k,o){
   if(!S)return;const q=questState();
@@ -200,7 +200,7 @@ async function questLight(){
   await say('A small light',['You crouch in the grass. The light looks you over and decides you will do.','It settles in your hands. It is warm. It is, on closer inspection, an egg.']);questPay({egg:['eye','Egg that glows a little']});questFound();
 }
 /* fountains and statues, close enough to touch */
-const questNear=()=>{if(room||!W)return null;const at=(x,y)=>W.decor.find(d=>['fountain','bigfountain','statue'].includes(d.k)&&x>=d.x&&x<d.x+d.w&&y>=d.y&&y<d.y+d.h);const[a,b]=DIRS[S.dir];return at(S.x+a,S.y+b)||DIRS.map(([a,b])=>at(S.x+a,S.y+b)).find(Boolean)||null};
+const questNear=()=>{if(room||!W)return null;const at=(x,y)=>nearBy().decor.find(d=>['fountain','bigfountain','statue'].includes(d.k)&&x>=d.x&&x<d.x+d.w&&y>=d.y&&y<d.y+d.h);const[a,b]=DIRS[S.dir];return at(S.x+a,S.y+b)||DIRS.map(([a,b])=>at(S.x+a,S.y+b)).find(Boolean)||null};
 async function questLook(){
   const d=questNear();if(!d)return;const q=questState(),city=W.townAt(d.x,d.y);
   if(d.k==='bigfountain')return say('The big fountain',['It really is a big fountain. Three people are waiting for somebody on the other side of it.']);

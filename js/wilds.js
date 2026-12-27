@@ -28,7 +28,7 @@ function updateRoam(dt){
   roamT-=dt;if(roamT<=0){roamT=.5;const keep=r=>Math.hypot(r.x-S.x,r.y-S.y)<(r.nest?30:19);
     nests=nests.filter(n=>{if(Math.hypot(n.x-S.x,n.y-S.y)<32)return true;for(const r of n.gs)r.nest=null;return false});roam=roam.filter(r=>r.court?Math.hypot(r.x-S.x,r.y-S.y)<30:keep(r));bonds=bonds.filter(b=>{if(roam.includes(b.a)&&roam.includes(b.b))return true;b.a.bond=b.b.bond=null;return false});
     for(let k=0;k<14&&roam.filter(r=>!r.nest&&!r.court).length<9;k++){const a=live()*6.3,d=live.range(6,13),x=Math.round(S.x+Math.cos(a)*d),y=Math.round(S.y+Math.sin(a)*d);if(!grassy(x,y)||W.dist[W.I(x,y)]<0||wildAt(x,y)||roam.some(r=>Math.hypot(r.x-x,r.y-y)<2.5))continue;
-      const pool=wildPool(SP,W.biome(x,y)),c=spawn(SP[+live.weighted(pool)],clamp(W.lvAt(x,y)+live.int(-1,1),2,16));roam.push(mkRoamer(c,x,y))}}
+      const pool=wildPool(SP,W.biome(x,y)),c=spawn(SP[+live.weighted(pool)],clamp(W.lvAt(x,y)+live.int(-1,1),2,52));roam.push(mkRoamer(c,x,y))}}
   tickQueen(dt);pairUp(dt);for(const b of[...bonds])tickBond(b,dt);for(const n of nests)tickNest(n,dt);tickNab(dt);
   for(const r of roam){
     if(r.t<1){r.t=Math.min(1,r.t+dt*(r.sp||2.4));r.fx=r.sx+(r.x-r.sx)*r.t;r.fy=r.sy+(r.y-r.sy)*r.t}
@@ -200,13 +200,13 @@ function callQueen(){
   const b=W.biome(S.x,S.y),qs=SP.filter(s=>s.queen),sp=qs.find(s=>s.home===b)||live.pick(qs);if(!sp)return;
   for(let k=0;k<60;k++){const a=live()*6.283,R=live.range(7,11),x=Math.round(S.x+Math.cos(a)*R),y=Math.round(S.y+Math.sin(a)*R);if(!grassy(x,y)||W.dist[W.I(x,y)]<0||wildAt(x,y))continue;const f=field(x,y,14);if(f.size<34)continue;
     let at=null,bv=-99;for(const[k2,d]of f){const[X,Y]=k2.split(',').map(Number),away=Math.hypot(X-S.x,Y-S.y);if(away<4.5||away>9)continue;const v=clearing(X,Y)-d*.15-Math.max(0,Math.abs(X-S.x)-(vw<vh?2.6:5.6))*1.6-Math.max(0,S.y-Y-4)*2.2-Math.max(0,Y-S.y-3)*2.2;if(v>bv){bv=v;at={x:X,y:Y}}}if(!at)continue;at.f=field(at.x,at.y,26);
-    const c=spawn(sp,clamp(W.lvAt(x,y)+1,5,18),live,{special:1}),q=mkRoamer(c,x,y);q.kind='queen';court_={q,gs:[],st:'come',t:0,n:0,sus:0,at,aim:0};q.court=court_;roam.push(q);return}
+    const c=spawn(sp,clamp(W.lvAt(x,y)+1,5,53),live,{special:1}),q=mkRoamer(c,x,y);q.kind='queen';court_={q,gs:[],st:'come',t:0,n:0,sus:0,at,aim:0};q.court=court_;roam.push(q);return}
 }
 /* nearby strays fall in line, and a few more come out of the tall grass */
 function recruit(Q){
   const q=Q.q,join=r=>{r.court=Q;r.seen=performance.now();r.w=live()*.4;r.cue=['surprise',500];heartAt(r);Q.gs.push(r)};
   for(const r of roam){if(Q.gs.length>=COURT_MAX)return;if(r.court||r.nest||r.bond||r.mad||r.baby||mdist(r,q)>9)continue;join(r);if(live.chance(.5))cryAt(r.c,'love',r.x,r.y);return}
-  if(Q.gs.length>=COURT_MAX)return;for(const[k,d]of field(q.x,q.y,9)){if(d<5)continue;const[x,y]=k.split(',').map(Number);if(wildAt(x,y)||nearYou({x,y},4)||!live.chance(.2))continue;const pool=wildPool(SP,W.biome(x,y)),r=mkRoamer(spawn(SP[+live.weighted(pool)],clamp(W.lvAt(x,y)-1,2,15)),x,y);roam.push(r);join(r);return}
+  if(Q.gs.length>=COURT_MAX)return;for(const[k,d]of field(q.x,q.y,9)){if(d<5)continue;const[x,y]=k.split(',').map(Number);if(wildAt(x,y)||nearYou({x,y},4)||!live.chance(.2))continue;const pool=wildPool(SP,W.biome(x,y)),r=mkRoamer(spawn(SP[+live.weighted(pool)],clamp(W.lvAt(x,y)-1,2,50)),x,y);roam.push(r);join(r);return}
 }
 function orderEggs(Q){
   const q=Q.q,l=Q.gs.filter(r=>r.t>=1).slice(0,4);q.cue=['command',1100];cryAt(q.c,'call',q.x,q.y);Q.st='eggs';Q.t=2;if(nearYou(q,11))toast(voiced('orderEggs',q.c)||`${nameOf(q.c)} points at the grass. Eggs, now.`,4200);

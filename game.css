@@ -125,3 +125,8 @@ body:has(#talk:not([hidden])) #goal{visibility:hidden}
 @media (max-width:720px){#battle .plate{padding:5px 8px 6px}#battle .plate .n{font-size:18px}#battle .plate .sub .ty,#battle .plate .sub .tag{font-size:13px;padding:0 5px}#battle .plate .hpn{font-size:15px}.beat button{min-height:78px;font-size:30px}}
 #cmd:has(.beat) #line,#cmd:has(.seal) #line{display:table;margin:0 auto 8px;padding:2px 12px;background:rgba(10,12,60,.72);font-size:20px}
 .mv b,.slot b,.moves button b{overflow-wrap:anywhere}
+
+/* the map and the little map */
+#mini{right:14px;top:64px;width:132px;height:132px;border:2px solid #fff;outline:2px solid #6a78b8;box-shadow:0 0 0 4px #05061c;image-rendering:pixelated;cursor:pointer;background:#1a1e4a}
+#mapbox{position:relative}#map{touch-action:none;cursor:grab;image-rendering:auto}#map:active{cursor:grabbing}#mapbtns{position:absolute;right:10px;top:10px;display:grid;gap:7px}#mapbtns button{padding:4px 11px;min-width:46px}
+#mapinfo{display:flex;gap:12px;align-items:center;flex-wrap:wrap;min-height:44px;margin:8px 0 10px;font-size:18px}#mapinfo b{font-size:21px;color:var(--sun)}
