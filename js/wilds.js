@@ -99,7 +99,7 @@ function layEgg(b,a,c){
   let s=null,sv=-99;for(const r of[a,c])for(const[x,y]of DIRS){const X=r.x+x,Y=r.y+y,v=grassy(X,Y)?clearing(X,Y):-999;if(v>sv&&v>-99&&!wildAt(X,Y)&&!(S.x===X&&S.y===Y)){sv=v;s=[X,Y]}}
   if(!s)return endBond(b,5000);const k=breed(a.c,c.c,live,.12);k.c.lv=Math.max(2,Math.min(k.c.lv,a.c.lv));k.c.hp=maxHp(k.c);
   const n={id:++nestN,x:s[0],y:s[1],egg:k,gs:[a,c],sus:0,born:performance.now()};bonds=bonds.filter(q=>q!==b);
-  a.bond=c.bond=null;a.nest=c.nest=n;guardState(a,'look');guardState(c,'fuss');nests.push(n);a.cue=['joy',1200];c.cue=['joy',1200];for(let i=0;i<4;i++){heartAt(a);heartAt(c)}cryAt(c.c,'love',c.x,c.y);if(nearYou(n,9))snd('up');
+  a.bond=c.bond=null;a.nest=c.nest=n;guardState(a,'look');guardState(c,'fuss');nests.push(n);questEvent('egg',n);a.cue=['joy',1200];c.cue=['joy',1200];for(let i=0;i<4;i++){heartAt(a);heartAt(c)}cryAt(c.c,'love',c.x,c.y);if(nearYou(n,9))snd('up');
   if(nearYou(n,12))toast(S.made.stolen?`${nameOf(a.c)} and ${nameOf(c.c)} laid an egg.`:`${nameOf(a.c)} and ${nameOf(c.c)} laid an egg! Sneak up while neither parent is looking and you can take it.`,5600);
 }
 

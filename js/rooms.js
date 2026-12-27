@@ -183,7 +183,7 @@ function updateClerk(dt){
   if(c.sus>=1)return caught(R.ease?'"The door is not a secret passage," says a voice behind you.':'"You can stand up straight. I can see you."');
   if(R.ease){if(!sneaking||P.t<1||S.x!==R.ex||S.y!==R.h||!unpaid)R.ease=0;else{R.ease+=dt/1.7;if(R.ease>=1)slipOut()}}
 }
-function slipOut(){const R=room,sh=S.shops[R.b.id]=S.shops[R.b.id]||{gone:{}},names=R.basket.map(q=>q.name);R.ease=0;for(const q of R.basket){pocket(q);sh.gone[q.i]=S.steps}R.basket=[];S.made.lifted=(S.made.lifted||0)+names.length;wipe(()=>{closeRoom();save();toast(`You slip out with ${names.join(', ')}. The bell never rang.`,4600)})}
+function slipOut(){const R=room,sh=S.shops[R.b.id]=S.shops[R.b.id]||{gone:{}},names=R.basket.map(q=>q.name);R.ease=0;for(const q of R.basket){pocket(q);sh.gone[q.i]=S.steps}R.basket=[];S.made.lifted=(S.made.lifted||0)+names.length;questEvent('lift');wipe(()=>{closeRoom();save();toast(`You slip out with ${names.join(', ')}. The bell never rang.`,4600)})}
 async function caught(why){
   const R=room,c=R.clerk,n=c.n,sum=R.basket.reduce((s,q)=>s+q.p,0),goods=R.basket;if(R.busted)return;R.busted=1;R.ease=0;c.sus=0;P.path=[];after=null;keys.clear();hold=null;mode='talk';snd('alert');n.alert=performance.now();n.cue=['surprise',700];talkNpc=n;P.cue=['gasp',900];await wait(650);n.cue=['stomp',1100];
   await say(n.n,[why,r1(['That is not paid for. Nobody walks out on my stock.','That belongs to the shelf. The shelf is upset. I am upset for it.','Twenty years behind this counter. You thought it would be you?'])],LOOKS[n.look]);
