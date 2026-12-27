@@ -1,23 +1,26 @@
 /* Genetics. A gene is a pair of alleles: the first one shows and the other hides.
    "none" gives way to any real part, and mutations give way to everything, so a mutation needs two copies to show. */
 const PARTS={
-  torso:['anthro','quad','biped','snake','worm','blob','bird','bug','floater','brute'],
+  torso:['anthro','quad','biped','snake','worm','blob','bird','bug','floater','brute','queen'],
   head:['round','canine','feline','dragon','avian','deer','frog','insect','robot','maw','rodent'],
   arms:['paws','claws','fists','wings','pincers','tendrils','fins','none'],
-  legs:['paws','hooves','talons','stumps','insect','tendrils','treads','none'],
-  ear:['cat','round','fin','leaf','horns','bunny','antenna','crest','ram','unihorn','antler','none','crown'],
+  legs:['paws','hooves','talons','stumps','insect','tendrils','treads','none','gown'],
+  ear:['cat','round','fin','leaf','horns','bunny','antenna','crest','ram','unihorn','antler','none','crown','tiara'],
   tail:['fox','whip','leaf','fin','stub','club','flame','bolt','curl','dragon','puff','none','comet'],
-  back:['none','spikes','shell','feather','bat','sail','mushroom','crystal','jets','quills','halo'],
+  back:['none','spikes','shell','feather','bat','sail','mushroom','crystal','jets','quills','halo','moth'],
   fluff:['none','chest','mane','hair'],
   wear:['none','scarf','belt','vest','shorts','pauldron'],
-  eye:['round','sleepy','fierce','dot','cyclops','tri','star'],
+  eye:['round','sleepy','fierce','dot','cyclops','tri','star','lash'],
   mouth:['smile','fang','cat','open','grin'],
   pat:['belly','plain','spots','stripes','mask','patch','socks','galaxy'],
   tone:['vivid','deep','earth','pale','steel','neon']
 };
+/* parts that came with the queens. The first fifty species never roll them, so islands made before stay as they were */
+const LATE=new Set(['gown','tiara','moth','lash','queen']);
+const BORN=k=>PARTS[k].filter(x=>x!==MUTANT[k]&&!LATE.has(x));
 const MUTANT={ear:'crown',tail:'comet',back:'halo',eye:'star',pat:'galaxy',tone:'neon'};
 const PART_LABEL={torso:'Torso',head:'Head',arms:'Arms',legs:'Legs',ear:'Crest',tail:'Tail',back:'Back',fluff:'Fur',wear:'Outfit',eye:'Eyes',pat:'Coat',tone:'Color',mouth:'Mouth'};
-const PART_NAME={anthro:'upright furry',biped:'little biped',quad:'four-legged',snake:'coiled snake',worm:'legless worm',bird:'bird',bug:'segmented bug',brute:'hulking brute',canine:'wolf',feline:'big cat',avian:'beaked',maw:'ring of teeth',rodent:'buck-toothed',insect:'insect',robot:'machine',cat:'cat ears',bunny:'bunny ears',fin:'fins',leaf:'leaves',unihorn:'single horn',horns:'horns',bat:'bat wings',feather:'feather wings',tri:'three eyes',dot:'beady',patch:'chimera patch',mushroom:'mushrooms',crystal:'crystals',crown:'crown',comet:'comet',halo:'halo',star:'starry',galaxy:'galaxy',neon:'neon',steel:'steel',hair:'big hair',chest:'chest fluff',jets:'jet engines',puff:'pom-pom',dragon:'dragon'};
+const PART_NAME={anthro:'upright furry',biped:'little biped',quad:'four-legged',snake:'coiled snake',worm:'legless worm',bird:'bird',bug:'segmented bug',brute:'hulking brute',queen:'regal hourglass',gown:'petal gown',tiara:'tiara',moth:'moth wings',lash:'long lashes',canine:'wolf',feline:'big cat',avian:'beaked',maw:'ring of teeth',rodent:'buck-toothed',insect:'insect',robot:'machine',cat:'cat ears',bunny:'bunny ears',fin:'fins',leaf:'leaves',unihorn:'single horn',horns:'horns',bat:'bat wings',feather:'feather wings',tri:'three eyes',dot:'beady',patch:'chimera patch',mushroom:'mushrooms',crystal:'crystals',crown:'crown',comet:'comet',halo:'halo',star:'starry',galaxy:'galaxy',neon:'neon',steel:'steel',hair:'big hair',chest:'chest fluff',jets:'jet engines',puff:'pom-pom',dragon:'dragon'};
 const STATS=['hp','atk','def','spd'];
 const STAT_NAME={hp:'Health',atk:'Attack',def:'Defense',spd:'Speed'};
 const rank=(k,v)=>v===MUTANT[k]?2:v==='none'?1:0;
@@ -62,9 +65,10 @@ const AFF={
 const LIMBS={
   anthro:{arms:['paws','paws','claws','fists','wings'],legs:['paws','paws','paws','hooves','talons']},biped:{arms:['paws','fins','claws'],legs:['stumps','paws','talons']},quad:{arms:['none'],legs:['paws','paws','hooves','talons']},
   snake:{arms:['none','none','none','claws'],legs:['none']},worm:{arms:['none'],legs:['none']},blob:{arms:['none','tendrils','fins'],legs:['none','stumps']},bird:{arms:['wings'],legs:['talons']},bug:{arms:['none','pincers'],legs:['insect']},
-  floater:{arms:['none','tendrils','fins'],legs:['none','tendrils']},brute:{arms:['fists','fists','claws','pincers'],legs:['stumps','hooves','treads']}
+  floater:{arms:['none','tendrils','fins'],legs:['none','tendrils']},brute:{arms:['fists','fists','claws','pincers'],legs:['stumps','hooves','treads']},
+  queen:{arms:['paws','paws','claws','wings'],legs:['gown','paws','hooves','talons','tendrils','insect','none']}
 };
-const ARCH={anthro:[55,68,50,62],biped:[58,62,52,56],quad:[52,62,48,68],snake:[50,70,52,58],worm:[70,56,62,32],blob:[80,50,58,34],bird:[48,60,42,78],bug:[50,58,70,52],floater:[62,60,58,50],brute:[74,68,72,24]};
+const ARCH={anthro:[55,68,50,62],biped:[58,62,52,56],quad:[52,62,48,68],snake:[50,70,52,58],worm:[70,56,62,32],blob:[80,50,58,34],bird:[48,60,42,78],bug:[50,58,70,52],floater:[62,60,58,50],brute:[74,68,72,24],queen:[78,66,62,79]};
 const HOME={Fire:'badlands',Water:'marsh',Grass:'meadow',Earth:'badlands',Wind:'frost',Metal:'storm',Melee:'badlands',Mental:'marsh',Cyber:'storm',Magic:'gloom',Dark:'gloom',Normie:'meadow'};
 const SECOND={Fire:'storm',Water:'frost',Grass:'marsh',Earth:'meadow',Wind:'meadow',Metal:'badlands',Melee:'meadow',Mental:'frost',Cyber:'gloom',Magic:'frost',Dark:'marsh',Normie:'gloom'};
 function makeSpecies(seed){
@@ -78,7 +82,7 @@ function makeSpecies(seed){
     const t2=rar>=2?r.pick(TYPE_NAMES.filter(x=>x!==t)):rar===1&&r.chance(.45)?r.pick(TYPE_NAMES.filter(x=>x!==t)):t;
     let ph,tries=0;
     do{
-      const any=k=>r.pick(PARTS[k].filter(x=>x!==MUTANT[k])),aff=(k,p=.84)=>A[k]&&r.chance(p)?r.pick(A[k]):any(k);
+      const any=k=>r.pick(BORN(k)),aff=(k,p=.84)=>A[k]&&r.chance(p)?r.pick(A[k]):any(k);
       ph={torso,head:torso==='worm'?r.pick(['maw','round','frog']):torso==='bird'?'avian':torso==='bug'?r.pick(['insect','insect','round']):torso==='anthro'?r.pick([...A.head,'canine','feline'].filter(h=>h!=='maw'&&h!=='round')):aff('head',.8),
         arms:r.pick(LIMBS[torso].arms),legs:r.pick(LIMBS[torso].legs),ear:aff('ear'),tail:aff('tail'),back:aff('back'),pat:aff('pat'),tone:aff('tone'),fluff:A.fluff&&r.chance(.85)?r.pick(A.fluff):any('fluff'),
         wear:torso==='anthro'?r.weighted({scarf:3,belt:2.5,vest:3,shorts:3.5,pauldron:t==='Metal'||t==='Melee'?5:1,none:.8}):r.chance(.16)?'scarf':'none',
@@ -94,11 +98,36 @@ function makeSpecies(seed){
     const off=t2!==t?t2:r.pick(TYPE_NAMES.filter(x=>x!==t)),n=(t,l)=>r.pick(movesOf(t,l)).n;
     const learn=[[1,movesOf(t,1)[nth%movesOf(t,1).length].n],[rar?1:4,n(r.chance(.6)?t:off,0)],[7,n(t,2)],[10,n(off,r.pick([1,2]))],[14,n(t,3)],[19,n(off,3)]].filter((l,i,a)=>a.findIndex(x=>x[1]===l[1])===i);
     const home=rar===0?(nth===1?HOME[t]:SECOND[t]):r.chance(.7)?HOME[t]:SECOND[t];
-    const rec={};for(const k of['head','arms','legs','ear','tail','back','eye','pat','tone','fluff','wear'])rec[k]=r.pick(PARTS[k].filter(x=>x!==MUTANT[k]&&rank(k,x)>=rank(k,ph[k])));
+    const rec={};for(const k of['head','arms','legs','ear','tail','back','eye','pat','tone','fluff','wear'])rec[k]=r.pick(BORN(k).filter(x=>rank(k,x)>=rank(k,ph[k])));
     list.push({id:i,nm,types:t===t2?[t]:[t,t2],rar,ph,rec,b,learn,home,hue:(hueOf(t)+(nth-1)*r.range(-9,9)+360)%360,hue2:t2!==t?hueOf(t2):(hueOf(t)+r.pick([150,180,210,40,-40,60])+360)%360,bw:r.range(.88,1.14),bh:r.range(.9,1.12),traits:r.shuffle(COMMON_TRAITS).slice(0,2)});
   });
   const order=['meadow','marsh','badlands','storm','gloom','frost'];
-  list.sort((a,b)=>(a.rar===3)-(b.rar===3)||order.indexOf(a.home)-order.indexOf(b.home)||a.rar-b.rar);list.forEach((s,i)=>s.id=i);return list;
+  list.sort((a,b)=>(a.rar===3)-(b.rar===3)||order.indexOf(a.home)-order.indexOf(b.home)||a.rar-b.rar);list.forEach((s,i)=>s.id=i);return list.concat(makeQueens(seed,list));
+}
+/* ---------- the three queens of an island: ids 50, 51 and 52, rolled on their own stream so nothing before them moves ---------- */
+const COURT=[
+  {t:['Fire','Melee','Magic'],   ph:{head:'canine',arms:'paws',legs:'paws',ear:'cat',tail:'fox',back:'none',fluff:'hair',wear:'belt',eye:'lash',mouth:'fang',pat:'socks',tone:'vivid'}},      /* vixen monarch */
+  {t:['Grass','Mental','Normie'],ph:{head:'round',arms:'paws',legs:'gown',ear:'antenna',tail:'none',back:'moth',fluff:'mane',wear:'none',eye:'lash',mouth:'smile',pat:'belly',tone:'pale'}},  /* moth empress */
+  {t:['Water','Cyber','Mental'], ph:{head:'round',arms:'tendrils',legs:'tendrils',ear:'fin',tail:'none',back:'none',fluff:'hair',wear:'none',eye:'lash',mouth:'cat',pat:'belly',tone:'vivid'}},/* tide matriarch */
+  {t:['Metal','Dark','Earth'],   ph:{head:'insect',arms:'claws',legs:'insect',ear:'tiara',tail:'none',back:'none',fluff:'none',wear:'pauldron',eye:'lash',mouth:'fang',pat:'stripes',tone:'deep'}},/* hive sovereign */
+  {t:['Dark','Earth','Water'],   ph:{head:'dragon',arms:'claws',legs:'none',ear:'tiara',tail:'none',back:'sail',fluff:'none',wear:'none',eye:'lash',mouth:'fang',pat:'belly',tone:'deep'}},  /* coiled regent */
+  {t:['Magic','Grass','Normie'], ph:{head:'deer',arms:'paws',legs:'hooves',ear:'antler',tail:'puff',back:'none',fluff:'hair',wear:'vest',eye:'lash',mouth:'smile',pat:'spots',tone:'earth'}},   /* woodland monarch */
+  {t:['Wind','Magic'],           ph:{head:'avian',arms:'wings',legs:'talons',ear:'crest',tail:'leaf',back:'none',fluff:'chest',wear:'none',eye:'lash',mouth:'smile',pat:'mask',tone:'vivid'}}   /* storm duchess */
+];
+function makeQueens(seed,list){
+  const r=makeRng(seed+'|court'),used=new Set(list.map(s=>s.nm.join(''))),taken=new Set(),homes=new Set(),out=[];
+  for(const q of r.shuffle(COURT)){
+    const ts=q.t.filter(t=>!taken.has(t));if(!ts.length||out.length>2)continue;const t=r.pick(ts);taken.add(t);
+    const home=[HOME[t],SECOND[t],...r.shuffle(['meadow','marsh','badlands','storm','gloom','frost'])].find(b=>!homes.has(b));homes.add(home);
+    const t2=r.pick(TYPE_NAMES.filter(x=>x!==t&&!taken.has(x))),ph={torso:'queen',...q.ph};
+    let nm,n=0;do nm=[r.pick(PRE[t]),r.pick(SUF.queen)];while((used.has(nm.join(''))||out.some(o=>o.nm[1]===nm[1]))&&n++<60);used.add(nm.join(''));
+    const w=ARCH.queen.map(v=>v*r.range(.9,1.1)),sum=w.reduce((a,b)=>a+b),b={};STATS.forEach((k,j)=>b[k]=Math.round(w[j]/sum*285));
+    const mv=(t,l)=>r.pick(movesOf(t,l)).n,learn=[[1,mv(t,1)],[1,mv(t2,0)],[7,mv(t,2)],[10,mv(t2,2)],[14,mv(t,3)],[19,mv(t2,3)]].filter((l,i,a)=>a.findIndex(x=>x[1]===l[1])===i);
+    const rec={};for(const k of['head','arms','legs','ear','tail','back','eye','pat','tone','fluff','wear'])rec[k]=r.pick(PARTS[k].filter(x=>x!==MUTANT[k]&&rank(k,x)>=rank(k,ph[k])));
+    const hue=r.range(...TYPES[t].hue);
+    out.push({id:list.length+out.length,nm,types:[t,t2],rar:2,queen:true,ph,rec,b,learn,home,hue:(hue+360)%360,hue2:(hue+r.pick([150,180,210,-55,60])+360)%360,bw:r.range(.95,1.08),bh:r.range(.97,1.08),traits:r.shuffle(COMMON_TRAITS).slice(0,2)});
+  }
+  return out;
 }
 const baseMove=n=>cloneMove(BASE_MOVES.find(m=>m.n===n)||BASE_MOVES[0]);
 function spawn(sp,lv,rng=live,opt={}){

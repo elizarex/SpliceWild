@@ -154,7 +154,7 @@ async function cupRound(){
   const prize=[120,200,500][q];S.coins+=prize;S.cup.run.done++;
   if(q<2){toast(`You win the ${ROUND[q].toLowerCase()} and ${prize} coins.`);save();hud();return stadiumPanel()}
   S.cup.n++;S.cup.run=null;
-  const k=live.pick(Object.keys(MUTANT)),base=spawn(live.pick(SP.filter(s=>s.rar>=1&&s.rar<3)),8,live,{special:1});base.g[k]=[MUTANT[k],MUTANT[k]];base.made=['egg'];base.gen=0;
+  const k=live.pick(Object.keys(MUTANT)),base=spawn(live.pick(SP.filter(s=>s.rar>=1&&s.rar<3&&!s.queen)),8,live,{special:1});base.g[k]=[MUTANT[k],MUTANT[k]];base.made=['egg'];base.gen=0;
   S.eggs.length<4?S.eggs.push({c:base,notes:[`a mutant ${PART_LABEL[k].toLowerCase()}: ${PART_NAME[MUTANT[k]]}`],steps:0,need:60,label:'Prize egg of the Splice Cup'}):S.box.push(base);
   const pz=S.cup.n===1&&!hasSword('claymore')?'claymore':Object.keys(SWORDS).find(id=>!hasSword(id));if(pz)S.swords.push(pz);
   snd('win');checkGoals();save();

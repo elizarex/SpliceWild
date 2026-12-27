@@ -146,8 +146,8 @@ function makeWorld(seed){
     townAt:(x,y)=>towns.find(t=>Math.abs(x-t.x)<=t.hw&&Math.abs(y-t.y)<=t.hh)||null};
 }
 function wildPool(species,biome){
-  const o={};for(const s of species){if(s.rar===3)continue;const w=[10,4.5,1.6][s.rar];if(s.home===biome)o[s.id]=w;else if(s.rar===0)o[s.id]=.7}
-  if(!Object.keys(o).some(i=>species[i].home===biome))for(const s of species)if(s.rar<2)o[s.id]=(o[s.id]||0)+2;
+  const o={};for(const s of species){if(s.rar===3||s.queen)continue;const w=[10,4.5,1.6][s.rar];if(s.home===biome)o[s.id]=w;else if(s.rar===0)o[s.id]=.7}
+  if(!Object.keys(o).some(i=>species[i].home===biome))for(const s of species)if(s.rar<2&&!s.queen)o[s.id]=(o[s.id]||0)+2;
   return o;
 }
 

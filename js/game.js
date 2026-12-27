@@ -37,7 +37,7 @@ $('btnNew').onclick=()=>{if(pending&&!sureNew){sureNew=true;$('btnNew').textCont
 
 function bootWorld(){
   SP=makeSpecies(S.seed);W=makeWorld(S.seed);S.name=W.name;for(const n of W.nests)if(S.beat['nest'+n.x])W.solid[W.I(n.x,n.y)]=0;
-  const rares=SP.filter(s=>s.rar===2),apex=SP.find(s=>s.rar===3);W.nests.sort((a,b)=>W.dist[W.I(a.x,a.y+1)]-W.dist[W.I(b.x,b.y+1)]);
+  const rares=SP.filter(s=>s.rar===2&&!s.queen),apex=SP.find(s=>s.rar===3);W.nests.sort((a,b)=>W.dist[W.I(a.x,a.y+1)]-W.dist[W.I(b.x,b.y+1)]);
   W.nests.forEach((n,i)=>{const r=makeRng(S.seed+'nest'+i);n.c=spawn(i===W.nests.length-1?apex:rares[i%rares.length],clamp(W.lvAt(n.x,n.y+1)+2,6,15),r,{special:1});n.c.id=uid()});
   room=null;Object.assign(P,{fx:S.x,fy:S.y,t:1,path:[],trail:{x:S.x,y:S.y,fx:S.x,fy:S.y,ox:S.x,oy:S.y}});resetWilds();camY=0;openWorldScene();$('title').hidden=true;$('hud').hidden=false;mode='world';hud();
 }

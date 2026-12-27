@@ -169,7 +169,7 @@ function boostMoves(c,r,k){for(let i=0;i<k;i++){const a=r.pick(c.mv),b=r.pick(c.
 const CUP_STYLE=['Champion','Alchemist','Beast Whisperer','Gene Baron','Storm Rider','Night Gardener','Iron Chef','Ringmaster'];
 function cupRival(species,seed,round,cup){
   const r=makeRng(seed+'|cup'+cup+'r'+round),lv=[12,14,16][round]+cup*5,t=[];const n=3;
-  const pool=species.filter(s=>s.rar<=(round===2?3:2)&&(round||s.rar<2));
+  const pool=species.filter(s=>!s.queen&&s.rar<=(round===2?3:2)&&(round||s.rar<2));
   for(let i=0;i<n;i++){let c=spawn(r.pick(pool),lv,r);const fusing=round===2?i>=1:round===1?i===2:false;if(fusing||cup>0&&i>0){const k=[c,spawn(r.pick(pool),lv,r)];if(round===2)k.push(spawn(r.pick(pool),lv,r));c=fuse(k,autoPick(k),r,.3+round*.1).c}c.lv=lv+(i===2?1:0);c.learn=[];if(round||cup)boostMoves(c,r,round+cup>2?2:1);if(i===2||cup>0&&i>0)c.w=r.pick(round===2?['claymore','flamberge','katana']:['rapier','khopesh','ida','macuahuitl']);c.hp=maxHp(c);t.push(c)}
   return{team:t,lv};
 }
