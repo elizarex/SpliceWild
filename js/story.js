@@ -119,7 +119,7 @@ async function meetProfessor(){
 /* ---------- drawing ---------- */
 let camKick=0;
 /* the camera leans in for the scene: k 0 is the usual view, 1 is close and low */
-function storyCam(px,pz,dt){zoomK+=(sceneZoom-zoomK)*Math.min(1,dt*3.2);if(zoomK<.01)return;const M=storyCast.find(a=>a.m),mx=M?clamp((M.fx+.5-px)*.32,-1.3,1.3):0,mz=M?clamp((M.fy+.6-pz)*.25,-.8,.8):0,e=zoomK*zoomK*(3-2*zoomK),tall=lowW<lowH?1.25:1,a=[cam3.position.x,cam3.position.y,cam3.position.z],b=[px+mx+.7,camY+2.9*tall,pz+mz+5.4*tall];cam3.position.set(...a.map((v,i)=>v+(b[i]-v)*e));cam3.lookAt(px+mx*e,camY+.55+.15*e,pz-.5+(.35+mz)*e);cam3.updateMatrixWorld()}
+function storyCam(px,pz,dt){zoomK+=(sceneZoom-zoomK)*Math.min(1,dt*3.2);if(zoomK<.01){if(camKick>.01){cam3.position.x+=(Math.random()-.5)*camKick;cam3.position.y+=(Math.random()-.5)*camKick;cam3.updateMatrixWorld();camKick*=.86}return}const M=storyCast.find(a=>a.m),mx=M?clamp((M.fx+.5-px)*.32,-1.3,1.3):0,mz=M?clamp((M.fy+.6-pz)*.25,-.8,.8):0,e=zoomK*zoomK*(3-2*zoomK),tall=lowW<lowH?1.25:1,a=[cam3.position.x,cam3.position.y,cam3.position.z],b=[px+mx+.7,camY+2.9*tall,pz+mz+5.4*tall];cam3.position.set(...a.map((v,i)=>v+(b[i]-v)*e));cam3.lookAt(px+mx*e,camY+.55+.15*e,pz-.5+(.35+mz)*e);cam3.updateMatrixWorld()}
 function drawStory(t,dt){
   for(const a of storyCast)if(a.m){const e=ent('cast_'+a.id,()=>monModel(a.m),a.fx+.5,a.fy+.55,a.yaw,t,a.walk?1:0,{scale:a.scale||1,shadow:1.2,actor:a});if(a.lift)e.o.position.y+=a.lift}else{const e=ent('cast_'+a.id,()=>personModel(a.l,11),a.fx+.5,a.fy+.6,a.yaw,t,a.walk?1:0,{shadow:.62,person:1,actor:a});if(a.lift)e.o.position.y+=a.lift}
   if(camKick>.01){cam3.position.x+=(Math.random()-.5)*camKick;cam3.position.y+=(Math.random()-.5)*camKick;cam3.updateMatrixWorld();camKick*=.86}

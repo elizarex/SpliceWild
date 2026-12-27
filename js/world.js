@@ -381,7 +381,7 @@ Object.assign(TALK_MORE,{
   j:[[['The soup has been on since the fire has. We add to it. We do not subtract.']],[['It is Dagny. It is always Dagny.']],[['You went, then. Or you did not. Either way you look cold.']],[['He has a new scarf. None of us knitted it.']]]
 });
 function wildPool(species,biome){
-  const o={},near=BIO_NEAR[biome]||[];for(const s of species){if(s.rar===3||s.queen)continue;const w=[10,4.5,1.6][s.rar];if(s.home===biome)o[s.id]=w;else if(s.rar===0&&near.includes(s.home))o[s.id]=.9}
+  const o={},near=BIO_NEAR[biome]||[];for(const s of species){if(s.rar===3||s.queen||s.titan)continue;const w=[10,4.5,1.6][s.rar];if(s.home===biome)o[s.id]=w;else if(s.rar===0&&near.includes(s.home))o[s.id]=.9}
   if(!Object.keys(o).some(i=>species[i].home===biome))for(const s of species)if(s.rar<2&&!s.queen)o[s.id]=(o[s.id]||0)+(near.includes(s.home)?6:1);
   return o;
 }

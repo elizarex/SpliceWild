@@ -44,7 +44,7 @@ function bootWorld(w){
   if(S.gen!==WGEN||!(W.dist[W.I(S.x,S.y)]>=0)){S.gen=WGEN;if(!(W.dist[W.I(S.x,S.y)]>=0)){const t=W.towns.find(t=>t.id===S.rest)||W.towns[0],b=W.buildings.find(b=>b.town===t.id&&b.k==='rest');S.x=b.dx;S.y=b.dy+1}}
   for(const n of W.nests)if(S.beat['nest'+n.id])W.solid[W.I(n.x,n.y)]=0;
   /* one nest for every apex, in its own country where there is one, otherwise as far out as we can manage */
-  const rares=SP.filter(s=>s.rar===2&&!s.queen),near=n=>W.dist[W.I(n.x,n.y+1)],put=new Map();W.nests.sort((a,b)=>near(a)-near(b));
+  const rares=SP.filter(s=>s.rar===2&&!s.queen&&!s.titan),near=n=>W.dist[W.I(n.x,n.y+1)],put=new Map();W.nests.sort((a,b)=>near(a)-near(b));
   for(const s of SP.filter(s=>s.rar===3).reverse()){const n=W.nests.filter(n=>!put.has(n)&&n.k===s.home).pop()||W.nests.filter(n=>!put.has(n)).pop();if(n)put.set(n,s)}
   W.nests.forEach((n,i)=>{const r=makeRng(S.seed+'nest'+i);const own=rares.filter(s=>s.home===n.k);n.c=spawn(put.get(n)||(own.length?own[i%own.length]:rares[i%rares.length]),clamp(W.lvAt(n.x,n.y+1)+(put.has(n)?3:2),6,54),r,{special:1});n.c.id=uid()});
   storyPlaces();room=null;placeQuests();Object.assign(P,{fx:S.x,fy:S.y,t:1,path:[],trail:{x:S.x,y:S.y,fx:S.x,fy:S.y,ox:S.x,oy:S.y}});riding=false;fogOpen();resetWilds();camY=heightAt_(S.x,S.y);openWorldScene();$('title').hidden=true;$('hud').hidden=false;mode='world';hud();

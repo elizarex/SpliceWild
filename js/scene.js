@@ -122,12 +122,12 @@ function drawWorld(now,dt){
   actScene=worldScene;used=new Set();const still=isStill.matches,near=(x,y,r=30)=>Math.abs(x-S.x)<r&&Math.abs(y-S.y)<r;
   const lead=S.party[0],up=riding&&canRide(lead),walking=P.t<1||keys.size&&isFree(),mine=ent('me',()=>personModel(HERO,5),px,pz,YAW[S.dir],t,!up&&walking&&P.t<1?1:0,{shadow:up?0:.62,person:1,actor:P});mine.m.scale.set(1,sneaking?.8:1,1);
   if(up){/* you sit on its back, and it bounces */const b=monBuild(lead).f.torso,hop=P.t<1?Math.abs(Math.sin(t*13))*.09:0;ent('lead'+lead.id+(lead.w||''),()=>monModel(lead),px,pz+.02,YAW[S.dir],t,P.t<1?1:0,{scale:1.12,shadow:1.15});mine.o.position.y+=({quad:.62,brute:.95,bird:.7,snake:.42,worm:.5,bug:.5}[b]||.6)+hop;mine.o.position.z-=.06}
-  else if(lead&&P.trail){const T=P.trail,k='lead'+lead.id+(lead.w||'');if(T.fx!==P.fx||T.fy!==P.fy)ent(k,()=>monModel(lead),T.fx+.5,T.fy+.55,Math.atan2(P.fx-T.fx,P.fy-T.fy),t,P.t<1?1:0,{scale:.76,shadow:.85,actor:P.trail})}
+  else if(lead&&P.trail){const T=P.trail,k='lead'+lead.id+(lead.w||'');if(T.fx!==P.fx||T.fy!==P.fy)ent(k,()=>monModel(lead),T.fx+.5,T.fy+.55,Math.atan2(P.fx-T.fx,P.fy-T.fy),t,P.t<1?1:0,{scale:.76/Math.max(1,(lead.g.sz?lead.g.sz[0]:1)/1.2),shadow:.85,actor:P.trail})}
   for(const n of nb.npcs)if(near(n.x,n.y))ent('n'+n.id,()=>personModel(LOOKS[n.look],hashStr(n.id)),(n.fx??n.x)+.5,(n.fy??n.y)+.6,YAW[n.dir],t,n.t<1?1:0,{shadow:.62,scale:n.small?.72:1,person:1,actor:n});
   for(const n of nb.nests)if(!S.beat['nest'+n.id]&&near(n.x,n.y))ent('nest'+n.id,()=>monModel(n.c),n.x+.5,n.y+.5,Math.atan2(S.x-n.x,S.y-n.y+.01)*.6,t,0,{scale:1.15,shadow:0});
   drawWilds(t);drawStory(t,dt);
   for(const it of nb.items)if(!S.got[it.id]&&near(it.x,it.y)){ent(it.id,()=>itemMesh(it.it),it.x+.5,it.y+.5,still?0:t*1.8,t,0,{shadow:.45,scale:1.1});if(!still&&Math.random()<dt*1.4)glow.add({x:it.x+.3+Math.random()*.5,y:heightAt(it.x+.5,it.y+.5)+.5,z:it.y+.6,vy:.4,life:.5,size:.3,cell:'spark',col:[1,.95,.6]})}
-  for(const r of roam){const id='r'+r.c.id;ent(id,()=>monModel(r.c),r.fx+.5,r.fy+.55,r.t<1?Math.atan2(r.x-r.sx,r.y-r.sy):r.yaw||0,t,r.t<1?1:0,{scale:r.baby?.55:r.kind==='queen'?1.12:.88,shadow:r.baby?.6:.95,actor:r});if(r.t<1)r.yaw=Math.atan2(r.x-r.sx,r.y-r.sy);
+  for(const r of roam){const id='r'+r.c.id;ent(id,()=>monModel(r.c),r.fx+.5,r.fy+.55,r.t<1?Math.atan2(r.x-r.sx,r.y-r.sy):r.yaw||0,t,r.t<1?1:0,{scale:r.baby?.55:r.kind==='queen'?1.12:r.titan?1.3:.88,shadow:r.baby?.6:r.titan?2.4:.95,actor:r});if(r.t<1)r.yaw=Math.atan2(r.x-r.sx,r.y-r.sy);
     if((r.c.tr.some(t=>TRAITS[t].r)||isMutant(r.c))&&Math.random()<dt*7)glow.add({x:r.fx+Math.random(),y:.2+Math.random()*.9,z:r.fy+.7,vy:.5,life:.45,size:.34,cell:'star',col:[1,.95,.7]})}
   dropEnts();if(!still){townLife(now,dt);airLife(now,dt,px,pz)}
   if(!still)drift(b,px,pz,dt);glow.update(dt,cam3);emo.update(dt,cam3);

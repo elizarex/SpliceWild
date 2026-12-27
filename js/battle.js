@@ -8,7 +8,7 @@ const eff=(b,k)=>stat(b.c,k)*stageMul(b.st[k])*(k==='spd'&&b.status==='chill'?.5
 const costOf=(b,m)=>b.aw?Math.ceil(m.c/2):m.c;
 const swordOf=b=>b.c.w&&SWORDS[b.c.w]||{};
 /* how a combo turns into damage: something for trying, full value for finishing, extra for precision */
-const comboMult=(r,sw={})=>r.hits===0?.35:.5+.5*r.hits/r.n+(r.hits===r.n?.15:0)+r.perfect/r.n*(.06+(sw.perfect||0));
+const comboMult=(r,sw={})=>r.hits===0?.12:(r.hits===r.n?.5:.4)+.5*r.hits/r.n+(r.hits===r.n?.15:0)+r.perfect/r.n*(.06+(sw.perfect||0));
 const EN_MAX=10;
 class Battle{
   constructor(pTeam,fTeam,opt={}){
@@ -49,14 +49,17 @@ class Battle{
     const A=this.a(side),D=this.a(1-side),r=this.rng;if(A.c.hp<=0||D.c.hp<=0)return;const sw=swordOf(A),dsw=swordOf(D);
     if(!opt.free)A.en-=costOf(A,m);this.e('energy',{side,en:A.en});
     this.e('msg',{by:side,s:opt.echo?`The echo of ${m.n} rolls through!`:opt.again?`${nameOf(A.c)} attacks again!`:opt.boom?`${m.n}!`:`${nameOf(A.c)} uses ${m.n}!`});
-    const fx=m.fx.concat(m.p>0&&sw.fx?[sw.fx]:[]),q=k=>fx.find(f=>f[0]===k),alch=has(A,'alchemy')?2:1;let dealt=0,k0=opt.k||1,res=null,blocked=0;
+    const fx=m.fx.concat(m.p>0&&sw.fx?[sw.fx]:[]),q=k=>fx.find(f=>f[0]===k),alch=has(A,'alchemy')?2:1;let dealt=0,k0=opt.k||1,res=null,blocked=0,short=false;
     if(side===1&&m.p>0&&r()*100>=m.acc){this.e('attack',{side,m,miss:1});this.msg('It missed!');return}
     if(!opt.free){
       if(side===0){res=yield{kind:m.p?'atk':'sup',side,m};const full=res.hits===res.n;
         if(m.p)k0*=comboMult(res,sw)*(1+.05*(mastery(m)-1));m.x=(m.x||0)+(full?2:res.hits?1:0);
         A.sp=Math.min(100,A.sp+res.hits*6+res.perfect*2+(full?14:0));this.e('sp',{side,sp:A.sp});
-        if(full){this.msg(m.p?(res.perfect===res.n?'Flawless combo!':'Full combo!'):'Right on the beat!');if(!m.p){A.en=Math.min(EN_MAX,A.en+1);this.e('energy',{side,en:A.en})}}else if(res.hits===0)this.msg('The combo falls apart.');
-        if(res.countered){this.hurt(0,maxHp(A.c)*.07,'counter');this.msg(`${nameOf(D.c)} counters!`);if(A.c.hp<=0)return}}
+        if(full){this.msg(m.p?(res.perfect===res.n?'Flawless combo!':'Full combo!'):'Right on the beat!');if(!m.p){A.en=Math.min(EN_MAX,A.en+1);this.e('energy',{side,en:A.en})}}else if(res.hits)this.msg('The combo breaks off early.');
+        if(res.countered){this.hurt(0,maxHp(A.c)*.07,'counter');this.msg(`${nameOf(D.c)} counters!`);if(A.c.hp<=0)return}
+        /* not one beat landed: there is no combo. A support move does nothing, an attack is a clumsy bump with none of its extras */
+        if(!res.hits){this.e('fail',{side,sup:!m.p});this.msg(m.p?'Combo failed!':`Combo failed! ${m.n} fizzles out.`);if(!m.p||(has(D,'phase')&&r.chance(.15)))return;this.hurt(1-side,Math.max(1,this.raw(A,D,m).d*k0*(D.guard?.45:1)),'flop');D.hitT=this.turn;this.msg('Barely a scratch.');return}
+        short=res.hits<res.n}
       else if(m.p>0){res=yield{kind:'def',side,m};blocked=res.block;k0*=1.06*[1,.72,.5][blocked];if(blocked){D.sp=Math.min(100,D.sp+blocked*5);this.e('sp',{side:0,sp:D.sp})}}
     }
     /* a delayed blow: set the clock and walk away */
@@ -86,7 +89,8 @@ class Battle{
       if(D.stance&&dealt&&A.c.hp>0&&D.c.hp>0&&!opt.boom){this.hurt(side,Math.max(1,dealt*D.stance/100),'counter');this.msg(`${nameOf(D.c)} sends some of it back!`)}
       if(q('echo')&&!opt.echo)A.echo=m;
     }
-    if(!opt.echo)for(const[k,v]of fx){
+    /* an attack's extras need the whole combo */
+    if(!opt.echo&&!(short&&m.p>0))for(const[k,v]of fx){
       if(['burn','venom','chill','shock'].includes(k)){if(D.c.hp>0&&r.chance(v/100*alch*(blocked===2?.4:1)))this.setStatus(1-side,k)}
       else if(k.endsWith('Dn')){if(D.c.hp>0&&r.chance(v/100*alch*(blocked===2?.4:1)))this.stage(1-side,k.slice(0,3),-1)}
       else if(k.endsWith('Up'))this.stage(side,k.slice(0,3),v);
@@ -118,7 +122,7 @@ class Battle{
   guard(side){const A=this.a(side);A.guard=true;A.en=Math.min(EN_MAX,A.en+4);this.e('guard',{side});this.e('energy',{side,en:A.en});this.msg(`${nameOf(A.c)} braces and catches its breath.`)}
   swap(side,i,forced){const s=this.s[side];if(i===s.i||!s.team[i]||s.team[i].c.hp<=0)return;const o=this.a(side);o.st={atk:0,def:0,spd:0};o.shield=0;o.echo=null;o.stance=0;o.focus=0;o.seed=null;s.i=i;if(side===0)this.seen.add(i);this.e('swap',{side,i,forced});this.msg(side===0?`Go, ${nameOf(this.a(0).c)}!`:this.opt.trainer?`${this.opt.foeName} sends out ${nameOf(this.a(1).c)}!`:this.opt.queen?this.s[1].i===this.s[1].team.length-1?(this.words('queenBattle')||`The court is broken. ${nameOf(this.a(1).c)} steps in herself!`):`${nameOf(this.a(1).c)} rushes in for the queen!`:`${nameOf(this.a(1).c)} charges in to avenge its mate!`)}
   /* how many pushes a second it takes just to hold the bar still, for each of the three locks */
-sealCalm(item){const b=this.a(1),rar=b.c.sp>=0?this.opt.species[b.c.sp].rar:2;return clamp((([.1,.3,.5,.6][rar])+.46*b.c.hp/maxHp(b.c))*(b.status?.82:1)-ITEMS[item].hold-b.crumbs*.04,.03,1.15)/(this.opt.odds||1)}
+sealCalm(item){const b=this.a(1),rar=b.c.sp>=0?this.opt.species[b.c.sp].rar:2;return clamp(((b.c.g.sz&&b.c.g.sz[0]>1.35?.1:0)+([.1,.3,.5,.6][rar])+.46*b.c.hp/maxHp(b.c))*(b.status?.82:1)-ITEMS[item].hold-b.crumbs*.04,.03,1.15)/(this.opt.odds||1)}
   sealNeed(item){const D=this.sealCalm(item);return[.45+1.3*D,.6+1.6*D,.75+1.95*D]}
   flush(){const e=this.ev;this.ev=[];return e}
   *turnOf(p){
@@ -194,7 +198,7 @@ function boostMoves(c,r,k){for(let i=0;i<k;i++){const a=r.pick(c.mv),b=r.pick(c.
 const CUP_STYLE=['Champion','Alchemist','Beast Whisperer','Gene Baron','Storm Rider','Night Gardener','Iron Chef','Ringmaster'];
 function cupRival(species,seed,round,cup){
   const r=makeRng(seed+'|cup'+cup+'r'+round),lv=[12,14,16][round]+cup*5,t=[];const n=3;
-  const pool=species.filter(s=>!s.queen&&s.rar<=(round===2?3:2)&&(round||s.rar<2));
+  const pool=species.filter(s=>!s.queen&&!s.titan&&s.rar<=(round===2?3:2)&&(round||s.rar<2));
   for(let i=0;i<n;i++){let c=spawn(r.pick(pool),lv,r);const fusing=round===2?i>=1:round===1?i===2:false;if(fusing||cup>0&&i>0){const k=[c,spawn(r.pick(pool),lv,r)];if(round===2)k.push(spawn(r.pick(pool),lv,r));c=fuse(k,autoPick(k),r,.3+round*.1).c}c.lv=lv+(i===2?1:0);c.learn=[];if(round||cup)boostMoves(c,r,round+cup>2?2:1);if(i===2||cup>0&&i>0)c.w=r.pick(round===2?['claymore','flamberge','katana']:['rapier','khopesh','ida','macuahuitl']);c.hp=maxHp(c);t.push(c)}
   return{team:t,lv};
 }

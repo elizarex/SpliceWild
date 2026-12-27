@@ -110,6 +110,7 @@ async function play(ev){
     switch(e.k){
       case'msg':{const next=ev[i+1],who=e.by??(next&&next.k==='attack'?next.side:undefined);line(e.s,who);if(e.by!==undefined){home(0);home(1);dim(1);cut('hero',e.by,{move:cam.k==='wide'?430:0});act(e.by,'look',420);await T(e.by?430:300)}else await T(next&&next.k!=='msg'?260:520);break}
       case'attack':if(e.res&&e.res.shown)break;await strike(e);break;
+      case'fail':{arena.orb=null;home(e.side);cut('wide',e.side);snd('miss');act(e.side,'stumble',850);crew(e.side,'facepalm',1300);if(!e.sup){await tween(230,u=>slide(e.side,reachOf(e.side)*u));act(1-e.side,'look',500);snd('tap');setTimeout(()=>B&&tween(320,u=>slide(e.side,reachOf(e.side)*(1-u))).then(()=>B&&home(e.side)),160)}await T(240);break}
       case'sp':P.sp=e.sp;plate(e.side);break;
       case'awaken':{const M=arena.mon[e.side];P.aw=e.on;if(e.on){snd('fuse');cut('hero',e.side,{dim:.3,tint:[1,.8,.35]});act(e.side,'powerup',1300);crew(1-e.side,'gasp',1500);crew(e.side,'cheer',1300);arena.lines=.6;setTimeout(()=>{if(B){act(e.side,'roar',1000);cry(actor(e.side).c,'angry')}},actMs(1050));for(let r=0;r<3;r++){ring(e.side,[[.6,.5,.15],[.25,.45,.6],[.6,.25,.5]][r],true);await T(200)}burst(mid(e.side),'Magic',20);dustWall(spot(e.side).x,spot(e.side).z,1,e.side);arena.shake=.3;await T(650);dim(1)}plate(e.side);break}
       case'impact':{

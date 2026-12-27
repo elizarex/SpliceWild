@@ -50,15 +50,15 @@ function axes(s){const a=spot(s),b=spot(1-s),l=Math.hypot(b.x-a.x,b.z-a.z),u=[(b
 const topOf=s=>arena.mon&&arena.mon[s]?arena.mon[s].top:1.2;
 const SHOT={
   /* the whole field, low, drifting */
-  wide:(s,t)=>{const tall=tallView(),free=1-cam.cmd*.8,w=Math.sin(t*.2)*.5;return tall?{p:[w*.5,2.7,7.9/Math.max(.55,free)**.5],l:[.02,.7,-.6],f:46}:{p:[w,1.75,8.2/Math.max(.62,free)**.55],l:[0,.95,0],f:40}},
+  wide:(s,t)=>{const G=clamp(Math.max(topOf(0),topOf(1))-1.7,0,2.2),tall=tallView(),free=1-cam.cmd*.8,w=Math.sin(t*.2)*.5;return tall?{p:[w*.5,2.7,7.9/Math.max(.55,free)**.5],l:[.02,.7,-.6],f:46}:{p:[w,1.75+G*.35,8.2/Math.max(.62,free)**.55*(1+G*.3)],l:[0,.95+G*.42,0],f:40}},
   /* low and close, face to face, creeping in */
   hero:(s,t)=>{const{a,u,n}=axes(s),h=topOf(s),aim=arena.orb&&arena.orb.s===s?(tallView()?.62:.2):0;cam.aim=(cam.aim||0)+(aim-(cam.aim||0))*.16;const g=cam.aim,k=(tallView()?1.32:1)*Math.max(.95,h/1.25)*(1.1-Math.min(.2,t*.07)),q=.25+Math.sin(t*.5)*.06;return{p:[a.x+u[0]*2.5*k+n[0]*(1.5+q)*k,.5+h*.22,a.z+u[1]*2.5*k+n[1]*(1.5+q)*k],l:[a.x+u[0]*g,h*.55+.05,a.z+u[1]*g],f:42}},
   /* muzzle side: attacker at one edge, room for the shot */
   gun:(s,t)=>{const{a,u,n}=axes(s),h=topOf(s),k=tallView()?1.35:1;return{p:[a.x+u[0]*1.7+n[0]*3.9*k,.75,a.z+u[1]*1.7+n[1]*3.9*k],l:[a.x+u[0]*1.45,h*.6+.1,a.z+u[1]*1.45],f:46}},
   /* two fighters toe to toe at the target's mark */
-  duel:(s,t)=>{const{a,u,n}=axes(s),tall=tallView(),k=tall?1.55:1,c=tall?.42:.62,w=Math.sin(t*.8)*.3;return{p:[a.x+u[0]*(c+.13+w)+n[0]*3.7*k,.9,a.z+u[1]*(c+.13+w)+n[1]*3.7*k],l:[a.x+u[0]*c,.78,a.z+u[1]*c],f:tall?48:44}},
+  duel:(s,t)=>{const{a,u,n}=axes(s),tall=tallView(),G=clamp(Math.max(topOf(0),topOf(1))-1.7,0,2.2),k=(tall?1.55:1)*(1+G*.3),c=tall?.42:.62,w=Math.sin(t*.8)*.3;return{p:[a.x+u[0]*(c+.13+w)+n[0]*3.7*k,.9+G*.2,a.z+u[1]*(c+.13+w)+n[1]*3.7*k],l:[a.x+u[0]*c,.78+G*.36,a.z+u[1]*c],f:tall?48:44}},
   /* the hit: down on the grass, following the body */
-  hit:(s,t)=>{const{a,u,n}=axes(s),P=arena.pose[s],h=topOf(s),k=(tallView()?1.4:1)*(1.12-Math.min(.34,t*.13)),x=a.x+P.x*.8,z=a.z+P.z*.8;return{p:[x+u[0]*1.25*k+n[0]*3.7*k,.42+P.y*.12,z+u[1]*1.25*k+n[1]*3.7*k],l:[x-u[0]*.1,h*.55+P.y*.62,z-u[1]*.1],f:44}},
+  hit:(s,t)=>{const{a,u,n}=axes(s),P=arena.pose[s],h=topOf(s),k=(tallView()?1.4:1)*(1.12-Math.min(.34,t*.13))*(1+clamp(h-1.7,0,2.2)*.34),x=a.x+P.x*.8,z=a.z+P.z*.8;return{p:[x+u[0]*1.25*k+n[0]*3.7*k,.42+P.y*.12,z+u[1]*1.25*k+n[1]*3.7*k],l:[x-u[0]*.1,h*.55+P.y*.62,z-u[1]*.1],f:44}},
   /* braced for it: over your fighter's shoulder toward the enemy */
   brace:(s,t)=>{const{a,u,n}=axes(s),h=topOf(s),k=tallView()?1.3:1;return{p:[a.x-u[0]*1.5*k+n[0]*2.7*k,1.05,a.z-u[1]*1.5*k+n[1]*2.7*k],l:[a.x+u[0]*1.0,h*.55,a.z+u[1]*1.0],f:48}},
   /* looking down on the fallen */

@@ -2,7 +2,7 @@
    A nest has two parents who take turns looking around, dozing and fussing. Sneak in while neither is looking. */
 let roam=[],roamT=0,bonds=[],nests=[],bondT=4,loveDry=20,nab=null,nestN=0;const past=new Map();   /* how each pair has got on so far */
 const duo=(a,b)=>[a.c.id,b.c.id].sort().join();
-function resetWilds(){roam=[];bonds=[];nests=[];nab=null;court_=null;queenDry=Math.min(queenDry,55);bondT=3;loveDry=Math.max(loveDry,16)}
+function resetWilds(){roam=[];bonds=[];nests=[];nab=null;court_=null;queenDry=Math.min(queenDry,55);titanT=Math.min(titanT,40);bondT=3;loveDry=Math.max(loveDry,16)}
 const wildAt=(x,y,me)=>roam.some(q=>q!==me&&q.x===x&&q.y===y)||nests.some(n=>n.x===x&&n.y===y&&!n.gone);
 const mdist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y),grassy=(x,y)=>W.inb(x,y)&&W.tall[W.I(x,y)]&&!solidAt(x,y);
 const lookAt_=(r,o)=>{r.yaw=Math.atan2(o.x-r.x+.001,o.y-r.y)};
@@ -29,7 +29,7 @@ function updateRoam(dt){
     nests=nests.filter(n=>{if(Math.hypot(n.x-S.x,n.y-S.y)<32)return true;for(const r of n.gs)r.nest=null;return false});roam=roam.filter(r=>r.court?Math.hypot(r.x-S.x,r.y-S.y)<30:keep(r));bonds=bonds.filter(b=>{if(roam.includes(b.a)&&roam.includes(b.b))return true;b.a.bond=b.b.bond=null;return false});
     for(let k=0;k<14&&roam.filter(r=>!r.nest&&!r.court).length<9;k++){const a=live()*6.3,d=live.range(6,13),x=Math.round(S.x+Math.cos(a)*d),y=Math.round(S.y+Math.sin(a)*d);if(!grassy(x,y)||W.dist[W.I(x,y)]<0||wildAt(x,y)||roam.some(r=>Math.hypot(r.x-x,r.y-y)<2.5))continue;
       const pool=wildPool(SP,W.biome(x,y)),c=spawn(SP[+live.weighted(pool)],clamp(W.lvAt(x,y)+live.int(-1,1),2,52));roam.push(mkRoamer(c,x,y))}}
-  tickQueen(dt);pairUp(dt);for(const b of[...bonds])tickBond(b,dt);for(const n of nests)tickNest(n,dt);tickNab(dt);
+  tickTitan(dt);tickQueen(dt);pairUp(dt);for(const b of[...bonds])tickBond(b,dt);for(const n of nests)tickNest(n,dt);tickNab(dt);
   for(const r of roam){
     if(r.t<1){r.t=Math.min(1,r.t+dt*(r.sp||2.4));r.fx=r.sx+(r.x-r.sx)*r.t;r.fy=r.sy+(r.y-r.sy)*r.t}
     else if(!r.bond&&!r.nest&&!r.court&&(r.w-=dt)<0)wander(r);
@@ -39,6 +39,17 @@ function updateRoam(dt){
       if(r.nest||r.mad){nestFight(r.nest||r.mad);break}
       const quiet=sneaking&&!r.seen;roam=roam.filter(q=>q!==r);wildFight(r.c,W.biome(r.x,r.y),{ambush:quiet});break}
   }
+}
+/* ---------- titans: one at a time, slow, enormous, and you feel it before you see it ---------- */
+let titanT=26,titanStep=0;
+function tickTitan(dt){
+  const t=roam.find(r=>r.titan);
+  if(!t){titanT-=dt;if(titanT>0||W.townAt(S.x,S.y))return;titanT=8;const b=W.biome(S.x,S.y),L=SP.filter(s=>s.titan&&s.home===b);if(!L.length)return;
+    for(let k=0;k<40;k++){const a=live()*6.283,d=live.range(12,17),x=Math.round(S.x+Math.cos(a)*d),y=Math.round(S.y+Math.sin(a)*d);if(!grassy(x,y)||W.dist[W.I(x,y)]<0||wildAt(x,y)||W.biome(x,y)!==b||W.townAt(x,y))continue;
+      const fresh=L.filter(s=>!S.seen[s.id]),sp=live.pick(fresh.length&&live.chance(.7)?fresh:L),r=mkRoamer(spawn(sp,clamp(W.lvAt(x,y)+3,8,54),live,{special:1}),x,y);r.titan=1;r.kind=live.chance(.5)?'bold':'calm';roam.push(r);titanT=70+live()*60;toast(live.pick(['The ground shakes. Something very large is nearby.','A flock of birds leaves all at once.','Your footprints fill with water, in rings.','Something enormous just sat down. Or stood up.']),4600);snd('boom');return}
+    return}
+  const d=Math.hypot(t.fx-P.fx,t.fy-P.fy);if(d>26){roam=roam.filter(r=>r!==t);return}
+  if(t.t<1&&(titanStep-=dt)<0){titanStep=.42;const y=heightAt(t.fx+.5,t.fy+.55);for(let i=0;i<5;i++)glow.add({x:t.fx+.5+(live()-.5)*1.5,y:y+.15,z:t.fy+.55+(live()-.5)*1.2,vy:.5,vx:(live()-.5)*1.2,life:.6,size:.34,grow:.6,cell:'puff',col:[.24,.22,.18]});if(d<11){if(!isStill.matches)camKick=Math.max(camKick,.16*(1-d/11));if(d<8)snd('thud')}}
 }
 function mkRoamer(c,x,y){return{c,x,y,fx:x,fy:y,sx:x,sy:y,t:1,w:live()*2,f:1,born:performance.now(),yaw:live()*6,kind:show('eye',c.g.eye)==='fierce'?'bold':['shy','curious','curious','shy','calm'][hashStr(c.id)%5]}}
 /* a lone monster: strolls, startles, flees, charges or comes over for a sniff */

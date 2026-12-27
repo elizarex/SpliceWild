@@ -1,4 +1,4 @@
-/* Round two of the bestiary: species 53 to 121. Every one is designed by hand. The seed only touches tint, girth and what
+/* Round two of the bestiary: species 53 to 164. Every one is designed by hand. The seed only touches tint, girth and what
    they carry unseen, and it does that on a stream of its own, so the first fifty-three stay exactly as they were. */
 const NEW_GENES={
   torso:['seahorse','centaur','jelly','turtle','wyrm','mantis','hand','totem','beetle','ray','shroom','clock','snail','crab','sauro','starfish','jar','ghost','raptor','cloud','tree','urchin','stilt'],
@@ -25,7 +25,7 @@ Object.assign(LIMBS,{seahorse:{arms:['fins'],legs:['none']},centaur:{arms:['paws
 Object.assign(SUF,{seahorse:['canter','trot'],centaur:['taur'],jelly:['jelly'],turtle:['toise'],wyrm:['wyrm'],mantis:['mantis'],hand:['palm'],totem:['stack'],beetle:['guard'],ray:['ray'],shroom:['cap'],clock:['tock'],snail:['lug'],crab:['pinch'],sauro:['neck'],starfish:['star'],jar:['pot'],ghost:['sheet'],raptor:['raptor'],cloud:['puff'],tree:['trunk'],urchin:['spine'],stilt:['stilt']});
 
 /* name halves | types | rarity | home | torso head arms legs ear tail back fluff wear eye mouth pat tone | hp atk def spd | traits | moves it is known for | note for the guide | extras
-   extras: to (what it grows into) and at (when), hue, hue2, bw, bh, sz (whole-body size) */
+   extras: tn (a titan, 1 for the middle lands and 2 for the far ones), to (what it grows into) and at (when), hue, hue2, bw, bh, sz (whole-body size) */
 const DEX2=`
 Squash,ling|Grass|0|amber|biped pumpkin paws stumps leaf stub none none none round grin chevron vivid|58 60 60 50|sturdy forager|Nettle Hug,Compost Heap,Orchard Collapse|Rolls downhill for fun. Rolls uphill out of spite.|to:Gourdlord at:20 hue:26 hue2:118
 Gourd,lord|Grass Dark|1|amber|anthro pumpkin branches boots leafcrown broom cape none sash fierce grin chevron deep|66 78 64 58|temper sturdy|Vulture Circle,Old Growth,Dusk Bell|Rules one field. Taxes the crows. The crows have never paid.|hue:22 hue2:112
@@ -96,6 +96,49 @@ Palm,istral|Wind Mental|3|glass|hand round none none none none sundisc none none
 Bygone,saur|Metal Dark|3|bone|raptor dragon claws talons horns dragon spikes frill none fierce fang bones ash|90 98 84 58|temper sturdy|Scrap Avalanche,Vulture Circle,Clock Out|Extinct. Disagrees.|hue:222 hue2:16 sz:1.3
 Crusta,clysm|Fire Metal|3|ember|crab dragon pincers insect none none volcano none none slit zig flames ink|98 94 102 34|hide temper|Slow Fuse,Heat Wave,Scrap Avalanche|A mountain that walks sideways.|hue:10 hue2:36 sz:1.35
 Long,ago|Mental Earth|3|ember|sauro deer none roots antler none cottage moss none sleepy smile fade deep|130 82 98 20|regrow sturdy|Overthink,Aftershock,Final Exam|It lay down for a nap, and things began to grow on it. Then people did.|hue:142 hue2:322 sz:1.6
+Rhino,cerust|Metal Normie|2|badlands|quad boar none stumps horns stub spikes none none fierce fang patch steel|96 88 104 34|sturdy thorns|Scrap Avalanche,Girder Swing,Belly Flop|Has never been oiled. Has never been asked twice.|hue:18 hue2:205 sz:1.5 tn:1
+Butte,ram|Earth Melee|2|badlands|centaur deer fists hooves ram none crystal mane none sleepy smile fade earth|92 96 88 40|sturdy temper|Knockout Hook,Faultline,Boulder Nap|Mistaken for scenery until it says excuse me.|hue:22 hue2:40 sz:1.5 tn:1
+Scorch,ipede|Fire Dark|2|badlands|bug insect none insect antenna scorpion spikes none none slit zig flames deep|80 98 78 56|plague thorns|Slow Fuse,Vulture Circle,Midnight Debt|A hundred legs and one opinion.|hue:8 hue2:280 sz:1.55 tn:1
+Mire,moth|Water Grass|2|marsh|brute trunk paws stumps none broom garden moss none sleepy smile spots deep|112 78 90 28|regrow calm|Old Growth,High Tide,Compost Heap|Drinks a pond before breakfast. Puts it back after.|hue:150 hue2:88 sz:1.5 tn:1
+Cattail,yrant|Grass Dark|2|marsh|raptor croc claws talons crest dragon spikes frill none fierce fang stripes deep|86 100 74 60|temper vampire|Root Rampage,Night Drain,Dusk Bell|Queen of every puddle over a foot deep. Disputed by the puddles.|hue:104 hue2:52 sz:1.5 tn:1
+Bog,oliath|Earth Water|2|marsh|totem frog none stumps leaf none mushroom moss none round open swirl earth|118 80 92 22|hide regrow|Mud Pie,Whale Drop,Bulwark|Three swamps in a coat.|hue:72 hue2:170 sz:1.55 tn:1
+Grizz,lode|Earth Metal|2|storm|brute canine fists stumps round stub crystal chest none fierce fang patch steel|102 98 92 34|sturdy battery|Aftershock,Anvil Drop,Polish|Hibernates in mines. Is, on two maps, listed as a mine.|hue:214 hue2:46 sz:1.5 tn:1
+Thunder,hoof|Cyber Normie|2|storm|centaur boar fists hooves antenna bolt banner mane none visor grin circuit deep|88 96 78 66|battery swift|Skyfall Bolt,Loading Bar,Drum Solo|The storm is not following it. It is following the storm.|hue:232 hue2:50 sz:1.5 tn:1
+Anvil,anche|Metal Magic|2|storm|sauro hammer none stumps ram club crystal none none slit zig plain steel|104 90 108 24|sturdy alchemy|Anvil Drop,Glacier Crush,Spring Trap|Falls on things. Calls it a career.|hue:208 hue2:190 sz:1.6 tn:1
+Spire,donna|Magic Wind|2|storm|wyrm feline claws none unihorn ribbon crystal frill none lash cat swirl pale|80 92 76 80|prism swift|Moonbeam,Jetstream,Northern Lights|Performs to an empty mountain and still demands an encore.|hue:256 hue2:330 sz:1.6 tn:1
+Moose,oleum|Dark Grass|2|amber|quad deer none hooves antler stub garden moss none sleepy smile runes deep|106 82 92 34|calm regrow|Old Growth,Grave Whisper,Dusk Bell|Carries a small graveyard. Visiting hours are whenever it stops.|hue:26 hue2:112 sz:1.55 tn:1
+Harvest,odon|Grass Fire|2|amber|sauro pumpkin none stumps leafcrown broom garden beard none round grin fade vivid|116 80 88 26|forager regrow|Orchard Collapse,Slow Fuse,Potluck|Autumn is just this one walking past.|hue:24 hue2:98 sz:1.6 tn:1
+Acorn,ucopia|Normie Earth|2|amber|turtle rodent none stumps round fox cottage chest scarf round cat patch earth|110 76 108 24|hide forager|Family Reunion,Shell Game,Potluck|Saved for one winter. Kept going.|hue:30 hue2:14 sz:1.5 tn:1
+Maple,volent|Grass Melee|2|amber|tree boar branches roots leafcrown none spikes moss none fierce fang flames vivid|102 98 90 24|temper thorns|Last Round,Root Rampage,Receipt|Drops its leaves on purpose. On you.|hue:12 hue2:34 sz:1.6 tn:1
+Blimp,et|Wind Water|2|reef|jelly shark tendrils none propeller fin banner none none round smile stripes pastel|98 78 80 58|calm swift|Second Wind,Whale Drop,Slipstream|Lighter than air. Heavier than you, if it lands.|hue:196 hue2:14 sz:1.55 tn:1
+Bargain,acle|Water Metal|2|reef|crab squid pincers insect coral anchor coral none none button tache checker steel|100 92 104 28|hide vampire|Barnacle Grip,Can Opener,Rain Check|Attached itself to a ship. The ship is now attached to it.|hue:202 hue2:12 sz:1.55 tn:1
+Hulla,baleen|Water Melee|2|reef|ray shark none none fin fin sail none none sleepy grin belly deep|120 88 82 44|calm sturdy|Whale Drop,High Tide,Drum Solo|Its song carries for miles. So does its breath.|hue:212 hue2:40 sz:1.7 tn:1
+Archi,pelagoat|Earth Water|2|reef|turtle deer none stumps ram stub coral beard none slit smile fade earth|114 80 104 26|sturdy regrow|Faultline,High Tide,Boulder Nap|Several islands are this goat. Ask before you build.|hue:42 hue2:178 sz:1.6 tn:1
+Tower,antula|Dark Cyber|2|canopy|mantis insect scythes insect dish stub cottage none none tri fang circuit ink|82 100 84 56|thorns plague|Low Battery,Vulture Circle,Midnight Debt|Rents out its upper floors. Nobody has given notice.|hue:264 hue2:128 sz:1.5 tn:1
+Canop,anther|Grass Dark|2|canopy|quad feline none paws leafcrown whip garden mane none fierce fang spots deep|84 102 74 72|hide swift|Sap Siphon,Dread Maw,Sucker Shadow|You are looking at the tree. It is looking at you.|hue:140 hue2:290 sz:1.5 tn:1
+Orang,utower|Melee Grass|2|canopy|brute round mitts stumps none none garden beard none button grin patch vivid|100 104 82 36|double forager|Hundred Palms,Mushroom Pop,Drum Solo|Arms so long it can hug you from the next town.|hue:20 hue2:120 sz:1.6 tn:1
+Vine,asaurus|Grass Mental|2|canopy|sauro dragon none stumps flower leaf garden frill none sleepy smile swirl deep|118 78 86 28|regrow calm|Old Growth,Overthink,Sap Siphon|Has read every book in the forest. Ate most of them.|hue:128 hue2:318 sz:1.65 tn:1
+Chande,lion|Fire Magic|2|glass|quad feline none paws candle lantern sundisc mane none fierce fang runes pale|88 98 78 64|prism phoenix|Bonfire Waltz,Falling Star,Mirror Dance|Holds one hundred and eight candles. Hates birthdays.|hue:44 hue2:318 sz:1.5 tn:1
+Kaleido,scorp|Magic Metal|2|glass|crab insect pincers insect none scorpion crystal none none spiral zig checker candy|86 98 96 42|prism thorns|Buzzsaw Halo,Falling Star,Hat Trick|Beautiful from every angle. Stings from most of them.|hue:300 hue2:180 sz:1.55 tn:1
+Mirage,ina|Mental Water|2|glass|seahorse dragon fins none crown curl sail frill none lash smile fade pastel|90 90 80 70|phase calm|Deja Vu,High Tide,Switcheroo|The oasis was not real. She was, though.|hue:188 hue2:326 sz:1.6 tn:1
+Crystal,isk|Mental Magic|2|glass|snake dragon none none crown none crystal frill none cyclops fang scales pale|88 96 88 54|prism temper|Brain Freeze,Final Exam,Cold Snap|Do not meet its eye. It will win the staring contest and be smug.|hue:172 hue2:282 sz:1.6 tn:1
+Glaci,erge|Magic Normie|2|frost|brute owl mitts boots tophat none cape chest bowtie sleepy tache belly snow|108 88 96 34|sturdy calm|Glacier Crush,Casual Friday,Cold Snap|It will take your coat. You will need your coat.|hue:206 hue2:350 sz:1.75 tn:2
+Mam,mothership|Cyber Magic|2|frost|turtle trunk none stumps dish plug jets chest none visor open circuit snow|122 84 104 24|battery overlord|Blue Screen,Glacier Crush,Undo|Something is steering it. Something is not very good at it.|hue:200 hue2:140 sz:1.9 tn:2
+Aval,ynx|Magic Wind|2|frost|quad feline none paws cat puff crystal chest none slit fang stripes snow|88 106 80 82|swift temper|Falling Star,Cyclone,Paper Cuts|Pounces once a winter. Once is enough.|hue:210 hue2:40 sz:1.75 tn:2
+Yeti,quette|Melee Magic|2|frost|brute boar fists stumps horns none none beard tie dot smile plain snow|110 104 88 38|calm double|Last Round,Hat Trick,Rope-a-Dope|Knocks before it knocks you down.|hue:196 hue2:0 sz:1.8 tn:2
+Narwhal,berd|Water Melee|2|frost|seahorse shark fins none unihorn fin banner beard none fierce fang chevron deep|104 104 86 46|temper double|Breaker,Knockout Hook,Pressure Hose|Part whale, part spear, all argument.|hue:216 hue2:30 sz:1.85 tn:2
+Night,mayor|Dark Mental|2|gloom|centaur skull sleeves hooves tophat broom cape none sash fierce tache checker ink|96 98 84 60|overlord calm|Lights Out,Existential Dread,Hex|Elected by a landslide of people who were asleep.|hue:270 hue2:46 sz:1.75 tn:2
+Cathe,droll|Dark Normie|2|gloom|totem owl none stumps candle none sundisc none none spiral grin runes ink|118 82 106 22|calm overlord|Grave Whisper,Awkward Silence,Dusk Bell|Every hour it tells the same joke. The bats still leave.|hue:252 hue2:52 sz:1.85 tn:2
+Fungi,gantic|Grass Dark|2|gloom|shroom round fists stumps none none mushroom moss none button stitch spots deep|126 86 90 22|regrow plague|Mushroom Pop,Compost Heap,Grave Whisper|What you call the forest, it calls dandruff.|hue:286 hue2:172 sz:1.85 tn:2
+Bat,talion|Dark Melee|2|gloom|raptor rodent claws talons bunny whip bat chest pauldron fierce fang patch ink|92 108 80 70|vampire double|Dread Maw,Elbow Rain,Low Sweep|Attacks in formation. There is only one of it.|hue:262 hue2:350 sz:1.75 tn:2
+Tusk,eleton|Dark Earth|2|bone|quad trunk none stumps none whip none none none dot fang bones snow|118 96 100 26|reaper sturdy|Midnight Debt,Aftershock,Shell Game|Never forgets. Has nowhere to keep it.|hue:46 hue2:210 sz:1.9 tn:2
+Croco,dial|Metal Dark|2|bone|clock croc drills boots none drill none none none visor zig bones steel|98 104 106 32|chrono temper|Clock Out,Dread Maw,Buzzsaw Halo|It is always half past teeth.|hue:40 hue2:168 sz:1.8 tn:2
+Tyranno,chorus|Normie Wind|2|bone|raptor maw claws talons crest dragon none frill bowtie round open bones pastel|100 108 80 56|double temper|Family Reunion,Cyclone,Group Chat|Extinct since before music. Making up for it.|hue:28 hue2:200 sz:1.95 tn:2
+Volca,noodle|Fire Normie|2|ember|wyrm dragon claws none horns flame volcano beard none sleepy tongue flames deep|96 102 82 66|phoenix lucky|Dragon Sneeze,Heat Wave,Family Reunion|Long, hot, and best not slurped.|hue:14 hue2:46 sz:1.9 tn:2
+Skyscrap,tor|Metal Cyber|2|ember|raptor helm cannon talons dish drill banner none none visor zig circuit steel|94 110 104 44|battery overlord|Railgun,Skyfall Bolt,Scrap Avalanche|Forty floors, two of them jaws.|hue:206 hue2:26 sz:2.05 tn:2
+Bonfire,ant|Fire Metal|2|ember|quad trunk none stumps candle flame volcano none pauldron fierce fang flames ash|120 98 98 24|phoenix sturdy|Scorched Pride,Anvil Drop,Stoke|Walks toward the smoke. Is the smoke.|hue:12 hue2:38 sz:1.95 tn:2
+Cinder,ealla|Fire Magic|2|ember|seahorse feline claws none crown flame cape frill none lash fang fade deep|90 108 80 74|phoenix prism|Bonfire Waltz,Falling Star,Heat Wave|Leaves the ball at midnight. Takes the building with her.|hue:352 hue2:44 sz:1.8 tn:2
+Apoca,lapse|Mental Dark|2|ember|hand moon none none candle comet sundisc none none cyclops zig runes ink|102 104 92 40|reaper chrono|Existential Dread,Lights Out,Overthink|Was meant to end the world. Lost track of time.|hue:276 hue2:16 sz:2.1 tn:2
 `.trim().split('\n').map(l=>{const[nm,t,rar,home,ph,b,tr,mv,d,x]=l.split('|'),g=ph.split(' '),o={};for(const q of(x||'').split(' ')){const[k,v]=q.split(':');if(k)o[k]=v===undefined?true:isNaN(v)?v:+v}
   const G={};['torso','head','arms','legs','ear','tail','back','fluff','wear','eye','mouth','pat','tone'].forEach((k,i)=>{if(!PARTS[k].includes(g[i]))throw Error(nm+' '+k+' '+g[i]);G[k]=g[i]});
   return{nm:nm.split(','),types:t.split(' '),rar:+rar,home,ph:G,b:b.split(' ').map(Number),traits:tr.split(' ').map(k=>TRAITS[k]?k:'lucky'),mv:mv.split(','),d,...o}});
@@ -106,13 +149,13 @@ function makeNewcomers(seed){
   const r=makeRng(seed+'|dex4'),have=typeof BIOMES==='undefined'?null:BIOMES,ids={};DEX2.forEach((s,i)=>ids[s.nm.join('')]=DEX2_AT+i);
   const pool=(t,lv)=>BASE_MOVES.filter(m=>m.t[0]===t&&(lv===0?m.p===0:m.lv===lv&&m.p>0)).map(m=>m.n);
   return DEX2.map((s,i)=>{
-    const total=s.queen?285:s.sz>=1.6?340:[214,244,270,306][s.rar]-(s.to?10:0),sum=s.b.reduce((a,b)=>a+b),b={};STATS.forEach((k,j)=>b[k]=Math.round(s.b[j]/sum*total));
+    const total=s.queen?285:s.tn?[286,322][s.tn-1]:s.sz>=1.6?340:[214,244,270,306][s.rar]-(s.to?10:0),sum=s.b.reduce((a,b)=>a+b),b={};STATS.forEach((k,j)=>b[k]=Math.round(s.b[j]/sum*total));
     const[t,t2=t]=s.types,M=n=>BASE_MOVES.find(m=>m.n===n),kn=s.mv.map(M),pick=(T,l)=>kn.find(m=>m.t[0]===T&&(l===0?m.p===0:m.p>0&&m.lv===l)),n=(T,l)=>{const k=pick(T,l);return k?k.n:r.pick(pool(T,l))};
     const learn=[[1,n(t,1)],[s.rar?1:4,n(r.chance(.6)?t:t2,0)],[7,n(t,2)],[11,n(t2,t2===t?1:2)],[15,n(t,3)],[21,n(t2,3)]];
     s.mv.forEach((m,j)=>{if(!learn.some(l=>l[1]===m))learn.push([[13,18,26][j],m])});learn.sort((a,b)=>a[0]-b[0]);
     const rec={};for(const k of['head','arms','legs','ear','tail','back','eye','pat','tone','fluff','wear'])rec[k]=r.pick(PARTS[k].filter(x=>x!==MUTANT[k]&&rank(k,x)>=rank(k,s.ph[k])&&x!=='lash'));
     const o={id:DEX2_AT+i,nm:s.nm.slice(),types:s.types.slice(),rar:s.rar,ph:{...s.ph},rec,b,learn:learn.filter((l,i,a)=>a.findIndex(x=>x[1]===l[1])===i),home:have&&!have[s.home]?HOME_WAS[s.home]:s.home,hue:(s.hue+r.range(-5,5)+360)%360,hue2:(s.hue2+r.range(-6,6)+360)%360,bw:(s.bw||1)*r.range(.97,1.03),bh:(s.bh||1)*r.range(.97,1.03),traits:s.traits.slice(),d:s.d};
-    if(s.queen)o.queen=true;if(s.sz)o.sz=s.sz;if(s.to)o.grow={to:ids[s.to],lv:s.at};return o;
+    if(s.queen)o.queen=true;if(s.tn)o.titan=s.tn;if(s.sz)o.sz=s.sz;if(s.to)o.grow={to:ids[s.to],lv:s.at};return o;
   });
 }
 /* ---------- growing up: some species become another one at a certain level ---------- */
