@@ -121,6 +121,7 @@ function makeRoom(b){
     who(11,3,'Bookie',[''],{act:derbyPanel,look:7});who(5,4,'Dealer',[''],{act:hiloPanel,look:4});who(14,6,'Prize desk',[''],{act:prizePanel,look:6});who(3,7,folk(),['I am one spin away. I have been one spin away since Tuesday.'],{more:[['This machine and I have an understanding. It understands me perfectly.'],['It is Tuesday again. I feel good about this one.'],['Two crowns and a worm. Story of my life.']],wander:1});who(9,7,folk(),['Never bet what you need for tonics. That is my whole system.'],{more:[['I bet on the slow one. The slow one looked at me.'],['I set aside ten coins and one hour. I still have the hour.'],['When I am ahead, I go home. I have seen my home twice.']],wander:1});
   }
   if(b.k==='arcade')arcadeExtras(R,put,who,makeRng(W.seed+b.id+'bun'));if(b.k==='den')denRoom(R,put,who,pet,makeRng(W.seed+b.id));
+  if(b.k==='league')leagueRoom(R,put,who,pet,r);
   put('mat',R.ex,R.h);return R;
 }
 /* ---------- scene ---------- */
@@ -140,6 +141,7 @@ function buildRoomScene(R){
 const goodGone=(R,q)=>{const t=(S.shops[R.b.id]||{}).gone||{};return R.basket.includes(q)||t[q.i]!=null&&S.steps-t[q.i]<450};
 let sneaking=false;
 function enterRoom(b){
+  if(b.k==='league'&&leagueGate())return;
   snd('door');wipe(()=>{room=makeRoom(b);room.ox=b.dx;room.oy=b.dy+1;clearEnts();glow.list=[];emo.list=[];actScene=roomScene;buildRoomScene(room);S.x=room.ex;S.y=room.h;S.dir=3;Object.assign(P,{fx:S.x,fy:S.y,t:1,path:[]});P.trail={x:S.x,y:S.y,fx:S.x,fy:S.y,ox:S.x,oy:S.y};sneaking=false;S.seenIn[b.id]=1;checkGoals();hud()});
 }
 function closeRoom(back=true){if(!room)return;const R=room;room=null;clearEnts();glow.list=[];emo.list=[];actScene=worldScene;worldScene.add(glow.mesh,emo.mesh);sneaking=sneakTog=false;if(back){S.x=R.ox;S.y=R.oy;S.dir=0;Object.assign(P,{fx:S.x,fy:S.y,t:1,path:[]});P.trail={x:S.x,y:S.y,fx:S.x,fy:S.y,ox:S.x,oy:S.y};camY=0;setMood(W.biome(S.x,S.y));streamChunks(20)}hud()}

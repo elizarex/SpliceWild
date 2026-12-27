@@ -25,7 +25,7 @@ class Battle{
     const types=typesOf(D.c),q=k=>m.fx.some(f=>f[0]===k);
     let x=effectiveness(m.t,types);if(has(D,'prism'))x=Math.min(1,x);if(q('pierce'))x=Math.max(1,x);
     const stab=m.t.some(t=>typesOf(A.c).includes(t))?(has(A,'adapt')?1.75:1.3):1;
-    let d=((2*A.c.lv/5+2)*m.p*eff(A,'atk')/eff(D,'def')/60+2)*stab*x;
+    let d=((2*A.c.lv/5+2)*m.p*eff(A,'atk')/eff(D,'def')/60+2)*stab*x*(this.opt.floor&&m.t.includes(this.opt.floor)?1.15:1);
     if(has(A,'temper')&&A.c.hp<maxHp(A.c)/3)d*=1.35;if(has(D,'hide'))d*=.88;if(q('reckless'))d*=1.4;
     if(m.p&&m.fx.length||this.wx||A.focus)d*=this.lean(A,D,m,q);
     return{d,x};

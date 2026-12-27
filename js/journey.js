@@ -63,7 +63,7 @@ function worldMap(w){
     const h=w.hgt[y*HWd+a],k=g?clamp(1+(h-w.hgt[(y+1)*HWd+a+1])*-.26+h*.022,.55,1.3)*(o===9?.72:1):1;
     for(let q=0;q<4;q++){const p=((y*MK+(q>>1))*c.width+a*MK+(q&1))*4;let m=k;if(g&&w.tall[i]&&(q===1||q===2)){d[p]=(r_[0]+TC[w.bio[i]][0])/2*m;d[p+1]=(r_[1]+TC[w.bio[i]][1])/2*m;d[p+2]=(r_[2]+TC[w.bio[i]][2])/2*m}else{if(o>0&&o<4&&q===3)m*=.8;d[p]=r_[0]*m;d[p+1]=r_[1]*m;d[p+2]=r_[2]*m}d[p+3]=255}}
   x.putImageData(im,0,0);
-  for(const b of w.buildings){x.fillStyle='#17102c';x.fillRect(b.x*MK-1,b.y*MK-1,b.w*MK+2,b.h*MK+2);x.fillStyle={rest:'#ff6b6b',shop:'#38a8e0',ranch:'#c0703a',fusion:'#8a5fe0',factory:'#f09030',stadium:'#ff3f55',house:'#58b874',smith:'#6a6478',arcade:'#e0409a'}[b.k];x.fillRect(b.x*MK,b.y*MK,b.w*MK,b.h*MK)}
+  for(const b of w.buildings){x.fillStyle='#17102c';x.fillRect(b.x*MK-1,b.y*MK-1,b.w*MK+2,b.h*MK+2);x.fillStyle={rest:'#ff6b6b',shop:'#38a8e0',ranch:'#c0703a',fusion:'#8a5fe0',factory:'#f09030',stadium:'#ff3f55',house:'#58b874',smith:'#6a6478',arcade:'#e0409a',league:'#ffd23f'}[b.k];x.fillRect(b.x*MK,b.y*MK,b.w*MK,b.h*MK)}
   mapFor=w.seed;return mapCv=c;
 }
 /* clouds over whatever you have not seen, one pixel to a square, smoothed when drawn */
@@ -84,14 +84,14 @@ function mapPanel(){
     const gem=(a,b,r,c)=>{for(const[k,q]of[[r+3,'#17102c'],[r+1.5,'#fff'],[r,c]]){x.fillStyle=q;x.beginPath();x.moveTo(a,b-k);x.lineTo(a+k,b);x.lineTo(a,b+k);x.lineTo(a-k,b);x.fill()}};
     for(const n of W.nests)if(!S.beat['nest'+n.id]&&seenAt(n.x,n.y))dot(X2(n.x+.5),Y2(n.y+.5),3,'#ff4fb0');
     for(const m of W.marks)if(S.marks[m.id]||seenAt(m.cx,m.cy)){const a=X2(m.cx+.5),b=Y2(m.cy+.5);if(S.marks[m.id]){gem(a,b,6,MARK_ICON[m.id]);if(z>2.4||V_.pick===m)text(m.n,a,b+20,'#ffe9a8');hits.push({m,a,b})}else{gem(a,b,5,'#8a8fb8');text('?',a+1,b+4)}}
-    for(const t of W.towns){const a=X2(t.x+.5),b=Y2(t.y+.5),v=S.visited[t.id];if(!v&&!seenAt(t.x,t.y))continue;if(z<3.4)dot(a,b,t.city?6:5,v?'#ffcf2e':'#c8ccdf');text(t.n,a,z<3.4?b-13:Y2(t.y-t.hh)-6,v?'#fff':'#c8ccdf',z>5?12:8);hits.push({t,a,b})}
+    for(const t of W.towns){const a=X2(t.x+.5),b=Y2(t.y+.5),v=S.visited[t.id];if(!v&&!seenAt(t.x,t.y))continue;if(z<3.4)dot(a,b,t.city?6:5,v?'#ffcf2e':'#c8ccdf');text((rib().won[t.id]?'★ ':'')+t.n,a,z<3.4?b-13:Y2(t.y-t.hh)-6,v?'#fff':'#c8ccdf',z>5?12:8);hits.push({t,a,b})}
     if(typeof mapPins==='function')for(const p of mapPins()||[]){const a=X2(p.x+.5),b=Y2(p.y+.5);x.fillStyle='#17102c';x.beginPath();x.arc(a,b-13,8,0,7);x.fill();x.beginPath();x.moveTo(a-6,b-9);x.lineTo(a+6,b-9);x.lineTo(a,b+2);x.fill();x.fillStyle=p.c||'#ff5a5a';x.beginPath();x.arc(a,b-13,6,0,7);x.fill();if(p.n)text(p.n,a,b-26,'#ffd7d7')}
     /* you: an arrow the way you face */
     const a=X2(me[0]+.5),b=Y2(me[1]+.5),an=[PI/2,PI,0,-PI/2][S.dir];x.save();x.translate(a,b);x.rotate(an);for(const[k,c]of[[13,'#17102c'],[11,'#fff'],[8,'#ff9a1f']]){x.fillStyle=c;x.beginPath();x.moveTo(k,0);x.lineTo(-k*.75,-k*.8);x.lineTo(-k*.35,0);x.lineTo(-k*.75,k*.8);x.fill()}x.restore();
   }
   function tell(){
     const p=V_.pick,near=fogN/fog.length;let l;
-    if(p&&p.hw)l=[el('b',p.n),S.visited[p.id]?`${p.city?'City':'Town'}, level ${p.lv}. `:'You have not been there yet. Walk in once and you can travel back any time.',S.visited[p.id]?el('button.sun',{onclick:()=>{closePanel();travel(p)}},'Travel here'):null];
+    if(p&&p.hw)l=[el('b',p.n),S.visited[p.id]?`${p.city?'City':'Town'}, level ${p.lv}.${ringInfo(p)} `:'You have not been there yet. Walk in once and you can travel back any time.',S.visited[p.id]?el('button.sun',{onclick:()=>{closePanel();travel(p)}},'Travel here'):null];
     else if(p)l=[el('b',p.n),`Wild level around ${p.lv}.`];
     else l=[el('b',`${Math.round(near*100)}% explored`),`Landmarks ${Object.keys(S.marks).length} of ${W.marks.length}. Pink dots are nests with something unusual inside. Seed: ${W.seed}`];
     info.replaceChildren(...l.filter(Boolean));

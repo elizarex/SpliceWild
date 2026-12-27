@@ -12,7 +12,10 @@ const GOALS=[
   ['fuse','Fuse a new monster','The Fusion Lab has the purple dome. Two to five donors, five body parts.',{catalyst:1},()=>S.made.fused>0],
   ['forge','Forge a new move','The Move Factory has the smokestacks.',{gring:2},()=>S.made.moves>0],
   ['city',()=>`Reach ${W.towns[2].n}`,'The road past the second town ends at the city.',{revive:2},()=>S.visited.c],
-  ['cup','Win the Splice Cup','Three rounds in the Stadium. Bring three monsters around level 14 or higher.',{mutagen:2,catalyst:2},()=>S.cup.n>0]
+  ['cup','Win the Splice Cup','Three rounds in the Stadium. Bring three monsters around level 14 or higher.',{mutagen:2,catalyst:2},()=>S.cup.n>0],
+  ['ribbon','Win a town ribbon','Every town has a stadium. Beat two challengers and the leader to earn its ribbon.',{gring:3},()=>ribN()>0],
+  ['seven','Collect seven ribbons',()=>ribLine(),{revive:3,catalyst:2},()=>ribN()>=NEED],
+  ['league','Win the Spliceleague','Climb the great stairs in the middle of the island and beat everyone inside the dome.',{mutagen:5},()=>rib().lg.n>0]
 ];
 const tx=v=>typeof v==='function'?v():v;
 function checkGoals(){
@@ -20,7 +23,7 @@ function checkGoals(){
   hud();
 }
 const nextGoal=()=>GOALS.find(g=>!S.goals[g[0]]);
-function goalsPanel(){openPanel('Goals','var(--sun)',()=>[el('div.list',GOALS.map(([k,n,t,rw])=>el('div.item',{style:S.goals[k]?'opacity:.55':''},el('div',el('b',(S.goals[k]?'Done: ':'')+(typeof n==='function'?n():n)),el('small',tx(t))),el('span.tag',Object.entries(rw).map(([i,c])=>`${c} × ${ITEMS[i].n}`).join(', '))))),...questSection()])}
+function goalsPanel(){openPanel('Goals','var(--sun)',()=>[el('h3','Ribbons'),el('p',ribLine()),ribbonCase(),el('div.list',GOALS.map(([k,n,t,rw])=>el('div.item',{style:S.goals[k]?'opacity:.55':''},el('div',el('b',(S.goals[k]?'Done: ':'')+(typeof n==='function'?n():n)),el('small',tx(t))),el('span.tag',Object.entries(rw).map(([i,c])=>`${c} × ${ITEMS[i].n}`).join(', '))))),...questSection()])}
 
 const enter=b=>enterRoom(b);
 async function restHouse(){
@@ -139,6 +142,7 @@ function bracket(done){
     col('Final',done>1?[c(you),c(v[4].n,done>2)]:[tbd(),tbd()]),col('Champion',done>2?c(you):tbd()));
 }
 function stadiumPanel(){
+  if(room&&room.b.town!=='c')return ringPanel(room.b.town);
   const run=S.cup.run,done=run?run.done:0,ready=S.party.length>=3,lv=[12,14,16].map(l=>l+S.cup.n*5);
   openPanel('Stadium','#d63447',()=>[
     el('p',run?`You are in the Splice Cup. Next up: the ${ROUND[done].toLowerCase()}.`:`The Splice Cup: eight trainers, three rounds, three monsters each. Rivals run from level ${lv[0]} to ${lv[2]+1}. Your team is healed before every round.${S.cup.n?` You have won ${S.cup.n} time${S.cup.n>1?'s':''}, so everyone has trained harder.`:''}`),
@@ -154,7 +158,7 @@ async function cupRound(){
   if(r.over!=='win'){S.cup.run=null;save();hud();await say(v.n,[r1(['Good fight. Fuse something, forge something, come back.','You made me stand up. Nobody makes me stand up. Come back soon.','Close. I will describe it as closer when I tell it. Come back.'])],LOOKS[v.look]);return stadiumPanel()}
   const prize=[120,200,500][q];S.coins+=prize;S.cup.run.done++;
   if(q<2){toast(`You win the ${ROUND[q].toLowerCase()} and ${prize} coins.`);save();hud();return stadiumPanel()}
-  S.cup.n++;S.cup.run=null;
+  S.cup.n++;S.cup.run=null;giveRibbon('c');
   const k=live.pick(Object.keys(MUTANT)),base=spawn(live.pick(SP.filter(s=>s.rar>=1&&s.rar<3&&!s.queen)),8,live,{special:1});base.g[k]=[MUTANT[k],MUTANT[k]];base.made=['egg'];base.gen=0;
   S.eggs.length<4?S.eggs.push({c:base,notes:[`a mutant ${PART_LABEL[k].toLowerCase()}: ${PART_NAME[MUTANT[k]]}`],steps:0,need:60,label:'Prize egg of the Splice Cup'}):S.box.push(base);
   const pz=S.cup.n===1&&!hasSword('claymore')?'claymore':Object.keys(SWORDS).find(id=>!hasSword(id));if(pz)S.swords.push(pz);

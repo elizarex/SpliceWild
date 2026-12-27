@@ -8,10 +8,10 @@ function turf(b){
   const t=texture(N,N,(d,W)=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=.8+A(x,y)*.2+B_(x,y)*.13+C(x,y)*.12;put(d,W,x,y,[c[0]*v*.9+(A(x,y)-.5)*.07,c[1]*v*.86,c[2]*v*.8])}},true);t.magFilter=t.minFilter=THREE.LinearFilter;return turfTex[b]=t;
 }
 const FIELD={rx:6.6,rz:3.9};
-function fieldOf(b,stadium){
+function fieldOf(b,stadium,hall){
   const s=new THREE.Group(),r=makeRng('field'+b),flat=new Geo(),g=new Geo(),k=stadium?'cup':b,lift=(x,z)=>stadium?0:Math.pow(Math.max(0,Math.hypot(x*.8,z)-9),1.35)*.05*(1+Math.sin(x*.35+z*.2)*.6);
   flat.map=(c,u,v)=>[u,v];flat.at(0,0,0);const Q=2.2,R=stadium?6:13;
-  for(let j=-R;j<R;j++)for(let i=-R;i<R;i++){const X=i*Q,Z=j*Q,p=(x,z)=>[x,lift(x,z)-(stadium?0:.0),z],f=.1,w=[p(X,Z+Q),p(X+Q,Z+Q),p(X+Q,Z),p(X,Z)],q=(x,z)=>mulc(WHITE,.95+h2(Math.round(x),Math.round(z),4)*.1),n=[0,1,0];flat.quad(...w,'x',[q(X,Z+Q),q(X+Q,Z+Q),q(X+Q,Z),q(X,Z)],{n,uv:[X*f,Z*f,(X+Q)*f,(Z+Q)*f]})}
+  for(let j=-R;j<R;j++)for(let i=-R;i<R;i++){const X=i*Q,Z=j*Q,p=(x,z)=>[x,lift(x,z)-(stadium?0:.0),z],f=.1,w=[p(X,Z+Q),p(X+Q,Z+Q),p(X+Q,Z),p(X,Z)],q=(x,z)=>mulc(hall?hall.c:WHITE,.95+h2(Math.round(x),Math.round(z),4)*.1),n=[0,1,0];flat.quad(...w,'x',[q(X,Z+Q),q(X+Q,Z+Q),q(X+Q,Z),q(X,Z)],{n,uv:[X*f,Z*f,(X+Q)*f,(Z+Q)*f]})}
   s.add(new THREE.Mesh(flat.build(),psMat(turf(k))));
   /* chalk: our own mark is a ring split by a diamond */
   g.at(0,0,0);const chalk=stadium||b!=='frost'?[1.02,1.02,.98]:[.42,.6,.86],Y=.018,strip=(pts,w,close)=>{const n=pts.length;for(let i=0;i<(close?n:n-1);i++){const a=pts[i],c=pts[(i+1)%n],L=Math.hypot(c[0]-a[0],c[1]-a[1])||1,nx=-(c[1]-a[1])/L*w/2,nz=(c[0]-a[0])/L*w/2,ex=(c[0]-a[0])/L*w*.2,ez=(c[1]-a[1])/L*w*.2;g.quad([a[0]-nx-ex,Y,a[1]-nz-ez],[a[0]+nx-ex,Y,a[1]+nz-ez],[c[0]+nx+ex,Y,c[1]+nz+ez],[c[0]-nx+ex,Y,c[1]-nz+ez],'white',chalk,{n:[0,1,0]})}},oval=(a,b,n=44)=>Array.from({length:n},(_,i)=>[Math.sin(i/n*6.2832)*a,Math.cos(i/n*6.2832)*b]);
@@ -19,9 +19,12 @@ function fieldOf(b,stadium){
   for(const q of[-1,1]){strip([[q*FIELD.rx,-1.2],[q*(FIELD.rx-1.1),-1.2],[q*(FIELD.rx-1.1),1.2],[q*FIELD.rx,1.2]],.1)}
   if(stadium){
     const N=28,p=(i,R,y)=>{const a=i/N*6.2832;return[Math.sin(a)*R*1.2,y,Math.cos(a)*R]};
-    for(let i=0;i<N;i++){const A=(i+.5)/N*6.2832;if(Math.cos(A)>.42)continue;const n=[-Math.sin(A),.4,-Math.cos(A)];g.quad(p(i,8.4,0),p(i+1,8.4,0),p(i+1,8.4,1.1),p(i,8.4,1.1),i%2?'fabric':'pave',i%2?WHITE:[.9,.85,.98],{n});
+    for(let i=0;i<N;i++){const A=(i+.5)/N*6.2832;if(Math.cos(A)>.42)continue;const n=[-Math.sin(A),.4,-Math.cos(A)];g.quad(p(i,8.4,0),p(i+1,8.4,0),p(i+1,8.4,1.1),p(i,8.4,1.1),hall?'white':i%2?'fabric':'pave',hall?i%2?hall.w:[1,.97,.92]:i%2?WHITE:[.9,.85,.98],{n});
       for(let j=0;j<7;j++){const a=8.5+j*1.05,y=1.1+j*.82;for(let q=0;q<2;q++){const l=(u,R,Y)=>p(i+u,R,Y);g.quad(l(q/2,a,y),l((q+1)/2,a,y),l((q+1)/2,a+1.05,y+.82),l(q/2,a+1.05,y+.82),'crowd',mulc(WHITE,1-j*.08),{s:-1})}}
       if(i%4===1){const L=p(i,15.6,7);g.limb([L[0],5.5,L[2]],[L[0],9.4,L[2]],.16,.12,'metal',[.5,.46,.66],{n:4});g.box(L[0]-.9,9.2,L[2]-.1,L[0]+.9,10.1,L[2]+.1,'white',[1.3,1.25,1],{s:-1,back:1})}}
+    /* the home crowd brings a bit of home: trees from outside the gates, or gold pillars and a ring of light under the dome */
+    if(hall)for(let i=0;i<9;i++){const a=1.55+i*.4,x=Math.sin(a)*9.4,z=Math.cos(a)*7.85;if(hall.b){g.at(x,0,z,1.1,i);propTree(g,hall.b,i%3)}else{g.at(x,0,z);g.limb([0,0,0],[0,5.4,0],.3,.24,'pave',[.98,.95,.9],{n:9});g.limb([0,5.4,0],[0,5.8,0],.24,.5,'gold',[1,.82,.36],{n:9,cap:1});g.ellipsoid(0,6.2,0,.4,.5,.4,'white',[1,.8,.4],{seg:8,ring:6,s:-1})}g.at(0,0,0)}
+    if(hall&&!hall.b)for(let i=0;i<48;i++){const q=(j,R)=>{const a=j/48*6.2832;return[Math.sin(a)*R*1.2,11,Math.cos(a)*R]};g.quad(q(i,13),q(i+1,13),q(i+1,14),q(i,14),'white',i%4<2?[1.2,1,.6]:[1.2,.6,.7],{n:[0,-1,0],s:-1})}
   }else{
     const at=(a,R)=>[Math.sin(a)*R*1.12,Math.cos(a)*R],spot_=(a,R,k,f)=>{const[x,z]=at(a,R);g.at(x,lift(x,z)-.05,z,k,r()*6);f()};
     /* a rail fence round the right and back, a rock wall round the left */

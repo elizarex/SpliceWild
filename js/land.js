@@ -163,7 +163,7 @@ function landOpen(){
   if(U.uMap.value)U.uMap.value.dispose();const T=new THREE.DataTexture(px,WW,WH,THREE.RGBAFormat);T.magFilter=THREE.LinearFilter;T.minFilter=GL2?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;T.generateMipmaps=GL2;T.needsUpdate=true;U.uMap.value=T;U.uWorld.value.set(WW,WH);
   if(!R3)return;const grp=far.g=new THREE.Group();worldScene.add(grp);if(!far.sheet)far.sheet=treeSheet();const cm=far.cm||(far.cm=cardMat()),SEC=48,ST=3,rows=far.sheet.rows,hh=(x,y)=>HG[Math.min(WH,Math.max(0,y))*(WW+1)+Math.min(WW,Math.max(0,x))];
   for(let sy=0;sy<WH;sy+=SEC)for(let sx=0;sx<WW;sx+=SEC){const ex=Math.min(WW,sx+SEC),ey=Math.min(WH,sy+SEC),nx=Math.ceil((ex-sx)/ST),ny=Math.ceil((ey-sy)/ST),P=[],Nn=[],ix=[];let land=0;
-    for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const x=Math.min(ex,sx+i*ST),y=Math.min(ey,sy+j*ST),gx=hh(x-2,y)-hh(x+2,y),gz=hh(x,y-2)-hh(x,y+2),l=Math.hypot(gx,4,gz),h=hh(x,y),I=Math.min(WH-1,y)*WW+Math.min(WW-1,x);if(LD[I]<3)land=1;P.push(x,h-(LD[I]>1?.8:0),y);Nn.push(gx/l,4/l,gz/l)}
+    for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const x=Math.min(ex,sx+i*ST),y=Math.min(ey,sy+j*ST),gx=hh(x-2,y)-hh(x+2,y),gz=hh(x,y-2)-hh(x,y+2),l=Math.hypot(gx,4,gz),h=hh(x,y),I=Math.min(WH-1,y)*WW+Math.min(WW-1,x);if(LD[I]<3)land=1;P.push(x,h-(LD[I]>1?.8:0)-(underStairs(x,y)?1.6:0),y);Nn.push(gx/l,4/l,gz/l)}
     if(!land)continue;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i;ix.push(a,a+nx+1,a+1,a+1,a+nx+1,a+nx+2)}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setIndex(ix);const m=new THREE.Mesh(g,farMat);m.renderOrder=-3;grp.add(m);
     /* tree cards, at most two from every two by two tiles */
@@ -171,6 +171,7 @@ function landOpen(){
     if(ci.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(cp,3));g.setAttribute('tip',new THREE.Float32BufferAttribute(ct,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(cu,2));g.setAttribute('uv2',new THREE.Float32BufferAttribute(cv,2));g.setIndex(ci);g.computeBoundingSphere();const m=new THREE.Mesh(g,cm);m.renderOrder=-1.5;grp.add(m)}}
   /* a plain little block for every building; the real one, once loaded, swallows it */
   const cw={rest:[[.95,.88,.8],[.86,.34,.36]],shop:[[.95,.9,.78],[.2,.55,.78]],ranch:[[.8,.3,.24],[.5,.34,.24]],fusion:[[.86,.84,.95],[.5,.38,.82]],factory:[[.8,.7,.6],[.84,.46,.2]],smith:[[.6,.57,.62],[.34,.32,.4]],arcade:[[.42,.26,.62],[.9,.26,.5]],stadium:[[.95,.9,.82],[.92,.34,.36]],house:[[.95,.89,.8],[.34,.62,.42]]};
+  leagueScene(grp);
   for(const t of W.towns){const g=new Geo();for(const b of W.buildings)if(b.town===t.id){const[c,r]=cw[b.k]||cw.house,y=b.by??heightAt(b.x+b.w/2,b.y+b.h),w=b.w-.7,d=b.h-.8,h=b.k==='stadium'?2:1.15;g.at(b.x+.35,y,b.y+.4);g.box(0,0,0,w,h,d,'plaster',c,{step:9});if(b.k==='stadium')continue;const R=h+.85,m=d/2;g.quad([-.1,h,d+.1],[w+.1,h,d+.1],[w-.6,R,m],[.6,R,m],'shingle',r);g.tri([-.1,h,0],[-.1,h,d+.1],[.6,R,m],'shingle',r,{n:[-.7,.7,0]});g.tri([w+.1,h,d+.1],[w+.1,h,0],[w-.6,R,m],'shingle',r,{n:[.7,.7,0]});for(let i=.5;i<w-.4;i+=1)g.quad([i,.4,d+.01],[i+.4,.4,d+.01],[i+.4,.85,d+.01],[i,.85,d+.01],'window',WHITE,{s:-2,n:[0,.3,.95]})}
     if(g.p.length)grp.add(new THREE.Mesh(g.build(),plainMat))}
 }

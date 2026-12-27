@@ -41,7 +41,7 @@ const heightAt_=(x,y)=>W.hgt[y*(WW+1)+x]||0;
 function bootWorld(w){
   SP=makeSpecies(S.seed);W=w||makeWorld(S.seed);S.name=W.name;S.v=3;
   /* the coast has moved since this was saved, or a wall has grown where you stood: back to the nearest bed */
-  if(S.gen!==WGEN||!(W.dist[W.I(S.x,S.y)]>=0)){S.gen=WGEN;if(!(W.dist[W.I(S.x,S.y)]>=0)){const t=W.towns.find(t=>t.id===S.rest)||W.towns[0],b=W.buildings.find(b=>b.town===t.id&&b.k==='rest');S.x=b.dx;S.y=b.dy+1}}
+  if(S.gen!==WGEN||!(W.dist[W.I(S.x,S.y)]>=0)){const old=(S.gen||0)<2;S.gen=WGEN;if(old||!(W.dist[W.I(S.x,S.y)]>=0)){const t=W.towns.find(t=>t.id===S.rest)||W.towns[0],b=W.buildings.find(b=>b.town===t.id&&b.k==='rest');S.x=b.dx;S.y=b.dy+1}}
   for(const n of W.nests)if(S.beat['nest'+n.id])W.solid[W.I(n.x,n.y)]=0;
   /* one nest for every apex, in its own country where there is one, otherwise as far out as we can manage */
   const rares=SP.filter(s=>s.rar===2&&!s.queen&&!s.titan),near=n=>W.dist[W.I(n.x,n.y+1)],put=new Map();W.nests.sort((a,b)=>near(a)-near(b));
@@ -60,8 +60,9 @@ function upgrade(d){
 /* treats became soul rings */
 function toRings(d){for(const[o,n]of[['treat','ring'],['honey','gring']])if(d.bag[o]!==undefined){d.bag[n]=(d.bag[n]||0)+d.bag[o];delete d.bag[o]}}
 function loadGame(d){S=upgrade(d);toRings(S);U.uSort.value=S.zbuf?0:1;if(S.camD)VW.dist=S.camD;const fresh=!S.rings;S.rings=1;for(const[k,v]of Object.entries({goals:{},swords:[],shops:{},seenIn:{},myth:{},clock:0}))if(S[k]===undefined)S[k]=v;
-  const moved=S.moved;delete S.moved;let w=null;if(moved){w=makeWorld(S.seed);S.x=w.start.x;S.y=w.start.y;S.visited=moved===2?{...S.visited,a:1}:{a:1};S.rest='a';S.gen=WGEN}bootWorld(w);save(true);
+  const moved=S.moved,grown=!moved&&(S.gen||0)<2;delete S.moved;if(grown){S.fog='';S.marks={};}let w=null;if(moved){w=makeWorld(S.seed);S.x=w.start.x;S.y=w.start.y;S.visited=moved===2?{...S.visited,a:1}:{a:1};S.rest='a';S.gen=WGEN}bootWorld(w);save(true);
   if(moved===2)say('Professor Tansy',['Do not panic. The island grew in the night. It is about twenty times the size and it did not ask me.','Your towns are where they were, roughly. Everything past them is new: ten towns, a lighthouse, a mountain with a cough.','Your team is just as you left it. Hold Shift to run. You will want to run.'],TANSY);else if(moved)say('Professor Tansy',['While you were away the island grew. Bigger towns, thirty new kinds of monster, and somebody opened a Game Corner.','Your team is just as you left it. Well, better looking.'],TANSY);
+  else if(grown)say('Professor Tansy',['The island moved again. Five new towns, and a mountain in the middle with a shining dome on it. I went to lunch. I was gone an hour.','Every town has a stadium now. Win seven ribbons, from any seven towns you like, and climb the stairs.','You are back at your last Rest House. Your team is just as you left it.'],TANSY);
   else if(fresh)say('Professor Tansy',['Treats are out. Soul rings are in! I swapped the ones in your bag, one for one.','Throw a ring over a tired monster and push to close three locks. Every push also fills a red bar. Let that one fill up and it escapes!','Oh, and watch the tall grass. Wild pairs have started nesting. Sneak up quietly and there may be an egg in it for you.'],TANSY)}
 async function newGame(seed){
   $('titleNote').textContent='Growing the land. This takes a moment, there is a lot of it.';await new Promise(r=>setTimeout(r,40));const w=makeWorld(seed);$('titleNote').textContent='Every seed grows a different map and different monsters.';
@@ -110,7 +111,7 @@ V.addEventListener('pointerdown',e=>{if(press){hitKey('h',e.timeStamp);return}if
 V.addEventListener('pointermove',e=>{if(hold){hold.x=e.clientX;hold.y=e.clientY}});
 for(const k of['pointerup','pointercancel'])V.addEventListener(k,()=>hold=null);
 const solidAt=(x,y)=>{const A=area();return!A.inb(x,y)||A.solid[A.I(x,y)]||(room&&room.mons.some(m=>!m.pen&&!m.still&&m.x===x&&m.y===y))};
-const doorAt=(x,y)=>room?null:nearBy().buildings.find(b=>y===b.dy&&(x===b.dx||b.k==='stadium'&&x===b.dx+1));
+const doorAt=(x,y)=>room?null:nearBy().buildings.find(b=>y===b.dy&&(x===b.dx||b.k==='stadium'&&x===b.dx+1||b.k==='league'&&Math.abs(x-b.dx)<2));
 const npcAt=(x,y)=>(room||nearBy()).npcs.find(n=>n.x===x&&n.y===y),monAt=(x,y)=>room&&room.mons.find(m=>m.x===x&&m.y===y),nestAt=(x,y)=>room?null:nearBy().nests.find(n=>n.x===x&&n.y===y&&!S.beat['nest'+n.id]);
 function findPath(tx,ty,near){
   const from=new Map([[W.I(S.x,S.y),-1]]),q=[[S.x,S.y]];let best=null,bd=1e9;

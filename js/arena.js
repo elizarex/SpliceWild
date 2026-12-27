@@ -342,8 +342,8 @@ function drawOrb(now,dt){
 /* ---------- the stage ---------- */
 const stage={cam:new THREE.PerspectiveCamera(40,1.4,.1,140),cache:{}};arena.glow=new Glow(1100);arena.sol=new Glow(320,(()=>{const m=fxMat(fxTex,'solid');m.depthTest=false;return m})());arena.smk=new Glow(220,softMat);arena.smk.mesh.renderOrder=4;arena.mon=[null,null];arena.crew=[null,null];arena.clock=0;arena.zaps=[];arena.pops=[];
 function openStage(biome,stadium,opt={}){
-  const k=stadium?'cup':biome;arena.biome=biome;arena.stadium=stadium;sharp(1);GLC.classList.add('soft');
-  if(!stage.cache[k]){const s=new THREE.Scene();s.add(fieldOf(biome,stadium));stage.cache[k]=s}
+  const hall=stadium&&opt.hall?HALL(opt.hall):null,k=stadium?'cup'+(opt.hall||''):biome;arena.hall=hall;arena.biome=biome;arena.stadium=stadium;sharp(1);GLC.classList.add('soft');
+  if(!stage.cache[k]){const s=new THREE.Scene();s.add(fieldOf(biome,stadium,hall));stage.cache[k]=s}
   if(stage.scene)stage.scene.remove(arena.smk.mesh,arena.sol.mesh,...arena.crew.filter(Boolean).map(c=>c.g),arena.glow.mesh,...arena.mon.filter(Boolean).map(m=>m.g));stage.scene=stage.cache[k];stage.scene.add(arena.glow.mesh,arena.smk.mesh,arena.sol.mesh);arena.glow.list=[];arena.sol.list=[];arena.smk.list=[];arena.zaps=[];arena.pops=[];arena.stop=arena.punch=arena.lines=0;arena.orb=arena.flow=arena.air=null;arena.fin=0;arena.lock=0;arena.off=Math.floor(Math.random()*9);
   const cast=(l,sd)=>{const g=new THREE.Group(),m=personModel(l,sd);g.add(m,shadowMesh(.75));stage.scene.add(g);return{g,m}};arena.crew=[cast(opt.myLook||HERO,opt.myLook?hashStr(opt.myName):1),opt.look?cast(opt.look,hashStr(opt.foeName||'x')):null];
   for(const s of[0,1]){if(arena.mon[s])freeModel(arena.mon[s].m);arena.mon[s]=null;setMon(s,B.b.a(s).c);arena.pose[s].idx=B.b.s[s].i}
@@ -352,7 +352,7 @@ function openStage(biome,stadium,opt={}){
 }
 function setMon(s,c){const o=arena.mon[s];if(o){stage.scene.remove(o.g);freeModel(o.m)}const m=monModel(c),g=new THREE.Group(),big=c.sp>=0&&SP[c.sp].rar===3?1.35:1.08;g.add(m,shadowMesh(1.35));{const R=m.userData.rig;R.status=B&&B.b.a(s).status||null}m.scale.setScalar(big);stage.scene.add(g);arena.mon[s]={g,m,id:c.id,big,top:m.userData.top*big}}
 /* daylight for the battlefield: a little cooler in the shade, brighter in the sun than the overworld */
-function arenaLight(){const mk=arena.stadium?'meadow':arena.biome;for(const q of['fog','amb','sun'])mood[q]=MOOD[mk][q];if(arena.stadium){mood.fog=[.16,.12,.32];mood.amb=[.62,.58,.7];mood.sun=[.6,.55,.45]}applyMood(arena.stadium?22:24,arena.stadium?70:62);if(R3){const c=arena.stadium?[.1,.08,.22]:hex(BIOMES[mk].sky[0]),d=U.uDim.value;R3.setClearColor(new THREE.Color(c[0]*d.x,c[1]*d.y,c[2]*d.z),1)}}
+function arenaLight(){const mk=arena.stadium?'meadow':arena.biome;for(const q of['fog','amb','sun'])mood[q]=MOOD[mk][q];if(arena.stadium){mood.fog=arena.hall?arena.hall.fog:[.16,.12,.32];mood.amb=[.62,.58,.7];mood.sun=[.6,.55,.45]}applyMood(arena.stadium?22:24,arena.stadium?70:62);if(R3){const c=arena.stadium?arena.hall?mulc(arena.hall.fog,.75):[.1,.08,.22]:hex(BIOMES[mk].sky[0]),d=U.uDim.value;R3.setClearColor(new THREE.Color(c[0]*d.x,c[1]*d.y,c[2]*d.z),1)}}
 function drawArena(now,dt){
   if(chase)return drawChase(now,dt);
   const asp=lowW/lowH,t=now/1000,still=isStill.matches,busy=$('acts').childElementCount>0;cam.cmd=busy?Math.min(.62,$('cmd').offsetHeight/vh):0;arenaLight();U.uTime.value=t;

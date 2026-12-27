@@ -8,7 +8,7 @@ const turnTo=(a,b)=>{let d=(b-a)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return 
 const QTURN={0:2,1:0,2:3,3:1};
 function camDir(d){if(room)return d;let k=((Math.round(VW.to/(PI/2))%4)+4)%4;while(k--)d=QTURN[d];return d}
 /* how high a building stands at this spot, with a little room round it */
-const roofAt=(x,z)=>{let h=-99;for(const b of nearBy().buildings)if(x>b.x-.7&&x<b.x+b.w+.7&&z>b.y-.7&&z<b.y+b.h+.7)h=Math.max(h,heightAt(b.dx+.5,b.dy+1.5)+(b.k==='stadium'?4.6:b.k==='house'||b.k==='rest'||b.k==='shop'?3.3:3.9));return h};
+const roofAt=(x,z)=>{let h=-99;for(const b of nearBy().buildings)if(x>b.x-.7&&x<b.x+b.w+.7&&z>b.y-.7&&z<b.y+b.h+.7)h=Math.max(h,heightAt(b.dx+.5,b.dy+1.5)+(b.k==='league'?12:b.k==='stadium'?4.6:b.k==='house'||b.k==='rest'||b.k==='shop'?3.3:3.9));return h};
 const wallTop=(x,z)=>roofAt(x,z);
 function landCam(px,pz,y,dt){
   if(snapM){snapCamera(px,pz,y,dt);return}
@@ -26,10 +26,12 @@ function landCam(px,pz,y,dt){
     for(let t=.3;ok&&t<.95;t+=.16)if(roofAt(px+(fx-px+sy*H)*t,pz+(fz-pz+cy*H)*t)-.5>y+1+h*t)ok=need>.62;
     if(ok)break;need+=.09}
   VW.up+=(need-VW.up)*(1-Math.exp(-dt*(need>VW.up?3.4:1.5)));
-  const p=Math.min(1.15,VW.pitch+VW.up),H=D*Math.cos(p),Y=D*Math.sin(p);
+  /* on the great stairs, facing up them, tip your head back */
+  const L_=W.league,awe=L_&&Math.cos(VW.yaw)>.8&&Math.abs(px-L_.x-.5)<10&&pz>L_.yT+1&&pz<L_.yB+18?1:0;VW.awe=(VW.awe||0)+(awe-(VW.awe||0))*(1-Math.exp(-dt*1.3));
+  const p=Math.min(1.15,VW.pitch*(1-VW.awe*.45)+VW.up),H=D*Math.cos(p),Y=D*Math.sin(p);
   let lift=0;for(let i=1;i<=8;i++){const t=i/8;lift=Math.max(lift,heightAt(fx+sy*H*t,fz+cy*H*t)+.8-(y+1.05+Y*t))}VW.lift+=(lift-VW.lift)*(1-Math.exp(-dt*3.5));
   cam3.aspect=lowW/lowH;cam3.fov=48;cam3.near=.25;cam3.far=330;cam3.updateProjectionMatrix();
-  cam3.position.set(fx+sy*H,y+1.05+Y+VW.lift,fz+cy*H);const a=.8+D*.1;cam3.lookAt(fx-sy*a,y+1.1,fz-cy*a);cam3.updateMatrixWorld();
+  cam3.position.set(fx+sy*H,y+1.05+Y+VW.lift,fz+cy*H);const a=.8+D*.1;cam3.lookAt(fx-sy*a,y+1.1+VW.awe*2,fz-cy*a);cam3.updateMatrixWorld();
 }
 /* where on the ground a click lands: walk along the ray until it dips under the land */
 function groundPoint(px,py){
