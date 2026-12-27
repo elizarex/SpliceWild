@@ -122,7 +122,7 @@ function makeWorld(seed){
     for(let t=0;t<26&&!ok;t++){const i=path[clamp(Math.floor(f*path.length)+(t>>1)*(t&1?1:-1),0,path.length-1)],x=i%WW,y=(i/WW)|0;
       for(const[ox,oy,dir]of r.shuffle([[-1,0,2],[2,0,1],[0,-1,0],[0,2,3]])){const X=x+ox,Y=y+oy;if(inTown(X,Y,2)||!free(X,Y)||ground[I(X,Y)]===G.PATH||ground[I(X,Y)]===G.BRIDGE||npcs.some(n=>Math.hypot(n.x-X,n.y-Y)<7))continue;
         ok=addN({id:tag+c,x:X,y:Y,dir,trainer:1,n:r.pick(TRAINER_JOB)+' '+names[nn++%names.length],lv:Math.round(l0+(l1-l0)*f),size:tag==='r'?(c>1?2:1):(c>2?3:2),hyb:tag==='s'&&c>=2,sw:tag==='s'&&c>=1,look:r.int(0,LOOKS.length-1)});if(ok)break}}}};
-  placeTrainers(r1,5,4,8,'r');placeTrainers(r2,6,9,14,'s');
+  placeTrainers(r1,5,4,9,'r');placeTrainers(r2,6,11,16,'s');
   const TALK={a:[['Wear a wild monster down before you throw a ring. A tired soul pushes back less.','Breeding keeps both parents. Fusing does not, so say goodbye properly.'],
       ['Every move has its own beat. Watch the big square close and hit it when it meets the small one.','Finish the whole combo and the last hit lands much harder.'],
       ['The door is open at my place. Come in, wipe your feet.','Two wild ones were dancing in the grass. Give it a minute and there is an egg. Give it a sneak and it could be yours.'],

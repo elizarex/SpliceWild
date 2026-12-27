@@ -25,7 +25,7 @@ class Battle{
     const types=typesOf(D.c),q=k=>m.fx.some(f=>f[0]===k);
     let x=effectiveness(m.t,types);if(has(D,'prism'))x=Math.min(1,x);if(q('pierce'))x=Math.max(1,x);
     const stab=m.t.some(t=>typesOf(A.c).includes(t))?(has(A,'adapt')?1.75:1.3):1;
-    let d=((2*A.c.lv/5+2)*m.p*eff(A,'atk')/eff(D,'def')/50+2)*stab*x;
+    let d=((2*A.c.lv/5+2)*m.p*eff(A,'atk')/eff(D,'def')/60+2)*stab*x;
     if(has(A,'temper')&&A.c.hp<maxHp(A.c)/3)d*=1.35;if(has(D,'hide'))d*=.88;if(q('reckless'))d*=1.4;
     return{d,x};
   }
@@ -98,7 +98,7 @@ class Battle{
   guard(side){const A=this.a(side);A.guard=true;A.en=Math.min(EN_MAX,A.en+4);this.e('guard',{side});this.e('energy',{side,en:A.en});this.msg(`${nameOf(A.c)} braces and catches its breath.`)}
   swap(side,i,forced){const s=this.s[side];if(i===s.i||!s.team[i]||s.team[i].c.hp<=0)return;const o=this.a(side);o.st={atk:0,def:0,spd:0};o.shield=0;o.echo=null;s.i=i;if(side===0)this.seen.add(i);this.e('swap',{side,i,forced});this.msg(side===0?`Go, ${nameOf(this.a(0).c)}!`:this.opt.trainer?`${this.opt.foeName} sends out ${nameOf(this.a(1).c)}!`:this.opt.queen?this.s[1].i===this.s[1].team.length-1?`The court is broken. ${nameOf(this.a(1).c)} steps in herself!`:`${nameOf(this.a(1).c)} rushes in for the queen!`:`${nameOf(this.a(1).c)} charges in to avenge its mate!`)}
   /* how many pushes a second it takes just to hold the bar still, for each of the three locks */
-sealCalm(item){const b=this.a(1),rar=b.c.sp>=0?this.opt.species[b.c.sp].rar:2;return clamp((([.1,.24,.42,.6][rar])+.46*b.c.hp/maxHp(b.c))*(b.status?.82:1)-ITEMS[item].hold-b.crumbs*.04,.03,1.15)}
+sealCalm(item){const b=this.a(1),rar=b.c.sp>=0?this.opt.species[b.c.sp].rar:2;return clamp((([.1,.3,.5,.6][rar])+.46*b.c.hp/maxHp(b.c))*(b.status?.82:1)-ITEMS[item].hold-b.crumbs*.04,.03,1.15)}
   sealNeed(item){const D=this.sealCalm(item);return[.45+1.3*D,.6+1.6*D,.75+1.95*D]}
   flush(){const e=this.ev;this.ev=[];return e}
   *turnOf(p){

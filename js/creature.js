@@ -189,7 +189,7 @@ function fuse(D,pick,rng,mutChance,mr=rng){
   g.hue=[T.g.hue[0],H.g.hue[0]];g.hue2=[X===T?H===T?T.g.hue2[0]:H.g.hue[0]:X.g.hue[0],T.g.hue2[0]];g.bw=[T.g.bw[0]*1.03,T.g.bw[1]*1.03];g.bh=[T.g.bh[0]*1.03,T.g.bh[1]*1.03];
   const ta=H.g.type[0],tb=[...X.g.type,...T.g.type,...H.g.type].find(t=>t!==ta)||ta;g.type=[ta,tb];
   const src={hp:T,def:T,atk:from('arms'),spd:from('legs')},b={},iv={};
-  STATS.forEach(k=>{const avg=D.reduce((s,d)=>s+d.b[k],0)/D.length;let v=src[k].b[k]*.94+avg*.19+(D.length-2)*3;if(v>110)v=110+(v-110)*.4;b[k]=Math.round(Math.min(155,v));iv[k]=Math.max(...D.map(d=>d.iv[k]))});
+  STATS.forEach(k=>{const avg=D.reduce((s,d)=>s+d.b[k],0)/D.length;let v=src[k].b[k]*.94+avg*.19+(D.length-2)*2;if(v>110)v=110+(v-110)*.4;b[k]=Math.round(Math.min(155,v));iv[k]=Math.max(...D.map(d=>d.iv[k]))});
   let tr=[...new Set([...H.tr,...D.flatMap(d=>d.tr)])],myths=[],m;while((m=combineTraits(tr,true)).myth){tr=m.tr;myths.push(m.myth)}
   if(mutChance&&mr.chance(mutChance)){const q=mutate(g,tr,mr,.5);if(q)notes.push(q)}
   tr=tr.map((t,i)=>[t,i]).sort((x,y)=>TRAITS[y[0]].r-TRAITS[x[0]].r||x[1]-y[1]).map(x=>x[0]).slice(0,3);
