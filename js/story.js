@@ -44,7 +44,7 @@ async function dadTalk(){
 }
 async function labTalk(){
   const seen=Object.keys(S.own).length,L=S.party[0];
-  if(!S.got.labThanks){S.got.labThanks=1;save();return say('Professor Tansy',['Welcome to the lab! Mind the cauldron. It is soup. It was not always soup.',`${W.name} grows a new coastline whenever I finish a map. Fifty kinds of monster, and a few that expect a curtsy.`,'Breed two and you get something new. Fuse five and you get something nobody has seen. Bring me stories.'],TANSY)}
+  if(!S.got.labThanks){S.got.labThanks=1;save();return say('Professor Tansy',['Welcome to the lab! Mind the cauldron. It is soup. It was not always soup.',`${W.name} grows a new coastline whenever I finish a map. Over a hundred kinds of monster, and a few that expect a curtsy.`,'Breed two and you get something new. Fuse five and you get something nobody has seen. Bring me stories.'],TANSY)}
   for(const[n,k,it,q]of[[10,'lab10','gring',3],[25,'lab25','catalyst',2],[45,'lab45','mutagen',3]])if(seen>=n&&!S.got[k]){S.got[k]=1;S.bag[it]=(S.bag[it]||0)+q;snd('up');save();return say('Professor Tansy',[`${seen} kinds! I have only got ${seen-1}, and one of those was a cushion.`,`Take ${q} ${ITEMS[it].n}s. Purely for science. And because I am showing off.`],TANSY)}
   const nx=[10,25,45].find(n=>seen<n);
   return say('Professor Tansy',[r1([`You have sealed ${seen} kinds.${nx?` Show me ${nx} and I will find you something nice.`:' I have nothing left to teach you. I will keep talking anyway.'}`,`${nameOf(L)} still has a bit of hat in its teeth. I consider it a gift.`,'A queen can turn a whole meadow on you. Be polite, or be quiet. Quiet is better.','The one that attacked you? I went back and looked. It left a very rude footprint.'])],TANSY);
@@ -59,7 +59,7 @@ async function opening(){
   stepInside(h);S.x=2;S.y=3;S.dir=0;Object.assign(P,{fx:2,fy:3});P.trail={x:2,y:3,fx:2,fy:3,ox:2,oy:3};hud();$('hud').hidden=false;mode='talk';const mom=room.npcs[0],dad=room.npcs[1];P.cue=['yawn',1800];await wait(isStill.matches?100:900);talkNpc=mom;
   const k=await say(MOM,['Up! Up, up, up. It is the big day and you are wearing it asleep.'],LOOKS.mom,['Get up','Skip to the lab']);if(k===1){closeRoom(false);place(h.dx,h.dy+1);return meetProfessor()}
   P.cue=['startle',500];snd('alert');mom.cue=['wave',1100];await say(MOM,['Professor Tansy has a monster for you. Your first! She sent a letter. The letter was chewed, so we know it is real.','Her lab is across the square. Purple roof.'],LOOKS.mom);
-  dad.cue=['cheer',1300];talkNpc=dad;await say(DAD,['Fifty kinds on this island! One of them ate my hat in the spring. I hope you get that one.','I would like the hat back.'],LOOKS.dad);
+  dad.cue=['cheer',1300];talkNpc=dad;await say(DAD,['Over a hundred kinds out there! One of them ate my hat in the spring. I hope you get that one.','I would like the hat back.'],LOOKS.dad);
   talkNpc=mom;mom.cue=['point',900];await say(MOM,['Straight there. No tall grass, no strangers, no stopping to pet anything with more than two rows of teeth.','And be home for supper. I love you. Tuck your shirt in.'],LOOKS.mom);
   mode='world';hud();save(true);toast("Head for the purple roof: Professor Tansy's lab.",5000);
 }
