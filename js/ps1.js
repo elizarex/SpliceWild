@@ -226,7 +226,7 @@ class Geo{
 Geo.Q=1;
 /* build a model once, smooth it, keep it for stamping */
 const TPL={};Geo.done=(key,fn)=>{let t=TPL[key];if(!t){t=new Geo();t.at(0,0,0);fn(t);t.weld();TPL[key]=t}return t};
-const worldMat=psMat(atlas,{stip:true}),plainMat=psMat(atlas),waterMat=psMat(waterTex),shadowMat=fxMat(fxTex,false),glowMat=fxMat(fxTex,true),solidMat=fxMat(fxTex,'solid'),softMat=fxMat(fxTex,'soft');
+const worldMat=psMat(atlas,{stip:true}),plainMat=psMat(atlas),shadowMat=fxMat(fxTex,false),glowMat=fxMat(fxTex,true),solidMat=fxMat(fxTex,'solid'),softMat=fxMat(fxTex,'soft');
 shadowMat.polygonOffset=true;shadowMat.polygonOffsetFactor=-2;shadowMat.polygonOffsetUnits=-4;
 const fxUv=(cell,u,v)=>{const c=FXC[cell]||FXC.glow;return[(c[0]+.5+u*(FXS-1))/512,(c[1]+.5+v*(FXS-1))/320]};
 const shadowGeo=(()=>{const g=new Geo();g.map=fxUv;g.quad([-.5,0,.5],[.5,0,.5],[.5,0,-.5],[-.5,0,-.5],'shadow',[.05,.05,.16],{s:-1});return g.build()})();

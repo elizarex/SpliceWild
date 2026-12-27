@@ -10,17 +10,6 @@ function label(s,px,py,bg,fg='#fff'){X.font=LB;const w=X.measureText(s).width+11
 const _v=new THREE.Vector3();
 function project(cam,x,y,z,h=lowH,top=0){_v.set(x,y,z).project(cam);return{x:(_v.x*.5+.5)*lowW,y:top+(.5-_v.y*.5)*h,w:_v.z}}
 
-/* ---------- moods: fog, light and drifting particles for each biome ---------- */
-const MOOD={
-  meadow:{fog:[.62,.84,.95],amb:[.58,.58,.68],sun:[.62,.58,.46]},marsh:{fog:[.55,.78,.76],amb:[.5,.6,.64],sun:[.5,.56,.44]},
-  badlands:{fog:[.96,.72,.48],amb:[.62,.52,.52],sun:[.7,.54,.36]},storm:{fog:[.44,.47,.66],amb:[.5,.52,.68],sun:[.46,.46,.5]},
-  gloom:{fog:[.27,.19,.4],amb:[.56,.5,.68],sun:[.5,.42,.5]},frost:{fog:[.82,.91,.98],amb:[.6,.64,.76],sun:[.46,.46,.44]}
-};
-const mood={fog:[.62,.84,.95],amb:[.58,.58,.68],sun:[.62,.58,.46]};
-function setMood(b,k=1){const m=MOOD[b];for(const q of['fog','amb','sun'])mood[q]=mixc(mood[q],m[q],k);applyMood(15,28,nightness())}
-/* one island day takes ten minutes of walking around */
-const dayT=()=>((S&&S.clock||0)/600+.18)%1,nightness=()=>clamp01((-Math.sin(dayT()*2*PI)+.12)*2.2),dayName=()=>{const d=dayT();return d<.08?'dawn':d<.42?'day':d<.54?'dusk':'night'};
-function applyMood(near=15,far=28,n=0){U.uNight.value=n;U.uFogC.value.setRGB(...mixc(mood.fog,[.05,.07,.2],n*.86));U.uAmb.value.set(...mixc(mood.amb,[.27,.32,.58],n));U.uSunC.value.set(...mixc(mood.sun,[.12,.16,.3],n));U.uFog.value.set(near,far);if(R3)R3.setClearColor(U.uFogC.value,1)}
 function drift(b,x,z,dt){
   const r=Math.random;if(r()>dt*16)return;const p={x:x+(r()-.5)*15,z:z+(r()-.5)*12};
   if(b==='frost')glow.add({...p,y:5,vy:-1.1,vx:-.4,life:4.4,size:.09,cell:'orb',col:[1,1,1]});
@@ -32,7 +21,7 @@ function drift(b,x,z,dt){
 }
 
 /* ---------- ground ---------- */
-let HG=null,wk='';const chunkMesh=new Map(),ents=new Map();const CS=10;let actScene=worldScene;
+let HG=null,wk='';const chunkMesh=new Map(),ents=new Map();const CS=16;let actScene=worldScene;
 const clearEnts=()=>{for(const e of ents.values()){e.sc.remove(e.o);freeModel(e.m)}ents.clear()},dropEnts=()=>{for(const[k,e]of ents)if(!used.has(k)){e.sc.remove(e.o);freeModel(e.m);ents.delete(k)}};
 const GCELL={1:'sand',2:'grass',3:'grass',4:'crack',5:'crag',6:'dirt',7:'snow',8:'pave',9:'dirt',10:'plank'};
 const h2=(a,b,s=0)=>((Math.imul(a*73856093^b*19349663^s*83492791,2654435761)>>>0)%1000)/1000;
@@ -40,18 +29,18 @@ function openWorldScene(){
   for(const c of chunkMesh.values()){worldScene.remove(c.g);c.g.traverse(m=>m.geometry&&m.geometry.dispose())}chunkMesh.clear();clearEnts();actScene=worldScene;worldScene.add(glow.mesh,emo.mesh);birds=null;
   const n=makeNoise(W.seed+'hill'),at=(x,y)=>W.inb(x,y)?W.ground[W.I(x,y)]:0;HG=new Float32Array((WW+1)*(WH+1));
   for(let y=0;y<=WH;y++)for(let x=0;x<=WW;x++){let water=0,flat=0;for(const[a,b]of[[x-1,y-1],[x,y-1],[x-1,y],[x,y]]){const g=at(a,b);if(!g)water=1;if(g>=8||W.townAt(a,b))flat=1}HG[y*(WW+1)+x]=water?-.36:flat?0:Math.max(-.05,(n(x*.23,y*.23)-.36)*1.25)}
-  setMood(W.biome(S.x,S.y));for(let i=0;i<30;i++)streamChunks(99);
+  setMood(W.biome(S.x,S.y));landOpen();for(let i=0;i<30;i++)streamChunks(99);
 }
 const heightAt=(fx,fy)=>{if(room||!HG)return 0;const x=clamp(Math.floor(fx),0,WW-1),y=clamp(Math.floor(fy),0,WH-1);if(W.ground[W.I(x,y)]===G.BRIDGE)return .06;const u=clamp01(fx-x),v=clamp01(fy-y),q=(a,b)=>HG[b*(WW+1)+a];return(q(x,y)*(1-u)+q(x+1,y)*u)*(1-v)+(q(x,y+1)*(1-u)+q(x+1,y+1)*u)*v};
 const tileCol=(x,y)=>{if(!W.inb(x,y))return hex(GCOL[1]);const g=W.ground[W.I(x,y)];return hex(GCOL[g||1])};
 function buildChunk(cx,cy){
-  const g=new Geo(),p=new Geo(),grp=new THREE.Group();g.at(0,0,0);
+  const g=new Geo(),p=new Geo(),grp=new THREE.Group(),gm=landGround(cx,cy);g.at(0,0,0);if(gm)grp.add(gm);
   /* corner colors blend between biomes, but a road only bleeds a little into the grass beside it */
   const cc=(x,y,road)=>{let c=[0,0,0],n=0;for(const[a,b]of[[x-1,y-1],[x,y-1],[x-1,y],[x,y]]){const q=W.inb(a,b)?W.ground[W.I(a,b)]:0;if(q===10||(q===9||q===8)!==road&&q)continue;c=c.map((v,i)=>v+tileCol(a,b)[i]);n++}return n?mulc(c,(1/n)*(.93+h2(x,y,5)*.14)):hex(GCOL[1])};
   for(let y=cy*CS;y<Math.min(WH,(cy+1)*CS);y++)for(let x=cx*CS;x<Math.min(WW,(cx+1)*CS);x++){
     const i=W.I(x,y),t=W.ground[i],b=BIO_KEYS[W.bio[i]],H=(a,q)=>HG[q*(WW+1)+a];
     if(t===G.BRIDGE){g.quad([x,.06,y+1],[x+1,.06,y+1],[x+1,.06,y],[x,.06,y],'plank',WHITE,{n:[0,1,0]});if(W.inb(x,y+1)&&!W.ground[W.I(x,y+1)])g.quad([x,-.3,y+1],[x+1,-.3,y+1],[x+1,.06,y+1],[x,.06,y+1],'plank',[.6,.55,.6],{n:[0,0,1]});continue}
-    if(t){const fl=h2(x,y)<.5&&t!==8,uv=fl?[1,0,0,1]:[0,0,1,1];const sl=(a,q)=>{const l=[(H(Math.max(0,a-1),q)-H(Math.min(WW,a+1),q))*.9,1,(H(a,Math.max(0,q-1))-H(a,Math.min(WH,q+1)))*.9],m=Math.hypot(...l);return l.map(v=>v/m)};
+    if(0){const fl=h2(x,y)<.5&&t!==8,uv=fl?[1,0,0,1]:[0,0,1,1];const sl=(a,q)=>{const l=[(H(Math.max(0,a-1),q)-H(Math.min(WW,a+1),q))*.9,1,(H(a,Math.max(0,q-1))-H(a,Math.min(WH,q+1)))*.9],m=Math.hypot(...l);return l.map(v=>v/m)};
       g.quad([x,H(x,y+1),y+1],[x+1,H(x+1,y+1),y+1],[x+1,H(x+1,y),y],[x,H(x,y),y],GCELL[t],t===8?hex(GCOL[8]):[cc(x,y+1,t===9),cc(x+1,y+1,t===9),cc(x+1,y,t===9),cc(x,y,t===9)],{uv,ns:[sl(x,y+1),sl(x+1,y+1),sl(x+1,y),sl(x,y)]})}
     const o=W.obj[i];if(o||W.tall[i]){const X=x+.5,Z=y+.5,Y=heightAt(X,Z),j=h2(x,y,3);
       if(o>=1&&o<=3){p.at(X+(j-.5)*.24,Y-.04,Z+(h2(x,y,4)-.5)*.2,1.02+j*.3,j*6);propTree(p,b,o-1)}else if(o===4){p.at(X,Y,Z,1,j*6);propRock(p,b)}else if(o===5){p.at(X,Y,Z);propFlower(p)}else if(o===6){p.at(X,Y,Z,1,j*6);propShell(p)}else if(o===7){p.at(X,0,Z);propLamp(p)}else if(o===8){p.at(X,0,Z);propPlanter(p)}
@@ -64,11 +53,10 @@ function buildChunk(cx,cy){
   return grp;
 }
 function streamChunks(budget=1){
-  const px=Math.floor(S.x/CS),py=Math.floor(S.y/CS),want=[];for(let y=py-3;y<=py+1;y++)for(let x=px-2;x<=px+2;x++)if(x>=0&&y>=0&&x*CS<WW&&y*CS<WH&&!chunkMesh.has(x+','+y)){const d=Math.hypot((x+.5)*CS-S.x,((y+.5)*CS-S.y+3)*.9);if(d<27)want.push([d,x,y])}
+  const px=Math.floor(S.x/CS),py=Math.floor(S.y/CS),want=[];for(let y=py-3;y<=py+1;y++)for(let x=px-3;x<=px+3;x++)if(x>=0&&y>=0&&x*CS<WW&&y*CS<WH&&!chunkMesh.has(x+','+y)){const X=(x+.5)*CS-S.x,Y=S.y-(y+.5)*CS,d=Math.hypot(X,Y);if(Y>-18&&Y<46&&Math.abs(X)<33+Math.max(0,Y)*.36)want.push([d,x,y])}
   want.sort((a,b)=>a[0]-b[0]);for(const[,x,y]of want.slice(0,budget)){const g=buildChunk(x,y);worldScene.add(g);chunkMesh.set(x+','+y,{g,x,y})}
-  if(chunkMesh.size>34)for(const[k,c]of chunkMesh)if(Math.hypot((c.x+.5)*CS-S.x,(c.y+.5)*CS-S.y)>42){worldScene.remove(c.g);c.g.traverse(m=>{if(m.geometry&&!Object.values(buildGeos).includes(m.geometry))m.geometry.dispose()});chunkMesh.delete(k)}
+  if(chunkMesh.size>60)for(const[k,c]of chunkMesh)if(Math.hypot((c.x+.5)*CS-S.x,(c.y+.5)*CS-S.y)>74){worldScene.remove(c.g);c.g.traverse(m=>{if(m.geometry&&!Object.values(buildGeos).includes(m.geometry))m.geometry.dispose()});chunkMesh.delete(k)}
 }
-const sea=(()=>{const g=new Geo();g.map=(c,u,v)=>[u,v];for(let y=-14;y<14;y++)for(let x=-14;x<14;x++)g.quad([x*2,0,y*2+2],[x*2+2,0,y*2+2],[x*2+2,0,y*2],[x*2,0,y*2],'x',[1.02,1.02,1.05],{n:[0,1,0]});return new THREE.Mesh(g.build(),waterMat)})();worldScene.add(sea);
 
 /* ---------- moving things ---------- */
 let used=null;
@@ -103,9 +91,7 @@ function townLife(now,dt){
 }
 function drawWorld(now,dt){
   const t=now/1000,b=W.biome(S.x,S.y),px=P.fx+.5,pz=P.fy+.6;U.uTime.value=t;setMood(W.townAt(S.x,S.y)&&b!=='gloom'?'meadow':b,Math.min(1,dt*1.6));streamChunks(1);
-  waterMat.uniforms.uScroll.value.set(Math.floor(t*5)/32,Math.floor(t*3)/32);sea.position.set(Math.round(px/2)*2,-.17,Math.round(pz/2)*2-4);
-  const asp=lowW/lowH,k=asp<.8?1.16:1;cam3.aspect=asp;cam3.fov=38;cam3.updateProjectionMatrix();const py=heightAt(px,pz);
-  camY+=(py-camY)*Math.min(1,dt*5);cam3.position.set(px,camY+9.3*k,pz+9.1*k);cam3.lookAt(px,camY+.55,pz-.5);cam3.updateMatrixWorld();storyCam(px,pz,dt);
+  const py=heightAt(px,pz);camY+=(py-camY)*Math.min(1,dt*5);landCam(px,pz,camY,dt);storyCam(px,pz,dt);
   actScene=worldScene;used=new Set();const still=isStill.matches,near=(x,y,r=17)=>Math.abs(x-S.x)<r&&Math.abs(y-S.y)<r;
   const walking=P.t<1||keys.size&&isFree();ent('me',()=>personModel(HERO,5),px,pz,YAW[S.dir],t,walking&&P.t<1?1:0,{shadow:.62,person:1,actor:P}).m.scale.set(1,sneaking?.8:1,1);
   const lead=S.party[0];if(lead&&P.trail){const T=P.trail,k='lead'+lead.id+(lead.w||'');if(T.fx!==P.fx||T.fy!==P.fy)ent(k,()=>monModel(lead),T.fx+.5,T.fy+.55,Math.atan2(P.fx-T.fx,P.fy-T.fy),t,P.t<1?1:0,{scale:.76,shadow:.85,actor:P.trail})}
@@ -118,7 +104,7 @@ function drawWorld(now,dt){
   dropEnts();if(!still)townLife(now,dt);
   if(!still)drift(b,px,pz,dt);glow.update(dt,cam3);emo.update(dt,cam3);
   const f=project(cam3,px,py+.6,pz);_v.set(px,py+.6,pz).applyMatrix4(cam3.matrixWorldInverse);U.uFocus.value.set(f.x,lowH-f.y,30,-_v.z);
-  draw(worldScene,cam3);
+  landFrame(px,pz,camY,t,dt);draw(worldScene,cam3);
   /* labels */
   X.clearRect(0,0,lowW,lowH);
   S.clock=(S.clock||0)+dt;
