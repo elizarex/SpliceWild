@@ -20,8 +20,10 @@ const VT={
 const V_SIZE={anthro:1.05,biped:1.2,quad:1,snake:.92,worm:.8,blob:.86,bird:.5,bug:.46,floater:.68,brute:1.75,queen:1.32};
 /* [syllables, seconds each, gap, contour: a rise, f fall, h hill, v valley] */
 const V_HEAD={round:[2,.17,.05,'ha'],canine:[2,.15,.06,'ff'],feline:[1,.5,0,'v'],dragon:[2,.34,.03,'hf'],avian:[4,.075,.035,'afaf'],deer:[1,.46,0,'h'],frog:[2,.13,.07,'aa'],insect:[7,.038,.022,'aaaaaaf'],robot:[4,.085,.02,'afha'],maw:[1,.62,0,'f'],rodent:[5,.055,.028,'aafaf']};
+Object.assign(V_HEAD,{shark:[1,.5,0,'v'],trunk:[1,.72,0,'a'],owl:[2,.26,.09,'hf'],skull:[5,.06,.05,'afaff'],croc:[1,.58,0,'f'],boar:[3,.11,.05,'fvf'],squid:[3,.16,.03,'vhv'],pumpkin:[2,.22,.05,'vf'],hammer:[2,.12,.12,'ff'],duck:[3,.1,.06,'fff'],moon:[1,.6,0,'h'],helm:[2,.18,.04,'ha']});
 /* mouth shapes: two resonances, start and end */
 const V_MOUTH={smile:[[420,2300],[340,2500]],fang:[[620,1150],[480,980]],cat:[[380,1900],[760,1150]],open:[[520,950],[840,1250]],grin:[[560,1800],[430,2050]]};
+Object.assign(V_MOUTH,{tache:[[480,1300],[430,1200]],tongue:[[700,1500],[560,1350]],stitch:[[300,900],[290,850]],zig:[[640,2100],[520,1700]]});
 const V_MOOD={
   call: {p:1,   t:1},
   hurt: {p:1.42,t:.75,one:1,bend:-.45,z:.16,i:1.25},
@@ -40,7 +42,7 @@ function voiceOf(c){
 function cryData(c,mood='call',sr=22050){
   const v=voiceOf(c),r=makeRng('cry'+v.seed),A=VT[v.types[0]]||VT.Normie,B=VT[v.types[1]]||A,mix=(a,b)=>(a??0)*.68+(b??0)*.32,M=V_MOOD[mood]||V_MOOD.call;
   const H=V_HEAD[v.head]||V_HEAD.round,low=(A.low||1)*(A.high||1),semis=r.range(-2.5,2.5);
-  let f0=292/((V_SIZE[v.torso]||1)*v.body)*low*Math.pow(2,semis/12)*M.p;f0=clamp(f0,70,1250);
+  let f0=292/((V_SIZE[v.torso]||V_SIZE_NEW[v.torso]||1)*v.body)*low*Math.pow(2,semis/12)*M.p;f0=clamp(f0,70,1250);
   const ratio=A.r*(r.chance(.3)?r.pick([.5,1.5,2]):1),idx=mix(A.i,B.i)*(M.i||1),nz=clamp(mix(A.z,B.z)+(M.z||0),0,.8),bend=mix(A.b,B.b)+(M.bend||0),vib=[A.v[0]||6,A.v[1]+(M.v||0)];
   const hold=Math.max(1,Math.round(mix(A.h,B.h)+(M.h||0))),lev=Math.pow(2,Math.round(mix(A.q,B.q))),growl=A.growl||B.growl||(M.growl?46:0),F=V_MOUTH[v.mouth]||V_MOUTH.smile;
   let n=H[0]+(H[0]>2?r.int(-1,1):0);if(M.one)n=1;if(M.max)n=Math.min(n,M.max);n=Math.max(1,n);

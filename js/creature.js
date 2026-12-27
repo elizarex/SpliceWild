@@ -29,7 +29,7 @@ const hidden=(k,g)=>show(k,g)===g[0]?g[1]:g[0];
 function pheno(c){
   const o={};for(const k in PARTS)o[k]=show(k,c.g[k]);
   o.hue=c.g.hue[0];o.hue2=c.g.hue2[0];o.bw=(c.g.bw[0]+c.g.bw[1])/2;o.bh=(c.g.bh[0]+c.g.bh[1])/2;o.met=c.g.type.includes('Metal')||c.g.type.includes('Cyber');
-  const t=[...c.tr].map(k=>TRAITS[k]).filter(t=>t.r>0).sort((a,b)=>b.r-a.r)[0];o.aura=t?t.c:null;o.ghost=c.tr.includes('phase')||c.tr.includes('reaper');
+  const t=[...c.tr].map(k=>TRAITS[k]).filter(t=>t.r>0).sort((a,b)=>b.r-a.r)[0];o.aura=t?t.c:null;o.ghost=c.tr.includes('phase')||c.tr.includes('reaper');if(c.g.sz)o.sz=Math.max(...c.g.sz);
   return o;
 }
 const typesOf=c=>c.g.type[0]===c.g.type[1]?[c.g.type[0]]:[c.g.type[0],c.g.type[1]];
@@ -102,7 +102,7 @@ function makeSpecies(seed){
     list.push({id:i,nm,types:t===t2?[t]:[t,t2],rar,ph,rec,b,learn,home,hue:(hueOf(t)+(nth-1)*r.range(-9,9)+360)%360,hue2:t2!==t?hueOf(t2):(hueOf(t)+r.pick([150,180,210,40,-40,60])+360)%360,bw:r.range(.88,1.14),bh:r.range(.9,1.12),traits:r.shuffle(COMMON_TRAITS).slice(0,2)});
   });
   const order=['meadow','marsh','badlands','storm','gloom','frost'];
-  list.sort((a,b)=>(a.rar===3)-(b.rar===3)||order.indexOf(a.home)-order.indexOf(b.home)||a.rar-b.rar);list.forEach((s,i)=>s.id=i);return list.concat(makeQueens(seed,list));
+  list.sort((a,b)=>(a.rar===3)-(b.rar===3)||order.indexOf(a.home)-order.indexOf(b.home)||a.rar-b.rar);list.forEach((s,i)=>s.id=i);return list.concat(makeQueens(seed,list),typeof makeNewcomers==='function'?makeNewcomers(seed):[]);
 }
 /* ---------- the three queens of an island: ids 50, 51 and 52, rolled on their own stream so nothing before them moves ---------- */
 const COURT=[
@@ -123,7 +123,7 @@ function makeQueens(seed,list){
     let nm,n=0;do nm=[r.pick(PRE[t]),r.pick(SUF.queen)];while((used.has(nm.join(''))||out.some(o=>o.nm[1]===nm[1]))&&n++<60);used.add(nm.join(''));
     const w=ARCH.queen.map(v=>v*r.range(.9,1.1)),sum=w.reduce((a,b)=>a+b),b={};STATS.forEach((k,j)=>b[k]=Math.round(w[j]/sum*285));
     const mv=(t,l)=>r.pick(movesOf(t,l)).n,learn=[[1,mv(t,1)],[1,mv(t2,0)],[7,mv(t,2)],[10,mv(t2,2)],[14,mv(t,3)],[19,mv(t2,3)]].filter((l,i,a)=>a.findIndex(x=>x[1]===l[1])===i);
-    const rec={};for(const k of['head','arms','legs','ear','tail','back','eye','pat','tone','fluff','wear'])rec[k]=r.pick(PARTS[k].filter(x=>x!==MUTANT[k]&&rank(k,x)>=rank(k,ph[k])));
+    const rec={};for(const k of['head','arms','legs','ear','tail','back','eye','pat','tone','fluff','wear'])rec[k]=r.pick(PARTS[k].filter(x=>x!==MUTANT[k]&&!(typeof IS_NEW!=='undefined'&&IS_NEW.has(k+x))&&rank(k,x)>=rank(k,ph[k])));
     const hue=r.range(...TYPES[t].hue);
     out.push({id:list.length+out.length,nm,types:[t,t2],rar:2,queen:true,ph,rec,b,learn,home,hue:(hue+360)%360,hue2:(hue+r.pick([150,180,210,-55,60])+360)%360,bw:r.range(.95,1.08),bh:r.range(.97,1.08),traits:r.shuffle(COMMON_TRAITS).slice(0,2)});
   }
@@ -135,6 +135,7 @@ function spawn(sp,lv,rng=live,opt={}){
   g.type=sp.types.length>1?sp.types.slice():[sp.types[0],sp.types[0]];
   const hj=()=>(sp.hue+rng.range(-9,9)+360)%360;g.hue=[hj(),hj()];g.hue2=[sp.hue2,(sp.hue2+rng.range(-12,12)+360)%360];
   g.bw=[sp.bw*rng.range(.95,1.05),sp.bw];g.bh=[sp.bh*rng.range(.95,1.05),sp.bh];
+  if(sp.sz)g.sz=[sp.sz,sp.sz];
   const iv={};STATS.forEach(k=>iv[k]=rng.int(0,10)+(opt.special?4:0));
   const rare=opt.special||rng.chance(.06);
   if(rng.chance(opt.special?.5:.05)){const k=rng.pick(Object.keys(MUTANT));g[k]=[g[k][0],MUTANT[k]]}
@@ -155,6 +156,7 @@ function breed(A,B,rng,mutChance){
   const g={},notes=[];
   for(const k of[...Object.keys(PARTS),'hue','hue2','bw','bh','type']){g[k]=[rng.pick(A.g[k]),rng.pick(B.g[k])];if(k!=='hue2'&&rng.chance(.5))g[k].reverse()}
   if(g.hue[0]===B.g.hue[0]||g.hue[0]===B.g.hue[1])g.hue2.reverse();
+  if(A.g.sz||B.g.sz){const q=((A.g.sz||[1])[0]+(B.g.sz||[1])[0])/2;g.sz=[q,q]}
   const b={},iv={};
   STATS.forEach(k=>{const hi=Math.max(A.b[k],B.b[k]),lo=Math.min(A.b[k],B.b[k]);b[k]=Math.min(140,Math.round(rng.chance(.6)?hi:(hi+lo)/2)+rng.int(0,3));iv[k]=Math.min(20,Math.max(rng.pick([A.iv[k],B.iv[k]]),rng.int(0,8))+rng.int(0,1))});
   let tr=[...new Set([...A.tr,...B.tr])].filter(()=>rng.chance(.55));if(!tr.length)tr=[rng.pick([...A.tr,...B.tr])];
@@ -188,6 +190,7 @@ function fuse(D,pick,rng,mutChance,mr=rng){
   if(H!==T&&g.pat[0]!=='galaxy'&&rng.chance(.35))g.pat=keep('pat','patch');
   g.hue=[T.g.hue[0],H.g.hue[0]];g.hue2=[X===T?H===T?T.g.hue2[0]:H.g.hue[0]:X.g.hue[0],T.g.hue2[0]];g.bw=[T.g.bw[0]*1.03,T.g.bw[1]*1.03];g.bh=[T.g.bh[0]*1.03,T.g.bh[1]*1.03];
   const ta=H.g.type[0],tb=[...X.g.type,...T.g.type,...H.g.type].find(t=>t!==ta)||ta;g.type=[ta,tb];
+  if(T.g.sz)g.sz=T.g.sz.map(q=>1+(q-1)*.8);
   const src={hp:T,def:T,atk:from('arms'),spd:from('legs')},b={},iv={};
   STATS.forEach(k=>{const avg=D.reduce((s,d)=>s+d.b[k],0)/D.length;let v=src[k].b[k]*.94+avg*.19+(D.length-2)*2;if(v>110)v=110+(v-110)*.4;b[k]=Math.round(Math.min(155,v));iv[k]=Math.max(...D.map(d=>d.iv[k]))});
   let tr=[...new Set([...H.tr,...D.flatMap(d=>d.tr)])],myths=[],m;while((m=combineTraits(tr,true)).myth){tr=m.tr;myths.push(m.myth)}
