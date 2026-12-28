@@ -35,7 +35,7 @@ const stadLv=t=>clamp(t.lv,6,44)+(rib().won[t.id]?5:0),leagueLv=()=>{const L=Obj
 function themeTeam(seed,types,lv,tier){
   const r=makeRng(W.seed+seed),base=SP.filter(s=>!s.queen&&!s.titan&&s.rar<=(tier>1?2:1+(tier>0))),on=types?base.filter(s=>s.types.some(t=>types.includes(t))):base,L=on.length>2?on:base,T=SP.filter(s=>s.titan&&(!types||s.types.some(t=>types.includes(t)))),t=[];
   for(let i=0;i<3;i++){const ace=i===2,pool=tier||i?L:base;let c=spawn(ace&&tier>1&&lv>=18&&T.length?r.pick(T):r.pick(pool),lv,r);
-    if(!ace&&tier>1||ace&&tier===1){const k=[c,spawn(r.pick(L),lv,r)];c=fuse(k,autoPick(k),r,.35).c}c.lv=Math.min(50,lv+(ace?1:0));c.learn=[];if(tier)boostMoves(c,r,tier>1?2:1);if(ace&&tier>2){const g=sigOf(typesOf(c)[0]);if(g)c.mv[c.mv.length-1]=cloneMove(g)}if(ace&&tier)c.w=r.pick(tier>1?['claymore','flamberge','katana','khopesh']:['gladius','jian','rapier','shamshir']);c.hp=maxHp(c);t.push(c)}
+    if(!ace&&tier>1||ace&&tier===1){const k=[c,spawn(r.pick(L),lv,r)];c=fuse(k,autoPick(k),r,.35).c}c.lv=Math.min(50,lv+(ace?1:0));c.learn=[];if(tier)boostMoves(c,r,tier>1?2:1);if(ace&&tier>2){const g=sigOf(typesOf(c)[0]);if(g)c.mv[c.mv.length-1]=cloneMove(g)}if(ace&&tier)c.w=r.pick(tier>1?['claymore','flamberge','katana','khopesh']:['gladius','jian','rapier','shamshir']);if(tier&&(i===1||ace&&hashStr(seed+'ace')%2))c.w=armFor(W.seed+seed+i,lv);c.hp=maxHp(c);t.push(c)}
   return t;
 }
 

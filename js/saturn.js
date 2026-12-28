@@ -48,7 +48,7 @@ function furCoat(X){
     /* a collar of fur where the head meets the shoulders */
     const n=M.neck;if(n&&T!=='queen'&&f.fluff!=='mane'&&f.wear!=='scarf')for(let i=0;i<11;i++){const a=i/11*6.283,s=Math.sin(a),c=Math.cos(a),R=M.nr*1.0;tuft_(B,[n[0]+s*R,n[1]+.035,n[2]+c*R],[s,-.75,c],.12*dn,.055,c>.2?pale:i%2?main:lite)}
     /* cheeks, and a lock between the ears */
-    if(H&&!['robot','helm','insect','skull','frog','duck','avian','shark','croc','squid','hammer','moon','pumpkin','owl'].includes(f.head)){for(const s of[-1,1])for(let i=0;i<4;i++)tuft_(H,[hx+s*rx*(.8-i*.04),hy-ry*(.0+i*.2),hz+rz*(.34-i*.05)],[s*(1-i*.12),-.35-i*.28,-.35],(.17-i*.016)*k*dn,.062*k,i%2?main:mixc(pale,main,.15));
+    if(H&&!['robot','helm','insect','skull','frog','duck','avian','shark','croc','squid','hammer','moon','pumpkin','owl','hippo','tyrant','tricera','pterohead'].includes(f.head)){for(const s of[-1,1])for(let i=0;i<4;i++)tuft_(H,[hx+s*rx*(.8-i*.04),hy-ry*(.0+i*.2),hz+rz*(.34-i*.05)],[s*(1-i*.12),-.35-i*.28,-.35],(.17-i*.016)*k*dn,.062*k,i%2?main:mixc(pale,main,.15));
       if(f.fluff!=='hair'&&T!=='queen')for(const x of[-.35,0,.35])tuft_(H,[hx+x*rx*.5,hy+ry*.88,hz+rz*.3],[x,.9,.45],.13*k,.045*k,x?main:lite)}
     /* loose fur over the hips, or along a long back */
     if(up&&T!=='queen'){const[qx,qy,a,b]=M.waist;if(f.wear!=='shorts')for(let i=0;i<13;i++){const u=i/13*6.283,s=Math.sin(u),c=Math.cos(u);tuft_(B,[qx+s*a*.93,qy+.03,c*b*.93],[s*.5,-1,c*.5],.13*dn,.05,c>.6?pale:i%2?main:C.far)}}

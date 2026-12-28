@@ -106,7 +106,7 @@ function denRoom(R,put,who,pet,r){
   R.tick=(t,dt)=>{if((next-=dt)>0)return;next=1.1+Math.random()*1.3;const a=Math.random()<.5?0:1;M[a].cue=[r1(['jab','headbutt','spin','kick']),620];setTimeout(()=>{M[1-a].cue=[r1(['flinch','dodge','hop','guard']),520]},230);if(Math.random()<.5)for(const n of R.npcs)if(!n.act&&Math.random()<.5)n.cue=[r1(['cheer','gasp','laugh','facepalm']),1100]};
 }
 /* how a CPU plays its side: hits most beats, blocks now and then */
-const specAct=(q,sk)=>{if(q.kind==='def'){const x=Math.random();return{block:x<sk*.22?2:x<sk*.7?1:0}}const n=beatsOf(q.m).length;let h=0,p=0;while(h<n&&Math.random()<.55+sk*.45){h++;if(Math.random()<sk*.4)p++}return{hits:h,n,perfect:p}};
+const specAct=(q,sk)=>{if(q.kind==='def'){const x=Math.random();return{block:x<sk*.22?2:x<sk*.7?1:0}}const n=armBeats(B?swordOf(B.b.a(0)):{},q.m).length;let h=0,p=0;while(h<n&&Math.random()<.55+sk*.45){h++;if(Math.random()<sk*.4)p++}return{hits:h,n,perfect:p}};
 const cloneTeam=T=>T.map(c=>{const q=JSON.parse(JSON.stringify(c));q.hp=maxHp(q);return q});
 /* plays the match out many times, unseen, to set honest odds */
 function winChance(A,B_,sk,n=40){

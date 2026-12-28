@@ -110,7 +110,7 @@ function makeRoom(b){
   }
   if(b.k==='smith'){
     Object.assign(R,{w:12,h:7,ex:6,n:'Blacksmith',wall:[.5,.46,.5],cell:'brick',floor:'pave',fc:[.68,.66,.7]});put('forge',2,1,2,1);put('anvil',4,3);put('swords',6,1,5,1);put('barrel',12,1);put('barrel',1,5);put('counter',7,4,4,1);put('crate',12,6);put('sign',5,1,1,1,{cell:'s_smith'});
-    who(8,3,'Smith',[''],{act:smithTalk,look:0});R.wallSwords=[0,1,2,3,4].map(i=>[6.6+i*.95,smithStock(b)[i%smithStock(b).length]]);
+    who(8,3,'Smith',[''],{act:smithTalk,look:0});{const d=dlAt(b),c=dlMon(d);c.g.sz=[1.12,1.12];put('rug',3,5,3,2,{c:[.5,.12,.2]});pet(c,4,5,{w:1e9,tag:d.n});const m=R.mons[R.mons.length-1];m.act=()=>dlTalk(d,b,m)}R.wallSwords=[0,1,2,3,4].map(i=>[6.6+i*.95,smithStock(b)[i%smithStock(b).length]]);
   }
   if(b.k==='stadium'){
     Object.assign(R,{w:15,h:8,ex:8,n:'Stadium lobby',wall:[.86,.32,.36],cell:'paper',floor:'carpet',fc:[.62,.2,.3]});put('trophies',2,1,2,1);put('trophies',13,1,2,1);for(const x of[5,11])put('banner',x,1);put('counter',6,3,5,1);put('bench',2,5,2,1);put('bench',13,5,2,1);put('plant',1,8);put('plant',15,8);put('rug',7,4,3,5,{c:[.95,.75,.3]});
@@ -216,6 +216,7 @@ function drawRoom(now,dt){
   X.clearRect(0,0,lowW,lowH);
   if(R.clerk){const c=R.clerk,q=project(cam3,c.n.x+.5,1.35,c.n.y+.6),al=c.n.alert&&now-c.n.alert<900;if(al)label('!',q.x,q.y-14,'#ffcf2e','#200');else if(R.basket.length&&(c.st==='read'||c.st==='stock'))label(c.st==='read'?'reading':'restocking',q.x,q.y-12,'#1c6b3a');
     if(c.sus>.02||R.ease){const u=project(cam3,px,1.45,pz),bar=(y,v,col)=>{X.fillStyle='#0b0820';X.fillRect(Math.round(u.x)-17,y,34,6);X.fillStyle=col;X.fillRect(Math.round(u.x)-16,y+1,Math.round(32*clamp01(v)),4)};if(c.sus>.02)bar(Math.round(u.y)-10,c.sus,'#ff4050');if(R.ease)bar(Math.round(u.y)-18,R.ease,'#60e080')}}
+  for(const n of R.mons)if(n.tag&&Math.hypot(n.x-P.fx,n.y-P.fy)<3.6){const q=project(cam3,n.x+.5,1.9,n.y+.6);label(n.tag,q.x,q.y-12,'#7a2440')}
   for(const n of R.npcs){if(n.clerk||n.act){const near=Math.hypot(n.x-P.fx,n.y-P.fy)<3.4;if(near&&!(n.clerk&&R.basket.length)){const q=project(cam3,n.x+.5,1.32,n.y+.6);label(n.clerk?'Cashier':n.n,q.x,q.y-12,'#1c2f9c')}}}
   if(Math.hypot(R.ex-P.fx,R.h-P.fy)>1.2){const q=project(cam3,R.ex+.5,0,R.h+1.1);label(R.exn||'exit',q.x,q.y-2,'#6b1c3a')}if(R.over)R.over(now);
 }
