@@ -56,11 +56,8 @@ let storyCast=[],sceneZoom=0,zoomK=0;
 function stepInside(b){room=makeRoom(b);room.ox=b.dx;room.oy=b.dy+1;clearEnts();glow.list=[];emo.list=[];actScene=roomScene;buildRoomScene(room);S.x=room.ex;S.y=room.h;S.dir=3;Object.assign(P,{fx:S.x,fy:S.y,t:1,path:[]});P.trail={x:S.x,y:S.y,fx:S.x,fy:S.y,ox:S.x,oy:S.y};sneaking=false}
 async function opening(){
   const h=storyB('home'),fam=window.SKIP_INTRO;if(!h||fam)return meetProfessor();
-  stepInside(h);S.x=2;S.y=3;S.dir=0;Object.assign(P,{fx:2,fy:3});P.trail={x:2,y:3,fx:2,fy:3,ox:2,oy:3};hud();$('hud').hidden=false;mode='talk';const mom=room.npcs[0],dad=room.npcs[1];P.cue=['yawn',1800];await wait(isStill.matches?100:900);talkNpc=mom;
-  const k=await say(MOM,['Up! Up, up, up. It is the big day and you are wearing it asleep.'],LOOKS.mom,['Get up','Skip to the lab']);if(k===1){closeRoom(false);place(h.dx,h.dy+1);return meetProfessor()}
-  P.cue=['startle',500];snd('alert');mom.cue=['wave',1100];await say(MOM,['Professor Tansy has a monster for you. Your first! She sent a letter. The letter was chewed, so we know it is real.','Her lab is across the square. Purple roof.'],LOOKS.mom);
-  dad.cue=['cheer',1300];talkNpc=dad;await say(DAD,['Over a hundred kinds out there! One of them ate my hat in the spring. I hope you get that one.','I would like the hat back.'],LOOKS.dad);
-  talkNpc=mom;mom.cue=['point',900];await say(MOM,['Straight there. No tall grass, no strangers, no stopping to pet anything with more than two rows of teeth.','And be home for supper. I love you. Tuck your shirt in.'],LOOKS.mom);
+  stepInside(h);S.x=3;S.y=3;S.dir=0;Object.assign(P,{fx:3,fy:3,t:1});P.trail={x:3,y:3,fx:3,fy:3,ox:3,oy:3};const mom=room.npcs[0];Object.assign(mom,{x:4,y:3,fx:4,fy:3,dir:1});
+  await morning(mom);$('hud').hidden=false;
   mode='world';hud();save(true);toast("Head for the purple roof: Professor Tansy's lab.",5000);
 }
 /* walking about before you have a monster of your own */

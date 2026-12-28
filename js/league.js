@@ -51,7 +51,7 @@ const ribLine=()=>{const n=ribN();return n>=NEED?`You hold ${n} ribbons. The Spl
 /* what the map says about a town */
 const ringInfo=t=>rib().won[t.id]?` You have its ${LEAD[t.id].r}.`:` Stadium: ${LEAD[t.id].l}${LEAD[t.id].t?`, ${LEAD[t.id].t} type`:''}, around level ${ringBase(t.id)}, ${fieldOfRib(t.id)} entrants right now.`;
 function giveRibbon(id){
-  const R=rib(),first=!R.won[id];R.won[id]=1;if(first){S.omen=ribN()}if(first)trainerXp(60);const n=ribN();if(first)toast(n===NEED?`Seven ribbons! The doors of the Spliceleague are open. Climb the stairs in the middle of the island.`:`${LEAD[id].r}! That is ribbon ${n}.`,6000);return first;
+  const R=rib(),first=!R.won[id];R.won[id]=1;if(first&&ribN()>3)S.omen=ribN();if(first)trainerXp(60);const n=ribN();if(first)toast(n===NEED?`Seven ribbons! The doors of the Spliceleague are open. Climb the stairs in the middle of the island.`:`${LEAD[id].r}! That is ribbon ${n}.`,6000);return first;
 }
 
 function trioPick(back){return S.party.length>=3?el('div.grid',{style:'grid-template-columns:repeat(3,minmax(0,150px))'},S.party.slice(0,3).map(c=>monPick(c,{on:()=>monPanel(c,back)}))):el('p','You need three monsters on your team to enter.')}

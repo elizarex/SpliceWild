@@ -3,7 +3,7 @@ const TONE={vivid:[78,56],deep:[58,38],earth:[38,52],pale:[60,77],steel:[16,60],
 const PI=Math.PI;
 
 /* ---------- monster skin: body coat, face, blinking face, plain fur, head coat, plating (64px each) ---------- */
-function monColors(f){let[s,l]=TONE[f.tone];s*=.74;l*=.9;const H=f.hue,H2=f.hue2;return{main:rgb(H,s,l),far:rgb(H,s,l-13),lite:rgb(H,s*.9,Math.min(90,l+10)),pale:rgb(H+8,s*.65,Math.min(93,l+28)),acc:rgb(H2,Math.max(42,s),clamp(l+4,40,60)),accD:rgb(H2,Math.max(40,s),clamp(l-12,28,52)),ink:rgb(H,48,11),iris:rgb(H2,78,46),cloth:rgb(H2+150,62,48),cloth2:rgb(H2+150,62,34)}}
+function monColors(f){let[s,l]=TONE[f.tone];s*=.88;l*=.96;const H=f.hue,H2=f.hue2;return{main:rgb(H,s,l),far:rgb(H,s,l-13),lite:rgb(H,s*.9,Math.min(90,l+10)),pale:rgb(H+8,s*.65,Math.min(93,l+28)),acc:rgb(H2,Math.max(42,s),clamp(l+4,40,60)),accD:rgb(H2,Math.max(40,s),clamp(l-12,28,52)),ink:rgb(H,48,11),iris:rgb(H2,78,46),cloth:rgb(H2+150,62,48),cloth2:rgb(H2+150,62,34)}}
 const MUZZLE=['canine','feline','dragon','deer','rodent','avian','insect','maw'];
 function skin(f){
   const C=monColors(f),r=makeRng(hashStr(f.torso+f.pat+Math.round(f.hue2))),n=noise2('fur'),spots=Array.from({length:13},()=>[r()*64,r()*56,3.6+r()*5]),stars=Array.from({length:26},()=>[r()*64,r()*64,.7+r()*1.3]);
