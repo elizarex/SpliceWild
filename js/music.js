@@ -179,6 +179,12 @@ const SONGS={
     A:{c:'1 7 6 7 1 7 6 5M',l:"5:2 .:1 5:1 .:2 5:2 3:2 4:2 5:4|4:2 .:1 4:1 .:2 4:2 2:2 3:2 4:4|3:2 .:1 3:1 .:2 3:2 1:2 2:2 3:4|2:4 4:4 7:6 .:2|1':2 .:1 1':1 .:2 7:2 1':2 5:2 3:4|7:2 .:1 7:1 .:2 6:2 7:2 4:2 2:4|6:3 6:1 1':4 3':6 1':2|2':6 #7:2 5:6 .:2",cr:1},
     Z:{c:'1 7 6 7 1 7 6,5M 1',l:"5:2 .:1 5:1 .:2 5:2 3:2 4:2 5:4|4:2 .:1 4:1 .:2 4:2 2:2 3:2 4:4|3:2 .:1 3:1 .:2 3:2 1:2 2:2 3:4|2:4 4:4 7:6 .:2|1':2 .:1 1':1 .:2 7:2 1':2 5:2 3:4|7:2 .:1 7:1 .:2 6:2 7:2 4:2 2:4|6:3 6:1 1':4 #7:4 2':4|1':10 .:6",ld:{i:'lead',v:.36},hm:{i:'brass',v:.24,p:.54},ar:{i:'pluck',v:.238,p:.72,l:'0..1..2..3..2.1.'}},
     B:{c:'3 7 4 1 3 7 4 5M',l:"5:4 7:8 3':4|2':6 7:2 4:8|4:4 6:8 1':4|5:10 .:2 3:2 4:2|5:4 7:4 3':8|4':6 2':2 7:8|1':3 6:1 4:4 1':3 2':1 1':4|#7:4 2':4 5:8",ld:{i:'lead',v:.38},hm:{i:'strings',v:.28,p:.54},pd:{i:'choir',v:.14,p:-.36},cr:1}}},
+  rally:{k:64,m:'major',t:172,g:1,parts:{ld:{i:'lead',v:.4,e:.2},bs:{i:'slap',v:.48,l:'R.RRR.R5R.RR5.O.'},cp:{i:'gtr',v:.17,p:-.55,l:'x.xx.x.xx.xx.x.x'},ar:{i:'pluck',v:.17,p:.62,l:'0.2.4.2.0.2.4.3.'},dr:{b:'hard',v:.44}},ord:['A','B'],s:{
+    A:{c:'1 1 b7M 4 1 1 b7M,4 1',l:"5:2 5:1 5:1 1':4 7:2 5:2 .:4|3':3 2':1 1':4 5:4 .:4|b7:2 b7:1 b7:1 2':4 1':2 b7:2 .:4|1':3 6:1 4:4 6:4 .:4|5:2 5:1 5:1 1':4 3':2 1':2 .:4|5':3 4':1 3':4 1':4 .:4|2':4 b7:4 1':4 6:4|1':10 .:6",cr:1},
+    B:{c:'6 4 1 5 6 4 5 5',l:"1':4 1':2 7:2 6:4 3:4|4:4 6:4 1':8|3':4 2':2 1':2 5:8|7:4 2':4 5:8|1':4 1':2 7:2 6:4 3':4|4':4 3':4 1':8|2':3 2':3 2':2 7:4 5:4|5:2 6:2 7:2 1':2 2':4 .:4",ld:{i:'brass',v:.36},cr:1}}},
+  chase:{k:59,m:'minor',t:178,g:1,parts:{ld:{i:'lead',v:.38,e:.2},bs:{i:'growl',v:.5,l:'RRRRRRRRRROR5RR5'},cp:{i:'gtr',v:.17,p:-.6,l:'x.x.xx.x.x.xx.xx'},pd:{i:'choir',v:.2,p:.4},dr:{b:'hard',v:.48}},ord:['A','B'],s:{
+    A:{c:'1 1 6 7 1 1 4 5M',l:"1:2 1:1 1:1 3:2 1:2 5:4 .:4|1:2 1:1 1:1 3:2 5:2 7:4 .:4|6:3 5:1 3:4 1':4 .:4|7:3 6:1 4:4 2':4 .:4|1':2 1':1 1':1 7:2 5:2 3:4 .:4|1':2 1':1 1':1 3':2 1':2 5:4 .:4|4':4 3':4 1':4 6:4|#7:4 2':4 5:4 #7:4",cr:1},
+    B:{c:'6 7 1 1 6 7 5M 5M',l:"3':6 1':2 6:8|2':6 7:2 4:8|1':4 3':4 5':8|3':2 2':2 1':2 5:2 3:8|3':6 1':2 6:8|4':6 2':2 7:8|#7:3 #7:3 #7:2 2':4 4':4|5':12 .:4",hm:{i:'brass',v:.22,p:.5},cr:1}}},
   cup:{k:62,m:'minor',t:158,g:1,parts:{ld:{i:'brass',v:.44,e:.25},bs:{i:'growl',v:.49,l:'R.RRR.RRR.RRO.5.|R.RRR.RRR.OOR.5.'},cp:{i:'gtr',v:.156,p:-.63,l:'x..x..x-..x.x.x-'},pd:{i:'strings',v:.18,p:.45},dr:{b:'hard',v:.448}},
     in:'I',ord:['A','Z','B','C'],s:{
     I:{c:'1 6 7 5M',l:"1:2 .:1 1:1 5:8 .:4|3:2 .:1 3:1 6:8 .:4|4:2 .:1 4:1 7:8 .:4|5:2 .:1 5:1 #7:2 .:1 #7:1 2':2 .:2 5':4",hm:{i:'brass',v:.3,p:.54},pd:{i:'choir',v:.24},dr:{b:'crowd',v:.504},bs:{l:'R--RR-------R.R.'},cp:0,cr:2},
@@ -241,7 +247,7 @@ for(const n of Object.keys(SONGS))if(n==='town'||n==='city'||n.startsWith('field
   SONGS[n+'-night']={...q,t:Math.round(q.t*.84),parts:P,s};
 }
 /* mix levels, measured from offline renders so that every song sits where it should */
-const LEVEL={title:.94,town:.75,city:.82,'field-meadow':.76,'field-marsh':.75,'field-badlands':.91,'field-storm':.91,'field-gloom':.89,'field-frost':.83,spoils:.8,indoor:.78,lullaby:1.2,curse:1.18,farewell:1.05,dawn:1,under:.88,corner:.9,wild:1.01,trainer:1.05,cup:1.08,queen:1.02,win:1.15,lose:1.15,seal:1.05,hatch:1.06,
+const LEVEL={title:.94,town:.75,city:.82,'field-meadow':.76,'field-marsh':.75,'field-badlands':.91,'field-storm':.91,'field-gloom':.89,'field-frost':.83,spoils:.8,rally:.8,chase:.85,indoor:.78,lullaby:1.2,curse:1.18,farewell:1.05,dawn:1,under:.88,corner:.9,wild:1.01,trainer:1.05,cup:1.08,queen:1.02,win:1.15,lose:1.15,seal:1.05,hatch:1.06,
   'town-night':.73,'city-night':.71,'field-meadow-night':.76,'field-marsh-night':.81,'field-badlands-night':.81,'field-storm-night':.72,'field-gloom-night':.79,'field-frost-night':.87};
 for(const n in LEVEL)if(SONGS[n])SONGS[n].g=LEVEL[n];
 

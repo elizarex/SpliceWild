@@ -39,7 +39,7 @@ $('btnNew').onclick=()=>{if(pending&&!sureNew){sureNew=true;$('btnNew').textCont
 
 const heightAt_=(x,y)=>W.hgt[y*(WW+1)+x]||0;
 function bootWorld(w){
-  SP=makeSpecies(S.seed);W=w||makeWorld(S.seed);S.name=W.name;S.v=3;
+  SP=makeSpecies(S.seed);W=w||makeWorld(S.seed);rlStamp(W);S.name=W.name;S.v=3;
   /* the coast has moved since this was saved, or a wall has grown where you stood: back to the nearest bed */
   if(S.gen!==WGEN||!(W.dist[W.I(S.x,S.y)]>=0)){const old=(S.gen||0)<2;S.gen=WGEN;if(old||!(W.dist[W.I(S.x,S.y)]>=0)){const t=W.towns.find(t=>t.id===S.rest)||W.towns[0],b=W.buildings.find(b=>b.town===t.id&&b.k==='rest');S.x=b.dx;S.y=b.dy+1}}
   for(const n of W.nests)if(S.beat['nest'+n.id])W.solid[W.I(n.x,n.y)]=0;
@@ -48,7 +48,7 @@ function bootWorld(w){
   for(const s of SP.filter(s=>s.rar===3).reverse()){const n=W.nests.filter(n=>!put.has(n)&&n.k===s.home).pop()||W.nests.filter(n=>!put.has(n)).pop();if(n)put.set(n,s)}
   W.nests.forEach((n,i)=>{const r=makeRng(S.seed+'nest'+i);const own=rares.filter(s=>s.home===n.k);n.c=spawn(put.get(n)||(own.length?own[i%own.length]:rares[i%rares.length]),clamp(W.lvAt(n.x,n.y+1)+(put.has(n)?3:2),6,54),r,{special:1});n.c.id=uid()});
   storyPlaces();room=null;placeQuests();Object.assign(P,{fx:S.x,fy:S.y,t:1,path:[],trail:{x:S.x,y:S.y,fx:S.x,fy:S.y,ox:S.x,oy:S.y}});riding=false;fogOpen();resetWilds();camY=heightAt_(S.x,S.y);openWorldScene();$('title').hidden=true;$('hud').hidden=false;mode='world';hud();
-  if(typeof thinOut==='function')thinOut();
+  if(typeof thinOut==='function')thinOut();rlDress();
 }
 /* saves from earlier versions: same monsters, items and island name, on the redrawn map */
 function upgrade(d){
@@ -152,7 +152,7 @@ function arrive(){
   if(it){S.got[it.id]=1;snd('up');P.cue=['cheer',900];if(P.trail)P.trail.cue=['joy',1000];if(it.it==='coins'){S.coins+=it.n;toast(`Found ${it.n} coins.`)}else if(it.it==='chip'){S.chips.push(chipOf(baseMove(it.mv)));toast(`Found a move chip: ${it.mv}.`)}else{S.bag[it.it]=(S.bag[it.it]||0)+it.n;toast(`Found ${it.n>1?it.n+' ':'a '}${ITEMS[it.it].n}${it.n>1?'s':''}.`)}save()}
   const t=W.townAt(S.x,S.y);if(t&&!S.visited[t.id]){S.visited[t.id]=1;toast(`Welcome to ${t.n}. You can travel here from the map now.`,4500);checkGoals()}
   for(const e of S.eggs)e.steps++;const e=S.eggs.find(e=>e.steps>=e.need);if(e){P.path=[];after=null;keys.clear();hold=null;hatch(e);return}
-  if(S.steps%12===0)save();hud();if(bdOutside())return;
+  if(S.steps%12===0)save();hud();if(rlFlyer())return;if(bdOutside())return;
   /* trainers look straight ahead */
   for(const n of nearBy().npcs){if(!n.trainer||S.beat[n.id])continue;const[dx,dy]=DIRS[n.dir];for(let k=1;k<=4;k++){const x=n.x+dx*k,y=n.y+dy*k;if(x===S.x&&y===S.y){spotted(n);return}if(solidAt(x,y))break}}
 }
@@ -261,7 +261,7 @@ $('act').onclick=()=>{const b=doorAt(S.x,S.y-1);if(b&&$('act').textContent==='En
 function frame(now){
   const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
   try{musicTick()}catch(e){if(!frame.merr){frame.merr=1;console.error(e)}}
-  theme();try{if(film)drawFilm(now);else if(mode==='title')drawTitle(now,dt);else if(arena.on)drawArena(now,dt);else if(W){update(dt);if(arena.on||!W)return;room?drawRoom(now,dt):drawWorld(now,dt);actButton();drawMini(now)}}catch(e){if(!frame.err){frame.err=1;console.error(e)}}
+  theme();try{if(rl)drawRally(now,dt);else if(film)drawFilm(now);else if(mode==='title')drawTitle(now,dt);else if(arena.on)drawArena(now,dt);else if(W){update(dt);if(arena.on||!W)return;room?drawRoom(now,dt):drawWorld(now,dt);actButton();drawMini(now)}}catch(e){if(!frame.err){frame.err=1;console.error(e)}}
   finally{requestAnimationFrame(frame)}
 }
 /* this one is for keyboards and mice */
