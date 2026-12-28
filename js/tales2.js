@@ -11,12 +11,12 @@ function saltRoom(R,b,put,who,pet,r){
   R.tick2=(t,dt)=>{
     if(done){stHint('');return}if(s.ph==='day'){stHint(`Supper for everybody: ${s.fish} of 4 fish`,'Use the rod at the end of the pier. The ferry comes at dusk. It always comes at dusk.');return}
     s.t+=dt;s.cold=Math.max(0,s.cold-dt);const T=80,lit=s.f.filter(q=>q>0).length;R.nk=s.t>T-14?clamp01(1-(s.t-T+14)/22):1;stHint(`Keep the fires in until the ferry comes: ${Math.max(0,Math.ceil(T-s.t))}`,`Wood in your arms: ${s.wood} of 3. Take it from the pile, give it to the fires. They cannot stand a big flame.`);
-    for(let i=0;i<3;i++){const was=s.f[i];s.f[i]=Math.max(0,s.f[i]-dt*(3.1+s.t*.026));if(was>0&&!s.f[i]){snd('fade');toast('A fire has gone out.')}}
-    if((s.sp-=dt)<0&&s.dr.length<10){s.sp=Math.max(1.1,3.6-s.t*.035);const e=Math.random(),q=e<.35?[1.5,2+Math.random()*8]:e<.7?[30.5,2+Math.random()*8]:[2+Math.random()*27,1.5];s.dr.push({x:q[0],y:q[1],yaw:0,k:Math.floor(Math.random()*3),up:0,id:'dr'+Math.random()});snd('step')}
+    for(let i=0;i<3;i++){const was=s.f[i];s.f[i]=Math.max(0,s.f[i]-dt*(2.7+s.t*.02));if(was>0&&!s.f[i]){snd('fade');toast('A fire has gone out.')}}
+    if((s.sp-=dt)<0&&s.dr.length<10){s.sp=Math.max(1.5,4.2-s.t*.035);const e=Math.random(),q=e<.35?[1.5,2+Math.random()*8]:e<.7?[30.5,2+Math.random()*8]:[2+Math.random()*27,1.5];s.dr.push({x:q[0],y:q[1],yaw:0,k:Math.floor(Math.random()*3),up:0,id:'dr'+Math.random()});snd('step')}
     for(const d of s.dr){d.up=Math.min(1,d.up+dt*.7);if(d.up<1)continue;if(d.run){stGo(R,d,d.x<15?1:30,Math.floor(d.y),4.4,dt);if((d.run-=dt)<=0)d.gone=1;continue}
-      let k=-1,bd=1e9;SA_L.forEach(([x,y],i)=>{const e=Math.hypot(d.x-x-.5,d.y-y-.5);if(s.f[i]>0&&e<bd){bd=e;k=i}});const pd=Math.hypot(d.x-P.fx-.5,d.y-P.fy-.5);if(k>=0&&bd<2.6&&s.f[k]>76){d.run=2.4;snd('growl');continue}
+      let k=-1,bd=1e9;SA_L.forEach(([x,y],i)=>{const e=Math.hypot(d.x-x-.5,d.y-y-.5);if(s.f[i]>0&&e<bd){bd=e;k=i}});const pd=Math.hypot(d.x-P.fx-.5,d.y-P.fy-.5);if(k>=0&&bd<2.6&&s.f[k]>68){d.run=2.4;snd('growl');continue}
       if(pd<3&&!s.cold){stGo(R,d,S.x,S.y,2.5,dt);if(pd<.9){s.cold=2.6;s.wood=0;d.run=2;snd('hit2');shakeRoom(300);P.cue=['gasp',700];toast(r1(['It puts its arms round you. It is so cold that you drop everything.','It says a name. It is not your name. You drop the wood.']),2200)}continue}
-      if(k<0)continue;const[x,y]=SA_L[k];if(bd<1.6){d.mv=0;s.f[k]=Math.max(0,s.f[k]-dt*8)}else stGo(R,d,x+(d.x<x?-1:1),y,1.6+s.t*.008,dt)}
+      if(k<0)continue;const[x,y]=SA_L[k];if(bd<1.6){d.mv=0;s.f[k]=Math.max(0,s.f[k]-dt*6)}else stGo(R,d,x+(d.x<x?-1:1),y,1.6+s.t*.008,dt)}
     s.dr=s.dr.filter(d=>!d.gone);if(!lit&&!s.end){s.end=1;saLose(R)}else if(s.t>=T&&!s.end){s.end=1;saFerry(R)}
   };
   R.cast2=(t,dt)=>{SA_L.forEach(([x,y],i)=>{const k=done?.5:s.ph==='day'?.35:s.f[i]/100;if(k<=0)return;for(let q=0;q<(k>.6?3:2);q++)if(Math.random()<dt*24)glow.add({x:x+.3+Math.random()*.4,y:.62,z:y+.5+(Math.random()-.5)*.3,vy:.8+k*1.6,life:.5+k*.5,size:.2+k*.4,grow:-.25,col:[1,.5,.14]});glow.add({x:x+.5,y:.8,z:y+.5,life:.05,max:.02,size:2+k*4.6,col:[.62*k,.34*k,.12*k]})});
