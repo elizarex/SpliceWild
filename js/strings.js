@@ -7,11 +7,11 @@ async function theStrings(vale){
   await stFilm('ember',[[.12,.04,.05],[.26,.18,.24],[.95,.42,.34],5,22],[
     {c:'low',at:[['van',0,0,0]],snd:'drone',say:'"Do not finish it," says Cassius Vane.'},
     {c:'face',at:[['van',0,0,.08]],say:'"If you finish it, it will all be all right. And then nobody will need anybody to stand at the foot of the bed."'},
-    {c:'facer',at:[['van',0,0,-.08]],do:A=>A.van.m.userData.rig.face('shut'),mute:1,say:'His mouth is shut. It has been shut the whole time.'},
-    {c:'lead',d:7,at:[['lead',0,0,.1]],do:A=>{A.lead.m.userData.rig.talk=1;A.lead.m.userData.rig.face('hurt')},snd:'heart',say:`It is ${nm} that is talking.`},
+    {c:'facer',at:[['van',0,0,-.08]],do:A=>A.van.m.userData.rig.wear('shut'),mute:1,say:'His mouth is shut. It has been shut the whole time.'},
+    {c:'lead',d:7,at:[['lead',0,0,.1]],do:A=>{A.lead.m.userData.rig.talk=1;A.lead.m.userData.rig.wear('hurt')},snd:'heart',say:`It is ${nm} that is talking.`},
     {c:'wide',at:[['van',-1.3,0,.7],['lead',1.2,.2,-.9]],do:threads(1.2,.2),snd:'stab',lt:[[.03,.01,.02],[.16,.1,.16],[1.2,.36,.34],5,20],say:'And there they are. Red threads, out of his wrists and his knees, straight across the floor, and into a pair of small paws.'},
     ...seen.map((k,i)=>({c:i%2?'facer':'face',at:[['van',0,0,i%2?-.1:.1]],say:SG_SEEN[k][0].replaceAll('he says','says the voice that is not his')})),
-    {c:'lead',at:[['lead',0,0,-.2]],do:A=>{A.lead.m.userData.rig.face('hurt')},say:'"I wanted there to be somebody bad. So that you would look round, and I would be there."'},
+    {c:'lead',at:[['lead',0,0,-.2]],do:A=>{A.lead.m.userData.rig.wear('hurt')},say:'"I wanted there to be somebody bad. So that you would look round, and I would be there."'},
     {c:'high',at:[['me',-1,0,PI/2],['lead',1,0,-PI/2]],say:'"You were getting so good at it. You did not look round so often."'}]);
   await vale(['It has caught it. Do you see? The one down there wanted something, and did not stop, and yours was lying next to it, every night, all the way up.','It is not lying to you. It believes every word. That is how you know that it has got the cold.']);
   await say(nm,['If there is nothing to save you from,','what am I FOR?'],null);await say('',[`${nm} walks across to the other side of the floor. It turns round. It is shaking so hard that you can hear its teeth.`,'It has decided that it had better be the bad thing itself.'],null);
@@ -24,10 +24,10 @@ async function theStrings(vale){
   await say('',[`${nm} thinks about that for a long time.`,'Then it opens its paws.'],null);snd('snap');shakeRoom(500);addLove(lead,120);
   await stFilm('ember',[[.3,.16,.12],[.4,.32,.34],[1,.66,.5],6,26],[
     {c:'low',at:[['van',0,0,.1]],snd:'snap',say:'They go one at a time. Wrist. Wrist. Knee. Knee. The last one was round his heart.'},
-    {c:'face',at:[['van',0,0,.05]],do:A=>A.van.m.userData.rig.face('normal'),say:'"Oh," says Cassius Vane, in a perfectly ordinary voice. "Hello. I was walking to the shop."'},
+    {c:'face',at:[['van',0,0,.05]],do:A=>A.van.m.userData.rig.wear('normal'),say:'"Oh," says Cassius Vane, in a perfectly ordinary voice. "Hello. I was walking to the shop."'},
     {c:'wide',at:[['van',-1,0,.6],['me',1,.2,-1],['lead',.3,-.9,-.5]],say:S.got.postcard?'"What month is it? Has anybody been feeding my dog?" You tell him that you posted the card. He has to sit down on the floor for a while.':'"What month is it? Has anybody been feeding my dog?"'},
     {c:'lead',at:[['lead',0,0,-.3]],say:`${nm} goes over to him, very low to the ground. It puts its head on his shoe.`},
-    {c:'facer',at:[['van',0,0,-.2]],do:A=>A.van.m.userData.rig.face('happy'),say:'"It is all right," he says. "It is all right. I know. It was in my head as well, you know. It only ever thought about one thing."'}]);
+    {c:'facer',at:[['van',0,0,-.2]],do:A=>A.van.m.userData.rig.wear('happy'),say:'"It is all right," he says. "It is all right. I know. It was in my head as well, you know. It only ever thought about one thing."'}]);
   S.got.strings=1;S.vane=3;save(true);await vale(['One. That is one of them.','Now the big one. It has been listening to all of that. It has stopped moving. I think that it would like somebody to say it to IT.']);
 }
 /* the goodbye, if it has something to be sorry for */

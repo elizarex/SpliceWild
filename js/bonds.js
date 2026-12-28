@@ -91,10 +91,10 @@ async function theTelling(vale){
       F.cut(i%2?bdCam.pair:bdCam.face(F.size));mode='talk';const ix=q.opts.map((_,j)=>j).filter(j=>!off.has(j)),c=ix[await say('',bdTx(q.prompt),null,ix.map(j=>({t:bdTx(q.opts[j])[0],glow:known&&j===q.right})))];
       if(c===q.right)break;off.add(c);
       const a=F.team.filter(a=>!done.includes(a)).pop();F.cut({...bdCam.wide,shake:.14,r:-9},'rip');snd('growl');F.calmTo=Math.max(0,F.calmTo-.12);
-      if(a&&done.length<F.team.length-1){done.push(a);a.m.userData.rig.low=1;a.m.userData.rig.face('hurt');cry(a.c,'hurt');a.g.position.z-=.12;await bdPlay([['',[done.length>1?'It knows that is not how it goes. It pulls itself up again.':'No. That is not how it goes. It has been told that before, and it reaches for you.',`${nm(a)} gets there first. It takes the whole of it. It sits down, and it keeps looking at you, so that you will keep going.`]]])}
+      if(a&&done.length<F.team.length-1){done.push(a);a.m.userData.rig.low=1;a.m.userData.rig.wear('hurt');cry(a.c,'hurt');a.g.position.z-=.12;await bdPlay([['',[done.length>1?'It knows that is not how it goes. It pulls itself up again.':'No. That is not how it goes. It has been told that before, and it reaches for you.',`${nm(a)} gets there first. It takes the whole of it. It sits down, and it keeps looking at you, so that you will keep going.`]]])}
       else await bdPlay([['',[`It shakes its head, all of its heads. ${bdLead()?nameOf(bdLead()):'Your monster'} leans on your leg. Try again. It is still listening.`]]]);
     }
-    F.calmTo=(i+1)/tell.length*.8;F.sizeTo=4.4-(i+1)/tell.length*2.6;F.big.m.userData.rig.face('normal');F.cut(i%2?bdCam.face(F.sizeTo):bdCam.pair,'chime');await bdPlay(q.after)
+    F.calmTo=(i+1)/tell.length*.8;F.sizeTo=4.4-(i+1)/tell.length*2.6;F.big.m.userData.rig.wear('normal');F.cut(i%2?bdCam.face(F.sizeTo):bdCam.pair,'chime');await bdPlay(q.after)
   }
   /* it was only ever small */
   const R=L.release&&L.release.length?L.release:[['',['It gets smaller and smaller, until it is about the size of somebody who ought to be in bed.']],['tansy',['Goodnight, Linnet.']],['',['And it lets go.']]],n=R.length,first=R.findIndex(s=>s[0]==='linnet'),sw=first>=0?first:Math.floor(n*.4);F.heart=0;F.calmTo=1;let ghost=1,want=1,bigK=0;

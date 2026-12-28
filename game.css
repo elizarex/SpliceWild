@@ -361,3 +361,4 @@ body.dark .mtwrap,body.dark .mtmap{background:#17171b}body.dark .mtmap .grid{str
 .bwh{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 10px}.bwh .dbr{padding:4px 8px;gap:7px}.bwh .dbr b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bwh .kk{font:400 12px var(--head);color:#170d28;background:#ffd75a;border-radius:4px;padding:2px 6px;white-space:nowrap;font-style:normal}.bwh .keys{grid-column:1/-1;text-align:center;font-size:13px;color:#fff;text-shadow:0 1px 0 #000,0 0 5px #000}
 .dbl .dbr{flex-wrap:wrap;gap:2px 8px}.dbl .dbr small{margin-left:0;flex-basis:100%;font-size:12px}.dbl .dbr b{font-size:16px}
 #battle .plate{transition:opacity .12s}#battle.cine .plate{opacity:0}
+.dbr.off{opacity:.62;filter:grayscale(.8)}.supn{color:#ffd75a;font:400 16px var(--head);margin-right:12px}

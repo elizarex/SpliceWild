@@ -8,7 +8,12 @@ const K=(p,...a)=>{if(p<=a[0])return a[1];for(let i=2;i<a.length;i+=2)if(p<=a[i]
 const boing=(p,n=3)=>Math.exp(-p*5)*Math.cos(p*n*6.283);
 const hopArc=(p,a,b,h)=>p<a||p>b?0:Math.sin((p-a)/(b-a)*3.1416)*h;
 
+/* the point in each strike where it arrives, so picture, sound and freeze can meet there */
+const HITP={jab:.46,cross:.46,kick:.46,bite:.46,headbutt:.47,coil:.47,slashDown:.47,thrust:.47,uppercut:.48,slashUp:.48,flap:.48,tailwhip:.5,overhead:.51,slam:.54,leapSlash:.54,pounce:.56,lash:.42,bash:.42,spin:.42,hold:.3};
 const CLIPS={
+  /* carried by somebody else: no moves of its own */
+  held:(p,o)=>{const e=K(p,0,0,.1,1,.92,1,1,0),q=Math.sin(p*30);o.aR+=e*(-2.1+q*.25);o.aL+=e*(-1.9-q*.25);o.oR+=e*.5;o.oL+=e*.5;o.lA+=e*.4*q;o.lB+=e*-.4*q;o.hx+=e*-.35;o.rx+=e*-.3;o.jaw+=e*.6;o.face='hurt'},
+  floored:(p,o)=>{o.s+=K(p,0,-.5,.14,-.4,.4,-.12,1,-.05);o.rx+=K(p,0,-1.35,.6,-1.3,1,-.9);o.aR+=-1.2;o.aL+=-1.2;o.oR+=.8;o.oL+=.8;o.hx+=-.3;o.face='dizzy'},
   /* ---- strikes: wind up, smear, connect, settle ---- */
   jab:(p,o)=>{o.aR+=K(p,0,0,.3,1.1,.46,-1.75,.7,-1.6,1,0);o.ry+=K(p,0,0,.3,-.7,.46,.75,.7,.6,1,0);o.long+=K(p,0,0,.3,-.16,.44,.42,.62,-.06,1,0);o.z+=K(p,0,0,.3,-.14,.46,.34,.75,.28,1,0);o.lA+=K(p,0,0,.3,.4,.46,-.6,1,0);o.face='angry'},
   cross:(p,o)=>{o.aL+=K(p,0,0,.3,1.1,.46,-1.8,.7,-1.6,1,0);o.ry+=K(p,0,0,.3,.7,.46,-.8,.7,-.6,1,0);o.long+=K(p,0,0,.3,-.16,.44,.46,.62,-.06,1,0);o.z+=K(p,0,0,.3,-.14,.46,.38,.75,.3,1,0);o.lB+=K(p,0,0,.3,.4,.46,-.6,1,0);o.face='angry'},
@@ -106,6 +111,8 @@ class Rig{
   constructor(o){Object.assign(this,{jaw:null,ears:null,head:null,legA:[],legB:[],tails:[],wingL:null,wingR:null,armR:null,armL:null,segs:[],tent:[],hover:0,n:1,mid:.5,gait:'walk',persona:'bouncy',seed:0,face:()=>{}},o);this.low4=['trot','scuttle','inch','hop','glide','plod','creep','sidle','soar','swim','roll','strut'].includes(this.gait);this.flat=['slither','hop','pulse','drift','bob'].includes(this.gait)||!!this.coiled;this.royal=this.gait==='sway';this.t=0;this.w=0;this.clip=null;this.calm=0;this.next=2+Math.random()*4;this.vy=this.py=0;this.sp={};this.look=null;this.status=null;this.low=false;this.talk=0;this.hold=null;if(this.inner)this.inner.rotation.order='YXZ'}
   /* ms is how long the clip lasts; held clips stay on their last pose */
   play(n,ms=600,o={}){if(!CLIPS[n])return this;{const d=Math.max(.05,ms/1000);this.clip={n,s:(this.rt??this.t)-(o.at||0)*d,d,...o}}this.next=this.t+2.5+Math.random()*4;return this}
+  /* a face to keep until the next shot, whatever the body is doing */
+  wear(n){this.hf=n&&n!=='normal'?n:null;this.face(n||'')}
   busy(){return this.clip&&!this.clip.fid}
   stop(){this.clip=null}
   spring(k,target,dt,st=120,dm=11){const s=this.sp[k]=this.sp[k]||{x:0,v:0};s.v+=((target-s.x)*st-s.v*dm)*dt;s.x+=s.v*dt;return s.x}
@@ -183,6 +190,6 @@ class Rig{
     if(this.arm&&this.arm.fists){const c=this.clip&&!this.clip.fid,p=c?clamp((t-this.clip.s)/this.clip.d,0,1):0,q=c?Math.sin(clamp(p*1.6,0,1)*3.14):0,z=Math.sin(t*2.4)*.04;this.arm.m.position.y=this.arm.y+z;this.arm.m2.position.y=this.arm.y-z;this.arm.m.position.z=.4+q*.5;this.arm.m2.position.z=.4+(c&&p>.4?.35:0)}else if(this.arm&&this.arm.hov){this.free.position.y=this.freeY+Math.sin(t*2.6)*.07;this.free.position.x=-.5+Math.sin(t*1.3)*.05;this.free.rotation.set(0,Math.sin(t*1.1)*.3,Math.sin(t*1.9)*.08)}else if(this.arm&&this.arm.gun&&this.free){const c=this.clip&&!this.clip.fid;this.free.position.y=this.freeY+Math.sin(t*2.3)*.05;this.free.rotation.set(Math.PI/2+(c?clamp(o.rx,-.6,.6):Math.sin(t*1.4)*.06),0,0)}else if(this.free){const b=this.free,c=this.clip,sw=c&&BLADE.concat(STRIKES.worm,STRIKES.floater).includes(c.n)?o.aR+o.rx*2.2+(o.ry||0):0;b.position.y=this.freeY+Math.sin(t*2.3)*.06;b.rotation.set(.35+(c?clamp(sw,-3,2):Math.sin(t*1.4)*.1),c?0:t*.6,0)}
     if(this.beast)beastAnim(this,this.beast,o,t,L);
     /* faces */
-    const bl=(t*.31+this.seed*.13)%1>.962;this.face(this.faceNow=o.face||(bl?'shut':this.mood||''));
+    const bl=(t*.31+this.seed*.13)%1>.962;this.face(this.faceNow=this.hf||o.face||(bl?'shut':this.mood||''));
   }
 }

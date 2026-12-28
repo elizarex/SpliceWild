@@ -289,13 +289,13 @@ async function combo(q){
     else{arena.orb.n=hits/n*4;snd('charge',hits/n);burst(muzzle(0),m.t[i%m.t.length],6);if(hits===n){arena.lines=.16;act(0,'charge',9000,{at:.05})}}
   }
   arena.real=0;noButtons();{const R=rigOf(0);if(R){R.next=R.t+3;if(R.clip&&R.clip.n==='charge')R.stop()}}
-  if(!hits&&close){await tween(200,u=>{slide(0,reachOf(0)*(1-u))},1);home(0)}await wait(hits===n?75:20);arena.combo=0;return{hits,n,perfect,countered};
+  if(!hits&&close){await tween(200,u=>{slide(0,reachOf(0)*(1-u))},1);home(0)}await wait(hits===n?180:20);arena.combo=0;return{hits,n,perfect,countered};
 }
 /* one quick hit inside a combo. The blow lands on the same frame as the press */
 async function jab(side,m,i,last,hits=1,n=9){
   const M=arena.mon[side],Q=arena.pose[1-side],P=arena.pose[side],z=body(1-side),t=m.t[i%m.t.length],wp=armed(side),{u}=axes(side);if(!M)return;
   const f=M.m.userData.f,grip=wp&&!['wings','fins','none'].includes(f.arms),aw=armOf(side),set=aw?ARM_CLIP[aw.fam]||BLADE:grip?BLADE:STRIKES[f.torso]||STRIKES.biped,cl=arena.clipNext||set[(i+(arena.off||0))%set.length];
-  act(side,cl,380,{at:.34});act(1-side,last?'knock':pickOf(['flinch','flinch','startle']),last?950:320,{at:.04});const w=hits/n,end=hits===n||last;snd(end?'big':i%2?'hit':'hit2');snd('beat',hits);jolt(side,1-side,{stop:end?.075:.03+w*.025,vib:end?.08:.035+w*.03,kick:end?.17:.05+w*.06,punch:end?.7:.3,shake:end?.14:.05});if(end)arena.lines=.1;
+  act(side,cl,380,{at:HITP[cl]||.46});act(1-side,last?'knock':pickOf(['flinch','flinch','startle']),last?950:320,{at:.04});const w=hits/n,end=hits===n||last;snd(end?'big':i%2?'hit':'hit2');snd('beat',hits);jolt(side,1-side,{stop:end?.075:.03+w*.025,vib:end?.08:.035+w*.03,kick:end?.17:.05+w*.06,punch:end?.7:.3,shake:end?.14:.05});if(end)arena.lines=.1;
   const at=front(z,.45);burst.t=performance.now();boom(at,t,last?1:end?.84:.4+w*.25,{sword:!!wp&&(!aw||['waver','scythe','dagger','odd','spear'].includes(aw.fam)),rot:(i%2?2.4:-.7)+(i*.9)%1.4});
   if(aw){armTouch(side,at,t,end,i);if(ARM_SND[aw.fam])snd(ARM_SND[aw.fam])}
   const x0=Q.x||0,z0=Q.z||0;await tween(170,q=>{const e=q<.22?1-(1-q/.22)**2:(1-(q-.22)/.78)**2,d=e*(end?.3:.13+w*.08);Q.x=x0+u[0]*d;Q.z=z0+u[1]*d});Q.x=x0;Q.z=z0;

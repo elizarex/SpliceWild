@@ -63,7 +63,7 @@ class Battle{
         /* not one beat landed: there is no combo. A support move does nothing, an attack is a clumsy bump with none of its extras */
         if(!res.hits){this.e('fail',{side,sup:!m.p});this.msg(m.p?'Combo failed!':`Combo failed! ${m.n} fizzles out.`);if(!m.p||(has(D,'phase')&&r.chance(.15)))return;this.hurt(1-side,Math.max(1,this.raw(A,D,m).d*k0*(D.guard?.45:1)),'flop');D.hitT=this.turn;this.msg('Barely a scratch.');return}
         short=res.hits<res.n}
-      else if(m.p>0){if(this.opt.bm==='death'&&m.p>=70)this.e('deathblow',{side,m,foe:1});res=yield{kind:'def',side,m};blocked=res.block;k0*=1.06*[1,.72,.5][blocked];if(blocked){D.sp=Math.min(100,D.sp+blocked*5);this.e('sp',{side:0,sp:D.sp})}}
+      else if(m.p>0){if(this.opt.bm==='death'&&m.p>=70)this.e('deathblow',{side,m,foe:1});res=yield{kind:'def',side,m};blocked=res.block;k0*=(this.opt.bm==='death'?1.2:1.06)*[1,.72,.5][blocked];if(blocked){D.sp=Math.min(100,D.sp+blocked*5);this.e('sp',{side:0,sp:D.sp})}}
     }
     /* a delayed blow: set the clock and walk away */
     if(q('bomb')&&m.p>0&&!opt.boom&&!opt.echo){const t=q('bomb')[1];this.bombs.push({side,m,t:t+1,k:k0*(1+(A.focus||0)/100)});A.focus=0;this.e('attack',{side,m,res,plant:1});this.e('bomb',{side:1-side,t,m});this.msg(`${m.n} will land in ${t} turns.`);return}

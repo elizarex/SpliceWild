@@ -206,7 +206,7 @@ async function vaneArrives(){
     {d:2,black:1,snd:'growl'},
     {d:3,go:()=>{hide();set(van,0,-7,0);snd('dash')},each:(F,u)=>{van.g.position.z=-9+u*8.2;van.tip.position.y=.16+Math.sin(Math.min(1,u*1.05)*PI)*2.4;van.tip.rotation.x=-.4+u*.6},p:[1.9,.22,3.4],q:[0,1.6,-1],q2:[0,1.1,0],f:52,r:-19,dk:1,snd:'stab',shake:.06},
     {d:1.5,go:()=>{hide();van.tip.rotation.x=0;set(van,0,0,0);snd('smash')},p:[1.4,.4,2.1],p2:[1.3,.42,1.9],q:[0,.9,.2],f:50,r:16,dk:1,shake:.2},
-    {d:4,go:()=>{hide();stand(foot,0,0,.15)},each:()=>foot.m.userData.rig.face('normal'),p:[.5,1.0,1.75],p2:[.38,1.06,1.35],q:[0,1.1,0],f:34,r:-11,r2:-15,dk:1,say:'"Lovely race. I would clap, but my hands are not up to much these days."'},
+    {d:4,go:()=>{hide();stand(foot,0,0,.15)},each:()=>foot.m.userData.rig.wear('normal'),p:[.5,1.0,1.75],p2:[.38,1.06,1.35],q:[0,1.1,0],f:34,r:-11,r2:-15,dk:1,say:'"Lovely race. I would clap, but my hands are not up to much these days."'},
     {d:4,go:()=>{grid();for(const a of[bo,tam])if(a.mon)a.mon.visible=true;stand(foot,-1.1,1.6,PI);snd('snap')},each:(F,u)=>{for(const[a,w]of[[bo,.35],[tam,.6]])if(a.mon&&u>w&&a.mon.visible){a.mon.visible=false;snd('snap');}},p:[-3,2.3,4.6],p2:[-2.2,2.1,4.1],q:[0,.9,0],f:44,r:12,dk:1,say:'He walks down the grid, and one by one the back seats are empty.'},
     {d:4,go:()=>{hide();stand(foot,.75,0,-PI/2+.2);stand(lm,-.75,0,PI/2-.1,k)},p:[0,.8,3.1],p2:[0,.85,2.6],q:[0,lt*.6,0],f:38,r:-8,dk:1,mute:1,say:`He stops in front of ${nm}.`},
     {d:3,go:()=>{hide();stand(lm,0,0,.35,k)},p:[.3,lt*.8,1.9],p2:[.22,lt*.86,1.4],q:[0,lt*.8,0],f:34,r:14,dk:1,say:`${nm} does not growl.`},

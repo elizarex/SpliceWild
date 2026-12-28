@@ -64,9 +64,9 @@ async function enWon(R){
   const nm=nameOf(S.party[0]);mode='talk';musicStop();snd('win2');await say('Roxy Vex',[`${enName().toUpperCase()}! ${enName().toUpperCase()}! Ladies and gentlemen and everybody with more legs than that!`,'NINE YEARS!'],LOOKS.st_star);
   await stFilm('gloom',STL.stage,[
     {c:'low',at:[['jett',0,0,0]],say:'Jett Halloran is still holding his last note. It has stopped making a sound.'},
-    {c:'face',at:[['jett',0,0,.1]],do:A=>A.jett.m.userData.rig.face('shock'),say:'"No," he says. "They always... it is ME. They come for ME."'},
-    {c:'lead',at:[['lead',0,0,.1]],do:A=>A.lead.m.userData.rig.face('happy'),say:`${nm} takes a bow. Nobody taught it to do that.`},
-    {c:'facer',at:[['jett',0,0,-.1]],do:A=>A.jett.m.userData.rig.face('angry'),snd:'snap',say:'"That was tricks. That was a tricks band. You want to know who is better? With no lights? With no crowd?"'},
+    {c:'face',at:[['jett',0,0,.1]],do:A=>A.jett.m.userData.rig.wear('shock'),say:'"No," he says. "They always... it is ME. They come for ME."'},
+    {c:'lead',at:[['lead',0,0,.1]],do:A=>A.lead.m.userData.rig.wear('happy'),say:`${nm} takes a bow. Nobody taught it to do that.`},
+    {c:'facer',at:[['jett',0,0,-.1]],do:A=>A.jett.m.userData.rig.wear('angry'),snd:'snap',say:'"That was tricks. That was a tricks band. You want to know who is better? With no lights? With no crowd?"'},
     {c:'wide',at:[['jett',-.8,0,.7],['me',.9,.2,-1],['lead',1.6,-.6,-1]],snd:'boom',shake:.06,say:'"PARKING LOT. FIVE MINUTES."'}],{cast:{jett:()=>personModel(LOOKS.jettax,4)}});
   S.jett=1;S.coins+=500;save(true);hud();mode='talk';const k=await say('Roxy Vex',['He has taken the back door off. That was a good door.','You do not have to go. You are going to go, though. You have got the face on.'],LOOKS.st_star,['Go out to the parking lot','Get my breath back']);mode='world';toast('500 coins for winning the Battle of the Bands.');if(k===0)enterRoom(mtB('tale','u',-1,'lot',{n:'Parking lot'}));else enterRoom(stB('main','u'));
 }
@@ -118,16 +118,16 @@ async function lotTalk(R){
     {c:'low',at:[['jett',0,0,0]],snd:'snap',say:'He throws his jacket on the ground. He looks at the puddle. He picks it up again, and hangs it on the van.'},
     {c:'face',at:[['jett',0,0,.1]],lt:STL.lamp,say:'"I was twelve. I slept in this van. I played until my fingers bled, so that there would be one thing, ONE thing, that I was the best at."'},
     {c:'wide',at:[['jett',-1.1,0,.8],['me',1,.2,-1],['lead',1.8,-.6,-1]],say:'"And you walk in with that. And it is not even TRYING. It is having a nice TIME."'},
-    {c:'lead',at:[['lead',0,0,.1]],do:A=>A.lead.m.userData.rig.face('happy'),say:`${nm} is having a nice time.`},
-    {c:'facer',at:[['jett',0,0,-.1]],do:A=>{A.jett.m.userData.rig.face('angry');A.jett.m.userData.rig.play('strum',2600)},snd:['power','boom'],shake:.12,lt:[[.2,.24,.4],[.5,.5,.7],[1,.95,.8],5,24],say:'"Thunderhead. Show them what loud is."'}],{cast:{jett:()=>personModel(LOOKS.jettax,4)}});
+    {c:'lead',at:[['lead',0,0,.1]],do:A=>A.lead.m.userData.rig.wear('happy'),say:`${nm} is having a nice time.`},
+    {c:'facer',at:[['jett',0,0,-.1]],do:A=>{A.jett.m.userData.rig.wear('angry');A.jett.m.userData.rig.play('strum',2600)},snd:['power','boom'],shake:.12,lt:[[.2,.24,.4],[.5,.5,.7],[1,.95,.8],5,24],say:'"Thunderhead. Show them what loud is."'}],{cast:{jett:()=>personModel(LOOKS.jettax,4)}});
   const team=()=>{const T=themeTeam('jett',['Cyber','Fire'],Math.min(49,stLv()+1),2);T[2].w='guitar';T[2].nick='Feedback';T[2].hp=maxHp(T[2]);return T};
   if(!await stBattle(team,{foeName:JETT,look:LOOKS.jett,biome:'storm'},[JETT,['Stay down. No. Get up. Get UP, I have not finished being better than you.'],LOOKS.jettax]))return;
   S.jett=2;S.got.axe=1;S.swords.push('guitar');S.coins+=1200;healAll();save(true);checkGoals();mode='talk';
   await stFilm('storm',STL.night,[
     {c:'high',at:[['jett',0,0,0]],do:A=>{A.jett.m.userData.rig.low=1},say:'He sits down on the kerb. It is a long time before he says anything. One of the fans claps, twice, and stops.'},
-    {c:'face',at:[['jett',0,0,.05]],do:A=>A.jett.m.userData.rig.face('hurt'),lt:STL.lamp,say:'"Do you know what I was thinking about, in the last solo? Whether they were still looking. I was not even listening to it."'},
+    {c:'face',at:[['jett',0,0,.05]],do:A=>A.jett.m.userData.rig.wear('hurt'),lt:STL.lamp,say:'"Do you know what I was thinking about, in the last solo? Whether they were still looking. I was not even listening to it."'},
     {c:'facer',at:[['jett',0,0,-.05]],lt:STL.lamp,say:'"Yours was listening. I saw it. It had its eyes shut."'},
-    {c:'wide',at:[['jett',-.7,0,.9],['me',.7,0,-.9]],do:A=>A.jett.m.userData.rig.face('happy'),snd:'chime',say:'He holds her out, with both hands. "Take her. Go on, before I am me again. She should be with somebody who likes it."'}],{cast:{jett:()=>personModel(LOOKS.jettax,4)}});
+    {c:'wide',at:[['jett',-.7,0,.9],['me',.7,0,-.9]],do:A=>A.jett.m.userData.rig.wear('happy'),snd:'chime',say:'He holds her out, with both hands. "Take her. Go on, before I am me again. She should be with somebody who likes it."'}],{cast:{jett:()=>personModel(LOOKS.jettax,4)}});
   snd('win2');S.dir=S.dir||0;P.cue=['cheer',1200];await say('',['You have Thunderhead, one of one. She is still warm.','Give her to a monster from your bag, under Weapons. Any monster. Every beat that you hit will fire a note.'],null);
   await say(JETT,['Hey. Hear that? They are still clapping, in there.','...That is odd. That is really in time.'],LOOKS.jett);mode='world';toast('Thunderhead and 1200 coins. Equip her from the bag.',5200);
   if(!stDone('u')){enterRoom(stB('main','u'));setTimeout(()=>{if(room&&room.city!=='x'&&room.n==='Encore'&&isFree())enFinale(room)},1500)}else{enterRoom(mtB('tale','u',-1,'lot',{n:'Parking lot'}))}

@@ -39,10 +39,10 @@ async function dlTalk(d,b,m){
   if(q===2){const i=S.got[k+'t']||0;S.got[k+'t']=i+1;m.cue=['joy',1000];await say(d.n,[d.talk[i%d.talk.length]],c);mode='world';return}
   if(q!==1){mode='world';return}
   if(!S.party.some(p=>p.hp>0)){mode='world';return toast('Nobody on your team can fight right now.')}
-  if(!won)await say(d.n,[d.dare],c);const lv=clamp(Math.max(...S.party.map(p=>p.lv))+1,8,50),day=Math.floor((S.clock||0)/600),R=room;
+  if(!won)await say(d.n,[d.dare],c);const lv=clamp(Math.max(...S.party.map(p=>p.lv))+(S.bmode==='brawl'?-1:1),5,50),day=Math.floor((S.clock||0)/600),R=room;
   if(won&&S.got[k+'d']===day+1){await say(d.n,['Twice in one day? I have a shop to run. Tomorrow.'],c);mode='world';return}
   const team=themeTeam('dl'+d.k+(won?day:''),d.ty,lv,lv>24?2:1),ace=dlMon(d,Math.min(50,lv+1)),st=dlStock(d);team[0].w=st[hashStr(d.k+day)%st.length];team[1].w=st[hashStr(d.k+day+'b')%st.length];ace.w=d.best;ace.g.sz=[1.45,1.45];ace.mv=ace.mv.slice();for(const m of ace.learn)if(m[0]<=ace.lv&&ace.mv.length<4)ace.mv.push(baseMove(m[1]));ace.learn=[];ace.hp=maxHp(ace);
-  const r=await startBattle(S.party,[team[0],team[1],ace],{trainer:1,smart:1,noScar:1,foeName:d.n,biome:W.biome(S.x,S.y)});$('hud').hidden=false;hud();if(room!==R&&R&&!room)room=R;mode='talk';
+  const r=await startBattle(S.party,[team[0],team[1],ace],{trainer:1,smart:1,noScar:1,foeName:d.n,duel:1,biome:W.biome(S.x,S.y)});$('hud').hidden=false;hud();if(room!==R&&R&&!room)room=R;mode='talk';
   if(r.over==='win'){if(!won){S.got[k+'w']=1;await say(d.n,[d.won],c);if(!hasSword(d.best)){S.swords.push(d.best);toast(`You won the ${SWORDS[d.best].n}!`,4600)}else S.coins+=600;snd('up')}else{S.got[k+'d']=day+1;const n=200+lv*8;S.coins+=n;toast(`${d.n} pays you ${n} coins.`);await say(d.n,[r1(['Worth every coin.','You are getting expensive.','Same time tomorrow.'])],c)}}
   else{healAll();await say(d.n,[d.lost,'I patched your lot up. Go on, they are fine.'],c)}
   checkGoals();save(true);hud();mode='world';

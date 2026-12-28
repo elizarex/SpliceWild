@@ -77,7 +77,7 @@ async function huRing(R){
   await say('',['Pin. Clapper. Rope.','The rope is cold. Something stops walking, somewhere behind you.'],null);snd('bell');shakeRoom(900);await wait(900);snd('bell');await wait(500);
   const li=()=>monModel(s.c);await stFilm('gloom',STL.night,[
     {c:'high',at:[['lis',0,0,0],['me',.4,3.2,PI]],snd:['bell','stab'],shake:.12,say:'The sound goes through the village like a wall falling over.'},
-    {c:'low',at:[['lis',0,0,.2]],do:A=>{A.lis.m.userData.rig.rage=1;A.lis.m.userData.rig.face('hurt')},snd:'growl',shake:.08,say:'It tries to hold its ears shut. It has too many of them.'},
+    {c:'low',at:[['lis',0,0,.2]],do:A=>{A.lis.m.userData.rig.rage=1;A.lis.m.userData.rig.wear('hurt')},snd:'growl',shake:.08,say:'It tries to hold its ears shut. It has too many of them.'},
     {c:'facer',at:[['van',0,0,.1]],lt:STL.lamp,say:'"Oh, WELL done." He is standing under the tower. He has been there all night. He has not made a sound.'},
     {c:'wide',at:[['van',-1,0,.5],['me',1.1,.5,-1.3],['lead',1.7,-.5,-1.2]],say:'"It says that you were very brave. It was so worried. It nearly came out and stopped it."'},
     {c:'lead',at:[['lead',0,0,.3]],say:`${nameOf(S.party[0])} is looking at the wall.`},
@@ -117,7 +117,7 @@ async function wkInspector(R){const s=R.lw;if(stDone('r')&&!R.b.again){const k=a
 async function wkCaught(R,i){
   const s=R.lw,[n,l]=LW_P[i],nm=nameOf(S.party[0]);snd('stab');musicStop();mode='talk';await say(n,['...','Yes. That is right. That is very good. You are so clever.'],LOOKS[l]);
   await stFilm('gloom',STL.lamp,[
-    {c:'face',at:[['sus',0,0,.1]],do:A=>A.sus.m.userData.rig.face('happy'),say:`${n.split(' ').pop()} is smiling. It does not go all the way up.`},
+    {c:'face',at:[['sus',0,0,.1]],do:A=>A.sus.m.userData.rig.wear('happy'),say:`${n.split(' ').pop()} is smiling. It does not go all the way up.`},
     {c:'facer',at:[['sus',0,0,0]],snd:'joint',say:'"It LOVES it when you work something out. It said, give them something with clues in."'},
     {c:'wide',at:[['sus',-.9,0,.6],['van',.9,-1.1,-.4]],lt:[[.9,.7,.36],[.4,.34,.3],[1.2,.9,.5],6,30],snd:'power',say:'The beam from the lighthouse comes round. There is a man standing behind, with his hands held out in front of him, like somebody working a puppet.'},
     {c:'high',at:[['van',0,0,0]],do:(A,F)=>{const g=new Geo();g.at(0,0,0);const k=A.lt>1.2?1:1;for(let q=0;q<9;q++)g.ellipsoid((q%3-1)*.42,.012,-1-q*.24,.5-.02*q,.006,.34,'white',[.015,.01,.02],{seg:9,ring:3});for(const e of[-1,1])g.limb([e*.34,.014,-3],[e*.62,.014,-3.9],.2,0,'white',[.015,.01,.02],{n:4});const m=new THREE.Mesh(g.build(),plainMat);F.scene.add(m);F.junk.push(m)},lt:[[.9,.7,.36],[.4,.34,.3],[1.2,.9,.5],6,30],say:'You look at his shadow. It is lying on the ground in front of him, and it is not the shadow of a man.'},
