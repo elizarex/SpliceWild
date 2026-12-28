@@ -16,6 +16,7 @@ const MOOD={
   bone:{fog:[.96,.88,.74],amb:[.56,.52,.56],sun:[.68,.58,.44],top:[.42,.54,.8],sea:[.16,.4,.58],shoal:[.6,.8,.74]},
   ember:{fog:[.42,.2,.2],amb:[.5,.4,.48],sun:[.66,.4,.3],top:[.12,.07,.14],sea:[.14,.16,.3],shoal:[.4,.36,.44]}
 };
+for(const k in MOOD){const m=MOOD[k];m.fog=[m.fog[0]*.8,m.fog[1]*.83,m.fog[2]*.9];m.amb=[m.amb[0]*.66,m.amb[1]*.72,m.amb[2]*.92];m.sun=m.sun.map(v=>v*1.25);m.top=[m.top[0]*.72,m.top[1]*.72,m.top[2]*.78]}
 const moodOf=b=>MOOD[b]||MOOD.meadow,MKEYS=['fog','amb','sun','top','sea','shoal'];
 const mood={};for(const q of MKEYS)mood[q]=MOOD.meadow[q].slice();
 const FOGV=[44,150];
@@ -53,13 +54,13 @@ const LVS=`
 attribute vec3 color,road; attribute vec4 mixa,mixb; uniform vec2 uFog; uniform vec3 uSun,uAmb,uSunC;
 varying vec3 vC,vR,vW,vL; varying vec4 vA,vB; varying float vF;
 void main(){vec4 wp=modelMatrix*vec4(position,1.); vec4 p=projectionMatrix*viewMatrix*wp; vec3 n=normalize(normal);
-  float d=max(0.,dot(n,uSun)*.82+.18); vL=uAmb*mix(vec3(.72,.68,.7),vec3(1.02,1.04,1.1),n.y*.5+.5)+uSunC*d*1.04;
+  float d=max(0.,dot(n,uSun)*.82+.18); vL=uAmb*mix(vec3(.5,.52,.66),vec3(.96,1.,1.1),n.y*.5+.5)+uSunC*max(0.,dot(n,uSun)*1.02)*1.3;
   vC=color; vR=road; vA=mixa; vB=mixb; vW=wp.xyz; float f=clamp((p.w-uFog.x)/(uFog.y-uFog.x),0.,1.); vF=f*f*(3.-2.*f); gl_Position=p;}`;
 const LFS=`precision highp float;
 uniform sampler2D uDet,uDet2; uniform vec3 uFogC,uDim,uSea; uniform float uTime,uNight; varying vec3 vC,vR,vW,vL; varying vec4 vA,vB; varying float vF;
 vec3 paint(vec3 c,float v){return c*mix(vec3(.6,.64,.82),vec3(1.36,1.3,1.08),v);}       /* shade goes cool, light goes warm */
 void main(){
-  vec2 u=vW.xz*.25; vec4 a=texture2D(uDet,u),b=texture2D(uDet2,u); float big=texture2D(uDet2,vW.xz*.031).a;
+  vec2 u=floor(vW.xz*8.)/32.+.004; vec4 a=texture2D(uDet,u),b=texture2D(uDet2,u); float big=texture2D(uDet2,vW.xz*.031).a;
   vec4 w=max(vec4(0.),vA+(a-.45)*.5*step(.001,vA)); float s=max(0.,1.-dot(vA,vec4(1.))); float nat=(dot(a,w)+b.r*s)/max(.001,dot(w,vec4(1.))+s);
   vec3 c=paint(vC*(.86+big*.3),nat);
   float r=smoothstep(.36,.62,vB.x+(a.r-.5)*.34); c*=1.-.2*r*(1.-r)*4.*(1.-vB.y);
@@ -153,7 +154,7 @@ function treeSheet(){
   const t=new THREE.CanvasTexture(cv);t.flipY=false;t.premultiplyAlpha=true;t.generateMipmaps=GL2;t.minFilter=GL2?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;t.rows=cv.height/C;return t;
 }
 function landOpen(){
-  if(far.g){worldScene.remove(far.g);far.g.traverse(m=>{if(m.geometry)m.geometry.dispose()})}worldScene.add(seaMesh,worldSky);if(typeof sea!=='undefined')sea.visible=false;
+  castLand();if(far.g){worldScene.remove(far.g);far.g.traverse(m=>{if(m.geometry)m.geometry.dispose()})}worldScene.add(seaMesh,worldSky);if(typeof sea!=='undefined')sea.visible=false;
   const N=WW*WH,g0=W.ground,ob=W.obj;
   /* steps from water to the nearest land */
   LD=new Uint8Array(N).fill(255);let q=new Int32Array(N),a=0,b=0;for(let i=0;i<N;i++)if(!isWet(g0[i])){LD[i]=0;q[b++]=i}while(a<b){const i=q[a++],x=i%WW,d=LD[i]+1;if(d>12)continue;if(x>0&&LD[i-1]>d){LD[i-1]=d;q[b++]=i-1}if(x<WW-1&&LD[i+1]>d){LD[i+1]=d;q[b++]=i+1}if(i>=WW&&LD[i-WW]>d){LD[i-WW]=d;q[b++]=i-WW}if(i<N-WW&&LD[i+WW]>d){LD[i+WW]=d;q[b++]=i+WW}}

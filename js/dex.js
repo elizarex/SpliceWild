@@ -153,7 +153,7 @@ function makeNewcomers(seed){
     const[t,t2=t]=s.types,M=n=>BASE_MOVES.find(m=>m.n===n),kn=s.mv.map(M),pick=(T,l)=>kn.find(m=>m.t[0]===T&&(l===0?m.p===0:m.p>0&&m.lv===l)),n=(T,l)=>{const k=pick(T,l);return k?k.n:r.pick(pool(T,l))};
     const learn=[[1,n(t,1)],[s.rar?1:4,n(r.chance(.6)?t:t2,0)],[7,n(t,2)],[11,n(t2,t2===t?1:2)],[15,n(t,3)],[21,n(t2,3)]];
     s.mv.forEach((m,j)=>{if(!learn.some(l=>l[1]===m))learn.push([[13,18,26][j],m])});learn.sort((a,b)=>a[0]-b[0]);
-    const rec={};for(const k of['head','arms','legs','ear','tail','back','eye','pat','tone','fluff','wear'])rec[k]=r.pick(PARTS[k].filter(x=>x!==MUTANT[k]&&rank(k,x)>=rank(k,s.ph[k])&&x!=='lash'));
+    const rec={};for(const k of['head','arms','legs','ear','tail','back','eye','pat','tone','fluff','wear'])rec[k]=r.pick(PARTS[k].filter(x=>x!==MUTANT[k]&&!VOID_NEW.has(k+x)&&rank(k,x)>=rank(k,s.ph[k])&&x!=='lash'));
     const o={id:DEX2_AT+i,nm:s.nm.slice(),types:s.types.slice(),rar:s.rar,ph:{...s.ph},rec,b,learn:learn.filter((l,i,a)=>a.findIndex(x=>x[1]===l[1])===i),home:have&&!have[s.home]?HOME_WAS[s.home]:s.home,hue:(s.hue+r.range(-5,5)+360)%360,hue2:(s.hue2+r.range(-6,6)+360)%360,bw:(s.bw||1)*r.range(.97,1.03),bh:(s.bh||1)*r.range(.97,1.03),traits:s.traits.slice(),d:s.d};
     if(s.queen)o.queen=true;if(s.tn)o.titan=s.tn;if(s.sz)o.sz=s.sz;if(s.to)o.grow={to:ids[s.to],lv:s.at};return o;
   });

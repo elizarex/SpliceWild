@@ -268,7 +268,7 @@ BEAST.sockets=(f,disc,K)=>{if(f.head!=='skull')return;if(f.eye==='cyclops')disc(
 
 /* ---------- moving parts the old rig does not know ---------- */
 function beastAnim(R,P,o,t,L){
-  const W=L.W,each=(k,f)=>{for(const[m,pv,i]of P[k]||[])f(m,pv,i)};
+  voidAnim(R,P,o,t,L);const W=L.W,each=(k,f)=>{for(const[m,pv,i]of P[k]||[])f(m,pv,i)};
   each('finger',(m,pv,i)=>{const a=Math.sin(t*(2.2+W*3)-i*.7);m.rotation.set(a*.12+Math.max(0,-o.aR)*.18+o.s*-.3,0,Math.sin(t*1.7+i)*.05)});
   each('wave',(m,pv,i)=>{const a=t*(2.3+W*4.5)-i*.85,k=.035+i*.012;m.position.set(pv[0]+Math.sin(a)*k*(1+W),pv[1]+Math.cos(a*.9)*k*.8,pv[2])});
   each('stack',(m,pv,i)=>{m.rotation.y=Math.sin(t*1.3)*.1+o.ry*.25+Math.sin(t*9)*.12*W;m.position.y=pv[1]+Math.max(0,o.y)*.16});

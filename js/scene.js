@@ -65,8 +65,8 @@ function buildChunk(cx,cy){
   for(const d of cell.decor){if(!DECOR[d.k])continue;const X=d.x+d.w/2,Z=d.y+d.h/2;p.at(X,heightAt(X,Z),Z);DECOR[d.k](p,d.i)}
   for(const n of cell.nests){p.at(n.x+.5,heightAt(n.x+.5,n.y+.5),n.y+.5);propNest(p)}
   for(const b of cell.buildings)if(b.k!=='league')dressHouse(p,b,W.buildings.filter(q=>q.town===b.town));
-  if(g.p.length)grp.add(new THREE.Mesh(g.build(),plainMat));if(p.p.length)grp.add(new THREE.Mesh(p.build(),worldMat));if(w.p.length)grp.add(new THREE.Mesh(w.build(),waterMat));if(l.p.length)grp.add(new THREE.Mesh(l.build(),lavaMat));
-  for(const b of cell.buildings){if(b.k==='league')continue;const m=townBuilding(b);m.userData.shared=1;m.position.set(b.x,heightAt(b.dx+.5,b.dy+1.5),b.y);grp.add(m)}
+  if(g.p.length)grp.add(new THREE.Mesh(g.build(),plainMat));if(p.p.length){const m=new THREE.Mesh(p.build(),worldMat),k=new THREE.Mesh(m.geometry,castProps);k.onBeforeRender=castTick;k.renderOrder=.5;k.userData.shared=k.userData.cast=1;grp.add(m,k);grp.userData.cast=[k]}if(w.p.length)grp.add(new THREE.Mesh(w.build(),waterMat));if(l.p.length)grp.add(new THREE.Mesh(l.build(),lavaMat));
+  for(const b of cell.buildings){if(b.k==='league')continue;const m=townBuilding(b);m.userData.shared=1;m.position.set(b.x,heightAt(b.dx+.5,b.dy+1.5),b.y);const k=new THREE.Mesh(m.geometry,castMat);k.userData.shared=k.userData.cast=1;k.onBeforeRender=castTick;k.position.copy(m.position);k.renderOrder=.5;grp.add(m,k);(grp.userData.cast=grp.userData.cast||[]).push(k)}
   return grp;
 }
 function dropChunk(c){worldScene.remove(c.g);c.g.traverse(m=>{if(m.geometry&&!m.userData.shared)m.geometry.dispose()})}
@@ -79,6 +79,7 @@ function streamChunks(budget=1){
   const px=Math.floor(S.x/CS),py=Math.floor(S.y/CS),R=farView()?3:2,want=[];
   for(let y=py-R;y<=py+R;y++)for(let x=px-R;x<=px+R;x++)if(x>=0&&y>=0&&x*CS<WW&&y*CS<WH&&!chunkMesh.has(y*1000+x)&&inFan(x,y))want.push([Math.hypot((x+.5)*CS-S.x,((y+.5)*CS-S.y)),x,y]);
   if(want.length){want.sort((a,b)=>a[0]-b[0]);const t0=performance.now();for(const[,x,y]of want.slice(0,budget)){const g=buildChunk(x,y);worldScene.add(g);chunkMesh.set(y*1000+x,{g,x,y});if(budget<99&&performance.now()-t0>6)break}chunkMs=performance.now()-t0}
+  for(const c of chunkMesh.values()){const on=Math.hypot((c.x+.5)*CS-P.fx,(c.y+.5)*CS-P.fy)<27;for(const k of c.g.userData.cast||[])k.visible=on}
   for(const[k,c]of chunkMesh)if(!inFan(c.x,c.y,20)){dropChunk(c);chunkMesh.delete(k)}
 }
 

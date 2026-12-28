@@ -165,3 +165,5 @@ h1,h2,h3{font-weight:400;text-shadow:0 2px 0 rgba(8,10,50,.7);letter-spacing:.01
 .crowd{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}.crowd span{padding:3px 12px;border-radius:12px;font-size:15px;background:#7a2338}.crowd .yes{background:#1d6b4c}
 #spec{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:7;display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:16px;background:rgba(14,16,60,.8);border:3px solid #fff}#spec b{color:#ffe27a;margin-right:4px}
 #slgo small{display:block;font-size:13px}
+
+#gl,#gl.soft{image-rendering:pixelated}

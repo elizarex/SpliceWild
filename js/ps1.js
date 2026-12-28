@@ -22,7 +22,7 @@ void main(){
   vec4 vp=viewMatrix*wp, p=projectionMatrix*vp;
   vec3 n=normalize(mat3(modelMatrix)*normal+vec3(0.,1e-5,0.));
   float d=max(0.,dot(n,uSun)*.82+.18);                                       /* light wraps a little past the edge */
-  vec3 lit=color*(uAmb*mix(vec3(.74,.7,.72),vec3(1.06,1.08,1.12),n.y*.5+.5)+uSunC*d*1.08);      /* lit once per vertex, sky above, bounce below */
+  vec3 lit=color*(uAmb*mix(vec3(.4,.43,.62),vec3(.84,.92,1.08),n.y*.5+.5)+uSunC*max(0.,dot(n,uSun)*.95+.05)*1.62);      /* lit once per vertex, sky above, bounce below */
   vC=sway<-1.5?mix(lit,vec3(1.5,1.18,.62),uNight):sway<-.5?color:lit;        /* -1 always glows, -2 glows at night */
   vT=uv+uScroll; vA=clamp(1.-(-sway-1.)/.4,0.,1.);                           /* smoke fades through its sway value */
   float f=clamp((p.w-uFog.x)/(uFog.y-uFog.x),0.,1.); vF=sway<-.5&&sway>-1.5?0.:f*f*(3.-2.*f);
@@ -53,12 +53,12 @@ function psMat(map,o={}){const m=new THREE.ShaderMaterial({vertexShader:VS,fragm
 /* glows and shadows: additive or darkening quads */
 const FXF=`precision highp float; uniform sampler2D map; uniform vec3 uFogC; varying vec3 vC; varying vec2 vT; varying float vF,vD,vA;
 void main(){vec4 t=texture2D(map,vT); gl_FragColor=MODE;}`;
-const fxMat=(map,add)=>new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FXF.replace('MODE',add==='soft'?'vec4(vC,t.a*vA)':add==='solid'?'vec4(vC*(.86+.14*t.a),smoothstep(.2,.52,t.a))':add?'vec4(t.rgb*vC*t.a*(1.-vF),1.)':'vec4(vC*t.rgb,t.a*.5*(1.-vF))'),side:THREE.DoubleSide,transparent:true,depthWrite:false,blending:add===true?THREE.AdditiveBlending:THREE.NormalBlending,uniforms:{...U,map:{value:map},uScroll:{value:new THREE.Vector2()}}});
+const fxMat=(map,add)=>new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FXF.replace('MODE',add==='soft'?'vec4(vC,t.a*vA)':add==='solid'?'vec4(vC*(.86+.14*t.a),smoothstep(.2,.52,t.a))':add?'vec4(t.rgb*vC*t.a*(1.-vF),1.)':'vec4(.015,.015,.05,1.); if(t.a<.42||mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<.5||vF>.55) discard'),side:THREE.DoubleSide,transparent:true,depthWrite:false,blending:add===true?THREE.AdditiveBlending:THREE.NormalBlending,uniforms:{...U,map:{value:map},uScroll:{value:new THREE.Vector2()}}});
 
 /* ---------- textures: small, painted in code with soft brushes ---------- */
 function texture(w,h,paint,repeat,o={}){
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h);paint(im.data,w,h);x.putImageData(im,0,0);
-  const t=new THREE.CanvasTexture(c);const pot=(w&(w-1))===0&&(h&(h-1))===0,mip=(GL2||pot)&&!o.flat;t.magFilter=THREE.LinearFilter;t.minFilter=mip?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;t.generateMipmaps=mip;t.flipY=false;t.premultiplyAlpha=false;if(R3&&o.aniso!==0)t.anisotropy=Math.min(o.aniso||4,R3.capabilities.getMaxAnisotropy());if(repeat)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.cv=c;return t;
+  const t=new THREE.CanvasTexture(c);const pot=(w&(w-1))===0&&(h&(h-1))===0,mip=(GL2||pot)&&!o.flat;t.magFilter=o.soft?THREE.LinearFilter:THREE.NearestFilter;t.minFilter=mip?(o.soft?THREE.LinearMipmapLinearFilter:THREE.NearestMipmapLinearFilter):o.soft?THREE.LinearFilter:THREE.NearestFilter;t.generateMipmaps=mip;t.flipY=false;t.premultiplyAlpha=false;if(R3&&o.aniso!==0)t.anisotropy=Math.min(o.aniso||4,R3.capabilities.getMaxAnisotropy());if(repeat)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.cv=c;return t;
 }
 /* Painters work in a 32 x 32 space with fractional positions; the brush averages four samples per texel, so shapes come out rounded */
 const CELL=32,TEXL=64,MG=32,COLS=8,cells={};
@@ -75,7 +75,7 @@ const FI=[.15,.11,.2];                                     /* ink for faces */
 const eyes=(fn)=>(x,y)=>{for(const a of[10,22]){const c=fn(x-a,y,a<16?1:-1);if(c)return c}return null};
 const pface=(eye,mouth)=>(x,y)=>{const c=eyes(eye)(x,y);if(c)return c;return mouth(x-16,y)};
 const oval=(x,y,a,b)=>(x/a)**2+(y/b)**2<1;
-const eyeOpen=(x,y)=>oval(x,y-14,3.1,4.9)?(oval(x+1,y-11.9,1.25,1.5)?[1,1,1]:oval(x,y-17,1.8,1.4)?[.42,.34,.5]:FI):null,smileM=(x,y)=>Math.abs(x)<4.6&&Math.abs(y-(24.4-x*x*.1))<.95?[.5,.2,.22]:null;
+const eyeOpen=(x,y,s=1)=>Math.abs(x)<4.4&&Math.abs(y-(9.6+x*s*.16))<.85?FI:oval(x,y-14.4,3.5,3)?(oval(x,y-14.4,1.9,2.6)?(oval(x+.7,y-13.4,.7,.8)?[1,1,1]:FI):[.95,.95,.95]):null,smileM=(x,y)=>Math.abs(x)<4&&Math.abs(y-(24-x*x*.04+x*.12))<.8?[.42,.18,.2]:null;
 const PAINT={
   white:()=>()=>WHITE,
   grass:n=>(x,y)=>{const v=.8+n.fbm(x,y,4)*.3+n.f(x+Math.sin(y*.39)*.8,y,16,5)*.12;return[v*.95,v,v*.84]},
@@ -143,6 +143,8 @@ let ATW=0,ATH=0;
 function paintCell(d,W,cx,cy,f,wrap){
   const N=TEXL,q=CELL/N,o=new Float32Array(N*N*4);
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){let r=0,g=0,b=0,a=0;for(let s=0;s<4;s++){const c=f((x+.25+(s&1)*.5)*q,(y+.25+(s>>1)*.5)*q);if(c){r+=clamp01(c[0]*.8);g+=clamp01(c[1]*.8);b+=clamp01(c[2]*.8);a++}}const i=(y*N+x)*4;if(a){o[i]=r/a;o[i+1]=g/a;o[i+2]=b/a}o[i+3]=a/4}
+  /* two texels wide, a little dirty, and only so many shades */
+  if(wrap)for(let y=0;y<N;y+=2)for(let x=0;x<N;x+=2){const q=[0,4,N*4,N*4+4],b=(y*N+x)*4,z=(((Math.imul(x*7349+y*9151+cx,2654435761)>>>0)%1000)/1000-.5)*.2;for(let c=0;c<3;c++){let v=0;for(const i of q)v+=o[b+i+c];v=v/4;v=Math.round((v+(v-.62)*.4)*(1+z)*26)/26;for(const i of q)o[b+i+c]=Math.max(0,Math.min(1,v))}}
   for(let k=0;k<10;k++){const m=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=(y*N+x)*4;if(o[i]+o[i+1]+o[i+2]+o[i+3]>0)continue;let r=0,g=0,b=0,n=0;for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+u,Y=y+v;if(X<0||Y<0||X>=N||Y>=N)continue;const j=(Y*N+X)*4;if(o[j]+o[j+1]+o[j+2]>0){r+=o[j];g+=o[j+1];b+=o[j+2];n++}}if(n)m.push(i,r/n,g/n,b/n)}if(!m.length)break;for(let j=0;j<m.length;j+=4){o[m[j]]=m[j+1];o[m[j]+1]=m[j+2];o[m[j]+2]=m[j+3]}}
   for(let y=-MG;y<N+MG;y++)for(let x=-MG;x<N+MG;x++){const X=wrap?(x+N)%N:Math.max(0,Math.min(N-1,x)),Y=wrap?(y+N)%N:Math.max(0,Math.min(N-1,y)),i=(Y*N+X)*4,j=((cy+MG+y)*W+cx+MG+x)*4;d[j]=o[i]*255;d[j+1]=o[i+1]*255;d[j+2]=o[i+2]*255;d[j+3]=o[i+3]*255}
 }
@@ -155,7 +157,7 @@ function addCell(k,f,o={}){if(cells[k])return k;const i=atlas.used++;if((Math.fl
 const uvOf=(cell,u,v)=>{const c=cells[cell]||cells.white;return[(c[0]+MG+clamp01(u)*TEXL)/ATW,(c[1]+MG+clamp01(v)*TEXL)/ATH]};
 const waterTex=texture(64,64,(d,W)=>{const f=PAINT.water(noise2('sea'));for(let y=0;y<64;y++)for(let x=0;x<64;x++)put(d,W,x,y,f(x/2,y/2))},true);
 /* the room a mirror ball would see: bright sky, dark horizon, warm floor. Metal looks itself up in here by its normal */
-U.uEnv.value=texture(64,64,(d,W)=>{for(let y=0;y<64;y++)for(let x=0;x<64;x++){const X=(x-31.5)/32,Y=(y-31.5)/32,w=Y+Math.sin(X*3)*.07;let c=w>.1?mixc([.95,.97,1],[.3,.5,.86],smooth(.1,1,w)):mixc([.2,.15,.18],[.78,.62,.46],smooth(.08,-1,w));c=mixc(c,[1,1,1],smooth(.24,.05,Math.hypot((X+.36)*1.1,Y-.55))*.95);c=mixc(c,[.75,.9,1],smooth(.12,0,Math.abs(X-.62+Y*.25))*smooth(-.4,.3,Y)*.6);put(d,W,x,y,c)}},false,{aniso:0});
+U.uEnv.value=texture(64,64,(d,W)=>{for(let y=0;y<64;y++)for(let x=0;x<64;x++){const X=(x-31.5)/32,Y=(y-31.5)/32,w=Y+Math.sin(X*3)*.07;let c=w>.1?mixc([.95,.97,1],[.3,.5,.86],smooth(.1,1,w)):mixc([.2,.15,.18],[.78,.62,.46],smooth(.08,-1,w));c=mixc(c,[1,1,1],smooth(.24,.05,Math.hypot((X+.36)*1.1,Y-.55))*.95);c=mixc(c,[.75,.9,1],smooth(.12,0,Math.abs(X-.62+Y*.25))*smooth(-.4,.3,Y)*.6);put(d,W,x,y,c)}},false,{aniso:0,soft:1});
 /* glow shapes for effects, 64px each with soft edges */
 const FXC={},FXS=64;const fxTex=texture(512,320,(d,W)=>{const S={
   glow:(x,y,r)=>Math.max(0,1-r)**1.7,ring:(x,y,r)=>smooth(.56,.68,r)*smooth(.98,.86,r),flame:(x,y)=>smooth(.04,-.16,Math.abs(x)-(y<-.1?(y+1)*.62:.56*Math.sqrt(Math.max(0,1-((y+.1)/1.02)**2))))*(.75+.25*y),drop:(x,y)=>smooth(.06,-.08,Math.min(Math.hypot(x,(y-.25))-.55,y<.25?Math.max(Math.abs(x)-(y+.95)*.42,-1):9)),
@@ -253,13 +255,13 @@ class Glow{
 
 /* ---------- output: scene into a multisampled picture, bloom from a small copy, then one soft pass to the page ----------
    lowW x lowH is the coordinate system of the label overlay (about 248 units high); the 3D picture has GLK pixels per unit. */
-const GFX={lines:560,aa:4,bloom:1,blur:1,auto:true};
+const GFX={lines:300,aa:0,bloom:1,blur:1,auto:true};
 const POST={map:{value:null},bl:{value:null},uPix:{value:new THREE.Vector2()},uBloom:{value:.85},uSoft:{value:1}};
 if(window.GFX_LOW)Object.assign(GFX,{lines:200,aa:0,auto:false});
 let lowW=320,lowH=240,PXS=3,GLK=1,glW=0,glH=0,sceneRT=null,bloomRT=null;
 function setGfx(o={}){Object.assign(GFX,o);fitGL(true)}
 function fitGL(force){if(!R3)return;const h=Math.round(Math.min(innerHeight*Math.min(2,devicePixelRatio||1),GFX.lines)),w=Math.round(h*lowW/lowH);if(w===glW&&h===glH&&!force)return;glW=w;glH=h;GLK=h/lowH;R3.setPixelRatio(1);R3.setSize(w,h,false);
-  for(const t of[sceneRT,bloomRT])if(t)t.dispose();const o={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,generateMipmaps:false};
+  for(const t of[sceneRT,bloomRT])if(t)t.dispose();const o={minFilter:THREE.LinearFilter,magFilter:THREE.NearestFilter,format:THREE.RGBAFormat,generateMipmaps:false};
   sceneRT=GL2&&GFX.aa?new THREE.WebGLMultisampleRenderTarget(w,h,o):new THREE.WebGLRenderTarget(w,h,o);if(GL2&&GFX.aa)sceneRT.samples=Math.min(GFX.aa,R3.capabilities.maxSamples||4);
   bloomRT=new THREE.WebGLRenderTarget(256,128,{...o,minFilter:THREE.LinearMipmapLinearFilter,generateMipmaps:true,depthBuffer:false})}
 /* battles: colour dimming on, a slightly stronger glow */
@@ -273,13 +275,15 @@ const brightMat=new THREE.ShaderMaterial({vertexShader:PVS,fragmentShader:`preci
 vec3 t(vec2 o){vec3 c=min(texture2D(map,q+o*uPix).rgb,vec3(1.));float m=max(c.r,max(c.g,c.b));return c*smoothstep(.72,1.05,m);}
 void main(){gl_FragColor=vec4((t(vec2(-1.5,-1.5))+t(vec2(1.5,-1.5))+t(vec2(-1.5,1.5))+t(vec2(1.5,1.5)))*.25,1.);}`,uniforms:POST,depthTest:false,depthWrite:false});
 const postMat=new THREE.ShaderMaterial({vertexShader:PVS,fragmentShader:`precision highp float;uniform sampler2D map,bl;uniform vec2 uPix;uniform float uBloom,uSoft;varying vec2 q;
-void main(){vec2 p=uPix*.8*uSoft;vec3 c=texture2D(map,q).rgb*.36+(texture2D(map,q+vec2(p.x,p.y*.4)).rgb+texture2D(map,q+vec2(-p.x,-p.y*.4)).rgb+texture2D(map,q+vec2(-p.x*.4,p.y)).rgb+texture2D(map,q+vec2(p.x*.4,-p.y)).rgb)*.16;
-vec3 b=texture2D(bl,q,.6).rgb*.3+texture2D(bl,q,2.).rgb*.34+texture2D(bl,q,3.3).rgb*.36;c=1.-(1.-min(c,1.))*(1.-b*.42*uBloom);
-float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.12);c=mix(c,c*c*(3.-2.*c),.22);
-gl_FragColor=vec4(c+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/200.,1.);}`,uniforms:POST,depthTest:false,depthWrite:false});
+${BAYER}
+void main(){vec2 fc=floor(q/uPix);vec3 c=texture2D(map,(fc+.5)*uPix).rgb;
+vec3 b=texture2D(bl,q,1.).rgb*.5+texture2D(bl,q,2.6).rgb*.5;c=1.-(1.-min(c,1.))*(1.-b*.3*uBloom);
+float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,.84);c*=mix(vec3(.7,.88,1.12),vec3(1.03,1.,.94),smoothstep(.12,.75,l));c*=.84;c=min(c,vec3(.8)+(c-.8)*.45);   /* cold in the dark, warm in the light */
+c=mix(c,c*c*(3.-2.*c),.55);
+c=floor(clamp(c,0.,1.)*31.+b4(fc)*.94)/31.;gl_FragColor=vec4(c,1.);}`,uniforms:POST,depthTest:false,depthWrite:false});
 /* a slow computer gets a smaller picture. window.GFX_LOCK keeps the size */
 let slowT=0,lastDraw=0;
-function pace(){const n=performance.now(),d=n-lastDraw;lastDraw=n;if(!GFX.auto||window.GFX_LOCK||d>400||d<=0)return;if(d>27)slowT+=d;else slowT=Math.max(0,slowT-d*1.5);if(slowT>2600&&GFX.lines>300){slowT=0;setGfx({lines:GFX.lines>480?440:GFX.lines>400?360:300,aa:GFX.lines>400?4:0})}}
+function pace(){const n=performance.now(),d=n-lastDraw;lastDraw=n;if(!GFX.auto||window.GFX_LOCK||d>400||d<=0)return;if(d>27)slowT+=d;else slowT=Math.max(0,slowT-d*1.5);if(slowT>2600&&GFX.lines>220){slowT=0;setGfx({lines:GFX.lines>260?240:200})}}
 function draw(scene,cam){if(!R3||!glW)return;pace();U.uRes.value.set(glW,glH);U.uPx.value=GLK;R3.info.reset();R3.setScissorTest(false);
   R3.setRenderTarget(sceneRT);R3.clear();R3.render(scene,cam);
   POST.map.value=sceneRT.texture;POST.uPix.value.set(1/glW,1/glH);POST.uSoft.value=GFX.blur;
