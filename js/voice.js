@@ -181,7 +181,7 @@ function cry(c,mood='call',o={}){
     const take=Math.floor(Math.random()*3),form=cryForm(),key=(THR.pcm?'r':'s')+form+'|'+voiceOf(c).seed+mood+take+((c.g.sz||[1])[0]);let b=cryCache.get(key);
     if(!b){const d=(THR.load(),cryData(c,mood,22050,take,form));b=AC.createBuffer(1,d.length,22050);b.getChannelData(0).set(d);cryCache.set(key,b);if(cryCache.size>110)cryCache.delete(cryCache.keys().next().value)}
     const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.playbackRate.value=.97+Math.random()*.06;g.gain.value=.2*(o.vol??1);s.connect(g);
-    if(o.pan&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=clamp(o.pan,-.8,.8);g.connect(p).connect(AC.destination)}else g.connect(AC.destination);s.start();
+    if(o.pan&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=clamp(o.pan,-.8,.8);g.connect(p).connect(aOut())}else g.connect(aOut());s.start();
   }catch(e){}
 }
 /* quieter and to one side when it comes from across the field */

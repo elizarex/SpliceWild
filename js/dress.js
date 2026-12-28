@@ -73,7 +73,7 @@ function airLife(now,dt,px,pz){
   AIR.flies.forEach((q,i)=>{q.o.visible=i<want;if(i>=want)return;if(Math.hypot(q.x-px,q.z-pz)>9){const a=DR(i,Math.floor(t),1)*6.283;q.x=px+Math.sin(a)*6;q.z=pz+Math.cos(a)*6}const vx=Math.sin(t*.7+q.s)+Math.sin(t*1.9+q.s*2)*.7,vz=Math.cos(t*.6+q.s*1.3)+Math.cos(t*2.1+q.s)*.7;q.x+=vx*dt*.8;q.z+=vz*dt*.8;q.o.position.set(q.x,heightAt(q.x,q.z)+.75+Math.sin(t*2.6+q.s)*.28,q.z);q.o.rotation.y=Math.atan2(vx,vz);const f=Math.sin(t*17+q.s)*1.05;q.l.rotation.z=-f;q.r.rotation.z=f});
   /* one of the great ones, always too far to reach */
   AIR.gt-=dt;if(AIR.gt<0&&!early()){AIR.gt=50+Math.random()*50;const id=GIANTS[b];if(AIR.giant){worldScene.remove(AIR.giant.o);freeModel(AIR.giant.m);AIR.giant=null}if(SP[id]){const m=monModel(spawn(SP[id],50,makeRng(S.seed+'giant'))),o=new THREE.Group();m.scale.setScalar(10.5);o.add(m);worldScene.add(o);AIR.giant={m,o,a:VW.yaw+PI+(Math.random()-.5)*1.1,d:Math.random()<.5?1:-1,up:0}}}
-  const g=AIR.giant;if(g){g.a+=g.d*dt*.011;const x=px+Math.sin(g.a)*78,z=pz+Math.cos(g.a)*78;g.up+=(1-g.up)*Math.min(1,dt*.5);g.o.position.set(x,heightAt(clamp(x,1,WW-2),clamp(z,1,WH-2))-.6-14*(1-g.up),z);g.o.rotation.y=g.a+g.d*PI/2;g.m.userData.tick(t*.32,1);g.o.visible=!storyCast.length}
+  const g=AIR.giant;if(g&&typeof CT!=='undefined'&&CT.on)g.o.visible=false;else if(g){g.a+=g.d*dt*.011;const x=px+Math.sin(g.a)*78,z=pz+Math.cos(g.a)*78;g.up+=(1-g.up)*Math.min(1,dt*.5);g.o.position.set(x,heightAt(clamp(x,1,WW-2),clamp(z,1,WH-2))-.6-14*(1-g.up),z);g.o.rotation.y=g.a+g.d*PI/2;g.m.userData.tick(t*.32,1);g.o.visible=!storyCast.length}
 }
 
 /* ================= what the ribbons do to the place =================

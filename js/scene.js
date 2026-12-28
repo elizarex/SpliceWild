@@ -92,7 +92,7 @@ function ent(key,make,x,z,yaw,t,walk,o={}){
   let e=ents.get(key);if(!e){const obj=new THREE.Group(),m=make();obj.add(m);if(o.shadow!==0)obj.add(shadowMesh(o.shadow||.7));obj.userData=m.userData;e={o:obj,m,yaw,sc:actScene};ents.set(key,e);actScene.add(obj)}
   /* anyone left behind in another scene follows the one being drawn */
   if(e.sc!==actScene){actScene.add(e.o);e.sc=actScene}
-  used.add(key);const y=heightAt(x,z);e.o.position.set(x,y,z);let d=yaw-e.yaw;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;e.yaw+=d*.25;e.m.rotation.y=e.yaw;e.m.scale.setScalar(o.scale||1);if(e.m.userData.aura)e.m.userData.aura.rotation.y=-e.yaw;const R=e.m.userData.rig;if(R){if(o.person)R.tilt=room?-.36*Math.cos(e.yaw):-.08*Math.cos(e.yaw-VW.yaw);if(o.actor)cue(e,o.actor,x,y,z)}if(e.m.userData.tick)e.m.userData.tick(t,walk);return e;
+  used.add(key);const y=CT.on&&!room?ctY(x,z,key==='me'?'me':key.startsWith('lead')?'lead':!!(o.actor&&o.actor.up)):heightAt(x,z);e.o.position.set(x,y,z);let d=yaw-e.yaw;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;e.yaw+=d*.25;e.m.rotation.y=e.yaw;e.m.scale.setScalar(o.scale||1);if(e.m.userData.aura)e.m.userData.aura.rotation.y=-e.yaw;const R=e.m.userData.rig;if(R){if(o.person)R.tilt=room?-.36*Math.cos(e.yaw):-.08*Math.cos(e.yaw-VW.yaw);if(o.actor)cue(e,o.actor,x,y,z)}if(e.m.userData.tick)e.m.userData.tick(t,walk);return e;
 }
 /* what somebody is up to: queued gestures, talking, and watching the player go by */
 let talkNpc=null,typing=false;
@@ -121,7 +121,7 @@ function drawWorld(now,dt){
   if(snapM){if(snapM.held)now=snapM.now=snapM.now||now;else snapM.now=0}
   const t=now/1000,b=W.biome(S.x,S.y),px=P.fx+.5,pz=P.fy+.6;U.uTime.value=t;const nb=nearBy(),tn=W.townAt(S.x,S.y);duskK+=((tn&&tn.id==='i'?1:0)-duskK)*Math.min(1,dt*1.2);setMood(tn&&'abc'.includes(tn.id)&&b!=='gloom'?'meadow':b,Math.min(1,dt*1.6));streamChunks(1);lavaMat.uniforms.uScroll.value.set(Math.floor(t*2)/64,Math.floor(t*3)/64);
   waterMat.uniforms.uScroll.value.set(Math.floor(t*5)/32,Math.floor(t*3)/32);
-  const asp=lowW/lowH,k=asp<.8?1.16:1;cam3.aspect=asp;cam3.fov=38;cam3.updateProjectionMatrix();const py=heightAt(px,pz);
+  const asp=lowW/lowH,k=asp<.8?1.16:1;cam3.aspect=asp;cam3.fov=38;cam3.updateProjectionMatrix();const py=CT.on?ctY(px,pz,'me'):heightAt(px,pz);
   camY+=(py-camY)*Math.min(1,dt*5);if(farView())landCam(px,pz,camY,dt);else{cam3.position.set(px,camY+9.3*k,pz+9.1*k);cam3.lookAt(px,camY+.55,pz-.5);cam3.updateMatrixWorld()}storyCam(px,pz,dt);
   actScene=worldScene;used=new Set();const still=isStill.matches,near=(x,y,r=30)=>Math.abs(x-S.x)<r&&Math.abs(y-S.y)<r;
   const lead=S.party[0],up=riding&&canRide(lead),walking=P.t<1||keys.size&&isFree(),mine=ent('me',()=>personModel(HERO,5),px,pz,YAW[S.dir],t,!up&&walking&&P.t<1?1:0,{shadow:up?0:.62,person:1,actor:P});mine.m.scale.set(1,sneaking?.8:1,1);

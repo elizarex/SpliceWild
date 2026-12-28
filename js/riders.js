@@ -42,7 +42,7 @@ async function mtConductor(R){
 }
 /* the ticket game: read quickly, think about it, and decide who rides */
 async function mtInspect(){
-  const today=mtDay()+214,line=room.legs?room.legs[0].l.n:'Central Loop',ds=dread(),Q=[],lines=mtNet().lines.map(l=>l.n).filter(n=>n!==line),nm=()=>r1(FK_FIRST)+' '+r1(FK_LAST);
+  const today=mtDay()+214,line=room.legs?room.legs[0].l.n:'Lantern Line',ds=dread(),Q=[],lines=mtNet().lines.map(l=>l.n).filter(n=>n!==line),nm=()=>r1(FK_FIRST)+' '+r1(FK_LAST);
   for(let i=0;i<8;i++){const n=nm(),q={n,day:today,line,on:n,say:r1(['Lovely morning.','Is this the right one? Good.','I have it here somewhere. There.','I am only going two stops.','My sister is getting married. I am carrying the cake.','Do not look at the photograph.']),bad:null,look:i%9};if(Math.random()<.5){const f=r1(['day','line','name','day']);q.bad=f;if(f==='day')q.day=today-(1+Math.floor(Math.random()*6));if(f==='line')q.line=r1(lines);if(f==='name')q.on=nm()}Q.push(q)}
   if(ds>1){const q=Q[6];Object.assign(q,{bad:'odd',day:today+1,on:q.n,line,say:'I have already had this conversation. You let me on.'})}
   let i=0,ok=0,t0=performance.now(),done=false;const T=52000;S.mtChk=mtDay();

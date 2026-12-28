@@ -115,11 +115,11 @@ for(const k of['pointerup','pointercancel'])V.addEventListener(k,()=>hold=null);
 const solidAt=(x,y)=>{const A=area();return!A.inb(x,y)||room&&mtTramAt(x,y)||!room&&CT.on&&ctCarAt(x,y)||A.solid[A.I(x,y)]||(room&&room.mons.some(m=>!m.pen&&!m.still&&m.x===x&&m.y===y))};
 const roomDoor=(x,y)=>{const d=y===0&&room.doors&&room.doors.find(d=>d.x===x);return d?d.b:null};
 const doorAt=(x,y)=>room?roomDoor(x,y):nearBy().buildings.find(b=>y===b.dy&&(x===b.dx||b.k==='stadium'&&x===b.dx+1||b.k==='league'&&Math.abs(x-b.dx)<2));
-const npcAt=(x,y)=>(room||nearBy()).npcs.find(n=>n.x===x&&n.y===y),monAt=(x,y)=>room&&room.mons.find(m=>m.x===x&&m.y===y),nestAt=(x,y)=>room?null:nearBy().nests.find(n=>n.x===x&&n.y===y&&!S.beat['nest'+n.id]);
+const npcAt=(x,y)=>(room||nearBy()).npcs.find(n=>n.x===x&&n.y===y&&(room||!n.up===!CT.up)),monAt=(x,y)=>room&&room.mons.find(m=>m.x===x&&m.y===y),nestAt=(x,y)=>room?null:nearBy().nests.find(n=>n.x===x&&n.y===y&&!S.beat['nest'+n.id]);
 function findPath(tx,ty,near){
   const from=new Map([[W.I(S.x,S.y),-1]]),q=[[S.x,S.y]];let best=null,bd=1e9;
   for(let h=0;h<q.length&&h<5200;h++){const[x,y]=q[h],d=Math.abs(x-tx)+Math.abs(y-ty);if(d<bd){bd=d;best=[x,y]}if(d<=(near?1:0))break;
-    for(const[ox,oy]of DIRS){const nx=x+ox,ny=y+oy;if(solidAt(nx,ny)||from.has(W.I(nx,ny)))continue;from.set(W.I(nx,ny),W.I(x,y));q.push([nx,ny])}}
+    for(const[ox,oy]of DIRS){const nx=x+ox,ny=y+oy;if((CT.up&&!room?!ctD(nx,ny):solidAt(nx,ny))||from.has(W.I(nx,ny)))continue;from.set(W.I(nx,ny),W.I(x,y));q.push([nx,ny])}}
   const p=[];let i=W.I(...best);while(i!==-1&&from.get(i)!==-1){p.unshift(i);i=from.get(i)}return{p,d:bd,end:best};
 }
 function goTo({x,y}){
@@ -144,9 +144,9 @@ const face=(x,y)=>{const dx=x-S.x,dy=y-S.y;S.dir=Math.abs(dx)>Math.abs(dy)?(dx>0
 function tryStep(d,noDoor){
   S.dir=d;const x=S.x+DIRS[d][0],y=S.y+DIRS[d][1];
   if(room&&d===0&&x===room.ex&&y===room.h+1){if(!noDoor||hold)tryExit();return false}
-  if(solidAt(x,y)&&!(mtAside(x,y,noDoor)&&!solidAt(x,y))){if(d===3&&!noDoor){const b=doorAt(x,y);if(b){keys.clear();hold=null;P.path=[];enter(b);return true}}return false}
+  if(CT.on&&!room?ctStepNo(x,y,d):solidAt(x,y)&&!(mtAside(x,y,noDoor)&&!solidAt(x,y))){if(d===3&&!noDoor&&!CT.up){const b=doorAt(x,y);if(b){keys.clear();hold=null;P.path=[];enter(b);return true}}return false}
   if(storyBlocks(x,y)){P.path=[];after=null;if(!(performance.now()-tryStep.t<3500)){tryStep.t=performance.now();toast('No tall grass, Mom said. The lab first.')}return false}
-  const T=P.trail;T.ox=T.x;T.oy=T.y;T.x=S.x;T.y=S.y;P.sx=S.x;P.sy=S.y;S.x=x;S.y=y;P.t=0;P.tap=null;return true;
+  const T=P.trail;T.ox=T.x;T.oy=T.y;T.x=S.x;T.y=S.y;P.sx=S.x;P.sy=S.y;S.x=x;S.y=y;if(CT.on&&!room){CT.wasUp=CT.up;ctLevel()}P.t=0;P.tap=null;return true;
 }
 function arrive(){
   S.steps++;walkLove();if(room&&room.ease)room.ease=0;

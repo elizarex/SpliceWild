@@ -358,7 +358,7 @@ const barOf=I=>{const C=I.C,k=Math.round((I.ctx.currentTime-I.t0)/C.sd);let q=k<
 const remember=()=>{if(cur&&!cur.C.q.one&&!cur.C.q.once)places[cur.C.q.f||curName]={b:barOf(cur),t:performance.now()}};
 function ready(){
   if(!AC||AC.state!=='running')return false;
-  if(!bus){bus=AC.createGain();duck=AC.createGain();bus.gain.value=0;duck.connect(bus);bus.connect(AC.destination);lastVol=-1}
+  if(!bus){bus=AC.createGain();duck=AC.createGain();bus.gain.value=0;duck.connect(bus);bus.connect(aOut());lastVol=-1}
   return true;
 }
 /* everything is quiet: no nodes, no timer */

@@ -9,18 +9,18 @@ const ctR=(...k)=>makeRng('ct'+(W?W.seed:'')+k.join('|')),ctH=(c,...k)=>hashStr(
 
 /* ---------- districts: fourteen by fourteen, ten superblocks each ---------- */
 const CTD=10,CT_T={
-  downtown:{n:['Heights','Exchange','Cross','Centre','Row'],bio:'meadow',wall:[[.72,.76,.86],[.86,.84,.88],[.5,.56,.7],[.78,.68,.6]],roof:[.4,.42,.52],k:{tl:4,tm:5,ts:3,rs:2,bl:1},pitch:11,gap:.12,cross:3,tree:.35,npc:13,road:[.27,.28,.34]},
+  downtown:{n:['Heights','Exchange','Cross','Centre','Row'],bio:'meadow',wall:[[.72,.76,.86],[.86,.84,.88],[.5,.56,.7],[.78,.68,.6]],roof:[.4,.42,.52],k:{tl:4,tm:5,ts:3,rs:3,bl:1,rd:1,sk:1,bg:2,cn:1},pitch:11,gap:.12,cross:3,tree:.35,npc:13,road:[.27,.28,.34]},
   oldtown:{n:['Lanes','Steps','Old Quarter','Yards','Wynd'],bio:'amber',wall:[[.95,.86,.68],[.84,.62,.46],[.92,.78,.62],[.76,.5,.4]],roof:[.62,.32,.24],k:{rw:7,hs:3,rs:4,ch:1},pitch:8,gap:.07,cross:4,tree:.16,npc:12,road:[.52,.46,.42]},
-  neon:{n:['Lights','Strip','Neon Quarter','Arcades','Afterhours'],bio:'gloom',wall:[[.3,.24,.44],[.22,.24,.38],[.44,.26,.46],[.2,.3,.4]],roof:[.2,.16,.32],k:{mk:4,rs:6,bl:3,ts:3,tm:1},pitch:9,gap:.05,cross:4,tree:.05,npc:15,road:[.2,.19,.27],sign:1},
+  neon:{n:['Lights','Strip','Neon Quarter','Arcades','Afterhours'],bio:'gloom',wall:[[.3,.24,.44],[.22,.24,.38],[.44,.26,.46],[.2,.3,.4]],roof:[.2,.16,.32],k:{mk:4,rs:7,bl:3,ts:3,tm:1,cn:2},pitch:9,gap:.05,cross:4,tree:.05,npc:15,road:[.2,.19,.27],sign:1},
   terrace:{n:['Terraces','Rows','Hill','Vale','End'],bio:'meadow',wall:[[.86,.56,.44],[.92,.84,.72],[.7,.44,.38],[.84,.76,.7]],roof:[.36,.36,.46],k:{rw:9,bl:2,rs:2},pitch:9,gap:.1,cross:3,tree:.3,npc:9,road:[.3,.3,.35]},
-  suburb:{n:['Gardens','Green','Park Road','Orchards','Meadows'],bio:'meadow',wall:[[.98,.94,.84],[.84,.9,.94],[.96,.84,.8],[.86,.94,.82]],roof:[.76,.36,.3],k:{hs:9,rw:1},pitch:11,gap:.55,cross:2,tree:.5,npc:6,road:[.34,.34,.38],yard:1},
+  suburb:{n:['Gardens','Green','Park Road','Orchards','Meadows'],bio:'meadow',wall:[[.98,.94,.84],[.84,.9,.94],[.96,.84,.8],[.86,.94,.82]],roof:[.76,.36,.3],k:{hs:7,rw:1,ap:3},pitch:12,gap:.55,cross:2,tree:.5,npc:6,road:[.34,.34,.38],yard:1},
   works:{n:['Works','Foundries','Sidings','Yard','Chimneys'],bio:'badlands',wall:[[.62,.44,.38],[.54,.5,.5],[.7,.56,.44],[.46,.44,.5]],roof:[.34,.32,.36],k:{wh:6,ft:4,bl:2,rs:1},pitch:11,gap:.22,cross:2,tree:.03,npc:7,road:[.3,.28,.28]},
   docks:{n:['Docks','Quays','Wharves','Basin','Harbour'],bio:'reef',wall:[[.5,.66,.76],[.8,.42,.34],[.86,.88,.88],[.42,.5,.6]],roof:[.28,.4,.54],k:{wh:6,rw:3,rs:2,bl:1},pitch:11,gap:.25,cross:2,tree:.04,npc:8,road:[.36,.37,.42],canal:.7},
   canals:{n:['Canals','Bridges','Waterside','Locks','Mirrors'],bio:'glass',wall:[[.92,.86,.9],[.76,.84,.9],[.95,.8,.72],[.82,.76,.88]],roof:[.44,.4,.6],k:{rw:6,bl:2,mk:2,rs:3},pitch:9,gap:.08,cross:3,tree:.25,npc:10,road:[.5,.48,.52],canal:1},
-  estate:{n:['Estate','Towers','Blocks','Flats','Views'],bio:'storm',wall:[[.7,.7,.74],[.62,.66,.62],[.78,.72,.66],[.6,.6,.7]],roof:[.44,.44,.5],k:{ts:5,bl:6,tm:2},pitch:13,gap:.35,cross:2,tree:.22,npc:10,road:[.28,.29,.33]},
+  estate:{n:['Estate','Towers','Blocks','Flats','Views'],bio:'storm',wall:[[.7,.7,.74],[.62,.66,.62],[.78,.72,.66],[.6,.6,.7]],roof:[.44,.44,.5],k:{ts:5,bl:6,tm:2,rd:1,ap:1},pitch:13,gap:.35,cross:2,tree:.22,npc:10,road:[.28,.29,.33]},
   campus:{n:['College','Cloisters','Halls','Library Side','Quads'],bio:'amber',wall:[[.8,.5,.4],[.9,.82,.68],[.72,.44,.38],[.84,.74,.6]],roof:[.32,.38,.4],k:{bl:4,ch:2,rw:3,hs:2},pitch:12,gap:.3,cross:2,tree:.5,npc:9,road:[.46,.42,.4],yard:1},
   gothic:{n:['Spires','Priory','Graves','Vespers','Saints'],bio:'bone',wall:[[.56,.54,.6],[.66,.6,.58],[.46,.44,.52],[.6,.58,.66]],roof:[.24,.24,.32],k:{ch:4,rw:5,hs:3,bl:1},pitch:10,gap:.2,cross:3,tree:.28,npc:6,road:[.36,.34,.38]},
-  parkland:{n:['Common','Great Park','Heath','Ponds','Wilds'],bio:'canopy',wall:[[.9,.86,.74],[.8,.86,.74],[.9,.78,.66],[.76,.8,.7]],roof:[.36,.52,.38],k:{hs:4,rs:1},pitch:20,gap:.7,cross:1,tree:.9,npc:6,road:[.42,.4,.38],yard:1,park:1}
+  parkland:{n:['Common','Great Park','Heath','Ponds','Wilds'],bio:'canopy',wall:[[.9,.86,.74],[.8,.86,.74],[.9,.78,.66],[.76,.8,.7]],roof:[.36,.52,.38],k:{hs:4,rs:1,ap:2},pitch:20,gap:.7,cross:1,tree:.9,npc:6,road:[.42,.4,.38],yard:1,park:1}
 },CT_KIND=Object.keys(CT_T);
 /* what is found in which ring, from the middle outward; each city leans its own way */
 const CT_RING=[['downtown'],['downtown','oldtown','neon','canals','downtown'],['oldtown','neon','terrace','campus','canals','gothic','parkland'],['terrace','estate','works','campus','parkland','suburb','gothic','neon'],['suburb','estate','works','terrace','parkland','docks'],['suburb','works','docks','estate','parkland'],['suburb','docks','parkland']];
@@ -50,7 +50,7 @@ CT.at=(c,key)=>ctAnchors(c).o[key]||null;CT.anchors=c=>ctAnchors(c).o;
 
 /* ---------- one superblock ---------- */
 /* geometry kinds: footprint, floors, and what is behind the door */
-const CK={tl:{w:8,h:6,f:[13,20],r:'ct_lobby'},tm:{w:6,h:5,f:[9,13],r:'ct_lobby'},ts:{w:5,h:5,f:[6,9],r:'ct_lobby'},bl:{w:7,h:5,f:[4,5],r:'ct_lobby'},rw:{w:3,h:4,f:[2,3],r:'house'},rs:{w:4,h:4,f:[2,3],r:'house'},hs:{w:4,h:4,f:[1,2],r:'house'},wh:{w:8,h:5,f:[2,2],r:'ct_store'},ft:{w:6,h:5,f:[2,3],r:'ct_store'},mk:{w:4,h:4,f:[3,4],r:'house'},ch:{w:5,h:6,f:[2,3],r:'ct_hall'}};
+const CK={tl:{w:8,h:6,f:[13,20],r:'ct_lobby'},tm:{w:6,h:5,f:[9,13],r:'ct_lobby'},ts:{w:5,h:5,f:[6,9],r:'ct_lobby'},bl:{w:7,h:5,f:[4,5],r:'ct_lobby'},rw:{w:3,h:4,f:[2,3],r:'ct_home'},rs:{w:4,h:4,f:[2,3],r:'ct_home'},hs:{w:4,h:4,f:[1,2],r:'ct_home'},wh:{w:8,h:5,f:[2,2],r:'ct_store'},ft:{w:6,h:5,f:[2,3],r:'ct_store'},mk:{w:4,h:4,f:[3,4],r:'ct_home'},rd:{w:8,h:8,f:[8,13],r:'ct_lobby'},sk:{w:9,h:8,f:[24,36],r:'ct_lobby'},bg:{w:12,h:7,f:[6,11],r:'ct_lobby'},cn:{w:6,h:6,f:[3,4],r:'ct_lobby'},ap:{w:7,h:5,f:[2,3],r:'ct_lobby'},ch:{w:5,h:6,f:[2,3],r:'ct_hall'}};
 const CT_SVC=['rest','shop','smith','fusion','ranch','factory','arcade'];
 const ctVen=c=>typeof VENUES==='undefined'?[]:VENUES.filter(v=>v.city==='*'||!v.city||String(v.city).includes(c));
 /* near the middle every square has the kind of streets round it that you would expect to find there */
@@ -62,31 +62,33 @@ function ctBlock(c,sx,sy){
   const n=CSB*CSB,g=new Uint8Array(n),o=new Uint8Array(n),s=new Uint8Array(n),t=new Uint8Array(n),B=[],D=[],N=[],It=[],Si=[],r=ctR(c,sx,sy),d=ctKindAt(c,sx,sy,ctDistrict(c,Math.floor(sx/CTD),Math.floor(sy/CTD))),T=d.T,I=(x,y)=>y*CSB+x;
   q={g,o,s,t,B,D,N,It,Si,d,bio:BIO_KEYS.indexOf(T.bio)};ctSb_.set(key,q);if(ctSb_.size>170)ctSb_.delete(ctSb_.keys().next().value);
   /* the sea, with a promenade along it */
-  const edge=Math.min(sx,sy,CTS-1-sx,CTS-1-sy);if(edge<2){g.fill(0);s.fill(1);return q}
+  const edge=Math.min(sx,sy,CTS-1-sx,CTS-1-sy);if(edge<2){g.fill(0);s.fill(1);Object.assign(q,ctShape(c,sx,sy,[]));for(let i=0;i<q.Z.length;i++)q.Z[i]=CTH;q.wz=CTH;return q}
+  const flat=[];
   g.fill(G.PAVE);const road=(x0,y0,x1,y1)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)g[I(x,y)]=G.PATH};road(2,0,5,95);road(0,2,95,5);
   const fix=(x,y,v)=>{o[I(x,y)]=v;s[I(x,y)]=1},an=ctAnchors(c).sb[sx+','+sy],id=`C${c}${sx}_${sy}_`,TL=v=>1+(v%3);
   /* avenue furniture: lamps and trees along the kerb */
   for(let i=10;i<94;i+=7)for(const f of[(a,b)=>[a,b],(a,b)=>[b,a]]){const lamp=(i/7|0)%2;for(const k of[1,6]){const[x,y]=f(k,i+(k===6?3:0));if(lamp)fix(x,y,7);else if(r()<T.tree*1.4)fix(x,y,TL(r.int(0,2)))}}
   /* where nothing may be built */
-  const keep=[];let pl=null;
-  if(an){pl={x0:32,y0:40,x1:72,y1:64};keep.push(pl)}
-  const canal=!an&&T.canal&&r()<T.canal?r.int(40,56):-1;if(canal>0){for(let y=canal;y<canal+5;y++)for(let x=8;x<96;x++){g[I(x,y)]=0;s[I(x,y)]=1}keep.push({x0:8,y0:canal-1,x1:95,y1:canal+5});for(const x0 of[r.int(24,34),r.int(58,70)])for(let y=canal;y<canal+5;y++)for(let x=x0;x<x0+4;x++){g[I(x,y)]=G.PATH;s[I(x,y)]=0}}
-  const park=!an&&(T.park?r()<.62:r()<.05);if(park){keep.push({x0:12,y0:12,x1:91,y1:91});ctPark(q,r,I,fix,T)}
+  const keep=ctSkyKeep(c,sx,sy);let pl=null;
+  if(an){pl={x0:32,y0:40,x1:72,y1:64};keep.push(pl);flat.push({x0:30,y0:32,x1:74,y1:66,cx:52,cy:52,r:22,wet:1})}
+  const canal=!an&&T.canal&&r()<T.canal?r.int(40,56):-1;if(canal>0){for(let y=canal;y<canal+5;y++)for(let x=15;x<88;x++){g[I(x,y)]=0;s[I(x,y)]=1}keep.push({x0:8,y0:canal-1,x1:95,y1:canal+5});flat.push({x0:14,y0:canal-1,x1:88,y1:canal+6,cx:50,cy:canal,r:7.5,wet:1});for(const x0 of[r.int(24,34),r.int(58,70)])for(let y=canal;y<canal+5;y++)for(let x=x0;x<x0+4;x++){g[I(x,y)]=G.PATH;s[I(x,y)]=0}}
+  const park=!an&&(T.park?r()<.62:r()<.05);if(park){keep.push({x0:12,y0:12,x1:91,y1:91});ctPark(q,r,I,fix,T,flat)}
   const hit=(x,y,w,h)=>keep.some(k=>x+w>k.x0-1&&x<=k.x1+1&&y+h>k.y0-1&&y<=k.y1+1);
   /* rows of buildings, each with a street in front. The gaps between them never quite line up */
   const kinds=[];for(const k in T.k)for(let i=0;i<T.k[k];i++)kinds.push(k);const put=(k,x,y,x_={})=>{const K=CK[k]||BUILD[k],b={id:id+B.length,x,y,w:K.w,h:K.h,dx:x+((K.w-1)>>1),dy:y+K.h-1,town:c,city:c,...x_};
-      if(CK[k]){const f=x_.f||r.int(K.f[0],K.f[1]);Object.assign(b,{k:K.r,g:k,f,v:r.int(0,3),t:d.type,H:1.2+f*1.15})}else b.k=k;for(let j=0;j<K.h;j++)for(let i=0;i<K.w;i++){s[I(x+i,y+j)]=1;o[I(x+i,y+j)]=0}B.push(b);return b};
+      if(CK[k]){const f=x_.f||r.int(K.f[0],K.f[1])+(K.f[1]>4?Math.round(r()*(K.f[1]>8?7:3)*Math.exp(-((sx-70)**2+(sy-70)**2)/160)):K.f[1]<4&&k!=='wh'&&r()<.35?1:0);Object.assign(b,{k:K.r,g:k,f,v:r.int(0,3),t:d.type,H:1.2+f*1.15})}else b.k=k;for(let j=0;j<K.h;j++)for(let i=0;i<K.w;i++){s[I(x+i,y+j)]=1;o[I(x+i,y+j)]=0}B.push(b);return b};
   if(an){ctPlaza(q,r,I,fix,put,an,c,T);}
   const st=Math.max(3,T.pitch-6);
-  for(let y=9;y<90;){const deep=r()<.5?5:4,row=[];let x=8+r.int(0,2);const cr=[];for(let i=0;i<T.cross;i++)cr.push(r.int(14+i*80/T.cross|0,(i+1)*80/T.cross|0));
+  for(let y=9;y<90;){const row0=B.length;let x=8+(r()<.25?1:0),tallest=4;const cr=[];for(let i=0;i<T.cross;i++)cr.push(r.int(14+i*80/T.cross|0,(i+1)*80/T.cross|0));
     while(x<94){const c0=cr.find(v=>v>=x-1&&v<=x+1);if(c0!=null){cr.splice(cr.indexOf(c0),1);x+=4;continue}
       const pick=r.pick(kinds),K=CK[pick],svc=r()<.028?CT_SVC[r.int(0,6)]:null,w=svc?BUILD[svc].w:K.w,h=svc?BUILD[svc].h:K.h;if(x+w>95||y+h>93){x+=2;if(x+3>95||y+4>93)break;if(CK.rw.w+x<95&&y+4<93&&T.k.rw&&!hit(x,y,3,4)){put('rw',x,y);x+=3}continue}
       if(hit(x,y,w,h+1)){x++;continue}
-      const yb=y+Math.max(0,6-h-(6-Math.max(deep+1,h)));put(svc||pick,x,y+(svc?0:0));x+=w;if(T.yard&&r()<.6){for(let j=0;j<2;j++)for(let i=0;i<w;i++){const X=x-w+i,Y=y+h+j;if(X<95&&Y<94&&X!==x-w+((w-1)>>1)&&!hit(X,Y,1,1)&&!s[I(X,Y)])g[I(X,Y)]=G.MEADOW}}
-      if(r()<T.gap)x+=r.int(1,T.yard?4:2)}
-    y+=6+st}
+      put(svc||pick,x,y);tallest=Math.max(tallest,h);x+=w;if(T.yard&&r()<.6){for(let j=0;j<2;j++)for(let i=0;i<w;i++){const X=x-w+i,Y=y+h+j;if(X<95&&Y<94&&X!==x-w+((w-1)>>1)&&!hit(X,Y,1,1)&&!s[I(X,Y)])g[I(X,Y)]=G.MEADOW}}
+      if(r()<T.gap*.45)x+=r.int(1,T.yard?3:2)}
+    y+=Math.max(5,tallest)+st}
+  Object.assign(q,ctShape(c,sx,sy,flat));ctSkyLay(c,sx,sy,q,I);
   /* no building may stand on the step of another */
-  for(const b of B){const i=I(b.dx,Math.min(95,b.dy+1));s[i]=0;o[i]=0;if(g[i]===G.MEADOW)g[i]=G.PATH}
+  for(const b of B){const i=I(b.dx,Math.min(95,b.dy+1));if(!(q.dt&&q.dt[i]===2)){s[i]=0;o[i]=0}if(g[i]===G.MEADOW)g[i]=G.PATH}
   /* back streets: trees, lamps, benches, bins */
   for(let k=0;k<70;k++){const x=r.int(9,94),y=r.int(9,94);if(s[I(x,y)]||g[I(x,y)]===G.PATH||hit(x,y,1,1))continue;const side=(s[I(x,y-1)]?1:0)+(s[Math.min(n-1,I(x,y+1))]?1:0)+(s[I(x-1,y)]?1:0)+(s[Math.min(n-1,I(x+1,y))]?1:0);if(side!==1||B.some(b=>Math.abs(b.dx-x)<2&&y-b.dy>0&&y-b.dy<3))continue;/* never close a passage */
     let run=0;for(const[a,b_]of[[1,0],[0,1]]){let w=0;for(const z of[-1,1])for(let e=1;e<4;e++){const X=x+a*e*z,Y=y+b_*e*z;if(X<0||Y<0||X>95||Y>95||s[I(X,Y)])break;w++}if(w<3)run++}if(run)continue;
@@ -94,6 +96,7 @@ function ctBlock(c,sx,sy){
   /* a door that nobody could get to is no door at all: that plot becomes a yard */
   {const see=new Uint8Array(n),Q=[I(3,3)];see[Q[0]]=1;for(let k=0;k<Q.length;k++){const i=Q[k],x=i%CSB,y=(i/CSB)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b,j=I(X,Y);if(X<0||Y<0||X>95||Y>95||see[j]||s[j])continue;see[j]=1;Q.push(j)}}
     for(let k=B.length-1;k>=0;k--){const b=B[k];if(see[I(b.dx,Math.min(95,b.dy+1))])continue;for(let j=0;j<b.h;j++)for(let i=0;i<b.w;i++){s[I(b.x+i,b.y+j)]=0;g[I(b.x+i,b.y+j)]=G.MEADOW}B.splice(k,1)}}
+  ctSkyFolk(c,sx,sy,q,r,d,id);
   /* somebody to meet */
   const free=()=>{for(let k=0;k<30;k++){const x=r.int(1,94),y=r.int(1,94);if(!s[I(x,y)]&&g[I(x,y)]!==0&&!B.some(b=>Math.abs(b.dx-x)<2&&y>b.dy&&y<b.dy+3))return[x,y]}return null},nn=Math.round(T.npc*(an?3.4:2.3));
   for(let i=0;i<nn;i++){const p=free();if(!p)continue;const L=ctLines(r,d,c);N.push({id:id+'n'+i,x:p[0],y:p[1],dir:r.int(0,3),n:ctFolk(r),lines:L[0],more:L.slice(1),look:'ct'+r.int(0,63),wander:1,town:c})}
@@ -107,8 +110,8 @@ function ctBlock(c,sx,sy){
 const ctStreet=(c,i,way)=>{const r=ctR(c,'st',i,way);return i===(CTG/CSB)?(way?'Gate Street':'Grand Avenue'):`${r.pick(CT_A)} ${way?r.pick(['Street','Lane','Row','Passage','Hill']):r.pick(['Avenue','Road','Way','Parade','Walk'])}`};
 const ctLv=(c,sx,sy)=>{const b=(W.towns.find(t=>t.id===c)||{lv:10}).lv,d=Math.hypot(sx-CTS/2,sy-CTS/2)/70;return clamp(Math.round(b+d*18),4,50)};
 /* grass, water, a path that wanders, and tall grass with something in it */
-function ctPark(q,r,I,fix,T){
-  const{g,o,s,t}=q;for(let y=12;y<92;y++)for(let x=12;x<92;x++)g[I(x,y)]=G.MEADOW;const px=r.int(30,64),py=r.int(28,60),rx=r.int(7,13),ry=r.int(5,9);
+function ctPark(q,r,I,fix,T,flat){
+  const{g,o,s,t}=q;for(let y=12;y<92;y++)for(let x=12;x<92;x++)g[I(x,y)]=G.MEADOW;const px=r.int(30,64),py=r.int(28,60),rx=r.int(7,13),ry=r.int(5,9);flat.push({x0:px-rx-1,y0:py-ry-1,x1:px+rx+2,y1:py+ry+2,cx:px,cy:py,r:8,wet:1});
   for(let y=12;y<92;y++)for(let x=12;x<92;x++){const e=((x-px)/rx)**2+((y-py)/ry)**2;if(e<1){g[I(x,y)]=0;s[I(x,y)]=1}}
   const line=(x0,y0,x1,y1)=>{let x=x0,y=y0;for(let k=0;k<260&&(x!==x1||y!==y1);k++){for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]])if(x+a<92&&y+b<92&&g[I(x+a,y+b)]){g[I(x+a,y+b)]=G.PATH;t[I(x+a,y+b)]=0}if(r()<Math.abs(x1-x)/(Math.abs(x1-x)+Math.abs(y1-y)))x+=Math.sign(x1-x);else y+=Math.sign(y1-y)}};
   for(let y=13;y<91;y++)for(let x=13;x<91;x++){const i=I(x,y);if(g[i]!==G.MEADOW)continue;const v=h2(x>>3,y>>3,q.d.dx*7+q.d.dy);if(v>.62&&h2(x,y,3)>.12)t[i]=1;else if(h2(x,y,9)<.055)fix(x,y,1+(h2(x,y,4)*3|0));else if(h2(x,y,9)<.075)o[i]=5}
@@ -142,11 +145,14 @@ const CT_DARK=['The street lamps went out on our road. All but the one outside m
 const ctLines=(r,d,c)=>{const a=r.shuffle([...CT_SAY[d.type],...CT_SAY.any]);return[[a[0]],[a[1]],[a[2]]]};
 
 /* ---------- outsides ---------- */
+/* walls in shade still catch the sky */
+function ctSky2(g){for(let i=0;i<g.n.length;i+=3)if(Math.abs(g.n[i+1])<.35&&g.n[i+2]<.5){const x=g.n[i],z=g.n[i+2],y=z<-.3?.6:.34,l=Math.hypot(x,y,z);g.n[i]=x/l;g.n[i+1]=y/l;g.n[i+2]=z/l}}
 const ctGeos={};
 function ctGeo(b){
   const k=b.g+b.f+b.v+b.t;if(ctGeos[k])return ctGeos[k];const T=CT_T[b.t],K=CK[b.g],g=new Geo(),w=K.w,D=K.h-.12,r=makeRng('ctg'+k),wall=mulc(mixc(T.wall[b.v],[r(),r(),r()],.07),b.t==='neon'?1:.84),trim=mulc(wall,.72),fh=1.15,F=b.f,z0=.25,H=.2+F*fh+.35,dx=(w-1)>>1,lit=()=>r()<.42?-2:0;g.at(0,0,0);
   const face=(s,u0,y,uw,h,cell,col,o={})=>{const e=.02;if(s===0)g.quad([u0,y,D+e],[u0+uw,y,D+e],[u0+uw,y+h,D+e],[u0,y+h,D+e],cell,col,{n:[0,.3,.95],...o});else if(s===1)g.quad([u0+uw,y,z0-e],[u0,y,z0-e],[u0,y+h,z0-e],[u0+uw,y+h,z0-e],cell,col,{n:[0,.3,-.95],...o});else if(s===2)g.quad([w-.1+e,y,u0+uw],[w-.1+e,y,u0],[w-.1+e,y+h,u0],[w-.1+e,y+h,u0+uw],cell,col,{n:[.95,.3,0],...o});else g.quad([.1-e,y,u0],[.1-e,y,u0+uw],[.1-e,y+h,u0+uw],[.1-e,y+h,u0],cell,col,{n:[-.95,.3,0],...o})};
   const tower=b.g==='tl'||b.g==='tm'||b.g==='ts',cell=tower?b.v%2?'metal':'plaster':b.g==='rw'||b.g==='bl'||b.g==='wh'||b.g==='ft'?b.v%3?'brick':'plaster':b.g==='ch'?'brick':'plaster',step=tower?3:1.5;
+  g.box(.1,-6,z0,w-.1,.02,D,'rock',[.58,.55,.58],{back:1,step:4});if(CT_ODD[b.g]){CT_ODD[b.g](g,{b,w,D,z0,H,F,fh,wall,trim,cell,T,r,face,lit,dx});ctSky2(g);return ctGeos[k]=g.build()}
   g.box(.1,0,z0,w-.1,H,D,cell,wall,{back:1,step});g.box(.02,0,z0-.06,w-.02,.18,D+.08,'pave',mulc(trim,1.1),{back:1,step:3});
   const strip=tower&&b.v===1;for(let f=0;f<F;f++){const y=.42+f*fh;for(const s of[0,1,2,3]){const L=s<2?w-.2:D-z0,o=s<2?.1:z0,n=Math.max(1,Math.floor((L-.3)/(strip?1.6:1.05))),sp=L/n;for(let i=0;i<n;i++){const u=o+sp*i+sp*(strip?.04:.2),uw=sp*(strip?.92:.6);if(f===0&&s===0&&u+uw>dx-.15&&u<dx+1.15)continue;if(f===0&&b.g==='rs'&&s===0)continue;face(s,u,y,uw,fh*(strip?.62:.6),'window',s===1?[.7,.74,.86]:WHITE,{s:lit()})}
       if(!strip&&f&&tower&&f%4===0)face(s,o,y-.2,L,.09,'white',trim)}}
@@ -166,8 +172,7 @@ function ctGeo(b){
   if(b.g==='wh'||b.g==='ft'){const n=Math.round(w/2);for(let i=0;i<n;i++){const a=.1+i*(w-.2)/n,e=a+(w-.2)/n;g.quad([a,H,D],[e,H+1,D],[e,H+1,z0],[a,H,z0],'metal',T.roof,{n:[-.5,.85,0]});g.quad([e,H,D],[e,H,z0],[e,H+1,z0],[e,H+1,D],'window',WHITE,{n:[.95,.3,0]});g.tri([a,H,D],[e,H,D],[e,H+1,D],cell,wall,{n:[0,.2,.95]});g.tri([e,H,z0],[a,H,z0],[e,H+1,z0],cell,wall,{n:[0,.2,-.95]})}
     if(b.g==='wh')g.quad([w-2.9,.05,D+.03],[w-.5,.05,D+.03],[w-.5,1.7,D+.03],[w-2.9,1.7,D+.03],'metal',mulc(dc,1.1),{n:[0,.3,.95]});else for(const x of[w-1.2,w-2.6]){g.limb([x,H,1.4],[x,H+5.2,1.4],.44,.3,'brick',[.72,.46,.4],{n:9});g.limb([x,H+4.6,1.4],[x,H+4.9,1.4],.36,.36,'white',[.9,.86,.8],{n:9})}}
   if(b.g==='ch'){gable(H-.02,T.roof,.14,2.4);const x=dx+.5;g.box(x-.9,0,D-.6,x+.9,H+2.6,D+.02,'brick',mulc(wall,1.05),{back:1,step:1.5});g.limb([x,H+2.6,D-.3],[x,H+6.2,D-.3],1.25,0,'shingle',T.roof,{n:4,tw:.785});g.limb([x,H+1.7,D+.02],[x,H+1.7,D+.08],.46,.46,'white',[.8,.6,1],{n:10,cap:1,s:-2});g.quad([x-.5,.05,D+.05],[x+.5,.05,D+.05],[x+.5,1.5,D+.05],[x-.5,1.5,D+.05],'door',[.4,.28,.24],{n:[0,.3,.95]})}
-  /* walls in shade still catch the sky */
-  for(let i=0;i<g.n.length;i+=3)if(Math.abs(g.n[i+1])<.35&&g.n[i+2]<.5){const x=g.n[i],z=g.n[i+2],y=z<-.3?.6:.34,l=Math.hypot(x,y,z);g.n[i]=x/l;g.n[i+1]=y/l;g.n[i+2]=z/l}
+  ctSky2(g);
   return ctGeos[k]=g.build();
 }
 /* the monuments: each of the twenty-four squares can be told from the others across a roof */
@@ -205,18 +210,20 @@ function SG_PROP_wax(g,x,z){g.limb([x,0,z],[x,.24,z],.05,.045,'white',[.94,.9,.8
 
 /* ---------- the window ---------- */
 const CTB={};
-function ctArrays(){if(CTB.g)return;const N=WW*WH;for(const k of['g','o','s','t','b','z'])CTB[k]=new Uint8Array(N);CTB.h=new Float32Array((WW+1)*(WH+1));CTB.dist=new Int16Array(N);CTB.ld=new Uint8Array(N);CTB.px=new Uint8Array(N*4)}
+function ctArrays(){if(CTB.g)return;const N=WW*WH;for(const k of['g','o','s','t','b','z'])CTB[k]=new Uint8Array(N);CTB.h=new Float32Array((WW+1)*(WH+1));CTB.dt=new Uint8Array(N);CTB.dd=new Uint8Array(N);CTB.dk=new Float32Array(N);CTB.wz=[];CTB.dist=new Int16Array(N);CTB.ld=new Uint8Array(N);CTB.px=new Uint8Array(N*4)}
 /* put the superblocks under the window together. ox and oy are always whole superblocks */
 function ctFill(){
-  ctArrays();const{g,o,s,t,b,dist,h,ld}=CTB,c=CT.c,CW=CT.CW,B=[],D=[],N=[],It=[],Si=[],X0=CT.ox/CSB,Y0=CT.oy/CSB;
+  ctArrays();const{g,o,s,t,b,dist,h,ld}=CTB,c=CT.c,CW=CT.CW,B=[],D=[],N=[],It=[],Si=[],X0=CT.ox/CSB,Y0=CT.oy/CSB,{dt,dd,dk}=CTB,HW=WW+1;dt.fill(0);CTB.wz=[];
   for(let sy=0;sy*CSB<WH;sy++)for(let sx=0;sx*CSB<WW;sx++){const q=ctBlock(c,X0+sx,Y0+sy),bx=sx*CSB,by=sy*CSB,w=Math.min(CSB,WW-bx);
-    for(let y=0;y<CSB&&by+y<WH;y++){const i=(by+y)*WW+bx,j=y*CSB,e=j+w;g.set(q.g.subarray(j,e),i);o.set(q.o.subarray(j,e),i);s.set(q.s.subarray(j,e),i);t.set(q.t.subarray(j,e),i);b.fill(q.bio,i,i+w)}
+    for(let y=0;y<CSB&&by+y<WH;y++){const i=(by+y)*WW+bx,j=y*CSB,e=j+w;g.set(q.g.subarray(j,e),i);o.set(q.o.subarray(j,e),i);s.set(q.s.subarray(j,e),i);t.set(q.t.subarray(j,e),i);b.fill(q.bio,i,i+w);if(q.dt){dt.set(q.dt.subarray(j,e),i);dd.set(q.dd.subarray(j,e),i);dk.set(q.dk.subarray(j,e),i)}}
+    for(let y=0;y<=CSB&&by+y<=WH;y++){const j=y*(CSB+1);h.set(q.Z.subarray(j,j+Math.min(CSB+1,WW+1-bx)),(by+y)*HW+bx)}CTB.wz[sy*8+sx]=q.wz;
     const mv=(L,out)=>{for(const a of L){const x=a.x+bx,y=a.y+by;if(x+(a.w||1)>=WW||y+(a.h||1)>=WH)continue;const n={...a,x,y};if(a.dx!=null){n.dx=a.dx+bx;n.dy=a.dy+by}out.push(n)}};mv(q.B,B);mv(q.D,D);mv(q.It,It);mv(q.Si,Si);
     for(const a of q.N){const x=a.x+bx,y=a.y+by;if(x<WW-1&&y<WH-1)N.push({...a,x,y,hx:x,hy:y})}}
   for(let i=0;i<g.length;i++){const wet=!g[i];dist[i]=wet||s[i]&&!o[i]?-1:20;ld[i]=wet?(i>WW&&i<g.length-WW&&(g[i-1]||g[i+1]||g[i-WW]||g[i+WW])?1:3):0}
-  /* the ground is flat, and drops away only where the water is */
-  for(let y=0;y<=WH;y++)for(let x=0;x<=WW;x++){const a=Math.max(0,x-1),e=Math.min(WW-1,x),f=Math.max(0,y-1),d=Math.min(WH-1,y);h[y*(WW+1)+x]=!g[f*WW+a]&&!g[f*WW+e]&&!g[d*WW+a]&&!g[d*WW+e]?-.55:CTH}
-  for(const n of N)if(n.trainer||1)s[n.y*WW+n.x]=1;
+  /* where there is water the ground drops away under it */
+  for(let y=0;y<WH;y++)for(let x=0;x<WW;x++)if(!g[y*WW+x]){const z=CTB.wz[((y/CSB)|0)*8+((x/CSB)|0)]-1.55;for(const k of[y*HW+x,y*HW+x+1,(y+1)*HW+x,(y+1)*HW+x+1])if(h[k]>z)h[k]=z}
+  const hz=(x,y)=>{x=clamp(x,0,WW-.01);y=clamp(y,0,WH-.01);const a=x|0,e=y|0,u=x-a,v=y-e;return(h[e*HW+a]*(1-u)+h[e*HW+a+1]*u)*(1-v)+(h[(e+1)*HW+a]*(1-u)+h[(e+1)*HW+a+1]*u)*v};for(const q of B)q.by=Math.max(hz(q.dx+.1,q.dy+1.2),hz(q.dx+.9,q.dy+1.2));for(const q of D)q.by=hz(q.x+q.w/2,q.y+q.h/2);
+  for(const n of N)if(!n.up)s[n.y*WW+n.x]=1;
   const grid=new Map(),into=(k,q)=>{const i=Math.floor(q.y/CS)*1000+Math.floor(q.x/CS);let e=grid.get(i);if(!e)grid.set(i,e={decor:[],buildings:[],nests:[]});e[k].push(q)},none={decor:[],buildings:[],nests:[]};D.forEach((d,i)=>{d.i=i;into('decor',d)});for(const q of B)into('buildings',q);
   const IB=CT.IW.buildings;B.find=f=>{for(const q of B)if(f(q))return q;return IB.find(f)};
   Object.assign(CW,{ground:g,obj:o,solid:s,tall:t,bio:b,hgt:h,dist,buildings:B,decor:D,npcs:N,items:It,signs:Si,nests:[],marks:[],glades:[],spars:[],nb:null,gone:[],cell:(x,y)=>grid.get(y*1000+x)||none});
@@ -236,7 +243,7 @@ CT.enter=(c,at='gate',gx,gy)=>{
 CT.go=(gx,gy)=>{ctCentre(gx,gy);ctFill();const[x,y]=ctFree(gx-CT.ox,gy-CT.oy);ctStand(x,y);ctSeen();hud()};
 const ctCentre=(gx,gy)=>{const m=(v,w)=>clamp(Math.round((v-w/2)/CSB)*CSB,0,CTN-Math.ceil(w/CSB)*CSB);CT.ox=m(gx,WW);CT.oy=m(gy,WH)};
 function ctFree(x,y){x=clamp(Math.round(x),3,WW-4);y=clamp(Math.round(y),3,WH-4);for(let r=0;r<40;r++)for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++){if(Math.max(Math.abs(a),Math.abs(b))!==r)continue;const X=x+a,Y=y+b;if(X>2&&Y>2&&X<WW-3&&Y<WH-3&&!CTB.s[Y*WW+X]&&CTB.g[Y*WW+X])return[X,Y]}return[x,y]}
-function ctStand(x,y){riding=false;S.x=x;S.y=y;Object.assign(P,{fx:x,fy:y,t:1,path:[]});P.trail={x,y,fx:x,fy:y,ox:x,oy:y};after=null;ctCars.length=0;CTC.n=0;W.nb=null;resetWilds();camY=CTH;openWorldScene();birds=[]}
+function ctStand(x,y){riding=false;S.x=x;S.y=y;Object.assign(P,{fx:x,fy:y,t:1,path:[]});P.trail={x,y,fx:x,fy:y,ox:x,oy:y};after=null;ctCars.length=0;CTC.n=0;W.nb=null;resetWilds();CT.up=0;CT.wasUp=0;camY=heightAt_(x,y);openWorldScene();birds=[]}
 CT.leave=(x,y)=>{if(!CT.on)return;if(room)closeRoom(false);const c=CT.c,t=CT.IW.towns.find(q=>q.id===c),b=CT.IW.buildings.find(b=>b.town===c&&b.k==='rest');W=CT.IW;CT.on=false;CT.c=null;ctCars.length=0;ctCarOff();for(const o of birds||[])worldScene.remove(o.o);birds=null;if(x==null){x=b.dx;y=b.dy+2;if(W.solid[W.I(x,y)])y=b.dy+1}
   riding=false;S.x=x;S.y=y;Object.assign(P,{fx:x,fy:y,t:1,path:[]});P.trail={x,y,fx:x,fy:y,ox:x,oy:y};after=null;W.nb=null;S.ct&&(S.ct.in=0);resetWilds();camY=heightAt_(x,y);openWorldScene();hud();save()};
 /* the window slides when you come near its edge. Everything on screen moves by the same whole number of chunks, so nothing is built twice */
@@ -246,7 +253,7 @@ function ctSlide(){
   const was=new Map(CT.CW.npcs.filter(n=>Math.abs(n.x-S.x)<60&&Math.abs(n.y-S.y)<60).map(n=>[n.id,n]));CT.ox+=dx;CT.oy+=dy;ctFill();const sh=(o,xs,ys)=>{for(const k of xs)if(typeof o[k]==='number')o[k]-=dx;for(const k of ys)if(typeof o[k]==='number')o[k]-=dy};
   sh(S,['x'],['y']);sh(P,['fx','sx'],['fy','sy']);if(P.trail)sh(P.trail,['x','fx','ox'],['y','fy','oy']);P.path=P.path.map(i=>{const x=i%WW-dx,y=((i/WW)|0)-dy;return x>0&&y>0&&x<WW&&y<WH?y*WW+x:-1});if(P.path.includes(-1))P.path=[];after=null;
   /* people who were near stay exactly where they had got to */
-  CT.CW.npcs.forEach((n,i)=>{const q=was.get(n.id);if(q){CTB.s[n.y*WW+n.x]=0;sh(q,['x','fx','sx','hx'],['y','fy','sy','hy']);CT.CW.npcs[i]=q;CTB.s[q.y*WW+q.x]=1}});
+  CT.CW.npcs.forEach((n,i)=>{const q=was.get(n.id);if(q){if(!n.up)CTB.s[n.y*WW+n.x]=0;sh(q,['x','fx','sx','hx'],['y','fy','sy','hy']);CT.CW.npcs[i]=q;if(!q.up)CTB.s[q.y*WW+q.x]=1}});
   for(const r of roam)sh(r,['x','fx','sx','tx','hx'],['y','fy','sy','ty','hy']);for(const n of nests)sh(n,['x'],['y']);for(const q of ctCars)sh(q,['x'],['z']);
   const keep=[...chunkMesh.values()];chunkMesh.clear();for(const q of keep){q.x-=dx/CS;q.y-=dy/CS;q.g.position.x-=dx;q.g.position.z-=dy;q.g.updateMatrixWorld(true);if(q.x>=0&&q.y>=0)chunkMesh.set(q.y*1000+q.x,q);else dropChunk(q)}
   for(const l of[glow,emo])for(const q of l.list||[]){q.x-=dx;q.z-=dy}cam3.position.x-=dx;cam3.position.z-=dy;W.nb=null;ctFar();fogAt=-1;return true;
@@ -260,41 +267,42 @@ function ctFar(){
   castLand();const N=WW*WH,{px,g,o,s,ld}=CTB;LD=ld;
   if(U.uMap.value)U.uMap.value.dispose();const T=new THREE.DataTexture(px,WW,WH,THREE.RGBAFormat);T.magFilter=T.minFilter=THREE.LinearFilter;T.needsUpdate=true;U.uMap.value=T;U.uWorld.value.set(WW,WH);
   if(far.g){worldScene.remove(far.g);far.g.traverse(m=>{if(m.geometry)m.geometry.dispose()})}const grp=far.g=new THREE.Group();worldScene.add(grp);
-  const P_=[],Nn=[],ix=[],ST=8;for(let y=0;y<=WH;y+=ST)for(let x=0;x<=WW;x+=ST){const i=Math.min(WH-1,y)*WW+Math.min(WW-1,x);P_.push(x,g[i]?CTH-.05:-.9,y);Nn.push(0,1,0)}const nx=WW/ST+1;for(let y=0;y<WH/ST;y++)for(let x=0;x<WW/ST;x++){const a=y*nx+x;ix.push(a,a+nx,a+1,a+1,a+nx,a+nx+1)}
+  const P_=[],Nn=[],ix=[],ST=8;for(let y=0;y<=WH;y+=ST)for(let x=0;x<=WW;x+=ST){const i=Math.min(WH-1,y)*WW+Math.min(WW-1,x);P_.push(x,g[i]?CTB.h[Math.min(WH,y)*(WW+1)+Math.min(WW,x)]-.35:CTB.h[Math.min(WH,y)*(WW+1)+Math.min(WW,x)]-.6,y);Nn.push(0,1,0)}const nx=WW/ST+1;for(let y=0;y<WH/ST;y++)for(let x=0;x<WW/ST;x++){const a=y*nx+x;ix.push(a,a+nx,a+1,a+1,a+nx,a+nx+1)}
   {const G_=new THREE.BufferGeometry();G_.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));G_.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));G_.setIndex(ix);const m=new THREE.Mesh(G_,farMat);m.renderOrder=-3;grp.add(m)}
-  const G2=new Geo();for(const b of CT.CW.buildings){if(Math.abs(b.x-S.x)>250||Math.abs(b.y-S.y)>250)continue;const c=b.g?CT_T[b.t].wall[b.v]:[.9,.82,.72],r=b.g?CT_T[b.t].roof:[.8,.4,.36],H=b.H||2.8,w=b.w-.5,d=b.h-.7;G2.at(b.x+.25,CTH,b.y+.35);
+  const G2=new Geo();for(const b of CT.CW.buildings){if(Math.abs(b.x-S.x)>250||Math.abs(b.y-S.y)>250)continue;const c=b.g?CT_T[b.t].wall[b.v]:[.9,.82,.72],r=b.g?CT_T[b.t].roof:[.8,.4,.36],H=(b.H||2.8)+3,w=b.w-.5,d=b.h-.7;G2.at(b.x+.25,b.by-3,b.y+.35);
     G2.quad([0,0,d],[w,0,d],[w,H,d],[0,H,d],'white',c,{n:[0,.3,.95]});G2.quad([w,0,0],[0,0,0],[0,H,0],[w,H,0],'white',c,{n:[0,.3,-.95]});G2.quad([w,0,d],[w,0,0],[w,H,0],[w,H,d],'white',c,{n:[.95,.3,0]});G2.quad([0,0,0],[0,0,d],[0,H,d],[0,H,0],'white',c,{n:[-.95,.3,0]});G2.quad([0,H,d],[w,H,d],[w,H,0],[0,H,0],'white',r,{n:[0,1,0]});
-    if(H>6)for(let k=0;k<Math.min(9,H/2);k++){const u=h2(b.x+CT.ox+k,b.y+CT.oy,k)*(w-.7),y=1+h2(b.x+CT.ox,b.y+CT.oy+k,k+9)*(H-2);G2.quad([u,y,d+.03],[u+.6,y,d+.03],[u+.6,y+.55,d+.03],[u,y+.55,d+.03],'white',[1,.86,.52],{s:-2,n:[0,.3,.95]})}}
-  if(G2.p.length){const m=new THREE.Mesh(G2.build(),ctFarMat());grp.add(m)}
+    if(H>6)for(let k=0;k<Math.min(9,H/2);k++){const u=h2(b.x+CT.ox+k,b.y+CT.oy,k)*(w-.7),y=4+h2(b.x+CT.ox,b.y+CT.oy+k,k+9)*(H-5);G2.quad([u,y,d+.03],[u+.6,y,d+.03],[u+.6,y+.55,d+.03],[u,y+.55,d+.03],'white',[1,.86,.52],{s:-2,n:[0,.3,.95]})}}
+  ctSkyFar(G2);if(G2.p.length){const m=new THREE.Mesh(G2.build(),ctFarMat());grp.add(m)}
 }
 /* the far blocks step aside for the real ones */
 let ctFM=null;function ctFarMat(){if(ctFM)return ctFM;const m=ctFM=plainMat.clone();for(const k in U)if(m.uniforms[k])m.uniforms[k]=U[k];m.uniforms.map=plainMat.uniforms.map;m.uniforms.uNear=U.uNear;m.vertexShader='uniform vec4 uNear;varying vec2 vNr;\n'+m.vertexShader.replace(/\}\s*$/,'vNr=(modelMatrix*vec4(position,1.)).xz-uNear.xy;}');m.fragmentShader=m.fragmentShader.replace(/void main\(\)\s*\{/,'varying vec2 vNr;uniform vec4 uNear;void main(){if(length(vNr)<uNear.z-1.)discard;');return m}
 const ctShow=[];
 {const o=buildChunk;buildChunk=(cx,cy)=>CT.on?ctChunk(cx,cy):o(cx,cy)}
 function ctChunk(cx,cy){
-  const grp=new THREE.Group(),p=new Geo(),cell=W.cell(cx,cy),own=landGround(cx,cy),w=new Geo();p.at(0,0,0);w.at(0,0,0);w.map=(c,u,v)=>[u,v];if(own)grp.add(own);const lv=turned(),bl=[];
+  const grp=new THREE.Group(),p=new Geo(),cell=W.cell(cx,cy),own=landGround(cx,cy),w=new Geo();p.at(0,0,0);w.at(0,0,0);w.map=(c,u,v)=>[u,v];if(own)grp.add(own);const lv=turned(),bl=[],sg=new Geo(),HW=WW+1,Q=(a,e)=>CTB.h[e*HW+a],lay=(x,y,x0,y0,x1,y1,c)=>{/* paint that lies on the slope of its tile */const z=(a,e)=>{const u=a-x,v=e-y;return(Q(x,y)*(1-u)+Q(x+1,y)*u)*(1-v)+(Q(x,y+1)*(1-u)+Q(x+1,y+1)*u)*v+.025};p.quad([x0,z(x0,y1),y1],[x1,z(x1,y1),y1],[x1,z(x1,y0),y0],[x0,z(x0,y0),y0],'white',c,{n:[0,1,0]})};sg.at(0,0,0);sg.map=(c,u,v)=>[u,v];
   for(let y=cy*CS;y<Math.min(WH,(cy+1)*CS);y++)for(let x=cx*CS;x<Math.min(WW,(cx+1)*CS);x++){
     const i=y*WW+x,t=W.ground[i],o=W.obj[i],b=BIO_KEYS[W.bio[i]],gx=x+CT.ox,gy=y+CT.oy,ux=gx%CSB,uy=gy%CSB;
-    if(!t){w.quad([x,.42,y+1],[x+1,.42,y+1],[x+1,.42,y],[x,.42,y],'x',[1.02,1.02,1.05],{n:[0,1,0],uv:[(x&1)/2,(y&1)/2,(x&1)/2+.5,(y&1)/2+.5]});
+    if(!t){const wy=CTB.wz[((y/CSB)|0)*8+((x/CSB)|0)]-.58;w.quad([x,wy,y+1],[x+1,wy,y+1],[x+1,wy,y],[x,wy,y],'x',[1.02,1.02,1.05],{n:[0,1,0],uv:[(x&1)/2,(y&1)/2,(x&1)/2+.5,(y&1)/2+.5]});
       /* a stone edge wherever land meets it */
-      p.at(0,0,0);for(const[a,c,A,B,n]of[[0,1,[x,y+1],[x+1,y+1],[0,.2,-1]],[0,-1,[x+1,y],[x,y],[0,.2,1]],[1,0,[x+1,y+1],[x+1,y],[-1,.2,0]],[-1,0,[x,y],[x,y+1],[1,.2,0]]])if(W.inb(x+a,y+c)&&W.ground[W.I(x+a,y+c)]){p.quad([A[0],-.8,A[1]],[B[0],-.8,B[1]],[B[0],CTH+.12,B[1]],[A[0],CTH+.12,A[1]],'rock',[.6,.57,.62],{n})}continue}
+      p.at(0,0,0);for(const[a,c,A,B,n]of[[0,1,[x,y+1],[x+1,y+1],[0,.2,-1]],[0,-1,[x+1,y],[x,y],[0,.2,1]],[1,0,[x+1,y+1],[x+1,y],[-1,.2,0]],[-1,0,[x,y],[x,y+1],[1,.2,0]]])if(W.inb(x+a,y+c)&&W.ground[W.I(x+a,y+c)]){p.quad([A[0],wy-1,A[1]],[B[0],wy-1,B[1]],[B[0],wy+.72,B[1]],[A[0],wy+.72,A[1]],'rock',[.6,.57,.62],{n})}continue}
     /* paint on the avenues: a dashed middle, and bars where people cross */
-    const vx=ux>=2&&ux<=5,vy=uy>=2&&uy<=5;if(vx&&uy>8&&ux===3&&uy%4<2){p.at(0,0,0);p.quad([x+.93,CTH+.02,y+1],[x+1.07,CTH+.02,y+1],[x+1.07,CTH+.02,y],[x+.93,CTH+.02,y],'white',[.92,.86,.62],{n:[0,1,0]})}if(vy&&ux>8&&uy===3&&ux%4<2){p.at(0,0,0);p.quad([x,CTH+.02,y+1.07],[x+1,CTH+.02,y+1.07],[x+1,CTH+.02,y+.93],[x,CTH+.02,y+.93],'white',[.92,.86,.62],{n:[0,1,0]})}
-    if(vx&&uy===7||vy&&ux===7){p.at(0,0,0);for(const e of[.12,.6]){if(vx&&uy===7)p.quad([x+e,CTH+.02,y+.95],[x+e+.28,CTH+.02,y+.95],[x+e+.28,CTH+.02,y+.05],[x+e,CTH+.02,y+.05],'white',[.94,.93,.9],{n:[0,1,0]});else p.quad([x+.05,CTH+.02,y+e+.28],[x+.95,CTH+.02,y+e+.28],[x+.95,CTH+.02,y+e],[x+.05,CTH+.02,y+e],'white',[.94,.93,.9],{n:[0,1,0]})}}
-    if(ux===6&&uy>7||ux===1&&uy>7){p.at(0,0,0);const X=ux===6?x:x+1;p.box(X-.07,CTH-.02,y,X+.07,CTH+.09,y+1,'pave',[.78,.76,.78],{back:1})}if(uy===6&&ux>7||uy===1&&ux>7){p.at(0,0,0);const Y=uy===6?y:y+1;p.box(x,CTH-.02,Y-.07,x+1,CTH+.09,Y+.07,'pave',[.78,.76,.78],{back:1})}
-    if(o||W.tall[i]){const X=x+.5,Z=y+.5,j=h2(gx,gy,3);if(o>=1&&o<=3){p.at(X,CTH-.03,Z,.92+j*.3,j*6);propTree(p,b,o-1)}else if(o===7){p.at(X,CTH,Z,1.35);propLamp(p)}else if(o===8){p.at(X,CTH,Z);propPlanter(p)}else if(o===5){p.at(X,CTH,Z,1,j*6);dressBloom(p,b)}else if(W.tall[i]){p.at(X,CTH,Z);propGrass(p,'meadow',(x*7+y*3)&3)}}
+    const vx=ux>=2&&ux<=5,vy=uy>=2&&uy<=5;if(vx&&uy>8&&ux===3&&uy%4<2){p.at(0,0,0);lay(x,y,x+.86,y,x+1,y+1,[.92,.86,.62])}if(vy&&ux>8&&uy===3&&ux%4<2){p.at(0,0,0);lay(x,y,x,y+.86,x+1,y+1,[.92,.86,.62])}
+    if(vx&&uy===7||vy&&ux===7){p.at(0,0,0);for(const e of[.12,.6]){if(vx&&uy===7)lay(x,y,x+e,y+.05,x+e+.28,y+.95,[.94,.93,.9]);else lay(x,y,x+.05,y+e,x+.95,y+e+.28,[.94,.93,.9])}}
+    if(ux===6&&uy>7||ux===1&&uy>7){p.at(0,0,0);const X=ux===6?x:x+1;const k0=Q(X,y),k1=Q(X,y+1);p.quad([X-.07,k0+.1,y],[X-.07,k1+.1,y+1],[X+.07,k1+.1,y+1],[X+.07,k0+.1,y],'pave',[.84,.82,.84],{n:[0,1,0]});for(const e of[-1,1])p.quad([X+e*.07,k0-.1,y],[X+e*.07,k1-.1,y+1],[X+e*.07,k1+.1,y+1],[X+e*.07,k0+.1,y],'pave',[.7,.68,.7],{n:[e,.3,0]})}if(uy===6&&ux>7||uy===1&&ux>7){p.at(0,0,0);const Y=uy===6?y:y+1;const k0=Q(x,Y),k1=Q(x+1,Y);p.quad([x,k0+.1,Y+.07],[x+1,k1+.1,Y+.07],[x+1,k1+.1,Y-.07],[x,k0+.1,Y-.07],'pave',[.84,.82,.84],{n:[0,1,0]});for(const e of[-1,1])p.quad([x,k0-.1,Y+e*.07],[x+1,k1-.1,Y+e*.07],[x+1,k1+.1,Y+e*.07],[x,k0+.1,Y+e*.07],'pave',[.7,.68,.7],{n:[0,.3,e]})}
+    if(o||W.tall[i]){const X=x+.5,Z=y+.5,j=h2(gx,gy,3),hy=heightAt(X,Z);if(o>=1&&o<=3){p.at(X,hy-.05,Z,.92+j*.3,j*6);propTree(p,b,o-1)}else if(o===7){p.at(X,hy,Z,1.35);propLamp(p)}else if(o===8){p.at(X,hy,Z);propPlanter(p)}else if(o===5){p.at(X,hy,Z,1,j*6);dressBloom(p,b)}else if(W.tall[i]){p.at(X,hy,Z);propGrass(p,'meadow',(x*7+y*3)&3)}}
     else if(t===G.PAVE&&!W.solid[i]&&h2(gx,gy,21)<.02)ctLitter(p,x+.5,y+.5,h2(gx,gy,22))}
-  for(const d of cell.decor){if(!DECOR[d.k])continue;p.at(d.x+d.w/2,CTH,d.y+d.h/2);DECOR[d.k](p,d.i)}
-  for(const b of cell.buildings){const m=b.g?new THREE.Mesh(ctGeo(b),worldMat):townBuilding(b);m.userData.shared=1;m.position.set(b.x,CTH,b.y);bl.push([b,m])}
+  for(const d of cell.decor){if(!DECOR[d.k])continue;p.at(d.x+d.w/2,d.by,d.y+d.h/2);DECOR[d.k](p,d.i)}
+  for(const b of cell.buildings){const m=b.g?new THREE.Mesh(ctGeo(b),worldMat):townBuilding(b);m.userData.shared=1;m.position.set(b.x,b.by,b.y);bl.push([b,m]);if(b.g)ctSigns(sg,p,b,b.by);else{p.at(b.x,b.by,b.y);p.box(.12,-5,.15,b.w-.12,.02,b.h-.12,'rock',[.6,.57,.6],{back:1,step:4})}}
+  ctSkyDraw(p,cx,cy);if(sg.p.length)grp.add(new THREE.Mesh(sg.build(),CT_SG));
   if(p.p.length){const m=new THREE.Mesh(drain(p.build(),lv),worldMat),k=new THREE.Mesh(m.geometry,castProps);k.onBeforeRender=castTick;k.renderOrder=.5;k.userData.shared=k.userData.cast=1;grp.add(m,k);grp.userData.cast=[k]}if(w.p.length)grp.add(new THREE.Mesh(w.build(),waterMat));grp.userData.homes=[];
-  for(const[b,m]of bl){const k=new THREE.Mesh(m.geometry,castMat);k.userData.shared=k.userData.cast=1;k.onBeforeRender=castTick;k.position.copy(m.position);k.renderOrder=.5;grp.add(m,k);(grp.userData.cast=grp.userData.cast||[]).push(k);grp.userData.homes.push({m,x0:b.x-.4,z0:b.y-.4,x1:b.x+b.w+.4,z1:b.y+b.h+.4,H:CTH+(b.H||3.3),gx:b.x+CT.ox,gy:b.y+CT.oy,b})}
+  for(const[b,m]of bl){const k=new THREE.Mesh(m.geometry,castMat);k.userData.shared=k.userData.cast=1;k.onBeforeRender=castTick;k.position.copy(m.position);k.renderOrder=.5;grp.add(m,k);(grp.userData.cast=grp.userData.cast||[]).push(k);grp.userData.homes.push({m,x0:b.x-.4,z0:b.y-.4,x1:b.x+b.w+.4,z1:b.y+b.h+.4,z:b.by,H:b.by+(b.H||3.3),gx:b.x+CT.ox,gy:b.y+CT.oy,b})}
   return grp;
 }
-function ctLitter(p,x,z,v){p.at(x,CTH,z,1,v*6);if(v<.3){p.limb([0,0,0],[0,.5,0],.17,.2,'metal',[.28,.4,.36],{n:7,cap:1})}else if(v<.55)p.quad([-.2,.02,.15],[.2,.02,.15],[.2,.02,-.15],[-.2,.02,-.15],'white',[.92,.9,.84],{n:[0,1,0]});else if(v<.8){p.box(-.25,0,-.2,.2,.36,.2,'board',[.7,.52,.34],{back:1})}else p.quad([-.34,.015,.34],[.34,.015,.34],[.34,.015,-.34],[-.34,.015,-.34],'metal',[.4,.4,.46],{n:[0,1,0]})}
+function ctLitter(p,x,z,v){p.at(x,heightAt(x,z)+.01,z,1,v*6);if(v<.3){p.limb([0,0,0],[0,.5,0],.17,.2,'metal',[.28,.4,.36],{n:7,cap:1})}else if(v<.55)p.quad([-.2,.02,.15],[.2,.02,.15],[.2,.02,-.15],[-.2,.02,-.15],'white',[.92,.9,.84],{n:[0,1,0]});else if(v<.8){p.box(-.25,0,-.2,.2,.36,.2,'board',[.7,.52,.34],{back:1})}else p.quad([-.34,.015,.34],[.34,.015,.34],[.34,.015,-.34],[-.34,.015,-.34],'metal',[.4,.4,.46],{n:[0,1,0]})}
 /* whatever stands between the camera and the player is taken away until it does not */
 function ctXray(px,pz){
-  const c=cam3.position,ax=c.x,ay=c.y,az=c.z,bx=px,by=CTH+1,bz=pz;for(const q of chunkMesh.values())for(const h of q.g.userData.homes||[]){const x0=h.gx-CT.ox-.4,z0=h.gy-CT.oy-.4,x1=x0+h.b.w+.8,z1=z0+h.b.h+.6;let t0=0,t1=1,hit=true;
-      for(const[a,b,lo,hi]of[[ax,bx,x0,x1],[az,bz,z0,z1],[ay,by,-5,h.H]]){const d=b-a;if(Math.abs(d)<1e-6){if(a<lo||a>hi)hit=false;continue}let u=(lo-a)/d,v=(hi-a)/d;if(u>v)[u,v]=[v,u];t0=Math.max(t0,u);t1=Math.min(t1,v)}if(t0>t1)hit=false;h.m.visible=!hit}
+  const c=cam3.position,ax=c.x,ay=c.y,az=c.z,bx=px,by=ctY(px,pz,'me')+1,bz=pz;for(const q of chunkMesh.values())for(const h of q.g.userData.homes||[]){const x0=h.gx-CT.ox-.4,z0=h.gy-CT.oy-.4,x1=x0+h.b.w+.8,z1=z0+h.b.h+.6;let t0=0,t1=1,hit=true;
+      for(const[a,b,lo,hi]of[[ax,bx,x0,x1],[az,bz,z0,z1],[ay,by,h.z-6,h.H]]){const d=b-a;if(Math.abs(d)<1e-6){if(a<lo||a>hi)hit=false;continue}let u=(lo-a)/d,v=(hi-a)/d;if(u>v)[u,v]=[v,u];t0=Math.max(t0,u);t1=Math.min(t1,v)}if(t0>t1)hit=false;h.m.visible=!hit}
 }
 
 /* ---------- traffic ---------- */
@@ -303,7 +311,7 @@ function ctCarGeo(k,c){const g=new Geo();g.at(0,0,0);const L=k==='bus'?2.6:k==='
   if(k==='car'||k==='cab'){g.box(-.7,.8,-.9,.7,1.38,.7,'window',WHITE,{back:1});g.box(-.72,1.36,-.92,.72,1.46,.72,'metal',C,{back:1});if(k==='cab')g.box(-.25,1.46,-.2,.25,1.66,.06,'white',[1.2,1,.5],{back:1,s:-1})}else for(const s of[-1,1])for(let i=0;i<(k==='bus'?5:1);i++)g.quad([s*.84,k==='bus'?1.1:.95,-L+.3+i*.95+(s>0?.7:0)],[s*.84,k==='bus'?1.1:.95,-L+.3+i*.95+(s>0?0:.7)],[s*.84,k==='bus'?1.8:1.5,-L+.3+i*.95+(s>0?0:.7)],[s*.84,k==='bus'?1.8:1.5,-L+.3+i*.95+(s>0?.7:0)],'window',WHITE,{n:[s,.2,0],s:-2});
   for(const s of[-1,1]){g.quad([s*.5-.18,.5,L+.02],[s*.5+.18,.5,L+.02],[s*.5+.18,.72,L+.02],[s*.5-.18,.72,L+.02],'white',[1.3,1.2,.8],{n:[0,.2,1],s:-1});g.quad([s*.5+.18,.5,-L-.02],[s*.5-.18,.5,-L-.02],[s*.5-.18,.72,-L-.02],[s*.5+.18,.72,-L-.02],'white',[1.2,.15,.1],{n:[0,.2,-1],s:-1});for(const z of[-L+.45,L-.45])g.limb([s*.86,.28,z],[s*.66,.28,z],.28,.28,'metal',[.12,.12,.15],{n:9,cap:1})}return g.build()}
 const ctCarGeos=[];
-const ctCarOff=()=>{for(const m of CTC.m)m.visible=false};
+const ctCarOff=()=>{for(const m of CTC.m)m.visible=false;if(ctTr.m)ctTr.m.visible=false;ctTr.x=-999};
 /* they keep to the avenues, on the right, and they stop for anybody at all */
 function ctTraffic(dt){
   const night=nightness()>.5,want=night?7:13,gx=P.fx+CT.ox,gy=P.fy+CT.oy;
@@ -313,9 +321,10 @@ function ctTraffic(dt){
   let k=0;for(const q of ctCars){let stop=0;const L=q.k==='bus'?2.8:1.8,ahead=(x,z,w=1.15)=>{const a=q.v?(z-q.z)*q.s:(x-q.x)*q.s,b=q.v?Math.abs(x-q.x):Math.abs(z-q.z);return b<w&&a>0&&a<L+1+q.sp*.42};
     if(ahead(P.fx+.5,P.fy+.5)||P.trail&&ahead(P.trail.fx+.5,P.trail.fy+.5))stop=1;for(const o of ctCars)if(o!==q&&ahead(o.x,o.z,1.3))stop=1;for(const n of nearBy().npcs)if(ahead(n.x+.5,n.y+.5))stop=1;
     q.sp=stop?Math.max(0,q.sp-dt*20):Math.min(q.max,q.sp+dt*5);if(stop===1&&q.sp<.1&&ahead(P.fx+.5,P.fy+.5)){q.w=(q.w||0)+dt;if(q.w>2.4){q.w=-3;snd('blip')}}
-    if(q.v)q.z+=q.s*q.sp*dt;else q.x+=q.s*q.sp*dt;const gi=q.k+q.c,geo=ctCarGeos[gi]||(ctCarGeos[gi]=ctCarGeo(q.k,[[.7,.2,.22],[.2,.4,.66],[.86,.86,.88],[.24,.26,.3],[.3,.54,.42]][q.c]));let m=CTC.m[k];if(!m){m=CTC.m[k]=new THREE.Mesh(geo,worldMat);worldScene.add(m)}if(!m.parent)worldScene.add(m);m.geometry=geo;m.visible=true;m.position.set(q.x,CTH,q.z);m.rotation.y=q.v?(q.s>0?0:PI):(q.s>0?PI/2:-PI/2);if(nightness()>.2)glow.add({x:q.x+(q.v?0:q.s*L),y:CTH+.6,z:q.z+(q.v?q.s*L:0),life:.05,max:.02,size:1.5,col:[.6,.55,.36]});k++}
-  for(;k<CTC.m.length;k++)CTC.m[k].visible=false;
+    if(q.v)q.z+=q.s*q.sp*dt;else q.x+=q.s*q.sp*dt;const m=ctCarMesh(k,q.k,q.c),y0=heightAt(q.x,q.z),y1=heightAt(q.x+(q.v?0:q.s),q.z+(q.v?q.s:0));m.position.set(q.x,y0+.02,q.z);m.rotation.set(-Math.atan2(y1-y0,1),q.v?(q.s>0?0:PI):(q.s>0?PI/2:-PI/2),0);if(nightness()>.2)glow.add({x:q.x+(q.v?0:q.s*L),y:y0+.6,z:q.z+(q.v?q.s*L:0),life:.05,max:.02,size:1.5,col:[.6,.55,.36]});k++}
+  k=ctHighLife(dt,k);for(;k<CTC.m.length;k++)CTC.m[k].visible=false;
 }
+function ctCarMesh(k,kd,c){const gi=kd+c,geo=ctCarGeos[gi]||(ctCarGeos[gi]=ctCarGeo(kd,[[.7,.2,.22],[.2,.4,.66],[.86,.86,.88],[.24,.26,.3],[.3,.54,.42]][c]));let m=CTC.m[k];if(!m){m=CTC.m[k]=new THREE.Mesh(geo,worldMat);m.rotation.order='YXZ';worldScene.add(m)}if(!m.parent)worldScene.add(m);m.geometry=geo;m.visible=true;return m}
 const ctCarAt=(x,y)=>ctCars.some(q=>{const L=q.k==='bus'?2.6:1.6,a=q.v?.95:L,b=q.v?L:.95;return x+1>q.x-a+.2&&x<q.x+a-.2&&y+1>q.z-b+.2&&y<q.z+b-.2});
 
 /* ---------- each frame, each step ---------- */
@@ -367,7 +376,7 @@ LOOKS.ctdrv=MT_LOOK({shirt:'#e8b020',hat:'#2a2a30',hair:'#4a3a2a',beard:1,p:{age
 {const o=closeRoom;closeRoom=(back=true)=>{const R=room,b=R&&R.b,mt=b&&String(b.id).startsWith('mt:');if(!mt)return o(back);const c=b.city||b.town,st=CT.stair;o(false);if(!back)return;
   if(!CT.rode&&st&&st.c===c){if(CT.on!==st.ct){if(st.ct)CT.enter(c,'station');else CT.leave(st.x,st.y)}else ctPut(st.x,st.y);return}
   if(isCity(c)&&(!STO[c]))return void CT.enter(c,'station');const s=(CT.on?CT.IW:W).buildings.find(q=>q.k==='station'&&q.town===c);if(CT.on)CT.leave(s?s.dx:null,s?s.dy+1:null);else if(s)ctPut(s.dx,s.dy+1)}}
-const ctPut=(x,y)=>{S.x=x;S.y=y;S.dir=0;Object.assign(P,{fx:x,fy:y,t:1,path:[]});P.trail={x,y,fx:x,fy:y,ox:x,oy:y};W.nb=null;camY=0;setMood(W.biome(x,y));streamChunks(20);hud()};
+const ctPut=(x,y)=>{S.x=x;S.y=y;S.dir=0;Object.assign(P,{fx:x,fy:y,t:1,path:[]});P.trail={x,y,fx:x,fy:y,ox:x,oy:y};W.nb=null;camY=heightAt_(x,y);CT.up=0;setMood(W.biome(x,y));streamChunks(20);hud()};
 /* losing a fight: the nearest bed, in the city that you are in */
 /* cars are in the way, politely */
 /* saves: where you are in the city is kept apart from where you are on the island, so an older copy of the game still opens them */

@@ -2,15 +2,20 @@
    Everything here is placed after the island has been made, so no old island changes shape. */
 Object.assign(BUILD,{flats:{n:'Apartments',w:8,h:5},station:{n:'Station',w:4,h:3}});
 const MT_CITY={
-  b:{ln:'Millwheel Loop',c:'#c98b3c',wall:[[.93,.84,.68],[.82,.62,.46],[.95,.9,.8]],roof:[.56,.32,.24],mood:'amber',d:['Millrace Rows','The Lofts','Flour Street','Wheelworks','Willow Bank']},
-  c:{ln:'Central Loop',c:'#e0503c',wall:[[.95,.88,.76],[.78,.42,.36],[.86,.84,.88]],roof:[.3,.4,.56],mood:'meadow',d:['Lantern Rows','Cloudrise','Copper Lane','Union Yards','King\'s Green']},
-  f:{ln:'Shaft Loop',c:'#8a6d5a',wall:[[.74,.66,.6],[.62,.46,.38],[.84,.78,.7]],roof:[.34,.32,.36],mood:'badlands',d:['Pickaxe Row','Upper Shaft','Ore Street','Deep Works','Quarry Pond']},
-  k:{ln:'Mesa Loop',c:'#e07a2c',wall:[[.95,.72,.5],[.86,.52,.36],[.98,.86,.66]],roof:[.66,.3,.2],mood:'badlands',d:['Sunbaked Row','Red Terrace','Drum Street','Windpump Yard','Juniper Park']},
-  e:{ln:'Harbour Loop',c:'#2c86c8',wall:[[.86,.92,.96],[.5,.68,.8],[.96,.9,.8]],roof:[.28,.42,.58],mood:'reef',d:['Netmenders Row','Gull Heights','Fish Street','Dry Dock','Seawall Gardens']},
-  h:{ln:'Prism Loop',c:'#8f62d8',wall:[[.86,.84,.96],[.66,.7,.88],[.95,.88,.95]],roof:[.46,.36,.66],mood:'meadow',d:['Prism Row','Skylight Court','Mirror Street','Furnace End','Crystal Pond']},
-  n:{ln:'Carousel Loop',c:'#e04c98',wall:[[1,.86,.72],[.94,.62,.66],[.72,.86,.9]],roof:[.76,.26,.36],mood:'meadow',d:['Caravan Row','Bigtop Heights','Toffee Street','Backstage Yard','Carousel Park']},
-  i:{ln:'Neon Loop',c:'#19a99a',wall:[[.46,.42,.62],[.34,.36,.52],[.58,.46,.6]],roof:[.2,.18,.32],mood:'gloom',d:['Neon Row','Tower Nine','Electric Avenue','The Substation','Moonlit Gardens']}};
-const MT_X={ex:{n:'Island Express',c:'#d4a017'},cn:{n:'Country Line',c:'#4f8f4a'}};
+  b:{ln:'Millwheel Line',c:'#c98b3c',wall:[[.93,.84,.68],[.82,.62,.46],[.95,.9,.8]],roof:[.56,.32,.24],mood:'amber',d:['Millrace Rows','The Lofts','Flour Street','Wheelworks','Willow Bank']},
+  c:{ln:'Lantern Line',c:'#e0503c',wall:[[.95,.88,.76],[.78,.42,.36],[.86,.84,.88]],roof:[.3,.4,.56],mood:'meadow',d:['Lantern Rows','Cloudrise','Copper Lane','Union Yards','King\'s Green']},
+  f:{ln:'Shaft Line',c:'#8a6d5a',wall:[[.74,.66,.6],[.62,.46,.38],[.84,.78,.7]],roof:[.34,.32,.36],mood:'badlands',d:['Pickaxe Row','Upper Shaft','Ore Street','Deep Works','Quarry Pond']},
+  k:{ln:'Mesa Line',c:'#e07a2c',wall:[[.95,.72,.5],[.86,.52,.36],[.98,.86,.66]],roof:[.66,.3,.2],mood:'badlands',d:['Sunbaked Row','Red Terrace','Drum Street','Windpump Yard','Juniper Park']},
+  e:{ln:'Harbour Line',c:'#2c86c8',wall:[[.86,.92,.96],[.5,.68,.8],[.96,.9,.8]],roof:[.28,.42,.58],mood:'reef',d:['Netmenders Row','Gull Heights','Fish Street','Dry Dock','Seawall Gardens']},
+  h:{ln:'Prism Line',c:'#8f62d8',wall:[[.86,.84,.96],[.66,.7,.88],[.95,.88,.95]],roof:[.46,.36,.66],mood:'meadow',d:['Prism Row','Skylight Court','Mirror Street','Furnace End','Crystal Pond']},
+  n:{ln:'Carousel Line',c:'#e04c98',wall:[[1,.86,.72],[.94,.62,.66],[.72,.86,.9]],roof:[.76,.26,.36],mood:'meadow',d:['Caravan Row','Bigtop Heights','Toffee Street','Backstage Yard','Carousel Park']},
+  i:{ln:'Neon Line',c:'#19a99a',wall:[[.46,.42,.62],[.34,.36,.52],[.58,.46,.6]],roof:[.2,.18,.32],mood:'gloom',d:['Neon Row','Tower Nine','Electric Avenue','The Substation','Moonlit Gardens']}};
+/* The lines follow the roads. No line comes back to where it started: each has two ends, and they meet at junctions.
+   To change the network, change these lists. s: stops in order. x: an express, which passes the small stations without stopping. */
+const MT_X={ex:{n:'Island Express',c:'#d4a017',s:'kfci',x:1},cn:{n:'South Main Line',c:'#4f8f4a',s:'abcen'},sp:{n:'Spine Line',c:'#b5483a',s:'cdgmj'},hl:{n:'Hill Line',c:'#8a5a34',s:'bfl'},kb:{n:'Mesa Branch',c:'#e08a4a',s:'fk'},sm:{n:'Summit Line',c:'#5b6fc4',s:'fhmi'},cp:{n:'Cape Branch',c:'#2f9c9c',s:'ioj'}};
+/* inside each city: two lines that cross or fork, and where each stop is drawn, counted from the centre. + is the centre */
+const MT_IN={b:{l:['02+3','+41'],n:'Willow Branch',c:'#6f9c4a',at:[[-2,-1],[2,1],[-1,-1],[1,-1],[1,1]]},c:{l:['02+3','1+4'],n:'Crown Line',c:'#f0a03c',at:[[-2,0],[-1,-1],[-1,0],[1,0],[1,1]]},f:{l:['10+23','+4'],n:'Pond Branch',c:'#5a9ab0',at:[[0,-1],[-1,-2],[0,1],[1,2],[1,0]]},k:{l:['01+2','3+4'],n:'Windpump Line',c:'#b04a68',at:[[-2,1],[-1,1],[1,-1],[-1,-1],[1,1]]},
+  e:{l:['02+34','+1'],n:'Gull Branch',c:'#58b8b0',at:[[-2,1],[0,-1],[-1,1],[1,1],[2,1]]},h:{l:['1+24','0+3'],n:'Furnace Line',c:'#d8784a',at:[[-1,1],[-1,-1],[1,0],[1,-1],[2,0]]},n:{l:['0+23','241'],n:'Bigtop Line',c:'#e8b83c',at:[[-1,0],[2,2],[1,0],[2,-1],[2,1]]},i:{l:['12+4','03+'],n:'Substation Line',c:'#d84a8a',at:[[1,-2],[-2,-1],[-1,-1],[1,-1],[1,1]]}};
 const MTV={cafe:{n:'Cafe',h:[4,20]},bar:{n:'Noodle Bar',h:[15,25]},office:{n:'Office',h:[8,22]},works:{n:'Works',h:[6,22]},museum:{n:'Museum',h:[9,28]},clinic:{n:'Monster Clinic',h:[0,24]},school:{n:'School',h:[8,22]},street:{n:'Street',h:[0,24]}};
 const mtT=c=>W.towns.find(t=>t.id===c)||stTown(c),mtDist=(c,d)=>d<0?(isCity(c)?mtT(c).n+' Central':mtT(c)?mtT(c).n:c):MT_CITY[c]?MT_CITY[c].d[d]:c;
 const mtBlock=(c,d,b)=>d<0?'the Apartments':d===1?`${MT_CITY[c].d[1].replace(/^The /,'')} House`:['Weaver House','Orchard House'][b];
@@ -21,10 +26,9 @@ const mtId=(c,d)=>c+(d<0?'':d),mtOf=id=>({c:id[0],d:id.length>1?+id[1]:-1});
 /* ---------- the network: stops, lines, and the shortest way between two of them ---------- */
 let mtNet_=null;
 function mtNet(){
-  if(mtNet_&&mtNet_.seed===W.seed)return mtNet_;const T=W.towns.filter(t=>W.buildings.some(b=>b.k==='station'&&b.town===t.id)),lines=[],D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-  const tour=(L,ring)=>{let P_=L.slice();const len=p=>{let s=0;for(let i=1;i<p.length;i++)s+=D(p[i-1],p[i]);return ring?s+D(p[p.length-1],p[0]):s};P_.sort((a,b)=>a.x-b.x);for(let go=1;go;){go=0;let best=len(P_);for(let i=0;i<P_.length-1;i++)for(let j=i+1;j<P_.length;j++){const q=[...P_.slice(0,i),...P_.slice(i,j+1).reverse(),...P_.slice(j+1)],l=len(q);if(l<best-.01){best=l;P_=q;go=1}}}return P_};
-  const ct=T.filter(t=>isCity(t.id)),ex=tour(ct,1).map(t=>t.id);lines.push({k:'ex',...MT_X.ex,s:[...ex,ex[0]],x:1});lines.push({k:'cn',...MT_X.cn,s:tour(T,0).map(t=>t.id)});
-  for(const t of ct){const M=MT_CITY[t.id];lines.push({k:t.id,n:M.ln,c:M.c,s:[t.id,t.id+2,t.id+0,t.id+4,t.id+1,t.id+3,t.id],loop:1})}
+  if(mtNet_&&mtNet_.seed===W.seed)return mtNet_;const T=W.towns.filter(t=>W.buildings.some(b=>b.k==='station'&&b.town===t.id)),lines=[];
+  const has=new Set(T.map(t=>t.id));for(const k in MT_X)lines.push({k,...MT_X[k],s:[...MT_X[k].s].filter(id=>has.has(id))});
+  for(const t of T.filter(t=>isCity(t.id))){const M=MT_CITY[t.id],N=MT_IN[t.id],s=q=>[...q].map(c=>c==='+'?t.id:t.id+c);lines.push({k:t.id,n:M.ln,c:M.c,s:s(N.l[0]),city:1},{k:t.id+'_',n:N.n,c:N.c,s:s(N.l[1]),city:1})}
   lines.push({k:'nm',n:'Night Mail',c:'#4a4fae',s:['c',...STK]});for(const k of STK)T.push(stTown(k));
   const adj={};for(const l of lines)for(let i=1;i<l.s.length;i++){const[a,b]=[l.s[i-1],l.s[i]];(adj[a]=adj[a]||[]).push([b,l]);(adj[b]=adj[b]||[]).push([a,l])}
   return mtNet_={seed:W.seed,T,lines,adj,stops:Object.keys(adj)};
@@ -36,7 +40,7 @@ function mtRoute(a,b){
 const mtLegs=r=>{const L=[];for(const[n,l]of r.p){const e=L[L.length-1];if(e&&e.l===l){e.to=n;e.n++}else L.push({l,to:n,n:1})}return L};
 const mtCityOf=id=>id[0],mtFare=(a,b)=>S.got.mtPass?0:mtCityOf(a)===mtCityOf(b)?3:10+6*mtRoute(a,b).p.filter(([n])=>n.length===1).length;
 /* you may ride to anywhere you have walked into, and one stop past it */
-const mtOpen=id=>{const c=id[0];if(STO[c]&&!stReady(c))return false;if(S.visited[c])return true;return(mtNet().adj[c]||[]).some(([n])=>n.length===1&&S.visited[n])};
+const mtOpen=id=>{const c=id[0];if(STO[c]&&!stReady(c))return false;if(S.visited[c])return true;return(mtNet().adj[c]||[]).some(([n,l])=>n.length===1&&!l.x&&S.visited[n])};
 const mtRuns=(h=mtHour())=>h>=5||h<1,mtLast=(h=mtHour())=>h>=.3&&h<1;
 
 /* ---------- the map on the wall ---------- */
@@ -44,11 +48,11 @@ const MT_W=1320,MT_H=690;
 function mtLayout(){
   const N=mtNet();if(N.pos)return N.pos;const T=N.T,x0=Math.min(...T.map(t=>t.x)),x1=Math.max(...T.map(t=>t.x)),y0=Math.min(...T.map(t=>t.y)),y1=Math.max(...T.map(t=>t.y)),P_={};
   for(const t of T)P_[t.id]=[110+(t.x-x0)/(x1-x0)*(MT_W-220),100+(t.y-y0)/(y1-y0)*(MT_H-200)];
-  const need=(a,b)=>isCity(a)&&isCity(b)?214:isCity(a)||isCity(b)?150:100;
+  const need=(a,b)=>isCity(a)&&isCity(b)?226:isCity(a)||isCity(b)?160:100;
   for(let k=0;k<400;k++)for(const a in P_)for(const b in P_)if(a<b){const dx=P_[b][0]-P_[a][0],dy=(P_[b][1]-P_[a][1])*1.12,d=Math.hypot(dx,dy)||1,m=need(a,b);if(d<m){const q=(m-d)/d*.25;P_[a][0]-=dx*q;P_[b][0]+=dx*q;P_[a][1]-=dy*q;P_[b][1]+=dy*q}for(const c of[a,b]){const r=isCity(c)?88:50;P_[c][0]=clamp(P_[c][0],r,MT_W-r);P_[c][1]=clamp(P_[c][1],r-8,MT_H-r)}}
   for(const a in P_)P_[a]=P_[a].map(v=>Math.round(v/10)*10);
-  /* a city is a small ring: the centre is its corner nearest the middle of the map */
-  const out={};for(const t of T){const p=P_[t.id];if(!isCity(t.id)){out[t.id]=p;continue}const a=Math.atan2(MT_H/2-p[1],MT_W/2-p[0]),q=Math.round(a/(PI/3))*(PI/3),R=58,at=i=>[p[0]+Math.cos(q+i*PI/3)*R*1.18,p[1]+Math.sin(q+i*PI/3)*R];[t.id,t.id+2,t.id+0,t.id+4,t.id+1,t.id+3].forEach((s,i)=>out[s]=at(i));out['@'+t.id]=p}
+  /* a city is a knot of short lines round its centre */
+  const out={};for(const t of T){const p=P_[t.id];out[t.id]=p;if(isCity(t.id)){MT_IN[t.id].at.forEach(([x,y],i)=>out[t.id+i]=[p[0]+x*40,p[1]+y*34]);out['@'+t.id]=p}}
   return N.pos=out;
 }
 const mtBend=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],m=Math.min(Math.abs(dx),Math.abs(dy)),sx=Math.sign(dx),sy=Math.sign(dy);if(m<8||Math.abs(Math.abs(dx)-Math.abs(dy))<8)return`L${b}`;return Math.abs(dx)>Math.abs(dy)?`L${a[0]+(Math.abs(dx)-m)/2*sx},${a[1]} L${b[0]-(Math.abs(dx)-m)/2*sx},${b[1]} L${b}`:`L${a[0]},${a[1]+(Math.abs(dy)-m)/2*sy} L${b[0]},${b[1]-(Math.abs(dy)-m)/2*sy} L${b}`};
@@ -58,15 +62,15 @@ function mtMap(here,pick){
     svg.querySelectorAll('.hot').forEach(e=>e.remove());if(r){let a=here;for(const[n]of r.p){const l=r.p.find(q=>q[0]===n)[1];path_([a,n],l,'hot');a=n}for(const e of Object.values(dots))svg.append(e);svg.querySelectorAll('text.city').forEach(e=>svg.append(e))}
     const chips=L.map(l=>el('span.mtl',{style:`background:${l.c}`},l.n));
     info.replaceChildren(...[el('b',S.visited[m.c]||m.d<0||open?mtDist(m.c,m.d):'Not on your map yet'),...chips,el('small',lost?'There is no such stop. The clerk says that there has never been one.':here_?'You are here.':!open&&STO[m.c]&&!stReady(m.c)?`They are still laying the rails. This stop opens when you hold ${STO[m.c].need} ribbon${STO[m.c].need>1?'s':''}.`:!open?'Too far for now. Ride to a place you know, and the next stop along opens up.':m.d<0?`${isCity(m.c)?'City':'Town'}, level ${t.lv}. ${isCity(m.c)?'The stadium is in the middle.':STO[m.c]?stDone(m.c)?'You know this place now.':'Something is happening here.':'No stadium here.'}`:['Where most people live. Two apartment houses.','The high apartment house, and the school.','Shops, food, and most of the noise.','Where the work is done.','Trees, a museum, and the clinic.'][m.d]),r?el('small',mtLegs(r).map((g,i)=>`${i?'change to the ':'Take the '}${g.l.n} for ${g.n} stop${g.n>1?'s':''}`).join(', ')+'.'):null,r&&open&&pick?el('div.row',el('button.sun',{disabled:S.coins<fare||!mtRuns(),onclick:()=>pick(id,fare)},fare?`Ride for ${fare} coins`:'Ride')):null].filter(Boolean))};
-  const path_=(ids,l,cls)=>{let p='M'+P_[ids[0]];for(let i=1;i<ids.length;i++){const a=P_[ids[i-1]],b=P_[ids[i]];p+=l.loop?`L${b}`:mtBend(a,b)}svg.append(s('path',{d:p,class:'case'+(cls?' '+cls:'')}),s('path',{d:p,stroke:l.c,class:(l.x?'xp ':'')+(cls||'')}));if(l.x&&!cls)svg.append(s('path',{d:p,class:'xs'}))};
+  const path_=(ids,l,cls)=>{let p='M'+P_[ids[0]];for(let i=1;i<ids.length;i++){const a=P_[ids[i-1]],b=P_[ids[i]];p+=mtBend(a,b)}svg.append(s('path',{d:p,class:'case'+(cls?' '+cls:'')}),s('path',{d:p,stroke:l.c,class:(l.x?'xp ':'')+(cls||'')}));if(l.x&&!cls)svg.append(s('path',{d:p,class:'xs'}))};
   for(let y=0;y<MT_H;y+=60)svg.append(s('path',{d:`M0,${y}H${MT_W}`,class:'grid'}));for(let x=0;x<MT_W;x+=60)svg.append(s('path',{d:`M${x},0V${MT_H}`,class:'grid'}));
-  for(const l of N.lines.slice().sort((a,b)=>(b.k==='cn')-(a.k==='cn')))path_(l.s,l);
+  for(const l of N.lines.slice().sort((a,b)=>!!b.x-!!a.x||!!a.city-!!b.city))path_(l.s,l);
   if(d>1&&(!mtRuns()||S.got.pipMap)&&!S.got.mtEnd)svg.append(s('path',{d:`M${P_.c} l60,60 l0,90 l140,140 L${MT_W+20},${MT_H-40}`,class:'ghost'}));
   for(const id of N.stops){const m=mtOf(id),p=P_[id],big=m.d<0,lost=mtLost(m.c,m.d),open=mtOpen(id),g=s('g',{class:'st'+(open?'':' off')+(lost?' lost':'')+(id===here?' here':''),transform:`translate(${p})`,tabindex:0,role:'button','aria-label':mtDist(m.c,m.d)},s('circle',{r:16,class:'hit'}),big&&isCity(id)?s('rect',{x:-10,y:-10,width:20,height:20,rx:7}):s('circle',{r:big?7:5.5}));
     if(lost)g.append(s('path',{d:'M-8,-6L8,6M-8,6L8,-6',class:'x'}));if(id===here)g.append(s('circle',{r:16,class:'ring'}));
     if(!isCity(m.c))g.append(s('text',{y:p[1]>MT_H-60?-14:25,'text-anchor':'middle'},S.visited[m.c]||open?mtT(m.c).n:'?'));
     g.onclick=()=>{sel=id;snd('tap');show_(id)};g.onmouseenter=()=>{if(!sel)show_(id)};g.onkeydown=e=>{if(e.key==='Enter'){e.stopPropagation();g.onclick()}};dots[id]=g;svg.append(g)}
-  for(const t of N.T)if(isCity(t.id)){const p=P_['@'+t.id];svg.append(s('text',{x:p[0],y:p[1]+5,class:'city','text-anchor':'middle'},S.visited[t.id]||mtOpen(t.id)?t.n:'?'))}
+  for(const t of N.T)if(isCity(t.id)){const p=P_['@'+t.id];svg.append(s('text',{x:p[0],y:p[1]+(MT_IN[t.id].at.some(q=>q[0]===0&&q[1]===-1)?(t.id==='e'?-50:-88):-46)-(t.id==='b'||t.id==='c'?8:0),class:'city','text-anchor':'middle'},S.visited[t.id]||mtOpen(t.id)?t.n:'?'))}
   setTimeout(()=>show_(here));return[el('div.mtwrap',svg),info];
 }
 function mtPanel(here){
