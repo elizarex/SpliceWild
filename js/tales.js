@@ -126,4 +126,4 @@ async function wkCaught(R,i){
   if(!await stBattle(()=>themeTeam('wick'+i,['Mental','Fire'],stLv(),1),{foeName:n,look:LOOKS[l],biome:'gloom'},['Inspector Crumb',['Get up! I have already said "aha". I cannot take it back.'],LOOKS.st_insp]))return;
   S.vseen={...S.vseen,r:1};s.over=1;s.last=i;mode='talk';await say(n,['Where... why am I in the road? I was on my way home.','There was a kind voice. It asked me what I was good for.'],LOOKS[l]);await say('Mr. Wick',['Evening, all. Is that chalk? Have I been drawn round? I only had a bump on the head.','Nobody put me OUT. I am on my BREAK.'],LOOKS.st_b);await say('Inspector Crumb',['Then it is only an attempted murder. I shall have to change all the nouns.'],LOOKS.st_insp);mode='world';stFinish('r',1200,{mutagen:1,gring:2},'Case closed.');enterRoom(stB('main','r'));
 }
-Object.assign(MT_ROOMS,{tale(R,b,...a){({q:hushRoom,r:wickRoom,s:saltRoom,t:paliRoom,u:encoreRoom})[b.city](R,b,...a);R.k='tale'}});
+Object.assign(MT_ROOMS,{tale(R,b,...a){(b.v==='lot'?{u:lotRoom}:{q:hushRoom,r:wickRoom,s:saltRoom,t:paliRoom,u:encoreRoom})[b.city](R,b,...a);R.k='tale'}});
