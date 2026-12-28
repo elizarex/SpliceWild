@@ -105,11 +105,11 @@ function dbDrop(i){const q=dbGhosts[i];if(q.g.parent)q.g.parent.remove(q.g);q.ma
 function ghostTick(dt){for(let i=dbGhosts.length-1;i>=0;i--){const q=dbGhosts[i];q.l-=dt;if(q.l<=0||!arena.on){dbDrop(i);continue}q.mat.opacity=.34*(q.l/q.d)**1.4;q.g.position.x+=q.v[0]*dt*1.5;q.g.position.z+=q.v[2]*dt*1.5}}
 SHOT.death=(s,t)=>{const{a,u,n}=axes(s),h=topOf(s),P=arena.pose[s],x=a.x+(P.x||0),z=a.z+(P.z||0),e=1-(1-Math.min(1,t/1.0))**3,r=(5.6-3.0*e)*Math.max(.85,h/1.6),q=-.55+.8*e;return{p:[x+(u[0]*Math.cos(q)+n[0]*Math.sin(q+.9))*r,.55+h*(.2+.32*e),z+(u[1]*Math.cos(q)+n[1]*Math.sin(q+.9))*r],l:[x,h*(.52+.2*e)+(P.y||0),z],f:44-9*e}};
 /* side on and well back, with the lower third left for the panel */
-SHOT.blows=(s,t)=>{const q=SHOT.duel(s,t),G=Math.max(topOf(0),topOf(1));const k=1.45*Math.max(1,G/1.5);q.p=[q.l[0]+(q.p[0]-q.l[0])*k,q.p[1]+.1,q.l[2]+(q.p[2]-q.l[2])*k];q.l=[q.l[0],G*.5,q.l[2]];return q};
+SHOT.blows=(s,t)=>{const q=SHOT.duel(s,t),G=Math.max(topOf(0),topOf(1));const k=1.3*Math.max(1,G/1.5);q.p=[q.l[0]+(q.p[0]-q.l[0])*k,q.p[1]+.1,q.l[2]+(q.p[2]-q.l[2])*k];q.l=[q.l[0],G*.5+.5,q.l[2]];return q};
 async function dbZoom(s,m,short){
   const c1=tcol(m.t[0]),c2=tcol(m.t[1]||m.t[0]),{u}=axes(s);arena.stop=0;$('acts').replaceChildren();line(short&&s?`${nameOf(actor(s).c)} winds up!`:`${nameOf(actor(s).c)} finds the opening!`);cam.beat=0;cut('death',s,{again:1,dim:.22,tint:mixc([.7,.6,1],c1,.6)});snd('warp');snd('charge',0);cry(actor(s).c,'angry');act(s,'powerup',1050);arena.lines=.9;arena.db={s,n:m.n,t0:performance.now(),c:c1};const M=arena.mon[s];ring(s,c1,true);
   let k=0;await tween(short?700:1000,q=>{if(q*7>k){k++;const d=(k%2?1:-1)*(.28+k*.13);afterImage(s,k%2?c1:c2,.5,[u[0]*d,0,u[1]*d]);if(k===5)snd('snap')}const P=arena.pose[s];P.flash=.12+.2*Math.max(0,Math.sin(q*22))},1);
-  arena.pose[s].flash=0;arena.punch=1.1;snd('power');arena.db=null;dim(1);
+  arena.pose[s].flash=0;/* a shot is fired from its own mark, where the next camera is looking */if(!isMelee(s,m))home(s);arena.punch=1.1;snd('power');arena.db=null;dim(1);
 }
 /* the name, set large, under the zoom */
 function dbTitle(){const q=arena.db;if(!q)return;const u=clamp01((performance.now()-q.t0)/180),w0=lowW;X.save();X.font='italic 700 26px "Chakra Petch","Arial Narrow",sans-serif';X.textAlign='left';const s=q.n.toUpperCase(),w=X.measureText(s).width,x=Math.round(w0/2-w/2+(1-u)*(q.s?90:-90)),y=Math.round(lowH*.7);X.globalAlpha=u;X.fillStyle='rgba(8,4,20,.72)';X.beginPath();X.moveTo(x-34,y-26);X.lineTo(x+w+46,y-26);X.lineTo(x+w+30,y+10);X.lineTo(x-50,y+10);X.fill();X.fillStyle=css3(q.c);X.fillRect(x-46,y+10,(w+76)*u,3);X.fillStyle='#0b0820';for(const[a,b]of[[-2,0],[2,0],[0,-2],[0,2],[2,2]])X.fillText(s,x+a,y+b);X.fillStyle='#fff';X.fillText(s,x,y);X.restore()}

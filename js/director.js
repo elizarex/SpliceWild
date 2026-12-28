@@ -85,6 +85,7 @@ const fkKick={x:0,y:0,z:0,vx:0,vy:0,vz:0};
 function kickCam(u,a,up=0){if(isStill.matches)return;fkKick.x-=u[0]*a;fkKick.z-=u[1]*a;fkKick.y-=up*a;fkKick.vx=fkKick.vy=fkKick.vz=0}
 function kickStep(dt,p,l){const q=fkKick;if(Math.abs(q.x)+Math.abs(q.y)+Math.abs(q.z)+Math.abs(q.vx)+Math.abs(q.vz)<.002){q.x=q.y=q.z=q.vx=q.vy=q.vz=0;return}p.x+=q.x;p.y+=q.y;p.z+=q.z;l.x+=q.x;l.y+=q.y;l.z+=q.z;for(let i=0;i<4;i++){const h=dt/4;for(const k of['x','y','z']){q['v'+k]+=(-520*q[k]-30*q['v'+k])*h;q[k]+=q['v'+k]*h}}}
 function runCam(now,dt,C,asp){
+  {const q=cam.k==='death'||cam.k==='hold';if(q!==cam.cine){cam.cine=q;$('battle').classList.toggle('cine',q)}}
   const t=(now-cam.t0)/1000,q=SHOT[cam.k](cam.s,isStill.matches?0:t);let p=V3(...q.p),l=V3(...q.l),f=q.f;
   if(cam.from){const e0=clamp01((now-cam.t0)/cam.mv),e=e0*e0*(3-2*e0);if(e0>=1)cam.from=null;else{p.lerpVectors(cam.from.p,p,e);p.y+=Math.sin(e*3.1416)*.25;l.lerpVectors(cam.from.l,l,e);f=cam.from.f+(f-cam.from.f)*e}}
   cam.pos.copy(p);cam.look.copy(l);cam.fov=f;kickStep(dt,p,l);const menuUp=cam.k==='wide'?cam.cmd:cam.k==='ring'||cam.beat?cam.cmd*.8:0;cam.shift+=(menuUp-cam.shift)*Math.min(1,dt*(cam.from?9:30));
