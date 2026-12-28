@@ -38,6 +38,21 @@ function voiceOf(c){
    s source (v voice, t whistle, n breath, c clicks, b bell)   f pitch points   F mouth resonances, each a list of points
    n breath mixed in   ro [rate, depth] roughness   vi [rate, depth] vibrato   a attack   e fade shape   g loudness */
 const ANIMAL={
+  /* these follow how real animals move their voices: pitch and mouth shapes were measured, then written down as a few points */
+  hen:r=>[{at:0,d:.17,f:[666,615,592,640,615],F:[[1342,1251,1242],[2340,2540,2985],[3395,3740]],n:.1,ro:[24,.3],a:.02,e:.7},{at:r.range(.2,.27),d:.36,f:[842,941,888,900,1142],F:[[1633,1768,1771],[2500,2683],[3370,3715]],n:.08,ro:[19,.25],a:.03,e:.5}],
+  drake:r=>Array.from({length:r.int(1,3)},(_,i)=>({at:i*.31,d:.28-i*.03,f:[571,615,600,438],F:[[1021,1224,1282],[2433,2186,2082],[3603,3028]],n:.43,ro:[r.range(60,80),.55],a:.012,e:.7,g:1-i*.16})),
+  oink:r=>[{at:0,d:.24,f:[355,410,480,410,380],F:[[994,1151,1147],[2523,2259,2326],[3400,3023]],n:.54,ro:[36,.6],a:.03,e:.6},{at:.29,d:.2,f:[592,640,615],F:[[634,672,842],[2277,2376,3132]],n:.45,ro:[58,.45],a:.03,e:.7,g:.8}],
+  kid:r=>[{at:0,d:r.range(.52,.8),f:[258,285,330,310,296],F:[[1452,1166,1087],[1692,2646,2596],[3025,3832]],n:.3,ro:[r.range(28,34)/3,.6],vi:[r.range(8,10),.05],a:.05,e:.6}],
+  moo:r=>[{at:0,d:1.5,f:[95,115,130,121,92],F:[[797,642,636],[2103,1522,1645],[3508,2658]],n:.14,sub:.3,a:.22,e:.5}],
+  whinny:r=>[{at:0,d:1.1,f:[941,1000,860,695,516],F:[[1372,1505,1499],[2503,2601,2539],[3773,3804]],n:.12,ro:[18,.3],vi:[r.range(10,13),.07],a:.03,e:.8},{at:1.16,d:.22,f:[240,190],F:[[874,700],[1773]],n:.7,ro:[40,.5],a:.01,e:1,g:.5}],
+  bray:r=>[{at:0,d:.34,f:[727,1060,1142,1030],F:[[2214,1120,709],[2846,2515,2703],[3741]],n:.5,a:.08,e:.5,g:.7},{at:.38,d:.5,f:[231,225,205,222,207],F:[[941,921,792],[2387,2422,1494],[3710,2670]],n:.24,ro:[20,.5],sub:.4,a:.02,e:.6}],
+  wolf:r=>[{at:0,d:r.range(1.3,1.6),f:[484,600,640,640,551],F:[[630,639,621],[1100,1015,989],[2274,2108]],n:.05,vi:[5,.01],a:.16,e:.45}],
+  yowl:r=>[{at:0,d:1.2,f:[560,1000,727,571,444],F:[[1316,1217,1131],[2407,1965,1689],[3298,2835]],n:.3,ro:[30,.2],vi:[7,.025],a:.1,e:.5}],
+  tusker:r=>[{at:0,d:1.05,f:[457,571,615,592,430],F:[[1122,1150,1171],[2211,1989,2007],[2928,2995]],n:.26,ro:[r.range(64,90),.4],a:.03,e:.5}],
+  bullfrog:r=>Array.from({length:r.int(2,3)},(_,i)=>({at:i*.36,d:.27,f:[285,307,307],F:[[540,579,583],[1080,1160],[2367,2425]],n:.1,ro:[66,.85],a:.02,e:.5})),
+  cougar:r=>[{at:0,d:.8,f:[290,232,290,330,200],F:[[1357,490,433],[2069,1284,1313],[3127,2849]],n:.46,ro:[64,.5],sub:.5,a:.16,e:.6},{at:.86,d:.36,f:[330,290,210],F:[[1156,590,489],[1587,1353,1327]],n:.5,ro:[52,.6],sub:.4,a:.02,e:.9,g:.75}],
+  puma:r=>[{at:0,d:.67,f:[440,347,385,336,210],F:[[1276,846,465],[2033,1429,1304],[3113,2664]],n:.44,ro:[38,.55],sub:.3,a:.05,e:.7}],
+  brute:r=>[{at:0,d:1.03,f:[151,186,222,186,140],F:[[641,730,848],[1597,1756,1734],[2603]],n:.53,ro:[26,.6],sub:.6,a:.08,e:.5}],
   bark:r=>Array.from({length:r.int(1,3)},(_,i)=>({at:i*r.range(.2,.27),d:r.range(.11,.16),f:[330,560,250],F:[[450,950,480],[1050,1750,1100],[2500]],n:.28,ro:[74,.35],a:.004,e:.8})),
   howl:r=>[{at:0,d:r.range(1,1.5),f:[260,540,r.range(520,600),520,330],F:[[380,620,520],[850,1050,800]],vi:[5.2,.018],n:.05,a:.12,e:.5}],
   yip:r=>Array.from({length:r.int(3,5)},(_,i)=>({at:i*.115,d:.07,f:[700,1150,820],F:[[800,1300],[2100,2700]],n:.1,a:.004,e:.7})),
@@ -67,8 +82,8 @@ const ANIMAL={
   robot:r=>Array.from({length:r.int(3,6)},(_,i)=>({at:i*.1,d:.085,s:'q',f:[r.pick([220,330,440,660,880])],F:[[900],[2100]],a:.003,e:.1}))
 };
 /* who sounds like what: from the head first, sometimes from the body */
-const V_KIND={round:['warble','bleat','hoot','quack','yip'],canine:['bark','howl','snarl','yip'],feline:['meow','purr','snarl'],dragon:['roar','screech'],avian:['chirp','warble','screech'],deer:['bleat','trumpet','low'],frog:['ribbit'],insect:['cricket','clicks'],robot:['robot'],maw:['roar','snarl'],rodent:['squeak','chirp'],shark:['whale','snarl'],trunk:['trumpet'],owl:['hoot','screech'],skull:['rattle','moan'],croc:['snarl','roar','hiss'],boar:['snort'],squid:['clicks','whale'],pumpkin:['moan','roar'],hammer:['low','quack'],duck:['quack'],moon:['moan','chime'],helm:['robot','trumpet']},
-  V_BODY={quad:['neigh','bark','low'],bug:['cricket','clicks'],snake:['hiss'],wyrm:['hiss','whale'],worm:['squeak','ribbit'],bird:['chirp'],floater:['warble','chime'],brute:['roar','low'],queen:['meow','warble'],seahorse:['whale','warble'],centaur:['neigh'],jelly:['whale','chime'],turtle:['low','ribbit'],mantis:['cricket'],hand:['moan'],totem:['rattle','hoot'],beetle:['clicks'],ray:['whale'],shroom:['ribbit','low'],clock:['chime'],snail:['squeak'],crab:['clicks','rattle'],sauro:['low','trumpet'],starfish:['chime'],jar:['moan'],ghost:['moan'],raptor:['screech','roar'],cloud:['warble'],tree:['low','rattle'],urchin:['squeak'],stilt:['screech','quack']};
+const V_KIND={round:['kid','drake','warble','bleat','hoot','quack','yip'],canine:['wolf','bark','howl','snarl','yip'],feline:['yowl','cougar','meow','purr','snarl'],dragon:['puma','brute','roar','screech'],avian:['hen','chirp','warble','screech'],deer:['kid','whinny','bleat','trumpet','low'],frog:['bullfrog','ribbit'],insect:['cricket','clicks'],robot:['robot'],maw:['brute','cougar','roar','snarl'],rodent:['squeak','chirp'],shark:['whale','snarl'],trunk:['tusker','trumpet'],owl:['hoot','screech'],skull:['rattle','moan'],croc:['puma','snarl','roar','hiss'],boar:['oink','snort'],squid:['clicks','whale'],pumpkin:['brute','moan','roar'],hammer:['moo','low','quack'],duck:['drake','quack'],moon:['moan','chime'],helm:['robot','trumpet']},
+  V_BODY={quad:['whinny','bray','neigh','bark','low'],bug:['cricket','clicks'],snake:['hiss'],wyrm:['hiss','whale'],worm:['squeak','ribbit'],bird:['hen','chirp'],floater:['warble','chime'],brute:['brute','moo','roar','low'],queen:['yowl','meow','warble'],seahorse:['whale','warble'],centaur:['whinny','neigh'],jelly:['whale','chime'],turtle:['bullfrog','low','ribbit'],mantis:['cricket'],hand:['moan'],totem:['rattle','hoot'],beetle:['clicks'],ray:['whale'],shroom:['ribbit','low'],clock:['chime'],snail:['squeak'],crab:['clicks','rattle'],sauro:['moo','low','trumpet'],starfish:['chime'],jar:['moan'],ghost:['moan'],raptor:['puma','screech','roar'],cloud:['warble'],tree:['low','rattle'],urchin:['squeak'],stilt:['screech','quack']};
 /* the raw samples, between -1 and 1 */
 /* how far the voice has gone: 0 an animal, 1 an animal that is slightly out, 2 two of them in one throat, 3 with somebody in there */
 function cryForm(){let f=0;try{f=typeof monForm==='function'?monForm():S&&S.end!=='hold'?S.made&&S.made.brutal?3:Math.ceil((typeof dread==='function'?dread():0)/2):0}catch(e){}return clamp(f|0,0,3)}
@@ -76,6 +91,8 @@ function cryData(c,mood='call',sr=22050,take=0,form=cryForm()){
   const v=voiceOf(c),r=makeRng('beast'+v.seed),M=V_MOOD[mood]||V_MOOD.call,A=VT[v.types[0]]||VT.Normie,B=VT[v.types[1]]||A,big=(V_SIZE[v.torso]||V_SIZE_NEW[v.torso]||1)*v.body*((c.g.sz||[1])[0]);
   const K1=V_KIND[v.head]||V_KIND.round,K2=V_BODY[v.torso]||K1,main=v.torso==='ray'?'whale':r.pick(r.chance(.62)?K1:K2),second=r.pick(K2.concat(K1).filter(k=>k!==main).concat(main)),pitch=Math.pow(1/big,.62)*(A.high||1)*Math.pow(A.low||1,.6)*Math.pow(2,r.range(-4.5,4.5)/12)*M.p*[1,1,.76,.6][form],mouth=Math.pow(1/big,.34)*r.range(.88,1.14);
   let L=ANIMAL[main](r).map(q=>({...q,g:q.g??1}));const end=Math.max(...L.map(q=>q.at+q.d)),add=r.chance(.5)&&second!==main;
+  /* spliced: one animal's tune sung with another one's mouth */
+  if(second!==main&&(v.seed>>>3)%5<2){const Z=ANIMAL[second](makeRng('mouth'+v.seed)).filter(q=>q.F);if(Z.length)L=L.map((q,i)=>q.F&&q.s!=='n'?{...q,F:Z[i%Z.length].F,ro:q.ro||Z[i%Z.length].ro}:q)}
   if(add&&!M.one){const X=ANIMAL[second](r).slice(0,3),before=r.chance(.3),x1=Math.max(...X.map(q=>q.at+q.d));if(before){L.forEach(q=>q.at+=x1*.8);L=X.map(q=>({...q,g:(q.g??1)*.55})).concat(L)}else L=L.concat(X.map(q=>({...q,at:q.at+end*.92,g:(q.g??1)*.55})))}
   /* no two calls are quite the same */
   const j=makeRng('take'+v.seed+mood+take);if(M.one)L=[L.reduce((a,b)=>b.d*b.g>a.d*a.g?b:a)].map(q=>({...q,at:0,d:Math.min(q.d,.55)}));if(M.max&&L.length>M.max)L=L.slice(0,M.max);const t0=Math.min(...L.map(q=>q.at));

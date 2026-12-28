@@ -71,7 +71,7 @@ async function badEnding(){
 }
 /* ---------- the good one: it is over, and it costs you the ones it was for. Then you dream ---------- */
 async function goodEnding(){
-  const F={scene:new THREE.Scene(),cast:[],heart:0,read:1,warm:1,skip:'weight',song:'farewell'},lead=S.party[0],me=actorOf(F,personModel(HERO,5)),bare=actorOf(F,personModel({...HERO,hat:null},5)),brig=bare.m.userData.rig,L=actorOf(F,monModel(lead)),rest=S.party.slice(1,4).map((c,i)=>actorOf(F,monModel(c),i+2)),ks=clamp(1.15/L.m.userData.top,.6,1.3),lt=L.m.userData.top*ks,rig=me.m.userData.rig;
+  const F={scene:new THREE.Scene(),cast:[],heart:0,read:1,warm:1,skip:'weight',song:'farewell'},lead=S.party[0],me=actorOf(F,personModel(HERO,5)),bare=actorOf(F,personModel({...HERO,hat:null,nobag:1},5)),brig=bare.m.userData.rig,L=actorOf(F,monModel(lead)),rest=S.party.slice(1,4).map((c,i)=>actorOf(F,monModel(c),i+2)),ks=clamp(1.15/L.m.userData.top,.6,1.3),lt=L.m.userData.top*ks,rig=me.m.userData.rig;
   F.scene.add(battleFloor('meadow'),dome('meadow'));glow.list=[];const outdoors=F.scene.children.filter(o=>!F.cast.some(a=>a.g===o));
   const g=new Geo();g.at(0,0,0);ROOMGEO_BED(g);g.box(-.52,.38,-.3,.52,.69,.95,'bed',[1,.72,.24]);g.box(-.54,.6,-.42,.54,.73,-.2,'bed',[1,.96,.88]);
   /* a bowl on the floor, with a name on it */
@@ -123,7 +123,7 @@ async function wakeHome(){
 
 /* ---------- the first morning. Filmed in the real bedroom, so that the last shot can hand the camera to the player ---------- */
 function morning(npc){
-  const F={scene:roomScene,cast:[],junk:[],warm:1,skip:'go'},bare=actorOf(F,personModel({...HERO,hat:null},5)),capd=actorOf(F,personModel(HERO,5)),mom=actorOf(F,personModel(LOOKS.mom,hashStr(npc.id)),1),mr=mom.m.userData.rig,add=(g,m)=>{const o=new THREE.Mesh(g.build(),m);F.scene.add(o);F.junk.push(o);return o};
+  const F={scene:roomScene,cast:[],junk:[],warm:1,skip:'go'},bare=actorOf(F,personModel({...HERO,hat:null,nobag:1},5)),capd=actorOf(F,personModel(HERO,5)),mom=actorOf(F,personModel(LOOKS.mom,hashStr(npc.id)),1),mr=mom.m.userData.rig,add=(g,m)=>{const o=new THREE.Mesh(g.build(),m);F.scene.add(o);F.junk.push(o);return o};
   /* sunlight, as something you could touch */
   const ray=new Geo();ray.map=fxUv;ray.at(0,0,0);for(let i=0;i<4;i++){const a=2.12+i*.25,b=1.02+i*.3,c=[.62,.48,.22].map(v=>v*(.8+(i%2)*.35));ray.quad([b-.1,.42,3.0],[b+.24,.42,3.0],[a+.2,1.95,1.02],[a,1.95,1.02],'glow',c,{s:-1});ray.quad([b,.42,2.5],[b+.3,.42,2.5],[a+.24,1.9,1.02],[a+.04,1.9,1.02],'glow',c,{s:-1})}const sun=add(ray,glowMat);sun.renderOrder=3;
   const q=new Geo();q.at(0,0,0);q.box(1.02,.42,2.86,1.98,.66,3.92,'bed',[1,.72,.24]);q.box(1.0,.6,2.76,2.0,.7,2.98,'bed',[1,.96,.88]);const quilt=add(q,plainMat);

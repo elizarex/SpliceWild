@@ -133,6 +133,13 @@ const NEW_MOVES=[
   mk('Elbow Nudge','Normie',42,100,'slam',[['hunt',40]]),mk('Awkward Silence','Normie',58,100,'wave',[['tire',2]],2),mk('Family Reunion','Normie',96,85,'swarm',[['multi',5]],3),mk('Potluck','Normie',0,100,'aura',[['heal',25],['energize',3]]),mk('Casual Friday','Normie',0,100,'aura',[['cleanse',1],['defUp',1],['spdUp',1]])
 ];
 for(const m of NEW_MOVES){m.nu=1;BASE_MOVES.push(m)}
+/* one great move for every type, learned at level 22. Kept apart from the others, so that no old island changes.
+   look: what it does to the sky (see spark.js) */
+const SIG_MOVES=[
+  ['Mushroom Weather','Fire',122,80,'burst',[['burn',35]],'cloud'],['Crown of the Lake','Water',118,85,'wave',[['spdDn',30]],'crown'],['Overgrowth Cannon','Grass',116,85,'beam',[['drain',35]],'beam'],['Yesterday\'s Mountain','Earth',126,75,'burst',[['defDn',30]],'cloud'],
+  ['Weather With Teeth','Wind',114,90,'swarm',[['multi',4]],'tornado'],['Round-Headed Rail','Metal',126,78,'beam',[['defDn',25]],'beam'],['Comet, Personally','Melee',124,82,'slam',[['crit',1]],'comet'],['Everybody\'s Eyes','Mental',116,85,'burst',[['atkDn',35]],'pillar'],
+  ['Unscheduled Lightning','Cyber',118,82,'bolt',[['shock',35]],'bolt'],['The Moon Leans In','Magic',120,82,'burst',[['chill',30]],'orb'],['What The Dark Keeps','Dark',118,82,'beam',[['drain',40]],'pillar'],['Final Tuesday','Normie',122,85,'beam',[],'beam']
+].map(q=>{const m=mk(q[0],q[1],q[2],q[3],q[4],q[5],3);m.look=q[6];return m}),SIG_LOOK=Object.fromEntries(SIG_MOVES.map(m=>[m.n,m.look])),sigOf=t=>SIG_MOVES.find(m=>m.t[0]===t);
 const cloneMove=m=>({n:m.n,t:m.t.slice(),p:m.p,acc:m.acc,d:m.d,fx:m.fx.map(f=>f.slice()),tier:m.tier,c:m.c,x:m.x||0});
 const movesOf=(t,lv)=>BASE_MOVES.filter(m=>!m.nu&&m.t[0]===t&&(lv===undefined||(lv===0?m.p===0:m.lv===lv&&m.p>0)));
 

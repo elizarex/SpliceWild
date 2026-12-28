@@ -35,7 +35,7 @@ const stadLv=t=>clamp(t.lv,6,44)+(rib().won[t.id]?5:0),leagueLv=()=>{const L=Obj
 function themeTeam(seed,types,lv,tier){
   const r=makeRng(W.seed+seed),base=SP.filter(s=>!s.queen&&!s.titan&&s.rar<=(tier>1?2:1+(tier>0))),on=types?base.filter(s=>s.types.some(t=>types.includes(t))):base,L=on.length>2?on:base,T=SP.filter(s=>s.titan&&(!types||s.types.some(t=>types.includes(t)))),t=[];
   for(let i=0;i<3;i++){const ace=i===2,pool=tier||i?L:base;let c=spawn(ace&&tier>1&&lv>=18&&T.length?r.pick(T):r.pick(pool),lv,r);
-    if(!ace&&tier>1||ace&&tier===1){const k=[c,spawn(r.pick(L),lv,r)];c=fuse(k,autoPick(k),r,.35).c}c.lv=Math.min(50,lv+(ace?1:0));c.learn=[];if(tier)boostMoves(c,r,tier>1?2:1);if(ace&&tier)c.w=r.pick(tier>1?['claymore','flamberge','katana','khopesh']:['gladius','jian','rapier','shamshir']);c.hp=maxHp(c);t.push(c)}
+    if(!ace&&tier>1||ace&&tier===1){const k=[c,spawn(r.pick(L),lv,r)];c=fuse(k,autoPick(k),r,.35).c}c.lv=Math.min(50,lv+(ace?1:0));c.learn=[];if(tier)boostMoves(c,r,tier>1?2:1);if(ace&&tier>2){const g=sigOf(typesOf(c)[0]);if(g)c.mv[c.mv.length-1]=cloneMove(g)}if(ace&&tier)c.w=r.pick(tier>1?['claymore','flamberge','katana','khopesh']:['gladius','jian','rapier','shamshir']);c.hp=maxHp(c);t.push(c)}
   return t;
 }
 
@@ -77,11 +77,14 @@ function leaguePanel(){
 async function leagueRound(){
   const G=rib().lg;if(!G.run)G.run={done:0};const q=G.run.done,m=MASTERS[q],lv=Math.min(49,leagueLv()+q+(q===4?1:0)),look='lm_'+q;
   if(!await bout({n:m.n,look,hi:q===4&&!G.n?champHi(m):m.hi},themeTeam('lg'+q+'n'+G.n,m.t,lv,q===4?3:2),{hall:'league',boss:q===4||q===2})){G.run=null;save();await say(m.n,[q===4?'So close. I mean it. I was already thinking about where I would live.':r1(['The stairs are still there. So am I.','That was a good one. Go down, come up. It builds character. Mostly calves.'])],LOOKS[look]);return leaguePanel()}
-  const prize=[400,500,600,800,3000][q];S.coins+=prize;G.run.done++;trainerXp(40);save();hud();
+  const prize=[400,500,600,800,3000][q];trainerXp(40);
+  /* the first time, nothing is paid until it is over: closing the game half way brings you back to the last door */
+  if(q===4&&!S.end){G.run={done:4};S.made.brutal=1;save(true);const h=await theUnder();if(h!=='good'){S.bad=h==='bad'?1:S.bad;save(true);if(h==='bad'){await badEnding();delete S.made.brutal;save(true);toTitle();return}hud();return}}
+  const first=q===4&&!G.sealed;S.coins+=prize;G.run.done++;save();hud();
   if(q<4){toast(`${m.n} steps aside. ${prize} coins.`);return leaguePanel()}
-  G.run=null;G.n++;if(S.end||!G.paid){S.bag.mutagen=(S.bag.mutagen||0)+3;S.bag.catalyst=(S.bag.catalyst||0)+3;S.bag.gring=(S.bag.gring||0)+5;trainerXp(200);G.paid=1}
+  G.run=null;G.n++;if(first||S.end||!G.paid){S.bag.mutagen=(S.bag.mutagen||0)+3;S.bag.catalyst=(S.bag.catalyst||0)+3;S.bag.gring=(S.bag.gring||0)+5;trainerXp(200);G.paid=1}
   (G.hall=G.hall||[]).unshift({t:S.party.slice(0,3).map(c=>nameOf(c)),lv:Math.max(...S.party.slice(0,3).map(c=>c.lv))});G.hall.length=Math.min(8,G.hall.length);
-  if(!S.end){S.made.brutal=1;const h=await theUnder();if(h!=='good'){G.n--;S.coins-=prize;G.hall.shift();G.run={done:4};S.bad=h==='bad'?1:S.bad;save(true);if(h==='bad'){await badEnding();delete S.made.brutal;save(true);toTitle();return}hud();return}await wakeHome();await bdPlay([['',['There is a knock at the door. Then there is another one. Then nobody bothers to knock.']]]);await epilogue();save(true)}
+  if(first){G.sealed=1;save(true);await wakeHome();await bdPlay([['',['There is a knock at the door. Then there is another one. Then nobody bothers to knock.']]]);await epilogue();save(true)}
   else if(!await bdAfter('vale'))await say(m.n,['Up the stairs again? You look better. You look as if you have slept.','Well fought. Same time tomorrow. I will bring soup.'],LOOKS[look]);
   snd('win');checkGoals();save();
   openPanel('Champion of the Spliceleague','#a8741a',()=>[el('div.stage',null,trophy(),el('h2',{style:'font-size:34px;margin-top:6px'},'You are the Champion'),el('div.row',{style:'justify-content:center;margin-top:8px'},S.party.slice(0,3).map(c=>{const p=pic(c,260);p.style.width='31%';p.style.maxWidth='150px';return p}))),el('p',{style:'margin:14px 0'},`Your team goes up on the wall of the dome. ${prize} coins, five Gilded Rings, and more supplies than you can carry gracefully. Next time, everyone is three levels stronger.`),ribbonCase(),el('div.row',el('button.sun',{onclick:closePanel},'Take a bow'))]);

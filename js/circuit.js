@@ -87,10 +87,10 @@ function drawField(id){
 }
 const ringRun=id=>{const q=rib().run;return q&&q.v===2&&q.t===id?q:drawField(id)};
 const ringBase=id=>{const t=W.towns.find(q=>q.id===id);return id==='c'?Math.min(44,12+S.cup.n*5):stadLv(t)};
-const ringLvl=(run,k)=>Math.min(49,ringBase(run.t)+(k==='L'?3:k==='r:bag'?3:(k[0]==='r'?1:0)+Math.min(2,run.rd.length-1)));
+const ringLvl=(run,k)=>Math.min(49,ringBase(run.t)+(k==='L'?(run.rb>1?3:run.rb+1):k==='r:bag'?3:(k[0]==='r'?1:0)+Math.min(2,run.rd.length-1)));
 /* the same person always brings the same friend, and it grows up with them */
 function entrantTeam(run,k){
-  const e=entrant(k,run.t),lv=ringLvl(run,k),day=k==='L'&&run.t==='n'?run.k:'',T=themeTeam('ent'+k+(k==='L'?run.t+day:'')+Math.floor(lv/6),e.t,lv,k==='L'||e.id==='bag'?2:e.rival?Math.min(2,Math.floor(run.rb/2)):run.rb>3?1:0);
+  const e=entrant(k,run.t),lv=ringLvl(run,k),day=k==='L'&&run.t==='n'?run.k:'',T=themeTeam('ent'+k+(k==='L'?run.t+day:'')+Math.floor(lv/6),e.t,lv,k==='L'?(run.rb>1?2:1):e.id==='bag'?2:e.rival?Math.min(2,Math.floor(run.rb/2)):run.rb>3?1:0);
   if(e.rival&&e.id!=='bag'){const r=makeRng(W.seed+'friend'+e.id),worm=e.id==='otto'&&met('otto').m>1,L=SP.filter(s=>!s.queen&&!s.titan&&s.rar<=1&&(worm?s.ph.torso==='worm':s.types.some(t=>e.t.includes(t)))),c=spawn(r.pick(L.length?L:SP.filter(s=>s.rar<2)),Math.min(50,lv+(worm?2:1)),r);c.learn=[];if(run.rb)boostMoves(c,r,run.rb>3?2:1);const nk={pim:'Biscuit',crust:'Sourdough',otto:worm?'Button':'Specimen '+(met('otto').m?'53':'41'),gus:'Silver',ilse:'Deadline',rook:'Envelope',hob:'Bramble'}[e.id];c.nick=nk;if(run.rb>1&&e.id!=='hob')c.w=r.pick(['rapier','khopesh','shamshir','jian']);c.hp=maxHp(c);T[2]=c}
   return T;
 }

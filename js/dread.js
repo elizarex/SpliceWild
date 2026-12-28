@@ -66,7 +66,7 @@ const scarRow=(c,re)=>c.scars?el('div.item',{style:'margin-top:8px'},el('div',el
 
 /* ---------- the bottom of the stairs is not the bottom ---------- */
 function firstOne(lv){
-  const r=makeRng(S.seed+'first'),mk=(n,o,k)=>{const c=spawn(SP.find(s=>s.nm.join('')===n),Math.min(50,lv+k),r,{special:1});Object.assign(c.g,Object.fromEntries(Object.entries(o).map(([a,b])=>[a,[b,b]])));c.nick=['What It Took','What It Kept','The First One'][k];boostMoves(c,r,2);c.hp=maxHp(c);return c};
+  const r=makeRng(S.seed+'first'),mk=(n,o,k)=>{const c=spawn(SP.find(s=>s.nm.join('')===n),Math.min(50,lv+k),r,{special:1});Object.assign(c.g,Object.fromEntries(Object.entries(o).map(([a,b])=>[a,[b,b]])));c.nick=['What It Took','What It Kept','The First One'][k];boostMoves(c,r,2);{const g=sigOf(typesOf(c)[0]);if(g)c.mv[c.mv.length-1]=cloneMove(g)}c.hp=maxHp(c);return c};
   return[mk('Venomarch',{sz:1.5,hue:352,hue2:20,pat:'veins',tone:'blood',eye:'many'},0),mk('Tatterking',{sz:1.7,hue:350,hue2:30,torso:'cage',pat:'veins',tone:'void',head:'hollow',back:'spikes'},1),mk('Blacklarder',{sz:2.3,hue:356,hue2:44,pat:'veins',tone:'blood',eye:'many',ear:'antler',back:'spikes'},2)];
 }
 async function theUnder(){
@@ -74,7 +74,7 @@ async function theUnder(){
   if(S.bad)await vale(['We have done this. Have we done this? You let it go, and I heard it... I heard it swallow.','Please. The other one. Do the other one.']);
   else await vale(['No. No, no. You should not have been able to... I was TRYING.','It is not a title. Did nobody tell you? Champion. It is not a title, it is a CORK.','Eleven years I have been standing on it.']);
   snd('boom');if(!isStill.matches)camKick=1;mode='talk';await say('',['The floor of the arena opens along a seam. It has always been a seam.','Something has been asleep under there, the way a bad dream is asleep until you lie down.',dead.length?`It speaks in the voices it has. You know some of them. ${dead.join('. ')}. You put them in the machine yourself.`:'It speaks in the voices it has. It is still learning yours.'],null);
-  for(;;){healAll();mode='talk';const r=await startBattle(S.party,firstOne(Math.min(48,leagueLv()+3)),{biome:'ember',story:1,boss:1,smart:1,noScar:1});mode='talk';if(r.over==='win')break;
+  for(;;){healAll();mode='talk';const r=await startBattle(S.party,firstOne(Math.min(50,leagueLv()+10)),{biome:'ember',story:1,boss:1,smart:1,noScar:1});mode='talk';if(r.over==='win')break;
     const k=await(mode='talk',say('Marrow Vale',['GET UP. Get up. Get up. It has got hold of my foot.'],V,['Get up','Not yet']));if(k===1){healAll();mode='world';rib().lg.run={done:4};save(true);toast('It waits. It is very good at waiting. Face Marrow Vale again when you are ready.',5200);return false}}
   healAll();S.omen=0;if(await theTelling(vale)==='bad')return'bad';
   S.end='hold';delete S.made.brutal;save(true);mode='world';return'good';

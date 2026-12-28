@@ -85,7 +85,7 @@ function hud(){
 }
 
 /* ---------- walking ---------- */
-const P={fx:0,fy:0,t:1,sx:0,sy:0,step:0,path:[],trail:null};
+const P={fx:0,fy:0,t:1,sx:0,sy:0,step:0,path:[],trail:null,v:.7,tap:null,ask:0,foot:0};
 const DIRS=[[0,1],[-1,0],[1,0],[0,-1]],keys=new Set(),KEYDIR={ArrowDown:0,s:0,S:0,ArrowLeft:1,a:1,A:1,ArrowRight:2,d:2,D:2,ArrowUp:3,w:3,W:3};
 let keymap={},hold=null,after=null,sneakTog=false;
 const isFree=()=>mode==='world'&&$('sheet').hidden&&$('talk').hidden;
@@ -97,7 +97,7 @@ addEventListener('keydown',e=>{
   if(e.key==='Shift'&&mode==='world')keys.add('run');
   if(mode==='battle'&&B&&B.wait&&/^[1-4]$/.test(e.key)){const b=$('acts').querySelectorAll('.moves button')[+e.key-1];if(b&&!b.disabled)b.click();return}
   if(!isFree())return;
-  if(e.key in KEYDIR){e.preventDefault();if(e.repeat)return;const k=e.key.toLowerCase(),d=camDir(KEYDIR[e.key]);keymap[k]=d;keys.delete(d);keys.add(d);P.path=[];after=null;return}
+  if(e.key in KEYDIR){e.preventDefault();if(e.repeat)return;const k=e.key.toLowerCase(),d=camDir(KEYDIR[e.key]);keymap[k]=d;keys.delete(d);keys.add(d);P.tap={d,t:performance.now()};P.path=[];after=null;return}
   if(!e.repeat&&camKey(e)){e.preventDefault();return}
   if([' ','Enter','f','F'].includes(e.key)&&!(e.target.closest&&e.target.closest('button'))){e.preventDefault();interact()}
   if(e.key==='c'||e.key==='C'){if(!e.repeat&&(!room||room.k==='shop')){riding=false;sneakTog=!sneakTog;sneaking=sneakTog;hud()}return}
@@ -142,10 +142,10 @@ function tryStep(d,noDoor){
   if(room&&d===0&&x===room.ex&&y===room.h+1){if(!noDoor||hold)tryExit();return false}
   if(solidAt(x,y)){if(d===3&&!noDoor){const b=doorAt(x,y);if(b){keys.clear();hold=null;P.path=[];enter(b);return true}}return false}
   if(storyBlocks(x,y)){P.path=[];after=null;if(!(performance.now()-tryStep.t<3500)){tryStep.t=performance.now();toast('No tall grass, Mom said. The lab first.')}return false}
-  const T=P.trail;T.ox=T.x;T.oy=T.y;T.x=S.x;T.y=S.y;P.sx=S.x;P.sy=S.y;S.x=x;S.y=y;P.t=0;return true;
+  const T=P.trail;T.ox=T.x;T.oy=T.y;T.x=S.x;T.y=S.y;P.sx=S.x;P.sy=S.y;S.x=x;S.y=y;P.t=0;P.tap=null;return true;
 }
 function arrive(){
-  S.steps++;walkLove();if(S.steps%2&&!sneaking)snd('step');if(room&&room.ease)room.ease=0;
+  S.steps++;walkLove();if(room&&room.ease)room.ease=0;
   if(room){for(const e of S.eggs)e.steps++;const e=S.eggs.find(e=>e.steps>=e.need);if(e&&!room.basket.length){P.path=[];after=null;keys.clear();hold=null;hatch(e)}return}
   if(storyStep())return;
   journeyStep();const it=nearBy().items.find(i=>i.x===S.x&&i.y===S.y&&!S.got[i.id]);
@@ -157,7 +157,7 @@ function arrive(){
   for(const n of nearBy().npcs){if(!n.trainer||S.beat[n.id])continue;const[dx,dy]=DIRS[n.dir];for(let k=1;k<=4;k++){const x=n.x+dx*k,y=n.y+dy*k;if(x===S.x&&y===S.y){spotted(n);return}if(solidAt(x,y))break}}
 }
 function interact(){
-  if(!isFree()||P.t<1)return;const x=S.x+DIRS[S.dir][0],y=S.y+DIRS[S.dir][1];let n=npcAt(x,y),ne=nestAt(x,y),b=S.dir===3&&doorAt(x,y);
+  if(isFree()&&P.t<1)P.ask=performance.now();if(!isFree()||P.t<1)return;const x=S.x+DIRS[S.dir][0],y=S.y+DIRS[S.dir][1];let n=npcAt(x,y),ne=nestAt(x,y),b=S.dir===3&&doorAt(x,y);
   if(room){const f=furnAt(x,y),m=monAt(x,y);if(!n&&!m&&!f)n=DIRS.map(([a,b])=>npcAt(S.x+a,S.y+b)).find(Boolean);if(n){face(n.x,n.y);talkNpc=n;return talkTo(n)}if(m)return petMon(m);if(f)return useFurn(f,x,y);return}
   if(!n&&!ne&&!b){const q=sadNear();if(q)return comfort(q)}
   if(!n&&!ne&&!b&&nestNear())return reachEgg();
@@ -226,16 +226,31 @@ function stroll(list,dt,pets){
 }
 /* ---------- frame ---------- */
 let last=performance.now();
+/* the feet set the time: the sound and the dust go off when a foot comes down, and running quickens the legs instead of skating */
+function footfall(dt){
+  const e=ents.get('me'),u=e&&e.m.userData,R=u&&u.rig;if(!R)return;
+  if(!u.own){u.own=u.tick;let was=null,k=0;u.tick=(t,w)=>{const d=was===null?0:t-was;was=t;k+=w&&d>0&&d<.2&&keys.has('run')&&!sneaking&&!riding?d*.5:0;u.own(t+k,w)}}
+  if(P.t>=1||riding){P.foot=null;return}const n=Math.floor((R.t+R.seed%9)*10.5/PI);if(n===P.foot)return;const first=P.foot==null;P.foot=n;if(first||sneaking)return;
+  const run=keys.has('run');snd('step');if(isStill.matches||room)return;const x=P.fx+.5-DIRS[S.dir][0]*.16+(n%2?.09:-.09)*(DIRS[S.dir][1]?1:0),z=P.fy+.6-DIRS[S.dir][1]*.16,y=heightAt(x,z);
+  for(let i=0;i<(run?3:1);i++)glow.add({x:x+(Math.random()-.5)*.14,y:y+.05,z:z+(Math.random()-.5)*.1,vx:-DIRS[S.dir][0]*(run?.9:.35)+(Math.random()-.5)*.5,vz:-DIRS[S.dir][1]*(run?.9:.35)+(Math.random()-.5)*.4,vy:.3+Math.random()*.25,life:run?.42:.3,size:run?.2:.13,grow:.35,cell:'puff',col:[.3,.28,.24]});
+}
 function update(dt){
-  const T=P.trail;
-  let over=0;if(P.t<1){const v=walkSpeed(),t1=P.t+dt*v;if(t1>1)over=Math.min(.6,t1-1);P.t=Math.min(1,t1);const u=P.t;P.fx=P.sx+(S.x-P.sx)*u;P.fy=P.sy+(S.y-P.sy)*u;P.step+=dt*3.2;T.fx=T.ox+(T.x-T.ox)*u;T.fy=T.oy+(T.y-T.oy)*u;if(P.t>=1){arrive();if(!P.path.length&&after&&isFree()){const f=after;after=null;f()}}}
+  const T=P.trail,held=[...keys].filter(k=>k!=='sneak'&&k!=='run'),want=isFree()&&held.length?held[held.length-1]:-1,glide=()=>{const u=P.t;P.fx=P.sx+(S.x-P.sx)*u;P.fy=P.sy+(S.y-P.sy)*u;T.fx=T.ox+(T.x-T.ox)*u;T.fy=T.oy+(T.y-T.oy)*u};
+  /* turning round does not wait for the end of the tile: walk back the way you came */
+  if(P.t<1&&want>=0&&want===3-S.dir&&S.x-P.sx===DIRS[S.dir][0]&&S.y-P.sy===DIRS[S.dir][1]&&!solidAt(P.sx,P.sy)&&!P.path.length){[S.x,P.sx]=[P.sx,S.x];[S.y,P.sy]=[P.sy,S.y];[T.x,T.ox]=[T.ox,T.x];[T.y,T.oy]=[T.oy,T.y];P.t=1-P.t;S.dir=want;P.v=.7;P.tap=null}
+  /* quick off the mark, a short ease at the end, and corners are taken a little faster */
+  const more=want>=0||hold||P.path.length||P.tap&&performance.now()-P.tap.t<240,turn=P.t<1&&want>=0&&want!==S.dir&&want!==3-S.dir;P.v+=((turn?1.5:more||P.t<.55?1:.62)-P.v)*(1-Math.exp(-dt*24));
+  let over=0;if(P.t<1){const v=walkSpeed()*P.v,t1=P.t+dt*v;if(t1>1)over=Math.min(.6,t1-1);P.t=Math.min(1,t1);glide();P.step+=dt*3.2;if(P.t>=1){arrive();if(!P.path.length&&after&&isFree()){const f=after;after=null;f()}}}
   if(P.t>=1&&isFree()){
-    const ks=[...keys].filter(k=>k!=='sneak'&&k!=='run');
-    if(ks.length)tryStep(ks[ks.length-1]);
+    const ks=[...keys].filter(k=>k!=='sneak'&&k!=='run'),tap=P.tap,ask=P.ask;P.ask=0;
+    if(ask&&!ks.length&&performance.now()-ask<300)interact();
+    else if(ks.length)tryStep(ks[ks.length-1]);
+    else if(tap&&performance.now()-tap.t<240){P.tap=null;P.path=[];after=null;tryStep(tap.d)}
     else if(hold&&performance.now()-hold.t>260){P.path=[];after=null;const g=groundPoint(hold.x,hold.y),dx=g.x-P.fx-.5,dy=g.y-P.fy-.5;if(Math.max(Math.abs(dx),Math.abs(dy))>.6){const h=dx>0?2:1,v=dy>0?0:3,o=Math.abs(dx)>Math.abs(dy)?[h,v]:[v,h];if(!tryStep(o[0],true)&&Math.min(Math.abs(dx),Math.abs(dy))>.5)tryStep(o[1],true)}}
     else if(P.path.length){const i=P.path.shift(),x=i%WW,y=(i/WW)|0;const d=DIRS.findIndex(d=>S.x+d[0]===x&&S.y+d[1]===y);if(d<0||!tryStep(d,true))P.path=[]}
-    if(P.t>=1)P.step=0;else if(P.t===0)P.t=over;
+    if(P.t>=1){P.step=0;P.v=.7}else if(P.t===0){P.t=over||Math.min(.5,dt*walkSpeed()*P.v);glide()}
   }
+  footfall(dt);
   if(isFree()){if(room){if(room.clerk)sneaking=keys.has('sneak')||sneakTog;stroll(room.npcs,dt);stroll(room.mons,dt,true);updateClerk(dt)}else{sneaking=keys.has('sneak')||sneakTog;stroll(nearBy().npcs,dt);questTick(dt);if(isFree())updateRoam(dt)}}
 }
 function actButton(){

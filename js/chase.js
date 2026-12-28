@@ -59,18 +59,18 @@ async function chaseRun(b){
   const need=Math.round(clamp(9-edge*2.5,6,12)),H=chaseHud(),list=[],bits=[];
   const C=chase={scene,cam,biome,glow:glow2,smoke,you,pal,it,strips,list,bits,H,need,done:0,trips:0,speed:0,base:easy?5.6:6.6+(edge<0?.4:0),scroll:0,next:14,gap:3.5,state:'run',t:0,inv:0,shake:0,held:false,buf:0,auto:tm==='auto',easy,still,shot:'side',shotT:0,words:[],need2:0};
   $('battle').hidden=true;music('trainer');snd('alert');cry(foe.c,'angry');
-  const down=e=>{if(e.type==='keydown'){if(![' ','ArrowUp','w','W','Enter'].includes(e.key))return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return}C.buf=.14;C.held=true},up=e=>{if(e.type==='pointerup'||[' ','ArrowUp','w','W','Enter'].includes(e.key))C.held=false};
+  const down=e=>{if(e.type==='keydown'){if(![' ','ArrowUp','w','W','Enter'].includes(e.key))return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return}C.buf=.17;C.held=true},up=e=>{if(e.type==='pointerup'||[' ','ArrowUp','w','W','Enter'].includes(e.key))C.held=false};
   addEventListener('keydown',down,true);addEventListener('keyup',up,true);addEventListener('pointerdown',down,true);addEventListener('pointerup',up,true);
   C.words.push({s:'RUN!',l:1.1,x:.5,y:.36,big:1,c:'#ffcf2e'});
   try{
     const ok=await new Promise(res=>C.res=res);
     if(ok){
       C.state='away';snd('win2');it.rig.rage=0;you.rig.panic=pal.rig.panic=0;it.rig.play('stumble',900);puffs(C,it.x,it.z,8);H.hint.textContent='You got away!';C.words.push({s:'SAFE!',l:1.4,x:.62,y:.3,big:1,c:'#7dffb0'});
-      await wait(620);it.rig.play('no',1100);cry(foe.c,'ask');you.rig.play('cheer',900);await wait(800);
+      await wait(430);it.rig.play('no',1100);cry(foe.c,'ask');you.rig.play('cheer',900);await wait(620);
     }else{
       /* down in the dirt */
       C.state='fall';snd('ko');H.box.classList.add('gone');for(const a of[you,pal]){a.rig.panic=0;a.fall=1}C.shake=.3;puffs(C,0,0,16);cry(me.c,'hurt');
-      await wait(560);puffs(C,.4,.2,10);await wait(500);
+      await wait(460);puffs(C,.4,.2,10);await wait(330);
       /* they roll over and look up */
       C.state='sit';for(const a of[you,pal]){a.fall=2;a.rig.panic=.5}it.goal=-1.3;await wait(still?250:430);
       C.shot='grr';C.shotT=0;it.rig.rage=2;cry(foe.c,'angry');C.shake=.35;C.words.push({s:'GRRRR!',l:1.05,x:.5,y:.94,big:1,c:'#ff5a4a'});await wait(1050);
@@ -92,7 +92,8 @@ function newHurdle(C){
 }
 function leap(a,v){a.vy=v;a.air=true;a.rig.play('surprise',520,{})}
 function chaseStep(C,dt){
-  C.t+=dt;C.shotT+=dt;C.inv=Math.max(0,C.inv-dt);C.buf=Math.max(0,C.buf-dt);C.shake=Math.max(0,C.shake-dt*1.2);
+  if(C.stop>0){C.stop-=dt;C.buf=C.buf>0?C.buf:0;return}
+  C.t+=dt;C.shotT+=dt;C.inv=Math.max(0,C.inv-dt);C.buf=Math.max(0,C.buf-dt);C.shake=Math.max(0,C.shake-dt*1.7);
   const{you,pal,it}=C,run=C.state==='run';
   const want=run?(C.inv>.45?C.base*.5:C.base+C.done*.17):C.state==='fall'?0:C.state==='away'?C.base*1.25:0;C.speed+=(want-C.speed)*Math.min(1,dt*(C.state==='fall'?3.4:run&&C.t<1?2.4:6));
   const mv=C.speed*dt;C.scroll=(C.scroll+mv)%24;C.strips.forEach((s,i)=>s.position.x=(i-1)*24-C.scroll);
@@ -114,7 +115,7 @@ function chaseStep(C,dt){
   C.list.filter(h=>h.x<-13||h.gone).forEach(h=>C.scene.remove(h.m));for(let i=C.list.length;i--;)if((C.list[i].x<-13||C.list[i].gone)&&C.list[i].past)C.list.splice(i,1);
   for(const q of C.bits){q.vy-=13*dt;q.m.position.x+=(q.vx-C.speed*.6)*dt;q.m.position.y=Math.max(.06,q.m.position.y+q.vy*dt);q.m.position.z+=q.vz*dt;q.m.rotation.x+=q.s*dt;q.m.rotation.z+=q.s*.7*dt;if((q.l-=dt)<0)C.scene.remove(q.m)}C.bits=C.bits.filter(q=>q.l>0);
 }
-function trip(C,h){C.trips++;C.inv=1.05;C.H.hearts[C.trips-1].className='out';snd('hit2');C.shake=.22;C.words.push({s:r1(['OOF!','OW!','TRIP!']),l:.6,x:.52,y:.4,c:'#ffd0c8'});for(const a of[C.you,C.pal])a.rig.play('stumble',760);cry(C.it.c||B.b.a(1).c,'ask',{vol:.5});h.hit=true;puffs(C,0,0,7);smash(C,h,1)}
+function trip(C,h){C.trips++;C.inv=1.05;C.H.hearts[C.trips-1].className='out';snd('hit2');C.stop=C.trips>=3?.13:.075;C.shake=C.trips>=3?.34:.24;C.words.push({s:r1(['OOF!','OW!','TRIP!']),l:.6,x:.52,y:.4,c:'#ffd0c8'});for(const a of[C.you,C.pal])a.rig.play('stumble',760);cry(C.it.c||B.b.a(1).c,'ask',{vol:.5});h.hit=true;puffs(C,0,0,7);smash(C,h,1)}
 let bitGeo=null;
 function smash(C,h,soft){
   if(h.broke)return;h.broke=h.gone=true;if(!h.past&&C.state!=='run')h.past=true;C.scene.remove(h.m);snd(soft?'block':'hit');if(!bitGeo){const g=new Geo();g.at(0,0,0);g.box(-.05,-.05,-.2,.05,.05,.2,'board',[.95,.72,.44],{back:1});bitGeo=g.build()}
@@ -132,7 +133,7 @@ function chaseCam(C,asp,now){
 function drawChase(now,dt){
   const C=chase,asp=lowW/lowH,t=now/1000;if(C.state==='run'||C.speed>.02||C.shot)chaseStep(C,dt);if(chase!==C)return;
   for(const q of['fog','amb','sun'])mood[q]=MOOD[C.biome][q];applyMood(16,46,nightness()*.5);U.uDim.value.set(1,1,1);U.uTime.value=t;if(R3){const c=hex(BIOMES[C.biome].sky[0]);R3.setClearColor(new THREE.Color(...c),1)}
-  C.clk=(C.clk||0)+dt*(C.speed>1?1.35:1);
+  C.clk=(C.clk||0)+(C.stop>0?0:dt)*(C.speed>1?1.35:1);
   for(const a of[C.you,C.pal,C.it]){const go=C.speed>.8?1:0;
     /* 1 is face down in the dirt, 2 is sitting up and staring */
     const tilt=a.fall===1?1.38:a.fall===2?-.42:0,yaw=a.fall===2?-PI/2:C.state==='away'&&a!==C.it?PI/2:PI/2;a.tilt+=(tilt-a.tilt)*Math.min(1,dt*(a.fall===1?11:8));a.yaw+=(yaw-a.yaw)*Math.min(1,dt*9);

@@ -43,11 +43,13 @@ function lovePanel(c,re){
 }
 /* swing round to the side so you can see both faces, and come in close. Choose the side with fewer trees in the way */
 let camWas=null;
+/* the camera comes in close on a short glide, never a jump */
+let distRun=0;function easeDist(to){const id=++distRun,a=VW.dist,t0=performance.now();if(isStill.matches){VW.dist=to;return}const k=()=>{if(id!==distRun)return;const q=Math.min(1,(performance.now()-t0)/300);VW.dist=a+(to-a)*(1-(1-q)**3);if(q<1)requestAnimationFrame(k)};k()}
 function sideCam(x,y){
   if(!camWas)camWas={to:VW.to,dist:VW.dist};const a=Math.atan2(x-P.fx,y-P.fy),free=t=>{let v=0;for(let i=1;i<=4;i++)for(const k of[-.5,.5]){const X=Math.round((x+P.fx)/2+Math.sin(t+k*.5)*i),Y=Math.round((y+P.fy)/2+Math.cos(t+k*.5)*i);if(W.inb(X,Y)&&W.solid[W.I(X,Y)])v-=5-i}return v-Math.abs(turnTo(VW.yaw,t))*.4};
-  const t=[a+PI/2,a-PI/2].sort((p,q)=>free(q)-free(p))[0];VW.to=VW.yaw+turnTo(VW.yaw,t);VW.dist=5;
+  const t=[a+PI/2,a-PI/2].sort((p,q)=>free(q)-free(p))[0];VW.to=VW.yaw+turnTo(VW.yaw,t);easeDist(5);
 }
-function camBack(){if(!camWas)return;VW.to=VW.yaw+turnTo(VW.yaw,camWas.to);VW.dist=camWas.dist;camWas=null}
+function camBack(){if(!camWas)return;VW.to=VW.yaw+turnTo(VW.yaw,camWas.to);easeDist(camWas.dist);camWas=null}
 /* out in the world, with the one who walks behind you */
 const bondFx=(x,y,n=6)=>{for(let i=0;i<n;i++)setTimeout(()=>emote(emo,x+.5+(Math.random()-.5)*.8,heightAt(x+.5,y+.6)+1,y+.6,'heart',[1,.32,.5],{size:.26,vy:.9,vx:(Math.random()-.5)*.5}),i*150)};
 async function hugLead(){

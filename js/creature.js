@@ -130,7 +130,7 @@ function makeQueens(seed,list){
   }
   return out;
 }
-const baseMove=n=>cloneMove(BASE_MOVES.find(m=>m.n===n)||BASE_MOVES[0]);
+const baseMove=n=>cloneMove(BASE_MOVES.find(m=>m.n===n)||SIG_MOVES.find(m=>m.n===n)||BASE_MOVES[0]);
 function spawn(sp,lv,rng=live,opt={}){
   const g={};for(const k in PARTS){const v=sp.ph[k];g[k]=[v,sp.rec[k]&&rng.chance(.4)?sp.rec[k]:v]}
   g.type=sp.types.length>1?sp.types.slice():[sp.types[0],sp.types[0]];

@@ -188,6 +188,7 @@ sealCalm(item){const b=this.a(1),rar=b.c.sp>=0?this.opt.species[b.c.sp].rar:2;re
 }
 function gainXp(c,x){
   const ups=[];c.xp+=x;while(c.xp>=xpNeed(c.lv)&&c.lv<50){c.xp-=xpNeed(c.lv);const o=maxHp(c);c.lv++;c.hp+=maxHp(c)-o;const got=[],chip=[];
+    if(c.lv>=22&&!c.sig){c.sig=1;const g=sigOf(typesOf(c)[0]);if(g&&!c.mv.some(k=>k.n===g.n))c.learn.push([c.lv,g.n])}
     c.learn=c.learn.filter(([l,n])=>{if(l>c.lv)return true;const m=baseMove(n);if(c.mv.some(k=>k.n===n))return false;if(c.mv.length<4){c.mv.push(m);got.push(n)}else chip.push(m);return false});ups.push({lv:c.lv,got,chip})}
   return ups;
 }

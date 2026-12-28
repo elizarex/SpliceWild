@@ -19,7 +19,7 @@ function landCam(px,pz,y,dt){
   else if(S.camFollow&&!VW.drag&&VW.still>1.5&&VW.go>1.1){const q=Math.atan2(-DIRS[S.dir][0],-DIRS[S.dir][1]);if(Math.abs(turnTo(VW.to,q))>.2)VW.to+=turnTo(VW.to,q);VW.go=0}
   VW.yaw+=turnTo(VW.yaw,VW.to)*(1-Math.exp(-dt*(VW.drag?24:5.2)));
   /* look a little way ahead of where you are going, so walking toward the camera is not walking blind */
-  const ea=1-Math.exp(-dt*2.2),sy=Math.sin(VW.yaw),cy=Math.cos(VW.yaw),back=w[0]*sy+w[1]*cy;VW.ax+=(w[0]*(back>.5?2.1:.9)-VW.ax)*ea;VW.az+=(w[1]*(back>.5?2.1:.9)-VW.az)*ea;
+  const sy=Math.sin(VW.yaw),cy=Math.cos(VW.yaw),back=w[0]*sy+w[1]*cy;{const k=back>.5?2.1:keys.has('run')?1.15:.75,o=6.5;for(let i=0;i<2;i++){const h=dt/2;VW.vx+=((w[0]*k-VW.ax)*o*o-2*o*VW.vx)*h;VW.vz+=((w[1]*k-VW.az)*o*o-2*o*VW.vz)*h;VW.ax+=VW.vx*h;VW.az+=VW.vz*h}}
   /* never dive into a wall: when a building stands where the camera wants to be, rise over it instead */
   const D=VW.dist,fx=px+VW.ax,fz=pz+VW.az;let need=back>.5?.14:0;
   for(let i=0;i<12;i++){const p=Math.min(1.15,VW.pitch+need),H=D*Math.cos(p),h=D*Math.sin(p);let ok=roofAt(fx+sy*H,fz+cy*H)+.8<y+1.05+h;
