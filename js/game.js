@@ -61,7 +61,7 @@ function upgrade(d){
 /* treats became soul rings */
 function toRings(d){for(const[o,n]of[['treat','ring'],['honey','gring']])if(d.bag[o]!==undefined){d.bag[n]=(d.bag[n]||0)+d.bag[o];delete d.bag[o]}}
 function loadGame(d){S=upgrade(d);toRings(S);U.uSort.value=S.zbuf?0:1;if(S.camD)VW.dist=S.camD;const fresh=!S.rings;S.rings=1;for(const[k,v]of Object.entries({goals:{},swords:[],shops:{},seenIn:{},myth:{},clock:0}))if(S[k]===undefined)S[k]=v;
-  const moved=S.moved,grown=!moved&&(S.gen||0)<2;delete S.moved;if(grown){S.fog='';S.marks={};}let w=null;if(moved){w=makeWorld(S.seed);S.x=w.start.x;S.y=w.start.y;S.visited=moved===2?{...S.visited,a:1}:{a:1};S.rest='a';S.gen=WGEN}bootWorld(w);save(true);
+  const moved=S.moved,grown=!moved&&(S.gen||0)<2;delete S.moved;if(grown){S.fog='';S.marks={};}let w=null;if(moved){w=makeWorld(S.seed);S.x=w.start.x;S.y=w.start.y;S.visited=moved===2?{...S.visited,a:1}:{a:1};S.rest='a';S.gen=WGEN}bootWorld(w);if(S.end==='hold'){delete S.made.brutal;S.made.lost=S.made.lost||[];for(const c of everyone())delete c.scars}save(true);
   if(moved===2)say('Professor Tansy',['Do not panic. The island grew in the night. It is about twenty times the size and it did not ask me.','Your towns are where they were, roughly. Everything past them is new: ten towns, a lighthouse, a mountain with a cough.','Your team is just as you left it. Hold Shift to run. You will want to run.'],TANSY);else if(moved)say('Professor Tansy',['While you were away the island grew. Bigger towns, thirty new kinds of monster, and somebody opened a Game Corner.','Your team is just as you left it. Well, better looking.'],TANSY);
   else if(grown)say('Professor Tansy',['The island moved again. Five new towns, and a mountain in the middle with a shining dome on it. I went to lunch. I was gone an hour.','Every town has a stadium now. Win seven ribbons, from any seven towns you like, and climb the stairs.','You are back at your last Rest House. Your team is just as you left it.'],TANSY);
   else if(fresh)say('Professor Tansy',['Treats are out. Soul rings are in! I swapped the ones in your bag, one for one.','Throw a ring over a tired monster and push to close three locks. Every push also fills a red bar. Let that one fill up and it escapes!','Oh, and watch the tall grass. Wild pairs have started nesting. Sneak up quietly and there may be an egg in it for you.'],TANSY)}
@@ -152,7 +152,7 @@ function arrive(){
   if(it){S.got[it.id]=1;snd('up');P.cue=['cheer',900];if(P.trail)P.trail.cue=['joy',1000];if(it.it==='coins'){S.coins+=it.n;toast(`Found ${it.n} coins.`)}else if(it.it==='chip'){S.chips.push(chipOf(baseMove(it.mv)));toast(`Found a move chip: ${it.mv}.`)}else{S.bag[it.it]=(S.bag[it.it]||0)+it.n;toast(`Found ${it.n>1?it.n+' ':'a '}${ITEMS[it.it].n}${it.n>1?'s':''}.`)}save()}
   const t=W.townAt(S.x,S.y);if(t&&!S.visited[t.id]){S.visited[t.id]=1;toast(`Welcome to ${t.n}. You can travel here from the map now.`,4500);checkGoals()}
   for(const e of S.eggs)e.steps++;const e=S.eggs.find(e=>e.steps>=e.need);if(e){P.path=[];after=null;keys.clear();hold=null;hatch(e);return}
-  if(S.steps%12===0)save();hud();
+  if(S.steps%12===0)save();hud();if(bdOutside())return;
   /* trainers look straight ahead */
   for(const n of nearBy().npcs){if(!n.trainer||S.beat[n.id])continue;const[dx,dy]=DIRS[n.dir];for(let k=1;k<=4;k++){const x=n.x+dx*k,y=n.y+dy*k;if(x===S.x&&y===S.y){spotted(n);return}if(solidAt(x,y))break}}
 }

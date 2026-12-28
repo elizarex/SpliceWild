@@ -46,7 +46,7 @@ function say(who,lines,look,opts){
     let i=0,n=0,tm=null;const box=$('talk'),x=$('face').getContext('2d');$('face').hidden=!look;
     const pic_=open=>{if(!look)return;x.clearRect(0,0,SNAP,SNAP);x.drawImage(look.g?monFace(look):personSnap(look,open?'talk':''),0,0)};
     const stop=()=>{clearInterval(tm);tm=null;typing=false;n=1e9;$('said').textContent=lines[i];pic_(false)};
-    const draw=()=>{clearInterval(tm);$('who').textContent=who;$('choices').replaceChildren(...(opts&&i===lines.length-1?opts.map((o,k)=>el('button'+(k?'':'.sun'),{onclick:e=>{e.stopPropagation();done(k)}},o)):[]));pic_(false);
+    const draw=()=>{clearInterval(tm);$('who').textContent=who;$('choices').replaceChildren(...(opts&&i===lines.length-1?opts.map((o,k)=>el('button'+(o.t?o.glow?'.sun.known':'':k?'':'.sun'),{onclick:e=>{e.stopPropagation();done(k)}},o.t||o)):[]));pic_(false);
       if(isStill.matches||S&&S.text==='instant'){stop();return}n=0;typing=true;$('said').textContent='';tm=setInterval(()=>{n+=2;const l=lines[i];$('said').textContent=l.slice(0,n);if(n%6===0){pic_(n%12===0);snd('blip')}if(n>=l.length)stop()},24)};
     const done=v=>{clearInterval(tm);typing=false;talkNpc=null;box.hidden=true;talkNext=null;res(v)};
     talkNext=()=>{if(tm){stop();return}if(i<lines.length-1){i++;draw();snd('tap')}else if(!opts){snd('tap');done(0)}};
@@ -106,8 +106,8 @@ function eggPic(e,s=90){return copyOf(propSnap('egg'+e.c.id,()=>eggGeo(e.c),{y:.
 
 function bagPanel(tab='items'){
   openPanel('Bag','var(--teal)',()=>[
-    el('div.tabs',[['items','Items'],['chips',`Move chips (${S.chips.length})`],['swords',`Swords (${S.swords.length})`]].map(([k,n])=>el('button'+(tab===k?'.on':''),{onclick:()=>bagPanel(k)},n))),
-    tab==='swords'?swordTab():tab==='items'?el('div.list',Object.keys(ITEMS).map(k=>el('div.item',{style:S.bag[k]?'':'opacity:.5'},el('div',el('b',`${ITEMS[k].n} × ${S.bag[k]||0}`),el('small',ITEMS[k].t)),(k==='tonic'&&S.bag.tonic)?el('button',{onclick:()=>{const c=S.party.filter(c=>c.hp>0&&c.hp<maxHp(c)).sort((a,b)=>a.hp/maxHp(a)-b.hp/maxHp(b))[0];if(!c)return toast('Nobody on the team needs one.');S.bag.tonic--;c.hp=Math.min(maxHp(c),c.hp+Math.round(maxHp(c)*.6));snd('heal');toast(`${nameOf(c)} feels better.`);bagPanel()}},'Use on the weakest'):null)))
+    el('div.tabs',[['items','Items'],['chips',`Move chips (${S.chips.length})`],['swords',`Swords (${S.swords.length})`],...(Object.keys(S.verses||{}).length?[['song',"Linnet's lullaby"]]:[])].map(([k,n])=>el('button'+(tab===k?'.on':''),{onclick:()=>bagPanel(k)},n))),
+    tab==='song'?songTab():tab==='swords'?swordTab():tab==='items'?el('div.list',Object.keys(ITEMS).map(k=>el('div.item',{style:S.bag[k]?'':'opacity:.5'},el('div',el('b',`${ITEMS[k].n} × ${S.bag[k]||0}`),el('small',ITEMS[k].t)),(k==='tonic'&&S.bag.tonic)?el('button',{onclick:()=>{const c=S.party.filter(c=>c.hp>0&&c.hp<maxHp(c)).sort((a,b)=>a.hp/maxHp(a)-b.hp/maxHp(b))[0];if(!c)return toast('Nobody on the team needs one.');S.bag.tonic--;c.hp=Math.min(maxHp(c),c.hp+Math.round(maxHp(c)*.6));snd('heal');toast(`${nameOf(c)} feels better.`);bagPanel()}},'Use on the weakest'):null)))
     :[el('p.tiny','A chip teaches its move to one monster. If the monster already knows four, the move it forgets comes back as a chip. Fuse two chips at the Move Factory to invent a new move.'),
       el('div.list',{style:'margin-top:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))'},S.chips.length?S.chips.map(m=>moveCard(m,{on:()=>teachPanel(m)})):el('p','No chips yet. Buy some, find some, or press them out of a monster at the Move Factory.'))]]);
 }

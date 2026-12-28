@@ -34,6 +34,7 @@ const INS={
   marimba:{o:[{m:4,x:[1.3,.05,.035],a:1},{r:2,m:1,x:[0,0,1],a:.2,k:[.05,0]}],A:.4,q:7,e:[.002,.16,.02,.09]},
   pluck:  {o:[{m:2,x:[3,.3,.07],a:1},{m:3,x:[1.6,.1,.04],a:.4,d:1}],A:.5,q:7,e:[.002,.24,.12,.1]},
   harpsi: {o:[{w:'thin',a:1},{r:2,w:'saw',a:.4,k:[.35,.4]}],A:.6,q:7,e:[.002,.3,.12,.07]},
+  piano:  {o:[{m:1,x:[1.7,.12,.22],a:1},{r:2,m:1,x:[.6,.05,.1],a:.3,k:[.5,.15]},{r:1,m:7,x:[.5,0,.03],a:.25,d:1,k:[.6,.3]}],A:.9,q:9,e:[.004,1.15,.1,.4]},
   organ:  {o:[{w:'organ',a:1}],A:.2,v:[5,5],q:6,e:[.005,1,.9,.05]},
   glass:  {o:[{r:1,m:2,x:[.6,.3,.3],a:1},{r:3,m:1,x:[0,0,1],a:.16,d:1}],A:.6,v:[3,6],q:8,e:[.12,1.2,.75,.4]},
   gtr:    {o:[{w:'saw',a:1},{w:'saw',a:.8,d:1},{r:1.5,w:'saw',a:.6}],A:.2,dr:2.6,q:6,lp:.42,e:[.004,.4,.75,.05]},
@@ -101,7 +102,10 @@ const DV={k:.95,s:.66,g:.74,c:.52,r:.4,h:.42,o:.4,z:.55,y:.44,t:.6,T:.55,b:.8},D
    k midi note of degree 1, m mode, t tempo, n steps in a bar, w swing, g mix level, f family (songs in one family keep their place when they cross over)
    parts: ld lead, hm harmony found under the lead, bs bass, cp chords, ar broken chords, pd held chords, dr drums
      i instrument, v level, o octave shift, p pan, e echo, l pattern (one or more bars, | between), y lowest note of the voicing
-   s: sections, each with c chords, l melody, and parts that differ there. ord: order of play. in: played once before the loop */
+   s: sections, each with c chords, l melody, and parts that differ there. ord: order of play. in: played once before the loop
+   ec   a second player who shadows the lead: lag in sixteenths, d cents out of tune (d works on every part)
+   pure stays in tune whatever dread() says; wob [rate, cents] sways on purpose
+   once plays to its end and then leaves silence; free hands the choice back to pickSong a moment after that */
 const BEAT={
   soft:{k:'x.......x.......',z:'..o...o...o...o.',r:'............x...'},
   walk:{k:'x.....x.x.......',s:'....o.......o...',h:'x.o.x.o.x.o.x.oo'},
@@ -117,6 +121,8 @@ const BEAT={
   half:{k:'x.........x.....',g:'........x.......',h:'x.o.x.o.x.o.x.o.',t:'.............oxx'},
   crowd:{b:'x.......x.......',c:'....x.x.....x.x.',k:'x.......x.......'},
   waltz:{k:'x.....o.....',g:'......x.....',h:'x.o.o.x.o.o.',b:'x...........'},
+  maul:{k:'x.xx.xx.xx.x|x.xx.xx.xxxx',g:'......x.....|......x...x.',h:'x.o.x.o.x.o.',t:'...........x'},
+  pulse:{b:'x..o........'},
   doom:{b:'x.....x..x..',r:'..o.o.o.o.o.'}
 };
 const FIELD={
@@ -125,14 +131,17 @@ const FIELD={
   B:'6:4 1\':8 6:4|5:4 3:8 5:4|4:4 6:8 4:4|2:4 7:8 2\':4|1\':3 2\':1 1\':4 6:4 1\':4|5:3 6:1 5:4 3:4 5:4|4:3 5:1 6:6 .:2 4:4|2:6 3:2 7,:8'
 };
 const field=(k,m,t,c,parts,o={})=>({k,m,t,g:1,f:'field',...o,parts,s:{A:{c:c[0],l:FIELD.A},Z:{c:c[1],l:FIELD.Z,...o.Z},B:{c:c[2],l:FIELD.B,...o.B}},ord:['A','Z','B']});
+const LUL_C='1 3 5s 2 6 4 5 1',LUL="3:4 2:4 6:4|5:8 3:4|2:4 1:4 5:4|4:8 2:4|3:4 2:4 6:4|1':8 7:4|6:4 5:4 2:4|1:12",LUL_X="3:4 2:4 6:4|5:8 3:4|2:4 1:4 b5:4|4:8 b2:4|3:4 2:4 6:4|#7:8 7:4|6:4 b5:4 b2:4|1:12";
 const SONGS={
   title:{k:62,m:'major',t:98,g:1,parts:{ld:{i:'whistle',v:.5,e:.4},bs:{i:'round',v:.53,l:'R-----R-5---R---'},pd:{i:'strings',v:.17,p:-.36},ar:{i:'bell',v:.204,p:.63,e:.5,l:'0.2.4.2.5.4.2.1.'},dr:{b:'soft',v:.396}},
-    ord:['A','B','C'],s:{
+    in:'M',ord:['A','B','M','C'],s:{
+    M:{c:'1 3 5s 2,5',l:"3:4 2:4 6:8|5:12 3:4|2:4 1:4 5:8|4:12 2:4",ld:{i:'box',v:.4,o:1,e:.5},ar:0,dr:0,bs:{v:.3,l:'R---------------'},pd:{i:'glass',v:.15}},
     A:{c:'1 3 4 5 6 3 4 5',l:"5,:2 1:2 2:2 3:6 5:4|5:6 3:2 2:2 7,:6|6,:2 1:2 2:2 4:6 6:4|5:6 4:2 2:8|1:2 2:2 3:2 6:6 5:4|5:6 3:2 5:4 7:4|1':6 7:2 6:4 4:4|5:12 .:4",dr:0},
     B:{c:'1 3 4 5 6 4 5s,5 1',l:"5,:2 1:2 2:2 3:6 5:4|5:6 3:2 2:2 7,:6|6,:2 1:2 2:2 4:6 6:4|5:6 6:2 7:8|1':6 7:2 6:4 3:4|4:4 6:4 1':4 6:4|5:4 1':4 7:4 5:4|1':12 .:4",ld:{i:'lead',v:.4},hm:{i:'whistle',v:.2,p:-.54},dr:{b:'pop',v:.576},cr:1},
     C:{c:'4 5 3 6 2 4 5 5',l:"6:8 1':4 6:4|5:8 7:4 2':4|7:6 5:2 3:8|3:2 5:2 6:8 1':4|6:8 4:4 2:4|4:4 6:4 1':8|2':8 7:4 5:4|5:4 6:2 7:2 5:8",ld:{i:'brass',v:.4},hm:{i:'strings',v:.24,p:.54},dr:{b:'pop',v:.576},cr:1}}},
   town:{k:65,m:'major',t:106,w:.34,g:1,f:'town',parts:{ld:{i:'reed',v:.4,e:.25},bs:{i:'round',v:.49,l:'R---5---R---5-A-'},cp:{i:'ep',v:.24,p:-.45,l:'....x-......x-x-'},ar:{i:'marimba',v:.23,p:.63,l:'0.1.2.3.2.1.3.2.'},dr:{b:'walk',v:.62}},
-    ord:['A','Z','B'],s:{
+    ord:['A','M','Z','B'],s:{
+    M:{c:'1 3 5s 2,5',l:"3:4 2:4 6:8|5:12 3:4|2:4 1:4 5:8|4:12 2:4",ld:{i:'box',v:.42,o:1,e:.45},cp:0,ar:{v:.12},dr:{b:'soft',v:.35}},
     A:{c:'1 4 3 6 2 5 1 5',l:"3:3 4:1 5:4 1':2 6:2 5:4|6:3 5:1 4:4 1:4 .:4|5:3 4:1 3:4 7:2 6:2 5:4|3:3 2:1 1:4 6,:4 .:4|2:3 3:1 4:4 6:2 5:2 4:4|5:3 4:1 2:4 7,:4 2:4|3:3 2:1 1:2 3:2 5:4 3:4|2:12 .:4"},
     Z:{c:'1 4 3 6 2 5 4,5 1',l:"3:3 4:1 5:4 1':2 6:2 5:4|6:3 5:1 4:4 1:4 .:4|5:3 4:1 3:4 7:2 6:2 5:4|3:3 2:1 1:4 6,:4 .:4|2:3 3:1 4:4 6:2 5:2 4:4|5:3 4:1 2:4 7,:4 2:4|4:3 5:1 6:4 5:3 4:1 2:4|1:10 .:6",ld:{i:'whistle',v:.44},hm:{i:'reed',v:.16,p:-.54}},
     B:{c:'4 5 3 6 4 5 2 5',l:"1':6 7:2 6:4 4:4|7:6 6:2 5:4 2:4|5:2 .:2 5:2 7:2 5:2 3:6|6:2 .:2 6:2 1':2 6:2 3:6|1':6 2':2 1':4 6:4|7:4 5:4 2':8|4:2 6:2 1':2 6:2 4:4 2:4|5:6 4:2 2:4 7,:4",pd:{i:'strings',v:.13},ld:{i:'ep',v:.46}}}},
@@ -148,7 +157,8 @@ const SONGS={
   'field-gloom':field(59,'harmonic',78,['1 5 4 5 6 5 4 5','1 5 4 5 6 5 5 1','4 1 4 5 6 1 4 5'],{ld:{i:'box',v:.56,o:1,e:.55},bs:{i:'round',v:.47,l:'R-------....5---'},ar:{i:'glass',v:.13,p:.63,l:'0---2---1---2---'},pd:{i:'choir',v:.136,p:-.27},dr:{b:'marsh',v:.42}},{Z:{hm:{i:'glass',v:.2,p:-.54}},B:{ld:{i:'choir',v:.4},ar:{i:'box',v:.2,p:.72,e:.5,l:'0.2.4.2.3.2.4.2.'}}}),
   'field-frost':field(68,'lydian',86,['1 5 2 5 6 3 2 5','1 5 2 5 6 3 5 1','6 1 2 5 6 3 2 5'],{ld:{i:'bell',v:.44,e:.5},bs:{i:'round',v:.46,l:'R-------5---R---'},ar:{i:'box',v:.2,p:.72,e:.45,l:'0.2.4.5.4.2.5.4.'},pd:{i:'glass',v:.17,p:-.36},dr:{b:'soft',v:.5}},{Z:{hm:{i:'glass',v:.22,p:.36}},B:{ld:{i:'whistle',v:.42},hm:{i:'bell',v:.14,p:-.54}}}),
   indoor:{k:58,m:'major',t:92,g:1,parts:{ld:{i:'ep',v:.52,o:1,e:.2},bs:{i:'round',v:.52,l:'R-----5-R-----5-'},cp:{i:'organ',v:.115,p:-.54,l:'x-.x-..x-..x-...'},dr:{b:'bossa',v:.368}},
-    ord:['A','Z','B'],s:{
+    ord:['A','M','Z','B'],s:{
+    M:{c:'1 37 5s 27,57',l:"3:4 2:4 6:8|5:12 3:4|2:4 1:4 5:8|4:12 2:4",ld:{i:'box',v:.46,o:1,e:.45},dr:0},
     A:{c:'1 67 27 57 37 67 27 57',l:"5:3 3:3 5:2 .:2 6:2 5:4|3:3 1:3 3:2 .:2 5:2 3:4|4:3 2:3 4:2 .:2 5:2 6:4|5:3 4:3 2:6 .:4|7:3 5:3 7:2 .:2 2':2 7:4|1':3 6:3 5:2 3:4 .:4|4:2 5:2 6:2 1':2 6:4 4:4|2:10 .:6"},
     Z:{c:'1 67 27 57 37 67 27,57 1',l:"5:3 3:3 5:2 .:2 6:2 5:4|3:3 1:3 3:2 .:2 5:2 3:4|4:3 2:3 4:2 .:2 5:2 6:4|5:3 4:3 2:6 .:4|7:3 5:3 7:2 .:2 2':2 7:4|1':3 6:3 5:2 3:4 .:4|4:3 6:3 4:2 5:2 4:2 2:4|1:3 3:3 5:6 .:4",ld:{i:'marimba',v:.6,o:1},hm:{i:'ep',v:.24,o:1,p:.54}},
     B:{c:'4 5 3 6 27 57 3 27,57',l:"1':6 6:2 4:4 6:4|7:6 5:2 2:8|5:6 7:2 5:4 3:4|3:6 5:2 1:8|2:2 4:2 6:2 1':2 2':4 1':4|7:4 5:4 4:4 2:4|3:3 5:3 7:2 5:4 3:4|4:3 6:3 4:2 2:4 7,:4",ld:{i:'whistle',v:.44,o:1},ar:{i:'marimba',v:.288,p:.63,l:'0..2..3...2..1..'}}}},
@@ -184,6 +194,35 @@ const SONGS={
     Z:{c:'1 1 4 1 6 b2M 5 1',l:"1:6 5:4 #4:2|5:6 3:4 1:2|6:6 4:4 1:2|5:6 3:6|1':6 6:4 3:2|b2':6 6:4 4:2|2':4 7:4 2':4|1':8 .:4",ld:{i:'strings',v:.46},hm:{i:'choir',v:.24,p:.45},cr:1},
     B:{c:'3M b7M 1 5 6 1 b2M 5',l:"b7:6 5:6|2':6 b7:4 4:2|3':6 1':4 5:2|2':8 7:4|1':6 3:4 6:2|5:6 3':6|4':4 b2':4 6:4|5:4 7:4 2':4",ld:{i:'brass',v:.42},hm:{i:'strings',v:.3,p:.54},pd:{i:'choir',v:.2,p:-.36},cr:1},
     C:{c:'1 b2M 1 b2M 4 1 b2M 5',l:"1:2 .:2 1:2 .:2 3:2 .:2|b2:2 .:2 b2:2 .:2 4:2 .:2|3:4 1:2 5:6|6:4 4:2 b2':6|1':4 6:2 4:6|5:4 3:2 1:6|4:4 6:4 b2':4|2':4 7:4 5:4",ld:{i:'bell',v:.44,e:.5},dr:{b:'doom',v:.637},bs:{l:'R-----------'},cp:0,pd:{i:'choir',v:.24,p:-.27}}}},
+  /* Linnet's lullaby. Three notes that step down and reach up, answered lower, then the same again and home.
+     Everything after this is the same tune: bent (curse, under), let go (farewell), given back (dawn). */
+  lullaby:{k:62,m:'major',t:84,n:12,g:1,pure:1,parts:{ld:{i:'box',v:.55,o:1,e:.5},ar:{i:'box',v:.15,p:.4,e:.4,y:62,l:'0...1...2...'}},ord:['A','V'],s:{
+    A:{c:LUL_C,l:LUL},
+    V:{c:LUL_C,l:LUL,ld:{i:'choir',v:.4,o:0,e:.4},ec:{i:'box',v:.24,o:1,p:-.35},bs:{i:'round',v:.3,l:'R-----------'},pd:{i:'glass',v:.1}}}},
+  curse:{k:62,m:'minor',t:50,n:12,g:1,pure:1,wob:[.7,16],parts:{ld:{i:'box',v:.46,o:1,e:.7},ec:{i:'box',v:.26,o:1,d:-46,lag:1,p:.5,e:.5},bs:{i:'growl',v:.3,y:26,l:'R-----------'},pd:{i:'choir',v:.13,y:43,d:-18}},ord:['A','H','V'],s:{
+    A:{c:'1 1 b2M 4 1 1 b2M 1',l:LUL_X},
+    H:{c:'1 b2M 1 b5M 1 b2M',l:".:12|.:8 b2:4|3:4 2:4 6:4|.:12|b5:12|.:12",ld:{i:'glass',v:.4,o:0,e:.6},ec:{i:'choir',v:.18,o:-1,d:35,lag:2},dr:{b:'pulse',v:.5}},
+    V:{c:'1 1 b2M 4 1 1 b2M 1',l:LUL_X,ld:{i:'choir',v:.36,o:-1,d:-12,e:.6},ec:{i:'glass',v:.2,o:1,d:40,lag:1,p:-.5},dr:{b:'pulse',v:.4}}}},
+  farewell:{k:62,m:'major',t:66,n:12,g:1,pure:1,once:1,parts:{ld:{i:'piano',v:.6,e:.35}},ord:['A','B','C','D','E'],s:{
+    A:{c:'1 3 3 5s 2 2 6 4',l:"3:4 2:4 6:4|5:12|.:12|2:4 1:4 5:4|4:12|.:12|3:4 2:4 6:4|1':12",bs:{i:'piano',v:.26,y:38,l:'............|R-----------|............|............|R-----------|............|............|R-----------'}},
+    B:{c:LUL_C,l:"3:4 2:4 6:4|5:8 3:4|2:4 1:4 5:4|4:8 2:4|3:4 2:4 6:4|1':8 7:4|6:4 5:4 2:4|3:12",bs:{i:'piano',v:.3,y:38,l:'R-----------'},ar:{i:'piano',v:.12,y:57,l:'....1...2...'},pd:{i:'strings',v:.07}},
+    C:{c:'4 5 3 6 4 5 6 4,5',l:"6:4 1':4 2':4|2':8 7:4|1':4 7:4 5:4|6:12|6:4 1':4 3':4|2':4 7:4 5:4|1':8 6:4|6:6 2':6",hm:{i:'strings',v:.17,p:.4},bs:{i:'piano',v:.38,y:38,l:'R-----5-----'},ar:{i:'piano',v:.17,y:57,l:'0.1.2.3.2.1.'},pd:{i:'strings',v:.13}},
+    D:{c:'6 4 5',l:"3:4 2:4 6:4|1':8 7:4|6:4 5:4 2:4",bs:{i:'piano',v:.24,y:38,l:'R-----------'}},
+    E:{c:'5 5',l:'.:12|.:12'}}},
+  dawn:{k:62,m:'major',t:80,n:12,g:1,pure:1,once:1,free:1,parts:{ld:{i:'box',v:.5,o:1,e:.5},bs:{i:'round',v:.4,l:'R-----5-----'},pd:{i:'strings',v:.12}},ord:['A','B','C','D'],s:{
+    A:{c:LUL_C,l:LUL,ec:{i:'ep',v:.22},bs:{v:.3,l:'R-----------'},ar:{i:'glass',v:.09,p:.4,l:'0---1---2---'}},
+    B:{c:'4 5 3 6 4 5 6 4,5',l:"6:4 1':4 2':4|2':8 7:4|1':4 7:4 5:4|6:12|6:4 1':4 3':4|2':4 7:4 5:4|1':8 6:4|6:6 2':6",ld:{i:'whistle',v:.44,o:0},ec:{i:'ep',v:.2},ar:{i:'pluck',v:.2,p:.5,e:.3,l:'0.1.2.3.2.1.'},hm:{i:'reed',v:.12,p:-.5}},
+    C:{c:LUL_C,l:LUL,ld:{i:'strings',v:.4,o:0},ec:{i:'bell',v:.2,o:1,p:-.3},hm:{i:'choir',v:.2,p:.4},ar:{i:'pluck',v:.18,p:.5,e:.3,l:'0.1.2.3.2.1.'},pd:{i:'choir',v:.1}},
+    D:{c:'6 4 5 5 1 1',l:"3:4 2:4 6:4|1':8 7:4|6:4 5:4 2:4|.:12|1:12|.:12",ld:{i:'piano',v:.6,o:0,e:.4},bs:{i:'piano',v:.3,y:38,l:'R-----------|R-----------|R-----------|............|R-----------|............'},pd:0}}},
+  /* what is under the arena: the lullaby with its mouth open. Halfway it nearly remembers itself (D), and cannot */
+  under:{k:62,m:'minor',t:176,n:12,g:1,pure:1,wob:[.9,6],parts:{ld:{i:'brass',v:.42,e:.2},ec:{i:'gtr',v:.13,o:-1,p:.35},bs:{i:'growl',v:.46,y:30,l:'R.RR.RR.RR.R|R.RR.RR.O.5.'},cp:{i:'gtr',v:.11,p:-.55,y:50,l:'x-....x-....'},pd:{i:'choir',v:.14,p:.3},dr:{b:'maul',v:.5}},
+    in:'I',ord:['A','R','B','C','D','R'],s:{
+    I:{c:'1 1 b2M 5M',l:"3:4 2:4 6:4|5:8 3:4|2:4 1:4 b5:4|4:4 b2:4 #7,:4",ld:{i:'box',v:.5,o:1,e:.5},ec:{i:'box',v:.26,o:1,d:-40,lag:1},bs:{l:'R-----------'},cp:0,dr:{b:'doom',v:.6}},
+    A:{c:'1 1 b2M 4 6 1 b2M 1',l:LUL_X,hm:{i:'lead',v:.17,p:.5},cr:1},
+    R:{c:'1 1 b2M b2M 1 1 b5M 5M',l:"3:2 2:2 6:2 5:6|.:12|3:2 2:2 6:2 4:6|.:12|1':2 #7:2 3':2 2':6|.:6 b5:2 5:2 b5:2|b5:4 1':4 b3':4|2':4 #7:4 5:4",ld:{i:'lead',v:.36},ar:{i:'harpsi',v:.12,p:.7,l:'012321012321'},cr:1},
+    B:{c:'1 5 6 1 5 6 b5M 4',l:"3:12|2:12|6:12|5:12|2:12|1:12|b5:12|4:12",ld:{i:'choir',v:.46,o:0,e:.4},ec:{i:'brass',v:.3,o:-1,d:0,p:-.3},ar:{i:'harpsi',v:.14,p:.7,l:'012321012321'},cr:1},
+    C:{c:'1 1 b2M 4 1 1 b2M 1',l:LUL_X,ld:{i:'box',v:.55,o:1,e:.6},ec:{i:'choir',v:.24,o:-1,d:30,lag:1},bs:{l:'R-----------'},cp:0,dr:{b:'doom',v:.62}},
+    D:{c:'1M 1M 5s 4M 4M 4M b2M 5M',l:"#3:4 2:4 #6:4|5:8 #3:4|2:4 1:4 5:4|4:8 2:4|#3:4 2:4 #6:4|1':8 #7:4|6:4 b5:4 b2:4|#7,:12",ld:{i:'strings',v:.46},ec:{i:'choir',v:.3,o:0,d:0},hm:{i:'brass',v:.18,p:.5},cr:1}}},
   /* stingers: played once */
   win:{k:60,m:'major',t:150,g:1,one:.78,parts:{ld:{i:'brass',v:.42,e:.3},hm:{i:'lead',v:.2,p:.54},bs:{i:'bass',v:.43,l:'R.R.R.R.R.R.R.R.'},pd:{i:'strings',v:.2,p:-.36},dr:{b:'pop',v:.525}},ord:['A'],s:{A:{c:'1 4,5 1',l:"5:3 5:1 1':4 7:2 1':2 3':4|1':3 6:1 4:4 5:2 7:2 2':4|1':10 .:6",cr:1}}},
   lose:{k:57,m:'minor',t:84,g:1,one:.8,parts:{ld:{i:'reed',v:.4,e:.5},bs:{i:'round',v:.4,l:'R-------R-------'},pd:{i:'strings',v:.192}},ord:['A'],s:{A:{c:'6,4 1',l:"3:4 1:4 6:4 4:2 2:2|1:12 .:4"}}},
@@ -198,7 +237,7 @@ for(const n of Object.keys(SONGS))if(n==='town'||n==='city'||n.startsWith('field
   SONGS[n+'-night']={...q,t:Math.round(q.t*.84),parts:P,s};
 }
 /* mix levels, measured from offline renders so that every song sits where it should */
-const LEVEL={title:.94,town:.75,city:.82,'field-meadow':.76,'field-marsh':.75,'field-badlands':.91,'field-storm':.91,'field-gloom':.89,'field-frost':.83,indoor:.7,corner:.9,wild:1.01,trainer:1.05,cup:1.08,queen:1.02,win:1.15,lose:1.15,seal:1.05,hatch:1.06,
+const LEVEL={title:.94,town:.75,city:.82,'field-meadow':.76,'field-marsh':.75,'field-badlands':.91,'field-storm':.91,'field-gloom':.89,'field-frost':.83,indoor:.78,lullaby:1.2,curse:1.18,farewell:1.05,dawn:1,under:.88,corner:.9,wild:1.01,trainer:1.05,cup:1.08,queen:1.02,win:1.15,lose:1.15,seal:1.05,hatch:1.06,
   'town-night':.73,'city-night':.71,'field-meadow-night':.76,'field-marsh-night':.81,'field-badlands-night':.81,'field-storm-night':.72,'field-gloom-night':.79,'field-frost-night':.87};
 for(const n in LEVEL)if(SONGS[n])SONGS[n].g=LEVEL[n];
 
@@ -216,10 +255,10 @@ const held=(l,i)=>{let n=1;while(i+n<l.length&&l[i+n]==='-')n++;return n};
 const compiled=new Map();
 function compile(name){
   let C=compiled.get(name);if(C)return C;const q=SONGS[name],n=q.n||16,order=[...(q.in?[q.in]:[]),...q.ord],ev=[],names=[],strips={};let bar=0,loopFrom=0;
-  const strip=(sec,k,p)=>{const id=k+'|'+p.i+'|'+(p.b||'')+'|'+p.v;if(!strips[id]){strips[id]={v:p.v,p:p.p||0,e:p.e||0,i:names.length,top:k==='ld'||k==='bs'};names.push(id)}return strips[id].i};
+  const strip=(sec,k,p)=>{const id=k+'|'+p.i+'|'+(p.b||'')+'|'+p.v+'|'+(p.d||0);if(!strips[id]){strips[id]={d:p.d||0,v:p.v,p:p.p||0,e:p.e||0,i:names.length,top:k==='ld'||k==='bs'};names.push(id)}return strips[id].i};
   const add=(at,i,m,v,d,s)=>{(ev[at]||(ev[at]=[])).push({i,m,v,d,s})};
   order.forEach((sn,oi)=>{
-    const s=q.s[sn],P={};for(const k of['ld','hm','bs','cp','ar','pd','dr']){const a=q.parts[k],b=s[k];P[k]=b===0?null:b?{...(a||{}),...b}:a||null}
+    const s=q.s[sn],P={};for(const k of['ld','ec','hm','bs','cp','ar','pd','dr']){const a=q.parts[k],b=s[k];P[k]=b===0?null:b?{...(a||{}),...b}:a||null}
     if(oi===(q.in?1:0))loopFrom=bar*n;
     const ch=s.c.split(' ').map(b=>b.split(',').map(c=>chordOf(q,c))),B=ch.length,at0=bar*n,at=(b,i)=>at0+b*n+i,cAt=(b,i)=>ch[b][Math.min(ch[b].length-1,Math.floor(i/n*ch[b].length))];
     const next=b=>b+1<B?ch[b+1][0]:chordOf(q,(q.s[order[oi+1]]||q.s[q.ord[0]]).c.split(' ')[0].split(',')[0]);
@@ -228,6 +267,7 @@ function compile(name){
     const bars=s.l.split('|');if(bars.length!==B)throw Error(name+sn+' bars '+bars.length+'/'+B);
     bars.forEach((b,bi)=>{let i=0;for(const tk of b.trim().split(/\s+/)){const[a,l]=tk.split(':'),d=+l;if(!d)throw Error(name+sn+bi+tk);
       if(a!=='.'){const m=q.k+noteOf(q,a);if(P.ld)add(at(bi,i),P.ld.i,m+12*(P.ld.o||0),(i%4===0?1:.88)*(d===1?.85:1),d*.94,strip(sn,'ld',P.ld));
+        if(P.ec)add(at(bi,i)+(P.ec.lag||0),P.ec.i,m+12*(P.ec.o||0),i%4===0?1:.88,d*.94,strip(sn,'ec',P.ec));
         if(P.hm&&d>=2){const c=cAt(bi,i),w=c.t.map(t=>q.k+c.r+t);let h=null;for(let x=m-3;x>m-10;x--)if(w.some(t=>((t-x)%12+12)%12===0)){h=x;break}if(h!==null)add(at(bi,i),P.hm.i,h+12*(P.hm.o||0),.9,d*.94,strip(sn,'hm',P.hm))}}
       i+=d}if(i!==n)throw Error(name+' '+sn+' bar '+(bi+1)+' has '+i)});
     const pat=(p,b)=>{const l=p.l.split('|');return l[b%l.length]};
@@ -271,7 +311,7 @@ function open(ctx,dest,name,o={}){
 function play1(I,e,t){
   const{ctx,C}=I,b=bufOf(ctx,e.i,e.m),s=ctx.createBufferSource(),st=I.st[e.s];s.buffer=b.a;const g=ctx.createGain();let end;
   if(b.f){
-    const E=INS[e.i].e,d=e.d*C.sd,a=Math.min(E[0],d*.6);s.loop=true;s.loopStart=b.la;s.loopEnd=b.lb;s.playbackRate.value=440*Math.pow(2,(e.m-69-(typeof dread==='function'?dread()*.5:0))/12)/b.f*(typeof dread==='function'&&dread()>1?1+Math.sin(t*.9)*.0035*dread():1);
+    const E=INS[e.i].e,d=e.d*C.sd,a=Math.min(E[0],d*.6);s.loop=true;s.loopStart=b.la;s.loopEnd=b.lb;const dr=C.q.pure||typeof dread!=='function'?0:dread(),sw=C.q.wob;s.playbackRate.value=440*Math.pow(2,(e.m-69-dr*.5+((C.strips[e.s].d||0)+(sw?Math.sin(t*sw[0]+e.s)*sw[1]:0))/100)/12)/b.f*(dr>1?1+Math.sin(t*.9)*.0035*dr:1);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(e.v,t+a);g.gain.setTargetAtTime(e.v*E[2],t+a,E[1]);g.gain.setTargetAtTime(0,t+d,E[3]);end=t+d+E[3]*4;
   }else{g.gain.setValueAtTime(e.v*DV[e.i],t);end=t+b.a.duration}
   s.connect(g);g.connect(st);I.live.add(s);s.onended=()=>{I.live.delete(s);g.disconnect()};s.start(t);s.stop(end);I.ends.push(end);
@@ -281,7 +321,7 @@ function pump(I,until){
   const{C}=I;if(I.dead)return;
   const now=I.ctx.currentTime;let k=0;for(const x of I.ends)if(x>now)I.ends[k++]=x;I.ends.length=k;
   for(;;){
-    if(I.i>=C.len){if(C.q.one){I.done=I.t0+C.len*C.sd;return}I.i=C.from;I.t0+=(C.len-C.from)*C.sd}
+    if(I.i>=C.len){if(C.q.one){I.done=I.t0+C.len*C.sd;return}if(C.q.once){I.fin=I.fin||I.t0+C.len*C.sd;return}I.i=C.from;I.t0+=(C.len-C.from)*C.sd}
     let t=I.t0+warp(C.q,I.i)*C.sd;if(t>=until)return;
     /* the page was busy: slip the whole tune later instead of rushing to catch up */
     if(t<now-.01&&!I.off){I.t0+=now+.03-t;t=now+.03}
@@ -302,7 +342,7 @@ let bus=null,duck=null,cur=null,curName='',sting=null,stingEnd=0,timer=0,want=''
 const prefs=()=>S||(typeof pending!=='undefined'&&pending)||null;
 const volume=()=>{const p=prefs();return p&&p.mute?0:VOL[p&&p.music]??1};
 const barOf=I=>{const C=I.C,k=Math.round((I.ctx.currentTime-I.t0)/C.sd);let q=k<C.from?0:(k-C.from)%(C.len-C.from);if(q<0)q=0;return Math.floor(q/C.n)};
-const remember=()=>{if(cur&&!cur.C.q.one)places[cur.C.q.f||curName]={b:barOf(cur),t:performance.now()}};
+const remember=()=>{if(cur&&!cur.C.q.one&&!cur.C.q.once)places[cur.C.q.f||curName]={b:barOf(cur),t:performance.now()}};
 function ready(){
   if(!AC||AC.state!=='running')return false;
   if(!bus){bus=AC.createGain();duck=AC.createGain();bus.gain.value=0;duck.connect(bus);bus.connect(AC.destination);lastVol=-1}
@@ -311,7 +351,7 @@ function ready(){
 /* everything is quiet: no nodes, no timer */
 function rest(f){remember();close(cur,f);cur=null;curName='';if(sting){close(sting,f);sting=null}if(timer){clearInterval(timer);timer=0}}
 const beat=()=>{const u=AC.currentTime+.4;if(cur)pump(cur,u);if(sting)pump(sting,u);if(!warm){warm=[];const seen=new Set();for(const n of['wild','trainer','field-meadow','town','win','lose','seal','hatch',...Object.keys(SONGS)])for(const E of compile(n).ev)for(const e of E||[]){const k=e.i+(INS[e.i]?rootOf(e.m):'');if(!seen.has(k)){seen.add(k);warm.push(e)}}}else if(warm.length){let e;while(warm.length&&bank.has((e=warm.shift()).i+(INS[e.i]?rootOf(e.m):0)));if(e)bufOf(AC,e.i,e.m)}};
-const HARD=/^(wild|trainer|cup|queen)$/;
+const HARD=/^(wild|trainer|cup|queen|under)$/;
 function start(name){
   const hard=HARD.test(name),fam=SONGS[name].f||name,same=cur&&(cur.C.q.f||curName)===fam,p=places[fam],from=curName;remember();
   close(cur,hard?.05:.5);const bar=hard?0:same?places[fam].b+1:p&&performance.now()-p.t<180000?p.b:0;
@@ -334,8 +374,9 @@ function music(name){
 function musicStop(){pin=true;want='';if(AC)rest(.5)}
 let night=false,ended=null;   /* the battle whose closing stinger has already played */
 function pickSong(){
-  if(typeof B!=='undefined'&&B&&B!==ended){const o=B.opt||{};return o.queen?'queen':o.stadium||o.boss?'cup':o.trainer?'trainer':'wild'}
+  if(typeof B!=='undefined'&&B&&B!==ended){const o=B.opt||{};return o.under||o.story&&o.boss?'under':o.queen?'queen':o.stadium||o.boss?'cup':o.trainer?'trainer':'wild'}
   if(!S||!W||mode==='title')return'title';
+  if(S.made&&S.made.brutal&&S.end!=='hold')return'curse';
   if(room){const k=room.b&&room.b.k;return k==='arcade'?'corner':'indoor'}
   const n=nightness();night=(night?n>.35:n>.6)||typeof dread==='function'&&dread()>=3;const t=W.townAt(S.x,S.y);
   return(t?t.city?'city':'town':'field-'+(BIOMES[W.biome(S.x,S.y)].mu||W.biome(S.x,S.y)))+(night?'-night':'');
@@ -348,7 +389,7 @@ function musicTick(){
   /* step back while a monster is calling */
   if(cryLast!==crySeen){crySeen=cryLast;ducked=now+800;duck.gain.cancelScheduledValues(AC.currentTime);duck.gain.setTargetAtTime(.7,AC.currentTime,.03)}
   else if(ducked&&now>ducked){ducked=0;duck.gain.setTargetAtTime(1,AC.currentTime,.14)}
-  if(pin){if(want)go(want);return}
+  if(pin){if(want&&cur&&curName===want&&cur.fin&&cur.C.q.free&&AC.currentTime>cur.fin+2.5)pin=false;else{if(want)go(want);return}}
   const n=pickSong();if(n===curName){want=n;return}
   if(n!==want){want=n;hold=now}
   /* walking along a border should not flip the tune back and forth */

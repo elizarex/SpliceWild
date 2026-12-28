@@ -75,7 +75,7 @@ const FI=[.15,.11,.2];                                     /* ink for faces */
 const eyes=(fn)=>(x,y)=>{for(const a of[10,22]){const c=fn(x-a,y,a<16?1:-1);if(c)return c}return null};
 const pface=(eye,mouth)=>(x,y)=>{const c=eyes(eye)(x,y);if(c)return c;return mouth(x-16,y)};
 const oval=(x,y,a,b)=>(x/a)**2+(y/b)**2<1;
-const eyeOpen=(x,y,s=1)=>Math.abs(x)<4.4&&Math.abs(y-(9.6+x*s*.16))<.85?FI:oval(x,y-14.4,3.5,3)?(oval(x,y-14.4,1.9,2.6)?(oval(x+.7,y-13.4,.7,.8)?[1,1,1]:FI):[.95,.95,.95]):null,smileM=(x,y)=>Math.abs(x)<4&&Math.abs(y-(24-x*x*.04+x*.12))<.8?[.42,.18,.2]:null;
+const eyeOpen=(x,y,s=1)=>Math.abs(x)<4&&Math.abs(y-(7.4+x*x*.09+x*s*.05))<.75?[.3,.2,.2]:Math.abs(x)<4.2&&Math.abs(y-(10.7+x*x*.17))<.8?FI:oval(x,y-14.8,3.4,4)?(oval(x+.9,y-13.2,.95,1.1)?[1,1,1]:oval(x,y-15,2.3,3.3)?(oval(x,y-15.2,1.2,1.9)?FI:[.4,.26,.2]):[1,1,1]):null,smileM=(x,y)=>Math.abs(x)<4.6&&Math.abs(y-(25-x*x*.11))<.85?[.5,.18,.2]:null;
 const PAINT={
   white:()=>()=>WHITE,
   grass:n=>(x,y)=>{const v=.8+n.fbm(x,y,4)*.3+n.f(x+Math.sin(y*.39)*.8,y,16,5)*.12;return[v*.95,v,v*.84]},
@@ -227,7 +227,7 @@ class Geo{
     for(let q=0;q<out.length;q+=4){const i=out[q]*3;N[i]=out[q+1];N[i+1]=out[q+2];N[i+2]=out[q+3]}this.skip=[0,m];return this
   }
   /* the middle of each triangle; big ones (walls, floors) keep true depth, marked by a 1 at the end */
-  mids(){const p=this.p,o=new Float32Array(p.length/3*4);for(let i=0;i<p.length;i+=9){const x=(p[i]+p[i+3]+p[i+6])/3,y=(p[i+1]+p[i+4]+p[i+7])/3,z=(p[i+2]+p[i+5]+p[i+8])/3,e=(a,b)=>Math.hypot(p[i+a]-p[i+b],p[i+a+1]-p[i+b+1],p[i+a+2]-p[i+b+2]),f=Math.max(e(0,3),e(3,6),e(6,0))>.62?1:0;for(let k=0;k<3;k++){const j=(i/3+k)*4;o[j]=x;o[j+1]=y;o[j+2]=z;o[j+3]=f}}return o}
+  mids(){const p=this.p,o=new Float32Array(p.length/3*4);for(let i=0;i<p.length;i+=9){const x=(p[i]+p[i+3]+p[i+6])/3,y=(p[i+1]+p[i+4]+p[i+7])/3,z=(p[i+2]+p[i+5]+p[i+8])/3,e=(a,b)=>Math.hypot(p[i+a]-p[i+b],p[i+a+1]-p[i+b+1],p[i+a+2]-p[i+b+2]),f=this.exact||Math.max(e(0,3),e(3,6),e(6,0))>.62?1:0;for(let k=0;k<3;k++){const j=(i/3+k)*4;o[j]=x;o[j+1]=y;o[j+2]=z;o[j+3]=f}}return o}
   build(){if(this.p.length)this.weld();const g=new THREE.BufferGeometry(),A=(n,a,k)=>g.setAttribute(n,new THREE.Float32BufferAttribute(a,k));A('position',this.p,3);A('normal',this.n,3);A('uv',this.u,2);A('color',this.c,3);A('sway',this.s,1);A('gloss',this.g,1);A('cen',this.mids(),4);g.computeBoundingSphere();return g}
 }
 Geo.Q=1;

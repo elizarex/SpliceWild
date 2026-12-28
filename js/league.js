@@ -81,8 +81,8 @@ async function leagueRound(){
   if(q<4){toast(`${m.n} steps aside. ${prize} coins.`);return leaguePanel()}
   G.run=null;G.n++;if(S.end||!G.paid){S.bag.mutagen=(S.bag.mutagen||0)+3;S.bag.catalyst=(S.bag.catalyst||0)+3;S.bag.gring=(S.bag.gring||0)+5;trainerXp(200);G.paid=1}
   (G.hall=G.hall||[]).unshift({t:S.party.slice(0,3).map(c=>nameOf(c)),lv:Math.max(...S.party.slice(0,3).map(c=>c.lv))});G.hall.length=Math.min(8,G.hall.length);
-  if(!S.end){const h=await theUnder();if(h!=='good'){G.n--;S.coins-=prize;G.hall.shift();G.run={done:4};S.bad=h==='bad'?1:S.bad;save(true);if(h==='bad'){await badEnding();toTitle();return}hud();return}await epilogue();await wakeHome()}
-  else await say(m.n,['Up the stairs again? You look better. You look as if you have slept.','Well fought. Same time tomorrow. I will bring soup.'],LOOKS[look]);
+  if(!S.end){S.made.brutal=1;const h=await theUnder();if(h!=='good'){G.n--;S.coins-=prize;G.hall.shift();G.run={done:4};S.bad=h==='bad'?1:S.bad;save(true);if(h==='bad'){await badEnding();delete S.made.brutal;save(true);toTitle();return}hud();return}await wakeHome();await bdPlay([['',['There is a knock at the door. Then there is another one. Then nobody bothers to knock.']]]);await epilogue();save(true)}
+  else if(!await bdAfter('vale'))await say(m.n,['Up the stairs again? You look better. You look as if you have slept.','Well fought. Same time tomorrow. I will bring soup.'],LOOKS[look]);
   snd('win');checkGoals();save();
   openPanel('Champion of the Spliceleague','#a8741a',()=>[el('div.stage',null,trophy(),el('h2',{style:'font-size:34px;margin-top:6px'},'You are the Champion'),el('div.row',{style:'justify-content:center;margin-top:8px'},S.party.slice(0,3).map(c=>{const p=pic(c,260);p.style.width='31%';p.style.maxWidth='150px';return p}))),el('p',{style:'margin:14px 0'},`Your team goes up on the wall of the dome. ${prize} coins, five Gilded Rings, and more supplies than you can carry gracefully. Next time, everyone is three levels stronger.`),ribbonCase(),el('div.row',el('button.sun',{onclick:closePanel},'Take a bow'))]);
 }

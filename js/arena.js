@@ -119,7 +119,7 @@ async function play(ev){
       case'impact':{
         const big=e.crit||e.x>1.2||arena.fin,at=1-e.side,A=actor(at).c,guard=e.b||actor(e.side).guard,multi=ev.slice(0,i).some(q=>q.k==='impact'&&q.side===e.side);if(multi)await arena.air;
         arena.fin=0;arena.orb=null;cut('hit',e.side,{dim:.42,tint:mixc([.75,.8,1],tcol(e.t),.25)});home(at);
-        snd(big?'boom':'hit');if(big||Math.random()<.5)cry(actor(e.side).c,'hurt',{vol:big?.9:.6});boom(front(body(e.side),.45),e.t,guard?.5:big?1.15:.78);burst(body(e.side),e.t,big?20:10);
+        snd(big?'boom':'hit');if(big||Math.random()<.5)cry(actor(e.side).c,'hurt',{vol:big?.9:.6});burst.t=performance.now();boom(front(body(e.side),.45),e.t,guard?.5:big?1.3:.78);burst(body(e.side),e.t,big?20:10);
         if(big)pow(e.side,'big',true);arena.stop=big?.12:.06;arena.punch=big?1:.5;arena.lines=big?.2:0;if(!isStill.matches)arena.shake=big?.34:.16;crew(at,big?'cheer':'nod',900);crew(e.side,big?'gasp':'startle',900);
         arena.air=launch(e.side,guard?0:big?1:.5);break}
       case'hp':{
@@ -153,7 +153,7 @@ async function play(ev){
   arena.air=null;
 }
 function pop(side,s,c){const m=body(side);arena.txt.push({x:m.x+(Math.random()-.5)*.3,y:m.y+.55+topOf(side)*.25,z:m.z,s,c,l:1})}
-function burst(m,t,n){const col=tcol(t),cell=ELFX[t],f=front(m,.35);if(isStill.matches)n=Math.min(n,6);arena.glow.add({...f,life:.2,size:1.3,grow:4,col});for(let i=0;i<n;i++){const a=Math.random()*6.3,v=1.4+Math.random()*3.4;arena.glow.add({x:f.x,y:f.y,z:f.z,vx:Math.cos(a)*v,vy:Math.sin(a)*v+.8,vz:Math.cos(a+1.3)*v*.7,g:5,life:.6,size:.2+Math.random()*.25,cell:i%3?cell:'spark',col:i%4?col:WHITE,spin:(Math.random()-.5)*12})}}
+function burst(m,t,n){const col=tcol(t),cell=ELFX[t],f=front(m,.35);if(isStill.matches)n=Math.min(n,6);if(performance.now()-(burst.t||0)>90)SPK.put('star',f,.5+n*.022,t);burst.t=performance.now();SPK.grit(f,Math.round(n*.5),t,.8);for(let i=0;i<n*.4;i++){const a=Math.random()*6.3,v=1.4+Math.random()*3.4;arena.glow.add({x:f.x,y:f.y,z:f.z,vx:Math.cos(a)*v,vy:Math.sin(a)*v+.8,vz:Math.cos(a+1.3)*v*.7,g:5,life:.6,size:.2+Math.random()*.25,cell:i%3?cell:'spark',col:i%4?col:WHITE,spin:(Math.random()-.5)*12})}}
 function ring(side,col,up){const p=body(side);for(let k=0;k<26;k++){const a=k/26*6.283;arena.glow.add({x:p.x+Math.sin(a)*.8,y:up?.05+(k%3)*.12:1.5,z:p.z+Math.cos(a)*.8,vy:up?2.2:-2,life:.6,size:.26,cell:'glow',col})}}
 /* thrown off its feet: k 0 holds its ground, .5 staggers, 1 is sent flying */
 async function launch(s,k){
@@ -239,7 +239,7 @@ const beatButtons=two=>{const mk=(c,t,k,h)=>el('button.big'+c,{onpointerdown:e=>
 const noButtons=()=>{$('acts').replaceChildren();arena.btnH=arena.btnC=null;cam.beat=0};
 const callOut=(side,s,c)=>{const m=body(side);arena.txt.push({x:m.x,y:m.y+.8,z:m.z,s,c,l:.7,sm:1,call:1})};
 /* the instant a press lands: the square bursts, the picture kicks */
-function snap_(at,col,great){arena.pops.push({at,col,t0:performance.now(),great});arena.stop=great?.05:.03;arena.punch=Math.max(arena.punch,great?.55:.3);const f=front(at,.5);arena.glow.add({...f,life:.1,size:great?2.2:1.4,cell:'glow',col:great?[.7,.95,1]:[1,.9,.6]})}
+function snap_(at,col,great){arena.pops.push({at,col,t0:performance.now(),great});arena.stop=great?.05:.03;arena.punch=Math.max(arena.punch,great?.55:.3);const f=front(at,.5);SPK.put('star',f,great?1:.7,great?'ice':'gold')}
 async function combo(q){
   const m=q.m,b=B.b,me=b.a(0),foe=b.a(1),tm=timing(),sw=swordOf(me),beats=beatsOf(m),n=beats.length,sup=q.kind==='sup',close=!sup&&(me.c.w||m.d==='slam'),tgt=close?1:0,win=(112*(.62+.38*m.acc/100)+(sw.win||0))*tm.win,great=46*Math.sqrt(tm.win),P=arena.pose[0];
   const canCounter=!sup&&B.opt.trainer&&n>2;arena.real=1;crew(0,'point',800);{const R=rigOf(0);if(R)R.next=R.t+99}beatButtons(canCounter);line(sup?'Keep the beat.':close?'Hit when the squares meet.':'Charge it up on the beat.',0);
@@ -264,7 +264,7 @@ async function jab(side,m,i,last,hits=1){
   const M=arena.mon[side],Q=arena.pose[1-side],P=arena.pose[side],z=body(1-side),t=m.t[i%m.t.length],wp=armed(side),{u}=axes(side);if(!M)return;
   const f=M.m.userData.f,grip=wp&&!['wings','fins','none'].includes(f.arms),set=grip?BLADE:STRIKES[f.torso]||STRIKES.biped,cl=set[(i+(arena.off||0))%set.length];
   act(side,cl,380,{at:.34});act(1-side,last?'knock':pickOf(['flinch','flinch','startle']),last?950:320,{at:.04});snd(last?'big':i%2?'hit':'hit2');snd('beat',hits);
-  const at=front(z,.45);boom(at,t,last?.8:.36);arena.glow.add({...at,life:.18,size:1.6+(wp?SWORDS[wp].st.atk*2:0),grow:3.5,cell:'slash',col:wp?[1,1,1]:tcol(t),rot:(i%2?2.4:-.7)+(i*.9)%1.4,spin:i%2?-6:6});burst(z,t,last?16:6);if(!isStill.matches)arena.shake=Math.max(arena.shake,last?.22:.1);
+  const at=front(z,.45);burst.t=performance.now();boom(at,t,last?1:.42,{sword:!!wp,rot:(i%2?2.4:-.7)+(i*.9)%1.4});if(!isStill.matches)arena.shake=Math.max(arena.shake,last?.22:.1);
   const x0=Q.x||0,z0=Q.z||0;await tween(130,q=>{const d=Math.sin(q*3.14)*(last?.3:.16);Q.x=x0+u[0]*d;Q.z=z0+u[1]*d;Q.flash=Math.max(0,.75-q*1.4)});Q.x=x0;Q.z=z0;Q.flash=0;
 }
 /* the enemy swings, you block */
@@ -274,7 +274,7 @@ async function defend(q){
   cut('hero',1,{dim:.7,tint:tcol(m.t[0])});act(1,melee?'roar':'charge',420);cry(B.b.a(1).c,'angry',{vol:.5});if(!melee){arena.orb={s:1,m,n:3,k:.1};snd('charge',.5)}await wait(300);
   beatButtons('def');line(`${nameOf(B.b.a(1).c)} attacks. Block!`,1);cut('brace',0,{dim:.7});crew(0,'gasp',700);arena.ring={tgt:0,t0:performance.now(),gap,red:false,def:1};
   const shot=assault(1,m,gap,{from:axes(1).l*.3,hold:260}),r=await awaitPress(arena.ring,win,tm.auto),at=ringAt(arena.ring);arena.ring=null;const ok=r.k!==null&&Math.abs(r.d)<=win,block=ok?(Math.abs(r.d)<=great?2:1):0;
-  if(block){snap_(at,block===2?'#8cf4ff':'#fff',block===2);callOut(0,block===2?'PERFECT':'BLOCK',block===2?'#8cf4ff':'#fff');snd('block');const p=front(body(0),.6);arena.glow.add({...p,life:.3,size:1,grow:4,cell:'halo',col:[.6,.9,1]});act(0,block===2?'parry':'guard',block===2?700:560);if(block===2)pow(0,'block',true);arena.stop=.06;crew(0,'cheer',800)}else if(r.k!==null)callOut(0,r.d<0?'EARLY':'LATE','#ff7a8a');
+  if(block){snap_(at,block===2?'#8cf4ff':'#fff',block===2);callOut(0,block===2?'PERFECT':'BLOCK',block===2?'#8cf4ff':'#fff');snd('block');const p=front(body(0),.6);SPK.guard(p,block===2);act(0,block===2?'parry':'guard',block===2?700:560);if(block===2)pow(0,'block',true);arena.stop=.06;crew(0,'cheer',800)}else if(r.k!==null)callOut(0,r.d<0?'EARLY':'LATE','#ff7a8a');
   await shot;arena.orb=null;arena.real=0;noButtons();return{block,shown:1};
 }
 /* ---------- sealing a soul ----------
@@ -344,7 +344,7 @@ const stage={cam:new THREE.PerspectiveCamera(40,1.4,.1,140),cache:{}};arena.glow
 function openStage(biome,stadium,opt={}){
   const hall=stadium&&opt.hall?HALL(opt.hall):null,k=stadium?'cup'+(opt.hall||''):biome;arena.hall=hall;arena.biome=biome;arena.stadium=stadium;sharp(1);GLC.classList.add('soft');
   if(!stage.cache[k]){const s=new THREE.Scene();s.add(fieldOf(biome,stadium,hall));stage.cache[k]=s}
-  if(stage.scene)stage.scene.remove(arena.smk.mesh,arena.sol.mesh,...arena.crew.filter(Boolean).map(c=>c.g),arena.glow.mesh,...arena.mon.filter(Boolean).map(m=>m.g));stage.scene=stage.cache[k];stage.scene.add(arena.glow.mesh,arena.smk.mesh,arena.sol.mesh);arena.glow.list=[];arena.sol.list=[];arena.smk.list=[];arena.zaps=[];arena.pops=[];arena.stop=arena.punch=arena.lines=0;arena.orb=arena.flow=arena.air=null;arena.fin=0;arena.lock=0;arena.off=Math.floor(Math.random()*9);
+  if(stage.scene)stage.scene.remove(arena.smk.mesh,arena.sol.mesh,...arena.crew.filter(Boolean).map(c=>c.g),arena.glow.mesh,...arena.mon.filter(Boolean).map(m=>m.g));stage.scene=stage.cache[k];SPK.attach(stage.scene);stage.scene.add(arena.glow.mesh,arena.smk.mesh,arena.sol.mesh);arena.glow.list=[];arena.sol.list=[];arena.smk.list=[];arena.zaps=[];arena.pops=[];arena.stop=arena.punch=arena.lines=0;arena.orb=arena.flow=arena.air=null;arena.fin=0;arena.lock=0;arena.off=Math.floor(Math.random()*9);
   const cast=(l,sd)=>{const g=new THREE.Group(),m=personModel(l,sd);g.add(m,shadowMesh(.75));stage.scene.add(g);return{g,m}};arena.crew=[cast(opt.myLook||HERO,opt.myLook?hashStr(opt.myName):1),opt.look?cast(opt.look,hashStr(opt.foeName||'x')):null];
   for(const s of[0,1]){if(arena.mon[s])freeModel(arena.mon[s].m);arena.mon[s]=null;setMon(s,B.b.a(s).c);arena.pose[s].idx=B.b.s[s].i}
   if(!stage.bub){const g=new Geo();g.map=fxUv;g.quad([-1,-.1,0],[1,-.1,0],[1,1.9,0],[-1,1.9,0],'orb',[.25,.55,.7],{s:-1});const m=new THREE.Mesh(g.build(),glowMat);m.renderOrder=4;stage.bub=[m,m.clone()]}
@@ -372,7 +372,7 @@ function drawArena(now,dt){
   {const h=arena.hoop;for(const k of['ring','gring']){const m=stage[k]=stage[k]||new THREE.Mesh(torusGeo(k),plainMat),on=h&&h.k===k;if(on){m.position.set(h.x+(Math.random()-.5)*(h.sh||0),h.y,h.z);m.rotation.set(h.rx||0,h.ry||0,h.rz||0);m.scale.set(h.r,h.r*(h.th||1),h.r);if(m.parent!==stage.scene)stage.scene.add(m)}else if(m.parent)m.parent.remove(m)}}
   const C=stage.cam;runCam(now,dt,C,asp);if(B){drawOrb(now,dt);drawFlow(now,dt)}
   if(arena.stadium&&Math.random()<dt*7&&!still){const a=1.9+Math.random()*2.5,r=8.8+Math.random()*6;arena.glow.add({x:Math.sin(a)*r*1.2,y:1.5+(r-8.5)*.78,z:Math.cos(a)*r,life:.14,size:1,cell:'spark',col:WHITE})}
-  arena.glow.update(dt,C);arena.smk.update(dt,C);arena.sol.update(dt,C);draw(stage.scene,C);
+  arena.glow.update(dt,C);arena.smk.update(dt,C);arena.sol.update(dt,C);SPK.tick(dt);draw(stage.scene,C);
   X.clearRect(0,0,lowW,lowH);ghost(dt);const h=lowH;
   if(arena.lines>0&&!still){arena.lines-=dt;const cx=lowW*.5,cy=h*.5;X.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<34;i++){const a=i/34*6.283+Math.random()*.12,r0=Math.max(lowW,h)*(.36+Math.random()*.16),r1=Math.max(lowW,h),w=.012+Math.random()*.02;X.beginPath();X.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0*.8);X.lineTo(cx+Math.cos(a-w)*r1,cy+Math.sin(a-w)*r1);X.lineTo(cx+Math.cos(a+w)*r1,cy+Math.sin(a+w)*r1);X.fill()}}
   drawZaps(C,dt);arena.txt=arena.txt.filter(q=>(q.l-=dt*1.1)>0);

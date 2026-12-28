@@ -89,11 +89,9 @@ function runCam(now,dt,C,asp){
 
 /* ---------- big effects ---------- */
 /* fire and smoke, tinted by the move's type */
-function boom(m,type,k=1){
-  const c=tcol(type),dark=mixc(mulc(c,.42),[.34,.05,.42],.5),n=isStill.matches?3:7;
-  for(const[dx,dy,s,d]of[[0,0,1,0],[-.5,.38,.55,.04],[.46,-.3,.62,.07]].slice(0,k>.8?3:1)){const q={x:m.x+dx*k,y:m.y+dy*k,z:m.z+.25,life:.2+d*2,rot:Math.random()*6,spin:3,cell:'blast'};arena.sol.add({...q,size:1.3*s*k,grow:2.7*k,col:mixc([.86,.1,.12],c,.35)});arena.sol.add({...q,z:q.z+.02,size:.92*s*k,grow:1.9*k,col:[1,.86,.2]});arena.sol.add({...q,z:q.z+.04,size:.5*s*k,grow:1.2*k,col:[1,1,.92]})}
-  for(let i=0;i<n;i++){const a=i/n*6.283,v=.5+Math.random()*.9;arena.smk.add({x:m.x+Math.cos(a)*.3*k,y:m.y+Math.sin(a)*.25*k,z:m.z+.1+Math.random()*.2,vx:Math.cos(a)*v,vy:.35+Math.sin(a)*v*.6,life:.75+Math.random()*.4,size:.75*k,grow:1.5*k,cell:'smoke',col:mulc(dark,.8+Math.random()*.5),rot:Math.random()*6,a:.85})}
-  arena.glow.add({x:m.x,y:m.y,z:m.z+.3,life:.16,size:3.2*k,cell:'glow',col:[.9,.75,.4]});arena.glow.add({x:m.x,y:m.y,z:m.z+.3,life:.3,size:.7*k,grow:9*k,cell:'halo',col:mulc(c,.9)});
+function boom(m,type,k=1,o={}){
+  SPK.hit(m,type,k,o);if(k<=.8)return;const c=tcol(type),dark=mixc(mulc(c,.42),[.34,.05,.42],.5),n=isStill.matches?2:5;
+  for(let i=0;i<n;i++){const a=i/n*6.283,v=.7+Math.random();arena.smk.add({x:m.x+Math.cos(a)*.4*k,y:m.y+Math.sin(a)*.3*k,z:m.z-.1,vx:Math.cos(a)*v,vy:.3+Math.sin(a)*v*.6,life:.45+Math.random()*.25,size:.5*k,grow:1.3*k,cell:'smoke',col:mulc(dark,.8+Math.random()*.5),rot:Math.random()*6,a:.6})}
 }
 /* a low wall of dust along the ground */
 function dustWall(x,z,k=1,s=0){

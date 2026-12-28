@@ -103,15 +103,17 @@ const _pv=new THREE.Vector3(),_eu=new THREE.Euler(0,0,0,'YXZ');
 class Rig{
   constructor(o){Object.assign(this,{jaw:null,ears:null,head:null,legA:[],legB:[],tails:[],wingL:null,wingR:null,armR:null,armL:null,segs:[],tent:[],hover:0,n:1,mid:.5,gait:'walk',persona:'bouncy',seed:0,face:()=>{}},o);this.low4=['trot','scuttle','inch','hop','glide','plod','creep','sidle','soar','swim','roll','strut'].includes(this.gait);this.flat=['slither','hop','pulse','drift','bob'].includes(this.gait)||!!this.coiled;this.royal=this.gait==='sway';this.t=0;this.w=0;this.clip=null;this.calm=0;this.next=2+Math.random()*4;this.vy=this.py=0;this.sp={};this.look=null;this.status=null;this.low=false;this.talk=0;this.hold=null;if(this.inner)this.inner.rotation.order='YXZ'}
   /* ms is how long the clip lasts; held clips stay on their last pose */
-  play(n,ms=600,o={}){if(!CLIPS[n])return this;{const d=Math.max(.05,ms/1000);this.clip={n,s:this.t-(o.at||0)*d,d,...o}}this.next=this.t+2.5+Math.random()*4;return this}
+  play(n,ms=600,o={}){if(!CLIPS[n])return this;{const d=Math.max(.05,ms/1000);this.clip={n,s:(this.rt??this.t)-(o.at||0)*d,d,...o}}this.next=this.t+2.5+Math.random()*4;return this}
   busy(){return this.clip&&!this.clip.fid}
   stop(){this.clip=null}
   spring(k,target,dt,st=120,dm=11){const s=this.sp[k]=this.sp[k]||{x:0,v:0};s.v+=((target-s.x)*st-s.v*dm)*dt;s.x+=s.v*dt;return s.x}
   tick(t,walk=0,quiet=false){
+    /* the worst of them move like something on wires: a pose, a gap, the next pose */
+    this.rt=t;if(this.form>2){const f=this.clip?15:9;t=Math.floor(t*f)/f}
     let dt=t-this.t;if(!(dt>0))dt=0;dt=Math.min(.05,dt);this.t=t;this.w+=((walk?1:0)-this.w)*Math.min(1,dt*12);const o=zeroPose(),q=t+this.seed%9,W=this.w,P=PERSONA[this.persona];
-    let env=0,c=this.clip,p=0;if(c){p=(t-c.s)/c.d;if(p>=1&&!c.keep){this.clip=null;c=null}else{p=Math.min(1,p);env=Math.min(1,p*7)*(c.keep?1:Math.min(1,(1-p)*7))}}
+    let env=0,c=this.clip,p=0;if(c){p=(t-c.s)/c.d;if(p>=1&&!c.keep){this.clip=null;c=null}else{p=Math.min(1,p);env=Math.min(1,Math.max(0,p)*7)*(c.keep?1:Math.min(1,(1-p)*7))}}
     /* idle, softened while walking or acting */
-    const a=zeroPose();P.idle(a,q);if(this.low){a.rx+=.2;a.hx+=.24;a.s+=Math.sin(q*7)*.06-.06;a.aR*=.4;a.aL*=.4;a.jaw+=.3+Math.sin(q*7)*.2;a.face=a.face||'hurt'}
+    const a=zeroPose();P.idle(a,q);if(this.form>2){a.aR*=.3;a.aL*=.3;a.oR*=.4;a.oL*=.4}if(this.low){a.rx+=.2;a.hx+=.24;a.s+=Math.sin(q*7)*.06-.06;a.aR*=.4;a.aL*=.4;a.jaw+=.3+Math.sin(q*7)*.2;a.face=a.face||'hurt'}
     const st=this.status;if(st==='chill'){a.x+=Math.sin(t*58)*.022;a.s-=.1;a.aR+=-1.1;a.aL+=-1.1;a.oR-=.4;a.oL-=.4}if(st==='shock'&&Math.sin(t*2.3)>.72){a.x+=Math.sin(t*90)*.05;a.s+=Math.sin(t*70)*.12;a.face='hurt'}if(st==='venom'){a.rz+=Math.sin(t*1.6)*.2;a.hz+=Math.sin(t*1.6+1)*.25;a.face=a.face||'dizzy'}if(st==='burn'&&Math.sin(t*2.1)>.6){a.y+=Math.abs(Math.sin(t*13))*.14;a.aR+=Math.sin(t*30)*.8;a.aL-=Math.sin(t*30)*.8;a.face='hurt'}
     const k=(1-env*.92)*(1-W*.85);for(const i in a)if(i!=='face')o[i]+=a[i]*k;if(!env&&W<.5)o.face=a.face;
     if(W>.02)this.walkPose(o,q,W);
@@ -122,10 +124,28 @@ class Rig{
     if(this.hold==='tray'){o.aL=-1.42+Math.sin(t*2.2)*.03;o.oL=.12}if(this.hold==='read'){o.hx+=.5;o.aR+=-1.15;o.aL+=-1.15;o.oR-=.2;o.oL-=.2}if(this.hold==='reach'){o.aR+=-2.3+Math.sin(t*4)*.3;o.aL+=-2-Math.sin(t*4)*.3}
     if(c)CLIPS[c.n](p,o,this);if(this.royal&&o.rx<-.3){const u=1-.7*clamp01((-o.rx-.3)/.5);o.lA*=u;o.lB*=u}if(this.coiled){o.rx*=.45;o.hip*=.4}
     if(!c&&!walk&&!quiet&&t>this.next){this.next=t+3+Math.random()*5;const f=(this.fids||P.fid);const n=f[Math.floor(Math.random()*f.length)];if(!this.low&&!this.talk&&!this.hold)this.play(n,{dance:1900,flexing:1500,laugh:1100,yawn:2100,look:1700,scratch:1300,preen:2600,joy:1000,tap:1800,sneeze:1200,roar:1000,flip:1000,stomp:1100}[n]||800,{fid:1})}
+    if(this.form)this.curse(o,t,1-env*.8);this.bdt=dt;
     /* loose parts trail behind */
     const vy=dt?(o.y-this.py)/dt:0;this.py=o.y;const turn=dt?clamp((o.ry-(this.pry||0))/dt,-9,9):0;this.pry=o.ry;
     const ear=this.spring('e',clamp(-vy*.11+o.rx*.4+o.long*.9-o.s*.8,-1,1),dt,150,8),tl=this.spring('t',clamp(-turn*.12,-1.2,1.2),dt,70,7),tu=this.spring('u',clamp(-vy*.12+o.s*.7,-1,1),dt,90,8),hd=this.spring('h',clamp(-vy*.035,-.35,.35),dt,170,12);
     this.apply(o,q,{ear,tl,tu,hd,W});
+  }
+  /* the curse pulling at it: the head hangs wrong, the back bows, and now and then a joint goes on its own */
+  curse(o,t,k){
+    const f=this.form,q=Math.floor(t*9),R=i=>{const v=Math.sin(q*12.9898+i*78.233+this.seed)*43758.5453;return v-Math.floor(v)},sd=this.seed%2?1:-1;
+    o.hz+=[0,.1,.2,.34][f]*sd*k;if(f<2)return;if(this.up){o.rx+=(f>2?.2:.1)*k;o.hx-=(f>2?.16:.08)*k}o.jaw+=(f>2?.42:.24)+Math.sin(t*3.1)*.06;
+    const r=R(1);if(r<(f>2?.13:.035)){o.hz+=(R(2)-.5)*1.7*k;o.hy+=(R(3)-.5)*1.3*k}if(f>2){if(r>.9)o.aR+=(R(4)-.7)*1.5*k;if(r>.82&&r<.9)o.aL+=(R(5)-.7)*1.5*k;if(r>.45&&r<.5)o.rz+=(R(6)-.5)*.3*k}
+  }
+  /* elbows and knees. They read what the shoulder and the hip are already doing, so every clip gets them for nothing */
+  bend(o,L){
+    const dt=this.bdt||0,to=(m,k,v,sp)=>{const u=m.userData;return u[k]=u[k]==null||!dt?(u[k]??v):u[k]+(v-u[k])*Math.min(1,dt*sp)},ln=clamp01(o.long*2.6);
+    [[this.armR,o.aR,o.oR],[this.armL,o.aL,o.oL]].forEach(([m,a,out],i)=>{const j=m&&m.userData.j;if(!j||!j.length)return;const n=j.length;
+      if(this.hold==='tray'&&i){j[0].rotation.x=0;return}
+      let e=.14+Math.max(0,a)*.9+(a<0?Math.sin(clamp01(-a/2.7)*3.1416)*.42:0)+Math.max(0,-out)*1.3+L.W*.32;e=e*(1-ln)-(this.person?0:.32*ln);e=to(m,'e',clamp(e,-.35,2.1),20);
+      if(n>2){const bk=this.form>2&&i?-.75:1;j[0].rotation.x=-e*.8*bk;j[1].rotation.x=e*.35*bk;j[2].rotation.x=e*.2}else{j[0].rotation.x=-e;if(j[1])j[1].rotation.x=e*.3}});
+    const under=this.skirts&&this.skirts[0]?.3:1,cr=clamp(-o.s,0,.5)*.7,tk=this.hover?0:clamp(o.y-.06,0,.8)*.75;
+    for(const[L_,a0]of[[this.legA,o.lA*under],[this.legB,o.lB*under]])for(const m of L_){const j=m.userData.j;if(!j||!j.length)continue;const one=j.length<2,u=m.userData,v=dt?(a0-(u.a??a0))/dt:0;u.a=a0;const sw=to(m,'w',clamp(-v*.12,0,1.2),18)*under,kk=one?.45:1,kn=(.05+sw+Math.max(0,a0)*.32+cr*1.3+tk+(this.hover?.25+Math.sin((this.t||0)*2.3+m.position.x*9)*.12:0))*kk,th=a0-(.025+sw*.3+cr*.62+tk*.42)*kk;
+      m.rotation.x=th;j[0].rotation.x=kn;if(j[1])j[1].rotation.x=clamp(-(th+kn)*.8,-1,.75)+sw*.3}
   }
   walkPose(o,t,W){
     const g=this.gait;let f=10.5;
@@ -151,7 +171,7 @@ class Rig{
     if(this.head){const lk=this.look==null?0:this.look;this.lk=(this.lk||0)+(lk-(this.lk||0))*.12;this.head.rotation.set(o.hx+L.hd+(this.tilt||0),o.hy+this.lk,o.hz)}
     if(this.ears)this.ears.rotation.set(L.ear,0,Math.sin(t*2.7)*.03);if(this.jaw)this.jaw.rotation.x=clamp01(o.jaw)*.62+(this.head?0:0);
     const F=this.armWings?Math.abs(Math.sin(t*3.1))*.3+L.W*.5:0;if(this.armR)this.armR.rotation.set(o.aR+(this.armed&&!this.clip?-.3:0),0,-(o.oR+F));if(this.armL)this.armL.rotation.set(o.aL,0,o.oL+F);
-    const under=this.skirts&&this.skirts[0]?.3:1;for(const m of this.legA)m.rotation.x=o.lA*under;for(const m of this.legB)m.rotation.x=o.lB*under;
+    const under=this.skirts&&this.skirts[0]?.3:1;for(const m of this.legA)m.rotation.x=o.lA*under;for(const m of this.legB)m.rotation.x=o.lB*under;this.bend(o,L);
     if(this.hips){const q=clamp(o.hip,-2.4,2.4),z=q*.1;this.hips.rotation.set(0,q*.09,z);for(const m of[...this.legA,...this.legB]){const u=m.userData;if(u.x==null){u.x=m.position.x;u.y=m.position.y}m.position.x=u.x+q*.024;m.position.y=u.y+u.x*Math.sin(z)}}
     if(this.skirts&&this.skirts[0]){const q=clamp(o.hip,-2.4,2.4),[a,b,c]=this.skirts,k=L.tu*.12;a.rotation.set((o.lA+o.lB)*.3,q*.06,q*.075);b.rotation.set(clamp(o.lA*.32,-.6,.5),q*.05,q*.075-Math.max(0,k)-.015);c.rotation.set(clamp(o.lB*.32,-.6,.5),q*.05,q*.075+Math.max(0,k)+.015)}
     for(const m of this.tails)m.rotation.set(Math.sin(t*2)*.08+L.tu,Math.sin(t*3.3)*.34*(1+L.W)+o.tail+L.tl,0);

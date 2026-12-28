@@ -11,10 +11,10 @@ function drawFilm(now){
 }
 /* shots: d in beats. p,q camera and target, r the tilt in degrees */
 function rollFilm(o){return new Promise(res=>{
-  const cap=el('p.fcap'),black=el('i.fblack'),box=el('div',{id:'film'},black,el('u'),el('u'),cap,el('span.fskip','Esc to skip'));document.body.append(box);if(o.warm)box.classList.add('warm');$('hud').hidden=true;$('act')&&($('act').hidden=true);mode='talk';musicStop();
+  const cap=el('p.fcap'),black=el('i.fblack'),box=el('div',{id:'film'},black,el('u'),el('u'),cap,el('span.fskip',o.read?'Space for the next line, Esc to skip':'Esc to skip'));document.body.append(box);if(o.warm)box.classList.add('warm');$('hud').hidden=true;$('act')&&($('act').hidden=true);mode='talk';musicStop();if(o.song)music(o.song);
   let at=0;for(const s of o.shots){s.at=at;s.d*=BEAT;at+=s.d}
   const F=film={...o,t:0,i:-1,b:-1,cap,black,box,end:at,cam:new THREE.PerspectiveCamera(38,1.7,.05,90)};F.shots=o.shots;
-  const key=e=>{e.preventDefault();e.stopImmediatePropagation();if(e.key==='Escape'&&F.skip!=null){const s=F.shots.find(q=>q.id===F.skip);if(F.t<s.at)F.t=s.at}};addEventListener('keydown',key,true);
+  const key=e=>{e.preventDefault();e.stopImmediatePropagation();if((e.key===' '||e.key==='Enter')&&F.read&&!e.repeat&&F.t>F.shots[F.i].at+.5&&F.i+1<F.shots.length)F.t=F.shots[F.i+1].at;if(e.key==='Escape'&&F.skip!=null){const s=F.shots.find(q=>q.id===F.skip);if(F.t<s.at)F.t=s.at}};addEventListener('keydown',key,true);
   F.res=()=>{removeEventListener('keydown',key,true);film=null;box.remove();for(const a of F.cast){F.scene.remove(a.g);if(a.m.userData.mat)freeModel(a.m)}for(const m of F.junk||[])F.scene.remove(m);music('auto');mode='world';res()};
 })}
 const actorOf=(F,m,k=0)=>{const g=new THREE.Group();g.add(m,shadowMesh(1));F.scene.add(g);const a={g,m,k};F.cast.push(a);return a};
@@ -69,31 +69,55 @@ async function badEnding(){
   for(let i=0;i<F.shots.length;i++){const s=F.shots[i];if(!s.black&&!s.go)s.go=()=>{}}
   F.set=()=>{};return rollFilm(F);
 }
-/* ---------- the good one ---------- */
+/* ---------- the good one: it is over, and it costs you the ones it was for. Then you dream ---------- */
 async function goodEnding(){
-  const F={scene:new THREE.Scene(),cast:[],heart:0},lead=S.party[0],me=actorOf(F,personModel(HERO,5)),L=actorOf(F,monModel(lead)),mom=actorOf(F,personModel(LOOKS.mom,3),1),ks=clamp(1.25/L.m.userData.top,.7,1.3),lt=L.m.userData.top*ks;F.scene.add(battleFloor('meadow'),dome('meadow'));
-  const g=new Geo();g.at(0,0,0);ROOMGEO_BED(g);const bed=new THREE.Mesh(g.build(),plainMat);F.scene.add(bed);
-  F.set=()=>{};F.light=(s,u)=>{const w=s.w0+(s.w1-s.w0)*u,m=(a,b)=>a.map((v,i)=>v+(b[i]-v)*w);filmMood(m([.09,.015,.025],[.68,.86,.97]),m([.15,.12,.2],MOOD.meadow.amb),m([.95,.34,.24],MOOD.meadow.sun),5+w*12,17+w*20);U.uDread.value=.62*(1-w)};
-  const wall=new Geo();wall.at(0,0,0);for(let x=-3;x<3;x++){for(let z=-2;z<4;z++)wall.quad([x,0,z+1],[x+1,0,z+1],[x+1,0,z],[x,0,z],'board',[.74,.54,.36],{n:[0,1,0]});for(let y=0;y<4;y++)wall.quad([x,y,-1.6],[x+1,y,-1.6],[x+1,y+1,-1.6],[x,y+1,-1.6],'plaster',[1,.92,.76],{n:[0,.3,.95]})}for(let z=-2;z<4;z++)for(let y=0;y<4;y++)wall.quad([-3,y,z+1],[-3,y,z],[-3,y+1,z],[-3,y+1,z+1],'plaster',[.94,.85,.7],{n:[.95,.3,0]});wall.quad([-2.2,1.1,-1.56],[-1,1.1,-1.56],[-1,2.2,-1.56],[-2.2,2.2,-1.56],'window',[1.1,1.1,1],{n:[0,.3,.95]});wall.quad([1.0,1.1,-1.56],[2.2,1.1,-1.56],[2.2,2.2,-1.56],[1.0,2.2,-1.56],'window',[1.1,1.1,1],{n:[0,.3,.95]});const den=new THREE.Mesh(wall.build(),plainMat);F.scene.add(den);const out=F.scene.children.filter(o=>o!==den&&o!==bed&&!F.cast.some(a=>a.g===o));for(const o of out)o.visible=false;
-  const lie=()=>{stand(me,0,.02,0,1,.42);me.m.rotation.set(-PI/2,0,0);me.g.position.z=.62;me.g.children[1].visible=false;me.m.userData.rig.face('shut')};
-  F.shots=[{d:3,black:1,say:'...'},{d:3,black:1,say:'...up. Wake up.'},
-    /* the same picture as the nightmare, until the light changes */
-    {d:7,go:()=>{F.cast.forEach(a=>a.g.visible=false);bed.visible=false;stand(L,0,-.1,0,ks*1.2);cry(lead,'love')},p:[.1,lt*.8,1.5],p2:[.1,lt*.95,2.5],q:[0,lt*.9,0],f:40,r:-24,r2:0,w0:0,w1:1,say:`${nameOf(lead)} is standing on your chest. It wants breakfast.`},
-    {d:6,go:()=>{F.cast.forEach(a=>a.g.visible=false);bed.visible=true;lie();stand(L,-1.15,.2,1.2,ks);stand(mom,1.25,-.1,-1.1);snd('heal')},p:[1.9,2.1,4.2],p2:[1.2,1.8,3.7],q:[0,.7,0],f:38,w0:1,w1:1,say:'It is morning. It is only morning.'},
-    {d:2,black:1}];
+  const F={scene:new THREE.Scene(),cast:[],heart:0,read:1,warm:1,skip:'weight',song:'farewell'},lead=S.party[0],me=actorOf(F,personModel(HERO,5)),bare=actorOf(F,personModel({...HERO,hat:null},5)),brig=bare.m.userData.rig,L=actorOf(F,monModel(lead)),rest=S.party.slice(1,4).map((c,i)=>actorOf(F,monModel(c),i+2)),ks=clamp(1.15/L.m.userData.top,.6,1.3),lt=L.m.userData.top*ks,rig=me.m.userData.rig;
+  F.scene.add(battleFloor('meadow'),dome('meadow'));glow.list=[];const outdoors=F.scene.children.filter(o=>!F.cast.some(a=>a.g===o));
+  const g=new Geo();g.at(0,0,0);ROOMGEO_BED(g);g.box(-.52,.38,-.3,.52,.69,.95,'bed',[1,.72,.24]);g.box(-.54,.6,-.42,.54,.73,-.2,'bed',[1,.96,.88]);
+  /* a bowl on the floor, with a name on it */
+  g.limb([-1.2,0,.9],[-1.2,.13,.9],.2,.26,'white',[.85,.3,.3],{n:12});g.ellipsoid(-1.2,.125,.9,.22,.02,.22,'white',[.3,.12,.12],{seg:12,ring:4});
+  for(let x=-3;x<3;x++){for(let z=-2;z<5;z++)g.quad([x,0,z+1],[x+1,0,z+1],[x+1,0,z],[x,0,z],'board',[.74,.54,.36],{n:[0,1,0]});for(let y=0;y<4;y++)g.quad([x,y,-1.6],[x+1,y,-1.6],[x+1,y+1,-1.6],[x,y+1,-1.6],'plaster',[1,.92,.76],{n:[0,.3,.95]})}
+  for(let z=-2;z<5;z++)for(let y=0;y<4;y++){g.quad([-3,y,z+1],[-3,y,z],[-3,y+1,z],[-3,y+1,z+1],'plaster',[.94,.85,.7],{n:[.95,.3,0]});g.quad([3,y,z],[3,y,z+1],[3,y+1,z+1],[3,y+1,z],'plaster',[.94,.85,.7],{n:[-.95,.3,0]})}
+  for(const x of[-2.2,1])g.quad([x,1.1,-1.56],[x+1.2,1.1,-1.56],[x+1.2,2.2,-1.56],[x,2.2,-1.56],'window',[1.1,1.1,1],{n:[0,.3,.95]});
+  const den=new THREE.Mesh(g.build(),plainMat);F.scene.add(den);
+  const none=()=>{for(const a of F.cast){a.g.visible=false;a.walk=0;a.free=0;a.m.userData.rig.look=0}},field=on=>{den.visible=!on;for(const o of outdoors)o.visible=on},arms=v=>{for(const m of[rig.armR,rig.armL])if(m)m.rotation.x=v};
+  F.scene.add(glow.mesh);F.set=()=>{};
+  /* light: evening, a grey morning, the inside of a dream, and the first warm one */
+  const LT={eve:[[.86,.52,.34],[.5,.4,.42],[.98,.6,.32],7,30],grey:[[.1,.11,.14],[.3,.33,.4],[.2,.22,.28],8,30],night:[[.02,.03,.08],[.12,.14,.28],[.1,.12,.26],8,30],dream:[[.42,.4,.62],[.56,.5,.66],[.8,.6,.42],2.5,13],warm:[[.98,.86,.6],[.78,.66,.54],[1.05,.8,.44],12,40],close:[[.98,.86,.6],[1.15,1,.86],[.6,.48,.3],12,40]};
+  F.light=(s,u)=>{const a=LT[s.l||'eve'],b=LT[s.l2||s.l||'eve'],e=smooth(0,1,u),m=k=>a[k].map((v,i)=>v+(b[k][i]-v)*e);filmMood(m(0),m(1),m(2),a[3]+(b[3]-a[3])*e,a[4]+(b[4]-a[4])*e);U.uDread.value=0;U.uNight.value=0};
+  const secs=t=>Math.max(3.4,1.9+t.length/15)/BEAT,flat=st=>bdFlat(st),far=flat(LORE.farewell),n=far.length||1;
+  /* face to face, close enough to hold */
+  const hold=k=>()=>{none();field(true);fadeOf(L,k*.92);stand(me,-.36,0,PI/2);stand(L,.36,0,-PI/2,ks);rest.forEach((a,i)=>{const f=k*2.6;stand(a,[1.7,-1.6,.5][i],[-1.5,-1.7,-2.4][i],[-.7,.7,-.1][i],1.15/(a.m.userData.top||1));fadeOf(a,f);a.g.visible=f<1})};
+  const views=[{p:[2.5,.8,4.2],p2:[2,.85,3.6],q:[0,.8,-.2],f:38},{p:[-1.25,1.3,1.25],p2:[-1.05,1.25,1.05],q:[.36,lt*.72,0],f:34},{p:[1.2,1.15,1.35],p2:[1.05,1.12,1.15],q:[-.36,.95,0],f:32},{p:[0,.95,2.6],p2:[0,.9,2.1],q:[0,.74,0],f:36},{p:[-2,.45,2.6],p2:[-1.6,.5,2.4],q:[.1,.85,0],f:36}];
+  const shots=[{d:3,black:1}];
+  far.forEach((t,i)=>{const k=i/n;shots.push({...views[i%views.length],d:secs(t),say:t,go:hold(k),each:(F,u)=>{const v=(i+u)/n;fadeOf(L,smooth(.12,1,v)*.86);const h=smooth(.45,.62,v);arms(-1.4*h);me.g.position.x=-.36+.1*h;L.g.position.x=.36-.16*h;rig.face('happy');if(L.m.userData.aura)L.m.userData.aura.visible=v<.3},snd:i===0?'chime':undefined})});
+  shots.push({d:7,p:[0,.95,2.3],p2:[0,.92,2],q:[0,.78,0],f:36,go:()=>{hold(1)();rest.forEach(a=>a.g.visible=false);snd('fade')},each:(F,u)=>{fadeOf(L,.86+.16*smooth(0,.5,u));if(u>.55)L.g.visible=false;arms(-1.4);me.g.position.x=-.26;L.g.position.x=.2;rig.face(u>.7?'shut':'happy')}},
+    /* nobody tells your arms */
+    {d:6,p:[2.4,1.7,5.2],p2:[3.2,2.3,7],q:[-.2,.7,0],f:36,go:()=>{none();stand(me,-.26,0,PI/2)},each:(F,u)=>{arms(-1.4*(1-smooth(.35,.8,u)));rig.low=u>.5?1:0;rig.face('shut')}},{d:3,black:1,go2:1});
+  const bed=eyes=>{field(false);stand(bare,0,0,0);bare.g.position.set(0,.42,.58);bare.m.rotation.set(-PI/2,0,0);bare.g.children[1].visible=false;brig.face(eyes)},up=(x,z,yaw)=>{stand(me,x,z,yaw);me.m.rotation.set(0,yaw,0);me.g.children[1].visible=true;rig.low=0};
+  const mornings=[{p:[1.5,2.2,2.4],p2:[1.3,2,2.1],q:[0,.5,.05],go:()=>{none();bed('normal')}},{p:[.75,1.0,1.95],p2:[.62,.95,1.7],q:[0,.6,.55],go:()=>{none();bed('normal')}},{p:[-2.3,.55,2.6],p2:[-2.1,.5,2.2],q:[-1.1,.2,.8],go:()=>{none();field(false);up(-.62,1.5,-1.9)}},{p:[2.6,1.7,4.2],p2:[2.3,1.6,3.8],q:[-.2,.7,.2],go:()=>{none();field(false);up(.95,1.35,-2.5);rig.low=1}}];
+  flat(LORE.empty).forEach((t,i)=>shots.push({...mornings[i%4],f:38,l:'grey',d:secs(t),say:t}));
+  const dr=flat(LORE.dream),D=dr.length,end=D>3?1:0;
+  shots.push({l:'grey',l2:'night',p:[1.3,1.5,1.5],p2:[1.1,1.35,1.2],q:[0,.6,-.3],f:36,d:6,go:()=>{none();bed('normal');music('lullaby')},each:(F,u)=>brig.face(u>.45?'shut':'normal')},{d:2,black:1});
+  dr.slice(0,D-end).forEach((t,i)=>{const m=Math.max(1,D-end),z0=-10+9*i/m,z1=-10+9*(i+1)/m;shots.push({l:'dream',d:secs(t),say:t,p:[i%2?.9:-.7,1.05,3.1],p2:[i%2?.6:-.4,1.05,2.7],q:[0,.85,-1],f:36,go:()=>{none();field(true);fadeOf(L,0);rig.low=0;stand(me,.55,.5,PI);me.m.rotation.set(0,PI,0);me.g.children[1].visible=true;stand(L,-.35,z0,0,ks);L.walk=1;if(i===D-end-1){rest.forEach((a,j)=>{stand(a,[1.8,-2,.9][j],-3.2-j*.7,0,1.15/(a.m.userData.top||1));fadeOf(a,0)})}},each:(F,u)=>{L.g.position.z=z0+(z1-z0)*u;for(let j=0;j<2;j++)if(Math.random()<.6)glow.add({x:(Math.random()-.5)*6,y:3.2,z:2-Math.random()*6,vy:-.55,vx:.12,life:5,size:.05,cell:'orb',col:[.8,.8,.9]});glow.update(F.dt||0,F.cam)}})});
+  shots.push({d:4,black:1,say:end?dr[D-1]:'',go2:1},
+    /* a weight on the blanket */
+    {id:'weight',d:7,l:'night',l2:'warm',p:[1.7,1.35,2.2],p2:[1.35,1.3,1.85],q:[0,.86,.45],f:36,go:()=>{none();music('dawn');bed('shut');fadeOf(L,0);const k=clamp(.62/L.m.userData.top,.3,.7);stand(L,0,.62,PI,k,.69);L.g.children[1].visible=false;snd('chime')},each:()=>brig.face('shut')},
+    {d:3,l:'warm',p:[.1,1.95,.2],p2:[.06,1.8,.1],q:[0,.56,-.5],f:36,each:(F,u)=>brig.face(u<.3||u>.45&&u<.6?'shut':'normal')},
+    {d:7,l:'close',p:[-.75,1.45,-1.35],p2:[-.5,1.38,-1.05],q:[0,1.08,.62],f:44,go:()=>{L.m.rotation.y=PI;cry(lead,'love');L.m.userData.rig.play('joy',1200)}},
+    {d:6,l:'warm',p:[1.6,1.7,2.9],p2:[2.1,2,3.7],q:[0,.7,.2],f:38,go:()=>{L.free=1;snd('heal')},each:()=>brig.face('happy')},{d:2,black:1});
+  F.shots=shots;for(const s of shots)if(!s.black&&!s.go)s.go=()=>{};
   return rollFilm(F);
 }
 const ROOMGEO_BED=g=>{g.box(-.55,0,-.98,.55,.28,.98,'board',[.6,.42,.28]);g.box(-.55,.28,-1.02,.55,.95,-.9,'board',[.6,.42,.28],{back:1});g.box(-.5,.28,-.9,.5,.4,.94,'bed',[.96,.95,.92]);g.ellipsoid(0,.46,-.66,.36,.1,.2,'white',[1,1,1],{seg:8,ring:4})};
 /* the island as it was, and as it always has been */
 function wakeWorld(){
-  S.end='hold';S.omen=0;S.made.lost=[];for(const c of[...S.party,...S.box])delete c.scars;healAll();for(const n of W.gone||[])if(!W.npcs.includes(n)){W.npcs.push(n);W.solid[W.I(n.x,n.y)]=1}W.gone=[];W.nb=null;dreadK=0;U.uDread.value=0;S.rest='a';
+  S.end='hold';S.omen=0;delete S.made.brutal;dreadTick.b=0;FOGV[0]=44;FOGV[1]=150;S.made.lost=[];for(const c of[...S.party,...S.box])delete c.scars;healAll();for(const n of W.gone||[])if(!W.npcs.includes(n)){W.npcs.push(n);W.solid[W.I(n.x,n.y)]=1}W.gone=[];W.nb=null;dreadK=0;U.uDread.value=0;S.rest='a';
 }
 async function wakeHome(){
   await goodEnding();wakeWorld();const h=W.buildings.find(b=>b.role==='home');if(h){if(room)closeRoom(false);enterRoom(h);await wait(900);S.x=2;S.y=3;if(solidAt(2,3)){S.x=room.ex;S.y=room.h-1}Object.assign(P,{fx:S.x,fy:S.y,t:1,path:[]})}
-  const t=(w,l,k)=>{mode='talk';return say(w,l,k)};
-  await t(MOM,['There you are. You have been asleep for two days, Champion.','You won. You came down all those stairs, you got as far as the bed, and you did not take your boots off.','You were shouting. Something about a seam. Was it the trousers? I can fix the trousers.'],LOOKS.mom);
-  await t(DAD,['Under the stadium? That is where they keep the folding chairs.','Nobody is missing. I counted them for you. I even counted Dill, and he moves about.'],LOOKS.dad);
-  if(S.party[0])await t(nameOf(S.party[0]),['It has been sitting by the bed the whole time. It puts its head under your hand, and leaves it there.'],S.party[0]);
+  if(LORE.back&&LORE.back.length)await bdPlay(LORE.back);
+  else await bdPlay([['',['There is a weight on the blanket, and it is warm, and it wants its breakfast.']],['mom',['You are both up! I will put another plate out. I never stopped putting another plate out.']]]);
   mode='world';$('hud').hidden=false;hud();save(true);
 }
 

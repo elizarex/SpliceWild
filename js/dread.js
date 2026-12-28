@@ -2,7 +2,8 @@
    dread(): 0 on the first morning, 1 to 4 as the ribbons come loose, 5 once the thing underneath has been let go. */
 const dread=()=>{if(typeof S==='undefined'||!S||mode==='title')return 0;if(S.end==='hold')return 0;const n=S.rib?ribN():0;return clamp(n-3,0,4)};
 U.uDread={value:0};POST.uDread=U.uDread;
-let dreadK=0;const dreadTick=dt=>{dreadK+=(dread()-dreadK)*Math.min(1,dt*.6);U.uDread.value=mode==='title'?(themeDark?.5:0):dreadK/5+(dreadK>2.5?Math.pow(Math.max(0,Math.sin(performance.now()/620)),8)*.05*(dreadK-2):0)};
+let dreadK=0;const isBrutal=()=>!!(S&&S.made&&S.made.brutal&&S.end!=='hold');
+const dreadTick=dt=>{const br=isBrutal()?1:dread()===4?.55:0;dreadTick.b=(dreadTick.b||0)+(br-(dreadTick.b||0))*Math.min(1,dt*.5);FOGV[0]=44*(1-dreadTick.b*.5);FOGV[1]=150*(1-dreadTick.b*.6);dreadK+=(dread()+(isBrutal()?.6:0)-dreadK)*Math.min(1,dt*.6);U.uDread.value=mode==='title'?(themeDark?.5:0):dreadK/5+(dreadK>2.5?Math.pow(Math.max(0,Math.sin(performance.now()/620)),8)*.05*(dreadK-2):0)};
 
 /* ---------- people go missing ---------- */
 const LOST_=[0,0,.2,.38,.55,.66],goneOf=t=>(W.gone||[]).filter(n=>n.town===t);
@@ -13,6 +14,7 @@ const DARK_TALK=[[],
   [['{m} is at the window most nights. We do not open the window. {m} was very tall, at the end.'],['It is under the road. You can feel it through your shoes. It turns when you win.'],['I put my ear to a soul ring. Somebody inside was asking for their mother.'],['We drew lots. I am not allowed to say for what.'],['They are not animals. They were never animals. Look at the hands on that one.'],['You could stop. Has anybody told you that you could stop?'],['The children play a game where one of them is the floor.']],
   [['There were nine of us on this street.'],['It said my name through the drain. It said it with {m}\'s voice.'],['You have all seven. Then it is already done, and I would like to sit down.'],['I sewed my door shut. From the inside. I can hear it undoing the stitches.'],['Take my monster. Please. It has started to look like me.'],['You are the only one it is not hungry for. Have you wondered why?'],['Do not say sorry. It listens for sorry.']],
   [['Good morning. It is morning. It says that it is morning.'],['I am {m}. I am also the others. We are very comfortable.'],['Everybody is together now. You did that. Thank you. Thank you. Thank you.'],['Would you like to lie down on the grass? It is warm. It is breathing.'],['There is still some of me left. Please go before I turn round.']]];
+(LORE.town||[]).forEach((r,i)=>{if(DARK_TALK[i])DARK_TALK[i].push(...r)});
 const TOWN_DARK={a:'The bench is gone. Dill sat down on it one evening, and in the morning they were both gone.',b:'The Fusion Lab was running all night. Nobody was inside. Something was inside.',c:'They sold every ticket. When the lights came on, all the seats were empty, and warm.',d:'The maple is bleeding. We put a bucket under it. The bucket is empty every morning.',e:'The tide went out and did not come back. You can see what it was covering.',f:'It stopped knocking. It is in the walls of the shaft now. It is in the walls.',g:'Three people climbed the tall tree. We can still hear them. They sound happy. They have been up there a month.',h:'The glass has faces in it now. I did not put them there. I know one of them.',i:'The clock struck midnight. After nine years. Nobody knows what to do.',j:'We let the fire go out. Only for a minute. There were eleven of us.',k:'The windmill has been pumping for three days. It is not air.',l:'Somebody came back down on a kite string. It was only the string, really, and what was tied to it.',m:'The rib cage moved. It breathed in. It has not breathed out.',n:'The wheel stopped. We went up to let them out. They had been up there since opening day.',o:'The street is not warm because of the volcano.'};
 function darkLines(n){const d=dread();if(!d||!n.town||hashStr(n.id+d)%100>=[0,45,72,92,100,100][d])return null;const C=S.chat=S.chat||{},k=C[n.id]=(C[n.id]||0)+1,g=goneOf(n.town),m=g.length?g[k%g.length].n:'My brother';if(d>1&&d<5&&k%3===1&&TOWN_DARK[n.town])return[TOWN_DARK[n.town]];return DARK_TALK[d][(hashStr(n.id)+k)%DARK_TALK[d].length].map(l=>l.replaceAll('{m}',m))}
 
@@ -31,14 +33,17 @@ const HOME_DARK={mom:[null,
   ['Come and stand where I am standing. It does not hurt. It only hurts until you stop being the one it hurts.']],
  lab:[null,
   ['Four ribbons already. How did the last one feel, coming off the wall? Did it pull? Like a thread?','No reason. Science. Do keep going.'],
-  ['You want to know where they come from. The kinds. Two hundred kinds, on an island you can walk across.','I will show you a drawing. It is one animal. It was always one animal. Somebody cut it up, and buried the big part, and the small parts got up and walked away.'],
-  ['The soul rings are my design. I am very proud of them. I told everybody that they were for catching.','They are for collecting. It cannot come back together if we only let it have the bodies.'],
-  ['My sister was the last one to try to close it. I have her in a jar. She is that one. She likes you.','Seven stitches. Seven ribbons. I could not pull them out myself, dear, they know my hands. I needed somebody nobody would think to stop.','Go up the stairs. Finish it. I want to SEE it.'],
+  ['You want to know where they come from. The kinds. Two hundred kinds, on an island you can walk across.','People say it was one animal once, and somebody cut it up. It is a good guess. It is wrong.','Tell me what you dreamed last night, dear. Then go and look in the long grass.'],
+  ['The soul rings are my design. I am very proud of them. I told everybody that they were for catching.','They are for collecting. She cannot come back whole if I only have the bodies. It. I said it.'],
+  ['I had a sister. Linnet. She is not in any of the photographs. I took them down, and then I could not remember where I had put them.','Seven stitches. Seven ribbons. They are her sewing. I could not pull them out myself, dear, they know my hands. I needed somebody kind.','Go up the stairs. Please. I only want to see her.'],
   ['Isn\'t it wonderful? Isn\'t it whole?','It used my hands to write you a letter. The letter says come here. Come here. Come here.']]};
+for(const k in LORE.home||{})LORE.home[k].forEach((r,i)=>{if(r&&r.length)HOME_DARK[k][i]=r});
 const darkHome=(k,who,look)=>{const d=dread(),key=k+'_d'+d;if(!d||!HOME_DARK[k][d]||S.got[key])return null;S.got[key]=1;save();return say(who,HOME_DARK[k][d],look)};
 {const m=momTalk,d=dadTalk,l=labTalk;momTalk=async()=>{if(!early()&&S.got.momHug){const q=darkHome('mom',MOM,LOOKS.mom);if(q){await q;healAll();S.rest='a';save();return}}return m()};dadTalk=async()=>(!early()&&S.got.dadCoins&&darkHome('dad',DAD,LOOKS.dad))||d();labTalk=async()=>(S.got.labThanks&&darkHome('lab','Professor Tansy',TANSY))||l()}
 /* the hosts know. The more ribbons you hold, the less they pretend */
 const LEAD_TAIL=[null,null,null,null,'You felt that. Under the floor. You will tell yourself that it was the crowd.','That is five. Do you know what I dreamed, the night before you came? I dreamed that my hands were empty and the ground was laughing.','That is six. You could turn round. I would not tell anybody. I would kiss your shoes.','That was the last one that was holding.'];
+
+(LORE.leader||[]).forEach((r,i)=>{if(r)LEAD_TAIL[i]=r});
 
 /* ---------- after each ribbon, once you are outside ---------- */
 const OMEN=[null,
@@ -49,6 +54,7 @@ const OMEN=[null,
   ['One of your soul rings is warm. You hold it to your ear.','"...is it over? Is it over? Is it over? Is it..."','You put it at the bottom of the bag, under the others. The others start.'],
   ['You count the houses on the way out of town. You count them again.','There is a door standing in the field with no house round it. It is open a little. It was not open when you started counting.'],
   ['The last stitch comes out by itself.','Far off, in the middle of everything, the great bell in the dome rings once. It has never had a bell.','All your monsters turn to face it. All of them. The ones in the rings, too. You can feel them turning.']];
+(LORE.omen||[]).forEach((r,i)=>{if(r)OMEN[i]=r});
 async function omen(){
   const n=[0,0,0,0,1,3,5,7][S.omen];S.omen=0;if(!n||!OMEN[n]||!isFree())return;P.path=[];after=null;keys.clear();hold=null;mode='talk';snd('boom');if(!isStill.matches)camKick=.5;P.cue=['startle',800];if(P.trail)P.trail.cue=['startle',800];await wait(900);const f=$('flash');
   await say('',OMEN[n],null);snd('thud');if(!isStill.matches)camKick=.25;mode='world';thinOut();save(true);hud();if(n===3&&ribN()===5)toast('Monsters that fall in battle may now be scarred.',5200);
@@ -67,18 +73,15 @@ async function theUnder(){
   const dead=(S.made.lost||[]).slice(-6),V=LOOKS.lm_4,vale=l=>{mode='talk';return say('Marrow Vale',l,V)};
   if(S.bad)await vale(['We have done this. Have we done this? You let it go, and I heard it... I heard it swallow.','Please. The other one. Do the other one.']);
   else await vale(['No. No, no. You should not have been able to... I was TRYING.','It is not a title. Did nobody tell you? Champion. It is not a title, it is a CORK.','Eleven years I have been standing on it.']);
-  snd('boom');if(!isStill.matches)camKick=1;mode='talk';await say('',['The floor of the arena opens along a seam. It has always been a seam.','Two hundred kinds of monster were cut from something. It has been awake the whole time, and it would like them back.',dead.length?`It speaks in the voices it has. You know some of them. ${dead.join('. ')}. You put them in the machine yourself.`:'It speaks in the voices it has. It is still learning yours.'],null);
+  snd('boom');if(!isStill.matches)camKick=1;mode='talk';await say('',['The floor of the arena opens along a seam. It has always been a seam.','Something has been asleep under there, the way a bad dream is asleep until you lie down.',dead.length?`It speaks in the voices it has. You know some of them. ${dead.join('. ')}. You put them in the machine yourself.`:'It speaks in the voices it has. It is still learning yours.'],null);
   for(;;){healAll();mode='talk';const r=await startBattle(S.party,firstOne(Math.min(48,leagueLv()+3)),{biome:'ember',story:1,boss:1,smart:1,noScar:1});mode='talk';if(r.over==='win')break;
     const k=await(mode='talk',say('Marrow Vale',['GET UP. Get up. Get up. It has got hold of my foot.'],V,['Get up','Not yet']));if(k===1){healAll();mode='world';rib().lg.run={done:4};save(true);toast('It waits. It is very good at waiting. Face Marrow Vale again when you are ready.',5200);return false}}
-  healAll();mode='talk';await say('',['It folds back into the hole. It is not dead. It is not a thing that does that. It is only surprised.','The hole is about the size of a person. It has always been about the size of a person.'],null);
-  mode='talk';const k=await vale2(V);S.omen=0;if(k!==0)return'bad';S.end='hold';save(true);
-  {await say('',['You step onto the seam, and it closes under you, and it knows your weight.','Everything stops humming. You had forgotten that it was humming.','It is dark, and it is quiet, and you are so tired.'],null);mode='talk';await vale(['You did not have to... thank you. Thank you. I am going to go and look at a cow.'])}
-  mode='world';return'good';
+  healAll();S.omen=0;if(await theTelling(vale)==='bad')return'bad';
+  S.end='hold';delete S.made.brutal;save(true);mode='world';return'good';
 }
-const vale2=V=>say('Marrow Vale',['Somebody has to stand here. That is all that it ever was. Somebody has to stand here.','I can do it again. I can. Do not look at my hands. Or it could be you. Or it could be nobody, and we find out.'],V,['Stand on the seam','Let it go']);
 
 /* ---------- what your own monsters are like, later on ---------- */
-const MON_DARK=['It is looking at the ground between your feet.','It has been counting something. It gets to seven and starts again.','It puts itself between you and the door. There is no door.','It smells your hands for a long time.','When it sleeps, its lips move. It is saying the names of the ones you did not bring back.','It holds its own arm as if it belonged to somebody it used to know.','It is glad that you are here. You can tell. It is the only thing you can tell, any more.'];
+const MON_DARK=LORE.mon||['It is looking at the ground between your feet.','It has been counting something. It gets to seven and starts again.','It puts itself between you and the door. There is no door.','It smells your hands for a long time.','When it sleeps, its lips move. It is saying the names of the ones you did not bring back.','It holds its own arm as if it belonged to somebody it used to know.','It is glad that you are here. You can tell. It is the only thing you can tell, any more.'];
 /* rougher words for harder hits */
 const DPOW={...POW,...{hit:['CRACK','THUD','CRUNCH','SPLIT'],blade:['SLASH','OPEN','CARVE'],big:['RUPTURE','SHATTER','BREAK'],block:['DENIED','CLANG'],magic:['SEAR','SCOUR'],lock:['CLICK'],seal:['TAKEN'],snap:['TORN LOOSE']}};
 Object.assign(ITEMS.ring,{t:'Throw it over something that is still breathing, then hold on until it stops fighting.'});Object.assign(ITEMS.gring,{t:'The same, with better teeth.'});Object.assign(ITEMS.tonic,{t:'Closes most of the wounds. Restores 60% of one monster\'s health.'});Object.assign(ITEMS.revive,{t:'Wakes a fallen monster at half health, whether it wants to or not.'});Object.assign(ITEMS.mutagen,{t:'Use when breeding or fusing to make something go wrong on purpose. Also cuts out one scar.'});
