@@ -40,6 +40,7 @@ class Battle{
     const b=this.a(side);n=Math.max(1,Math.round(n));
     if(b.shield>0&&why==='hit'){const s=Math.min(b.shield,n);b.shield-=s;n-=s;this.e('shield',{side,left:b.shield});if(!n)return 0}
     if(n>=b.c.hp&&why==='hit'&&has(b,'sturdy')&&!b.sturdy&&b.c.hp===maxHp(b.c)){n=b.c.hp-1;b.sturdy=true;this.sturdyNote=true}
+    if(n>=b.c.hp&&why==='hit'&&side===0&&!this.opt.spectate&&!b.clung&&b.c.love>=300&&b.c.hp>1&&this.rng.chance([.35,.6,1][Math.min(2,Math.floor(b.c.love/100)-3)])){n=b.c.hp-1;b.clung=true;this.clungNote=nameOf(b.c)}
     n=Math.min(n,b.c.hp);b.c.hp-=n;this.e('hp',{side,hp:b.c.hp,amt:-n,why});return n;
   }
   heal(side,n){const b=this.a(side),v=Math.min(Math.round(n),maxHp(b.c)-b.c.hp);if(v>0&&b.c.hp>0){b.c.hp+=v;this.e('hp',{side,hp:b.c.hp,amt:v})}return v}
@@ -70,12 +71,13 @@ class Battle{
       const RH=q('build')?[.24,.38,.62]:q('multi')?Array(q('multi')[1]).fill(1.12/q('multi')[1]):null,hits=RH?RH.length:q('twin')?2:1;if(q('shatter')&&D.shield){D.shield=0;this.e('shield',{side:1-side,left:0});this.msg('The shield shatters!')}
       for(let h=0;h<hits&&D.c.hp>0;h++){
         const base=this.raw(A,D,m);let d=base.d*r.range(.9,1)*k0*(RH?RH[h]:hits>1?.6:1);if(RH&&q('twin'))d*=1.2;if(q('chaos'))d*=r.range(.5,2);
-        const crit=r.chance((q('crit')?.28:.06)*(has(A,'lucky')?3:1)+(sw.crit||0));if(crit)d*=1.5;
+        const crit=r.chance((q('crit')?.28:.06)*(has(A,'lucky')?3:1)+(sw.crit||0)+(A.c.love>=100?Math.min(5,Math.floor(A.c.love/100))*.012:0));if(crit)d*=1.5;
         if(D.guard&&!q('pierce')&&!opt.boom)d*=.45;if(q('pierce')&&D.shield){D.shield=0;this.e('shield',{side:1-side,left:0})}
         this.e('impact',{side:1-side,x:base.x,crit,t:m.t[0],b:blocked});const n=this.hurt(1-side,d,'hit');dealt+=n;
         if(h===0&&blocked===2)this.msg('Perfect block!');else if(h===0&&blocked)this.msg('Blocked.');
         if(h===0&&base.x>1.2)this.msg('It hits hard!');if(h===0&&base.x<.8)this.msg('It barely stings.');if(crit&&(!RH||h===hits-1))this.msg('A critical hit!');
         if(this.sturdyNote){this.sturdyNote=false;this.msg(`${nameOf(D.c)} hangs on!`)}
+        if(this.clungNote){this.msg(`${this.clungNote} hangs on. It does not want you to worry.`);this.clungNote=null}
       }
       if(RH&&dealt)this.msg(`${hits} hits!`);if(dealt)D.hitT=this.turn;A.focus=0;
       if(has(A,'reaper')&&D.c.hp>0&&D.c.hp<maxHp(D.c)*.25){this.hurt(1-side,D.c.hp,'reap');this.msg(`${nameOf(A.c)} reaps what is left.`)}
@@ -172,7 +174,7 @@ sealCalm(item){const b=this.a(1),rar=b.c.sp>=0?this.opt.species[b.c.sp].rar:2;re
     if(this.opt.spectate)return;
     for(const[i,b]of this.s[0].team.entries()){const c=b.c;if(c.hp<=0)continue;
       let x=(16+8.5*foe.lv)*(this.seen.has(i)?1:.7)*(this.opt.trainer?1.3:1)*(foe.sp<0?1.15:1);if(foe.lv>c.lv)x*=1+Math.min(1.2,(foe.lv-c.lv)*.13);else x*=Math.max(.25,1-(c.lv-foe.lv)*.1);
-      const up=gainXp(c,Math.round(x));this.e('xp',{i,x:Math.round(x)});for(const u of up)this.e('level',{i,...u});
+      if(c.love>=200)x*=1.15;if(typeof battleLove==='function')battleLove(c);const up=gainXp(c,Math.round(x));this.e('xp',{i,x:Math.round(x)});for(const u of up)this.e('level',{i,...u});
     }
   }
   ai(side=1){

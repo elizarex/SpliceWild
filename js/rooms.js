@@ -88,7 +88,7 @@ function makeRoom(b){
   if(b.k==='shop'){
     Object.assign(R,{w:12,h:8,ex:6,wall:[.72,.86,.95],floor:'tile',fc:[.97,.96,.92],cell:'paper'});
     put('window',2,1);put('window',10,1);put('sign',7,1,1,1,{cell:'s_shop'});put('counter',9,4,4,1);put('register',10,4);put('crate',12,1);put('barrel',11,1);put('plant',1,8);put('plant',12,8);put('rug',5,7,3,2,{c:[.35,.55,.75]});
-    const goods=['ring','ring','tonic','tonic','gring','revive','mutagen','catalyst','chip','chip'],spots=[[2,1],[4,1],[2,4],[5,4],[2,6]];let q=0;const mv=r.shuffle(BASE_MOVES.filter(m=>m.p<90));
+    const goods=['ring','berry','tonic','bun','gring','revive','mutagen','catalyst','chip','chip'],spots=[[2,1],[4,1],[2,4],[5,4],[2,6]];let q=0;const mv=r.shuffle(BASE_MOVES.filter(m=>m.p<90));
     for(const[x,y]of spots){put('rack',x,y,2,1);for(let i=0;i<2;i++){const it=goods[q],m=it==='chip'?mv[q]:null;R.goods.push({i:q,it,x:x+i,y,p:m?(m.p>=50||m.p===0?110:60):ITEMS[it].p,mv:m&&m.n,name:m?m.n+' chip':ITEMS[it].n});q++}}
     const c=who(10,3,folk(),[''],{clerk:1,look:r.int(0,7)});R.clerk={n:c,st:'floor',t:2,sus:0,ang:0};if(r.chance(.7))who(3,3,folk(),['I come to look at the Gilded Rings. They know me.'],{more:[['I pick things up and put them back. The shopkeeper calls it cardio.'],['I have come to buy one tonic. I have been about to for an hour.'],['That magazine is upside down on Fridays. I have said nothing.']],wander:1});
   }

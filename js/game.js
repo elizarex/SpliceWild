@@ -74,7 +74,7 @@ async function newGame(seed){
 $('menu').append(...[['Team',teamPanel],['Bag',()=>bagPanel()],['Guide',()=>guidePanel()],['Map',()=>mapPanel()],['Snap',()=>openSnap()],['Options',()=>settingsPanel()]].map(([n,f])=>el('button',{onclick:e=>{e.currentTarget.blur();isFree()&&f()}},n)));
 $('goal').onclick=()=>isFree()&&goalsPanel();$('act').onclick=()=>interact();$('sneak').onclick=e=>{e.currentTarget.blur();sneakTog=!sneakTog;sneaking=sneakTog;hud()};
 function hud(){
-  tlBar();
+  flushLove();  tlBar();
   if(!S||!W)return;$('goal').hidden=!!room;$('sneak').hidden=room?room.k!=='shop':!sneaking&&!!W.townAt(S.x,S.y);$('sneak').classList.toggle('sun',sneaking);
   if(room){$('place').textContent=room.n;$('coins').textContent=`${S.coins} coins`+(room.basket.length?` · basket ${room.basket.length} (${room.basket.reduce((s,q)=>s+q.p,0)} coins)`:'')}else{
   const t=W.townAt(S.x,S.y),b=BIOMES[W.biome(S.x,S.y)];$('place').textContent=t?t.n:b.n[0].toUpperCase()+b.n.slice(1);
@@ -100,6 +100,7 @@ addEventListener('keydown',e=>{
   if(!e.repeat&&camKey(e)){e.preventDefault();return}
   if([' ','Enter','f','F'].includes(e.key)&&!(e.target.closest&&e.target.closest('button'))){e.preventDefault();interact()}
   if(e.key==='c'||e.key==='C'){if(!e.repeat&&(!room||room.k==='shop')){riding=false;sneakTog=!sneakTog;sneaking=sneakTog;hud()}return}
+  if(e.key==='h'||e.key==='H'){if(!e.repeat)hugLead();return}
   if(e.key==='r'||e.key==='R'){if(!e.repeat)toggleRide();return}
   if(e.key==='n'||e.key==='N'){S.nomini=S.nomini?0:1;return}
   const f={m:mapPanel,t:teamPanel,b:()=>bagPanel(),g:()=>guidePanel()}[e.key.toLowerCase()];if(f){e.preventDefault();f()}
@@ -129,6 +130,7 @@ function goTo({x,y}){
   const b=nearBy().buildings.find(b=>x>=b.x-0&&x<b.x+b.w&&y>=b.y-1&&y<b.y+b.h);
   if(b){const r=findPath(b.dx,b.dy+1);P.path=r.p;if(!r.d)after=()=>{S.dir=3;enter(b)};if(!r.p.length&&after&&P.t>=1){const f=after;after=null;f()}return}
   {const w=nests.find(n=>!n.gone&&n.x===x&&Math.abs(n.y-y)<=0);if(w){const r=findPath(w.x,w.y,true);P.path=r.p;if(r.d<=1)after=()=>reachEgg();if(!r.p.length&&after&&P.t>=1){const f=after;after=null;f()}return}}
+  {const q=roam.find(r=>r.sad&&r.x===x&&Math.abs(r.y-y)<=1);if(q){const r=findPath(q.x,q.y,true);P.path=r.p;if(r.d<=1)after=()=>comfort(q);if(!r.p.length&&after&&P.t>=1){const f=after;after=null;f()}return}}
   const n=npcAt(x,y)||nestAt(x,y)||npcAt(x,y+1);
   if(n){const r=findPath(n.x,n.y,true);P.path=r.p;if(r.d<=1)after=()=>{face(n.x,n.y);interact()};if(!r.p.length&&after&&P.t>=1){const f=after;after=null;f()}return}
   P.path=findPath(x,y).p;
@@ -142,7 +144,7 @@ function tryStep(d,noDoor){
   const T=P.trail;T.ox=T.x;T.oy=T.y;T.x=S.x;T.y=S.y;P.sx=S.x;P.sy=S.y;S.x=x;S.y=y;P.t=0;return true;
 }
 function arrive(){
-  S.steps++;if(S.steps%2&&!sneaking)snd('step');if(room&&room.ease)room.ease=0;
+  S.steps++;walkLove();if(S.steps%2&&!sneaking)snd('step');if(room&&room.ease)room.ease=0;
   if(room){for(const e of S.eggs)e.steps++;const e=S.eggs.find(e=>e.steps>=e.need);if(e&&!room.basket.length){P.path=[];after=null;keys.clear();hold=null;hatch(e)}return}
   if(storyStep())return;
   journeyStep();const it=nearBy().items.find(i=>i.x===S.x&&i.y===S.y&&!S.got[i.id]);
@@ -156,16 +158,17 @@ function arrive(){
 function interact(){
   if(!isFree()||P.t<1)return;const x=S.x+DIRS[S.dir][0],y=S.y+DIRS[S.dir][1];let n=npcAt(x,y),ne=nestAt(x,y),b=S.dir===3&&doorAt(x,y);
   if(room){const f=furnAt(x,y),m=monAt(x,y);if(!n&&!m&&!f)n=DIRS.map(([a,b])=>npcAt(S.x+a,S.y+b)).find(Boolean);if(n){face(n.x,n.y);talkNpc=n;return talkTo(n)}if(m)return petMon(m);if(f)return useFurn(f,x,y);return}
+  if(!n&&!ne&&!b){const q=sadNear();if(q)return comfort(q)}
   if(!n&&!ne&&!b&&nestNear())return reachEgg();
   if(!n&&!ne&&!b)for(const[ox,oy]of DIRS){n=n||npcAt(S.x+ox,S.y+oy);ne=ne||nestAt(S.x+ox,S.y+oy)}
   if(b)return enter(b);if(n){face(n.x,n.y);talkNpc=n;return n.trainer?trainerTalk(n):talkTo(n)}if(ne){face(ne.x,ne.y);return nest(ne)}
   const sg=signNear();if(sg)return lookSign(sg);if(questNear())return questLook();const mk=markNear();return mk?lookMark(mk):banter();
 }
 /* talk to the monster walking behind you, with nobody else in reach: what it says depends on who it is */
-function banter(){
+async function banter(){
   const c=S.party[0],T=P.trail;if(!c||c.hp<=0||room||!T)return;const m=monBuild(c),f=m.f,k=f.torso==='queen'?0:personaOf(hashStr(m.key)>>>4,f.eye);
   if(T.fx!==S.x||T.fy!==S.y)S.dir=T.fx>S.x?2:T.fx<S.x?1:T.fy>S.y?0:3;T.cue=[f.torso==='queen'?'preen':'joy',1100];cry(c,'love');emote(emo,T.fx+.5,.9,T.fy+.6,'heart',[1,.32,.5],{size:.24});
-  return say(nameOf(c),[k?r1(LINES.monster[k]):quip('queenJoins',c)],c);
+  const q=await say(nameOf(c),[k?r1(LINES.monster[k]):quip('queenJoins',c)],c,['Give it a hug','Share a snack','Carry on']);if(q===0)return hugLead();if(q===1)return feedLead();
 }
 /* people take turns through their sets of lines, the first set first; S.chat remembers how often you have talked */
 function linesFor(n){const sets=[n.lines,...(n.more||[]).filter(l=>l[0]!==n.lines[0])],C=S.chat=S.chat||{},k=C[n.id]||0;C[n.id]=(k+1)%sets.length;return sets[k%sets.length]}
@@ -173,7 +176,7 @@ async function talkTo(n){
   if(n.clerk)return clerkTalk();if(n.act)return n.act();const R=room;n.dir=[3,2,1,0][S.dir];await say(n.n,linesFor(n),LOOKS[n.look]);if(room!==R)return;
   if(n.gift&&!S.got['gift'+room.b.id]){S.got['gift'+room.b.id]=1;const r=makeRng(S.seed+room.b.id+'gift'),it=r.pick(['ring','ring','tonic','tonic','gring','revive','mutagen','catalyst','coins']),k=it==='coins'?r.int(3,8)*10:it==='ring'?3:1;if(it==='coins')S.coins+=k;else S.bag[it]=(S.bag[it]||0)+k;snd('up');await say(n.n,[`Oh, and take this. ${it==='coins'?`${k} coins, found them in the sofa.`:`${k>1?k+' ':'A '}${ITEMS[it].n}${k>1?'s':''}. We have too many.`}`],LOOKS[n.look]);hud();save()}
 }
-async function petMon(m){m.cue=['joy',1100];cry(m.c,'love');P.cue=['cheer',900];await say(nameOf(m.c),[r1(m.still?['It blinks at you through the glass. A bubble comes out.','It presses one foot to the glass. You press your hand. It takes its foot away.','It turns a slow circle and seems pleased with how that went.','You wave. It waves a different part.']:['It sniffs your hand and decides you are fine.','It leans on your leg with its whole weight.','It shows you a sock. It does not give you the sock.','It makes a sound like a small door closing.','It has brought you a leaf. It would like the leaf back.','It closes its eyes. You are not allowed to stop now.','It smells faintly of toast. There is no toast here.','You scratch behind an ear. It turns out not to be an ear. Everyone is fine with it.','It offers you a paw, then looks at your hand as if you started it.','It sits on your foot. You live here now.','It sneezes, then looks at you for an explanation.'])],m.c);if(!m.still)for(let i=0;i<5;i++)emote(emo,m.fx+.5+(Math.random()-.5)*.6,.8,m.fy+.6,'heart',[1,.32,.5],{size:.22})}
+async function petMon(m){if(everyone().includes(m.c)&&giveHug(m.c))hud();m.cue=['joy',1100];cry(m.c,'love');P.cue=['cheer',900];await say(nameOf(m.c),[r1(m.still?['It blinks at you through the glass. A bubble comes out.','It presses one foot to the glass. You press your hand. It takes its foot away.','It turns a slow circle and seems pleased with how that went.','You wave. It waves a different part.']:['It sniffs your hand and decides you are fine.','It leans on your leg with its whole weight.','It shows you a sock. It does not give you the sock.','It makes a sound like a small door closing.','It has brought you a leaf. It would like the leaf back.','It closes its eyes. You are not allowed to stop now.','It smells faintly of toast. There is no toast here.','You scratch behind an ear. It turns out not to be an ear. Everyone is fine with it.','It offers you a paw, then looks at your hand as if you started it.','It sits on your foot. You live here now.','It sneezes, then looks at you for an explanation.'])],m.c);if(!m.still)for(let i=0;i<5;i++)emote(emo,m.fx+.5+(Math.random()-.5)*.6,.8,m.fy+.6,'heart',[1,.32,.5],{size:.22})}
 /* pairs: LOST[i] is the same trainer as TAUNT[i], so keep both lists the same length and order */
 const TAUNT=['My team has been waiting all morning for someone to walk by.','You there, with the interesting monster. Show me what it does.','I only just taught mine a new move. Hold still.','Nobody passes without a friendly battle. Fairly friendly.','I bred this one myself. Took eleven eggs.','Stop right there. Not you. Your monster. You may also stop.','I have a strategy. It is written on my hand.','My mother packed my lunch and my team. She is very thorough.','I have not lost since breakfast.','Careful. This one bites. Mostly me, but still.','I know every monster on this island by name. What is yours called?','I have been standing in this exact spot for three days. For drama.','We trained in the rain. It was not on purpose.','You look like someone with spare coins.','My monster has never been hit in the face. Let us keep it that way.','I read a whole book about battling. There were diagrams.'];
 const LOST=['Back to the ranch for me, then.','That thing you have is not in any book.','Well fought. My lot will sleep tonight.','I need to visit a Fusion Lab.','Eleven eggs. Eleven.','Fine. Carry on. Both of you.','My hand got sweaty.','Please do not tell my mother.','It was a late breakfast.','It bit me on the way back, too.','I will remember that name. I will not enjoy it.','Can I sit down now?','I think mine has a cold.','I looked like someone with spare coins. That was the problem.','It has asked for a mirror. I am stalling.','You were not in the diagrams.'];
@@ -199,7 +202,7 @@ function addMon(c){const inP=S.party.length<4;(inP?S.party:S.box).push(c);if(c.s
 async function wildFight(c,biome,o={}){
   P.path=[];after=null;keys.clear();hold=null;mode='talk';
   const r=await startBattle(S.party,[].concat(c),{biome,...o});
-  if(await settle(r)){const n=Math.round((6+2.5*r.b.a(1).c.lv)*(S.party.some(k=>k.tr.includes('forager'))?1.5:1));S.coins+=n;toast(`You find ${n} coins in the grass.`);hud()}
+  if(await settle(r)){const n=Math.round((6+2.5*r.b.a(1).c.lv)*(S.party.some(k=>k.tr.includes('forager'))?1.5:1));S.coins+=n;const bry=live.chance(.3);if(bry)S.bag.berry=(S.bag.berry||0)+1;toast(`You find ${n} coins${bry?' and a Moonberry':''} in the grass.`);hud()}
   if(r.over==='fled')toast('It got away.');if(r.over==='tame'){c=r.b.a(1).c;const inP=addMon(c);cry(c,'love');c.hp=Math.max(c.hp,Math.round(maxHp(c)*.5));const m=isMutant(c)||c.tr.some(t=>TRAITS[t].r);revealPanel('A new friend','var(--teal)',c,m?[isMutant(c)?'a mutation you can see':`the trait ${TRAITS[c.tr.find(t=>TRAITS[t].r)].n}`]:[],inP?`${nameOf(c)} joined your team.`:`Your team is full, so ${nameOf(c)} went to the ranch.`);checkGoals();save(true)}
   return r.over;
 }
@@ -235,7 +238,7 @@ function update(dt){
   if(isFree()){if(room){if(room.clerk)sneaking=keys.has('sneak')||sneakTog;stroll(room.npcs,dt);stroll(room.mons,dt,true);updateClerk(dt)}else{sneaking=keys.has('sneak')||sneakTog;stroll(nearBy().npcs,dt);questTick(dt);if(isFree())updateRoam(dt)}}
 }
 function actButton(){
-  const near=isFree()&&P.t>=1&&(DIRS.some(([a,b])=>npcAt(S.x+a,S.y+b)||nestAt(S.x+a,S.y+b))?'Talk':nestNear()?(nab?null:'Take egg'):doorAt(S.x,S.y-1)?'Enter':room&&S.x===room.ex&&S.y===room.h?'Leave':room&&(furnAt(S.x+DIRS[S.dir][0],S.y+DIRS[S.dir][1])||monAt(S.x+DIRS[S.dir][0],S.y+DIRS[S.dir][1]))||questNear()||markNear()?'Look':signNear()?'Read':null),A=$('act');
+  const near=isFree()&&P.t>=1&&(DIRS.some(([a,b])=>npcAt(S.x+a,S.y+b)||nestAt(S.x+a,S.y+b))?'Talk':sadNear()?'Comfort':nestNear()?(nab?null:'Take egg'):doorAt(S.x,S.y-1)?'Enter':room&&S.x===room.ex&&S.y===room.h?'Leave':room&&(furnAt(S.x+DIRS[S.dir][0],S.y+DIRS[S.dir][1])||monAt(S.x+DIRS[S.dir][0],S.y+DIRS[S.dir][1]))||questNear()||markNear()?'Look':signNear()?'Read':null),A=$('act');
   if(!!near===A.hidden)A.hidden=!near;if(near&&A.textContent!==near)A.textContent=near;
 }
 $('act').onclick=()=>{const b=doorAt(S.x,S.y-1);if(b&&$('act').textContent==='Enter')enter(b);else if($('act').textContent==='Leave')tryExit();else interact()};

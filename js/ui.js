@@ -57,7 +57,7 @@ $('talk').addEventListener('click',()=>talkNext&&talkNext());
 /* ---------- monster cards ---------- */
 function monPick(c,o={}){
   const hp=c.hp/maxHp(c);
-  return el('button.pick'+(o.sel?'.sel':'')+(o.dim||c.hp<=0?'.dim':''),{onclick:o.on,disabled:!!o.off},pic(c),c.gen?el('span.corner','Gen '+c.gen):null,el('b',nameOf(c)),`Lv ${c.lv} `,typesOf(c).map(ty),el('div.mini',el('i',{style:`width:${hp*100}%;background:${hp<.25?'#ff4f5e':hp<.5?'#ffb52e':'#4cc26a'}`})));
+  return el('button.pick'+(o.sel?'.sel':'')+(o.dim||c.hp<=0?'.dim':''),{onclick:o.on,disabled:!!o.off},pic(c),c.gen?el('span.corner','Gen '+c.gen):null,el('b',nameOf(c)),`Lv ${c.lv} `,heartsOf(c)&&everyone().includes(c)?el('span',{style:'color:#ff7a9e;letter-spacing:-1px'},'\u2665'.repeat(heartsOf(c))+' '):'',typesOf(c).map(ty),el('div.mini',el('i',{style:`width:${hp*100}%;background:${hp<.25?'#ff4f5e':hp<.5?'#ffb52e':'#4cc26a'}`})));
 }
 const pipCost=(m,c)=>el('span.cost',{title:'Energy cost'},String(c??m.c));
 function moveCard(m,o={}){
@@ -86,6 +86,7 @@ function monSheet(c,back){
     el('div',el('div.stage',pic(c,420)),el('div',{style:'margin-top:12px'},name),
       el('div.row',{style:'margin-top:8px;gap:6px'},`Level ${c.lv}`,typesOf(c).map(ty),c.gen?el('span.tag',`Gen ${c.gen}`):el('span.tag',c.sp>=0?RARITY[SP[c.sp].rar]:'Hybrid')),
       c.made?el('p.tiny',{style:'margin-top:6px'},`${c.made[0]==='egg'?'Hatched from a prize egg':c.made[0]==='bred'?`Child of ${c.made[1]} and ${c.made[2]}`:`Fused from ${c.made.slice(1).join(', ')}`}.`):null,
+      lovePanel(c,()=>monPanel(c,back)),
       el('h3','Traits'),el('div.list',c.tr.map(t=>el('div',traitTag(t),' ',TRAITS[t].t))),act),
     el('div',el('p.tiny',`Health ${c.hp} of ${maxHp(c)}. ${xpNeed(c.lv)-c.xp} experience to level ${c.lv+1}.`),statRows(c),
       el('h3','Weapon'),swordRow(c,()=>monPanel(c,back)),el('h3','Moves'),el('div.list',c.mv.map(m=>moveCard(m))),c.learn.length?el('p.tiny',{style:'margin-top:7px'},`Learns ${c.learn[0][1]} at level ${c.learn[0][0]}.`):null,
@@ -147,7 +148,7 @@ function settingsPanel(){
     el('h3','Combo timing'),el('div.row',[['normal','Normal'],['relaxed','Relaxed'],['auto','Automatic']].map(([k,n])=>el('button'+((S.timing||'normal')===k?'.sun':''),{onclick:()=>{S.timing=k;settingsPanel()}},n))),el('p.tiny',{style:'margin-top:6px'},'Relaxed widens the window, slows the squares, and calms the red bar, and lets you hold the button to push a ring. Automatic plays both for you.'),
     ...captureOptions(settingsPanel),
     el('h3','Picture'),el('div.row',el('button'+(S.zbuf?'':'.sun'),{onclick:()=>{S.zbuf=false;U.uSort.value=1;save();settingsPanel()}},'Z-buffer off'),el('button'+(S.zbuf?'.sun':''),{onclick:()=>{S.zbuf=true;U.uSort.value=0;save();settingsPanel()}},'Z-buffer on'),el('button'+(S.camFollow?'.sun':''),{onclick:()=>{S.camFollow=!S.camFollow;save();settingsPanel()}},S.camFollow?'Camera turns by itself':'Camera turns when you say')),
-    el('h3','Controls'),el('p','WASD or the arrow keys walk, or click the ground. Hold Shift to run. Drag with the right mouse button, or press Q and E for a quarter turn, to swing the camera. The wheel zooms, V puts the camera behind you. Space or F talks. P opens snapshot mode, M the map, T the team, B the bag, G the guide, N hides the little map. C sneaks, and C again stands up. R rides your lead monster once you own a saddle. In battle, Space hits and blocks, C counters. To seal a monster, press Space in bursts and let the red bar cool. In a chase, Space jumps the hurdles.'),
+    el('h3','Controls'),el('p','WASD or the arrow keys walk, or click the ground. Hold Shift to run. Drag with the right mouse button, or press Q and E for a quarter turn, to swing the camera. The wheel zooms, V puts the camera behind you. Space or F talks. P opens snapshot mode, M the map, T the team, B the bag, G the guide, N hides the little map. C sneaks, and C again stands up. R rides your lead monster once you own a saddle. H hugs the monster beside you. In battle, Space hits and blocks, C counters. To seal a monster, press Space in bursts and let the red bar cool. In a chase, Space jumps the hurdles.'),
     el('h3','Saving'),el('p',{id:'saveinfo'},saveInfo()),
     el('div.row',{style:'margin-top:10px'},el('button',{onclick:async()=>{const c=btoa(unescape(encodeURIComponent(JSON.stringify(snapshot()))));try{await navigator.clipboard.writeText(c);toast('Save code copied.')}catch(e){code.value=c;code.select();toast('Copy the code from the box.')}}},'Copy save code'),code,el('button',{onclick:()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob(code.value.trim()))));if(!d.seed||!d.party)throw 0;$('sheet').hidden=true;loadGame(d)}catch(e){toast('That code does not work.')}}},'Load code')),
     el('h3','Start over'),el('button',{onclick:e=>{if(!sure){sure=true;e.target.textContent='Leave this island? Your current save stays until you start a new one.';return}save(true);$('sheet').hidden=true;toTitle()}},'Back to the title screen')]);

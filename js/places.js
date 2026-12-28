@@ -13,6 +13,8 @@ const GOALS=[
   ['forge','Forge a new move','The Move Factory has the smokestacks.',{gring:2},()=>S.made.moves>0],
   ['city',()=>`Reach ${W.towns[2].n}`,'The road past the second town ends at the city.',{revive:2},()=>S.visited.c],
   ['cup','Win the Splice Cup','Single elimination in the city Stadium. Bring three monsters around level 14 or higher.',{mutagen:2,catalyst:2},()=>S.cup.n>0],
+  ['comfort','Comfort a crying monster','Listen for sobbing out in the wild. Walk up, press Space, and work out what it needs.',{cake:1},()=>S.made.comforted>0],
+  ['bond','Fill three hearts with one monster','Hug it, feed it, walk with it and battle beside it. Look on its Team page.',{cake:2},()=>everyone().some(c=>c.love>=300)],
   ['ribbon','Win a town ribbon','Every town has a stadium. Win its knockout tournament. The field grows with every ribbon you hold.',{gring:3},()=>ribN()>0],
   ['seven','Collect seven ribbons',()=>ribLine(),{revive:3,catalyst:2},()=>ribN()>=NEED],
   ['league','Win the Spliceleague','Climb the great stairs in the middle of the island and beat everyone inside the dome.',{mutagen:5},()=>rib().lg.n>0]
@@ -59,7 +61,7 @@ function ranchPanel(st){
       el('div',el('h3',{style:'margin-top:0'},'Odds by gene'),['torso','head','arms','legs','ear','tail','back','fluff','eye','pat','tone'].map(k=>el('div.gene',{style:'grid-template-columns:62px 1fr'},el('b',PART_LABEL[k]),el('span',{style:'color:var(--text)'},odds(k)))),carries(a).length+carries(b).length?el('p',{style:'margin-top:8px;color:var(--rare)'},`A mutation is hiding here: ${[...new Set([...carries(a),...carries(b)])].map(k=>PART_NAME[MUTANT[k]]).join(', ')}.`):null)):null,
     S.eggs.length?[el('h3','Your eggs'),el('div.row',S.eggs.map(e=>el('div',{style:'text-align:center;font-size:14px'},eggPic(e,64),`${Math.max(0,e.need-e.steps)} steps`)))]:null]);
 }
-async function hatch(e){
+async function hatch(e){e.c.love=Math.max(e.c.love||0,120);
   trainerXp(12);
   const c=e.c;S.eggs.splice(S.eggs.indexOf(e),1);c.hp=maxHp(c);const inP=S.party.length<4;(inP?S.party:S.box).push(c);if(c.sp>=0){S.seen[c.sp]=1;S.own[c.sp]=1}if(e.myth)S.myth[e.myth]=1;snd('win');music('hatch');setTimeout(()=>cry(c,'baby'),650);
   revealPanel('The egg hatched','#a3402f',c,e.notes||[],inP?`${nameOf(c)} joined your team.`:`${nameOf(c)} is waiting at the ranch.`);

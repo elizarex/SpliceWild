@@ -167,7 +167,7 @@ async function ringRound(id){
 const alive=(run,k)=>run.rd[run.rd.length-1].includes(k);
 async function lobbyChat(n,id,k){
   const run=ringRun(id),e=entrant(k,id),M=e.rival?met(e.id):null,here=run.rd[0].includes(k),out=here&&!alive(run,k);
-  if(e.id==='crust'&&M.f.paid&&M.f.fed!==run.k){M.f.fed=run.k;S.bag.tonic=(S.bag.tonic||0)+2;snd('up');save();hud();return say(e.n,['There you are! Two honey buns. They work like tonics. I do not know why. I stopped asking the oven questions.','Eat. Fight. Sit down in between.'],LOOKS[e.look])}
+  if(e.id==='crust'&&M.f.paid&&M.f.fed!==run.k){M.f.fed=run.k;S.bag.bun=(S.bag.bun||0)+3;snd('up');save();hud();return say(e.n,['There you are! Two honey buns, and one for each of the team. They work like tonics. I do not know why. I stopped asking the oven questions.','Eat. Fight. Sit down in between.'],LOOKS[e.look])}
   if(e.id==='gus'&&M.f.gold&&!M.f.told){M.f.told=1;save();return say(e.n,['I WON one! A whole one! My mother has unpicked the quilt. She says she needs to rethink the middle.'],LOOKS[e.look])}
   if(e.id==='rook'&&M.f.dive&&M.m===1)return say(e.n,['Easy money, was it? Funny how it does not feel like it was easy OR money.'],LOOKS[e.look]);
   if(e.rival)return say(e.n,[out?e.out:e.chat[Math.min(M.m,e.chat.length-1)]],LOOKS[e.look]);

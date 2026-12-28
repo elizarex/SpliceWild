@@ -29,11 +29,11 @@ function updateRoam(dt){
     nests=nests.filter(n=>{if(Math.hypot(n.x-S.x,n.y-S.y)<32)return true;for(const r of n.gs)r.nest=null;return false});roam=roam.filter(r=>r.court?Math.hypot(r.x-S.x,r.y-S.y)<30:keep(r));bonds=bonds.filter(b=>{if(roam.includes(b.a)&&roam.includes(b.b))return true;b.a.bond=b.b.bond=null;return false});
     for(let k=0;k<14&&roam.filter(r=>!r.nest&&!r.court).length<9;k++){const a=live()*6.3,d=live.range(6,13),x=Math.round(S.x+Math.cos(a)*d),y=Math.round(S.y+Math.sin(a)*d);if(!grassy(x,y)||W.dist[W.I(x,y)]<0||wildAt(x,y)||roam.some(r=>Math.hypot(r.x-x,r.y-y)<2.5))continue;
       const pool=wildPool(SP,W.biome(x,y)),c=spawn(SP[+live.weighted(pool)],clamp(W.lvAt(x,y)+live.int(-1,1),2,52));roam.push(mkRoamer(c,x,y))}}
-  tickTitan(dt);tickQueen(dt);pairUp(dt);for(const b of[...bonds])tickBond(b,dt);for(const n of nests)tickNest(n,dt);tickNab(dt);
+  tickSad(dt);tickTitan(dt);tickQueen(dt);pairUp(dt);for(const b of[...bonds])tickBond(b,dt);for(const n of nests)tickNest(n,dt);tickNab(dt);
   for(const r of roam){
     if(r.t<1){r.t=Math.min(1,r.t+dt*(r.sp||2.4));r.fx=r.sx+(r.x-r.sx)*r.t;r.fy=r.sy+(r.y-r.sy)*r.t}
-    else if(!r.bond&&!r.nest&&!r.court&&(r.w-=dt)<0)wander(r);
-    if(isFree()&&performance.now()-r.born>500&&Math.hypot(r.fx-P.fx,r.fy-P.fy)<.8){
+    else if(!r.sad&&!r.bond&&!r.nest&&!r.court&&(r.w-=dt)<0)wander(r);
+    if(!r.sad&&isFree()&&performance.now()-r.born>500&&Math.hypot(r.fx-P.fx,r.fy-P.fy)<.8){
       if(!S.party.some(c=>c.hp>0)){roam=roam.filter(q=>q!==r);toast('Your team is worn out. Head for a Rest House.');break}
       if(r.court){queenFight(r.court,r===r.court.q);break}
       if(r.nest||r.mad){nestFight(r.nest||r.mad);break}
@@ -70,7 +70,7 @@ function wander(r){
 function pairUp(dt){
   if(!bonds.some(b=>b.k==='love')&&nests.length<2&&!court_&&queenDry<80)loveDry+=dt;
   bondT-=dt;if(bondT>0||bonds.length>=3)return;bondT=live.range(2,4.5);
-  const ok=roam.filter(r=>!r.bond&&!r.nest&&!r.court&&!r.mad&&!r.flee&&r.t>=1&&(r.rest||0)<performance.now()&&nearYou(r,14)&&!(nearYou(r,sneaking?2:4.5)));let best=null,bd=9;
+  const ok=roam.filter(r=>!r.sad&&!r.bond&&!r.nest&&!r.court&&!r.mad&&!r.flee&&r.t>=1&&(r.rest||0)<performance.now()&&nearYou(r,14)&&!(nearYou(r,sneaking?2:4.5)));let best=null,bd=9;
   for(const a of ok)for(const b of ok)if(a!==b){const d=mdist(a,b)+live()*2;if(d<bd){bd=d;best=[a,b]}}
   if(!best)return;const[a,b]=best,roll=live(),room4=!bonds.some(q=>q.k==='love')&&nests.length<(court_||queenDry>70?1:2),fight=(a.kind==='bold')+(b.kind==='bold');
   const h=past.get(duo(a,b))||0;   /* friends grow fonder, rivals stay rivals */
@@ -216,7 +216,7 @@ function callQueen(){
 /* nearby strays fall in line, and a few more come out of the tall grass */
 function recruit(Q){
   const q=Q.q,join=r=>{r.court=Q;r.seen=performance.now();r.w=live()*.4;r.cue=['surprise',500];heartAt(r);Q.gs.push(r)};
-  for(const r of roam){if(Q.gs.length>=COURT_MAX)return;if(r.court||r.nest||r.bond||r.mad||r.baby||mdist(r,q)>9)continue;join(r);if(live.chance(.5))cryAt(r.c,'love',r.x,r.y);return}
+  for(const r of roam){if(Q.gs.length>=COURT_MAX)return;if(r.sad||r.court||r.nest||r.bond||r.mad||r.baby||mdist(r,q)>9)continue;join(r);if(live.chance(.5))cryAt(r.c,'love',r.x,r.y);return}
   if(Q.gs.length>=COURT_MAX)return;for(const[k,d]of field(q.x,q.y,9)){if(d<5)continue;const[x,y]=k.split(',').map(Number);if(wildAt(x,y)||nearYou({x,y},4)||!live.chance(.2))continue;const pool=wildPool(SP,W.biome(x,y)),r=mkRoamer(spawn(SP[+live.weighted(pool)],clamp(W.lvAt(x,y)-1,2,50)),x,y);roam.push(r);join(r);return}
 }
 function orderEggs(Q){
@@ -262,6 +262,7 @@ function drawWilds(t){
 function wildLabels(px,pz,py){
   const at=(r,h)=>project(cam3,r.fx+.5,heightAt(r.fx+.5,r.fy+.6)+h,r.fy+.6);
   for(const n of nests)if(!n.gone&&n.gs.length&&nearYou(n,9))for(const[i,r]of n.gs.entries()){const q=at(r,1.35);q.y-=i*14*(Math.abs(n.gs[0].fx-r.fx)<2.2&&i?1:0);if(n.sus>.12)label(n.sus>.6?'!?':'?',q.x,q.y-12,n.sus>.6?'#c02440':'#ffcf2e',n.sus>.6?'#fff':'#200');else if(r.g==='doze')label('Zz',q.x,q.y-12,'#1c6b3a');else if(r.g==='fuss')label('busy',q.x,q.y-12,'#1c6b3a')}
+  for(const r of roam)if(r.sad&&!HS&&nearYou(r,11)){const q=at(r,1.45);label(nearYou(r,1.7)?'Space: comfort':'*sob*',q.x,q.y-12,'#2a5f9e')}
   const n=nests.reduce((m,q)=>!q.gone&&q.sus>(m?m.sus:.03)?q:m,null);
   if(court_&&nearYou(court_.q,12)){const q=at(court_.q,1.75),s=court_.sus||0;label(court_.st==='swarm'?'!':s>.12?'?':'Queen',q.x,q.y-14,court_.st==='swarm'?'#c02440':s>.12?'#ffcf2e':'#8a2f8f',s>.12&&court_.st!=='swarm'?'#200':'#fff')}
   if(!n&&!nab&&court_&&(court_.sus||0)>.03){const u=project(cam3,px,py+1.45,pz);X.fillStyle='#0b0820';X.fillRect(Math.round(u.x)-17,Math.round(u.y)-10,34,6);X.fillStyle='#ff4fa0';X.fillRect(Math.round(u.x)-16,Math.round(u.y)-9,Math.round(32*clamp01(court_.sus)),4)}
