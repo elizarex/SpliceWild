@@ -1,6 +1,6 @@
 /* What is wrong with this place. Every ribbon is a stitch, and the player is pulling them out.
    dread(): 0 on the first morning, 1 to 4 as the ribbons come loose, 5 once the thing underneath has been let go. */
-const dread=()=>{if(typeof S==='undefined'||!S||mode==='title')return 0;if(S.end==='loose')return 5;if(S.end==='hold')return 1;const n=S.rib?ribN():0;return n>=7?4:n>=5?3:n>=3?2:n>=1?1:0};
+const dread=()=>{if(typeof S==='undefined'||!S||mode==='title')return 0;if(S.end==='hold')return 0;const n=S.rib?ribN():0;return n>=7?4:n>=5?3:n>=3?2:n>=1?1:0};
 U.uDread={value:0};POST.uDread=U.uDread;
 let dreadK=0;const dreadTick=dt=>{dreadK+=(dread()-dreadK)*Math.min(1,dt*.6);U.uDread.value=mode==='title'?.5:dreadK/5+(dreadK>2.5?Math.pow(Math.max(0,Math.sin(performance.now()/620)),8)*.05*(dreadK-2):0)};
 
@@ -65,15 +65,15 @@ function firstOne(lv){
 }
 async function theUnder(){
   const dead=(S.made.lost||[]).slice(-6),V=LOOKS.lm_4,vale=l=>{mode='talk';return say('Marrow Vale',l,V)};
-  await vale(['No. No, no. You should not have been able to... I was TRYING.','It is not a title. Did nobody tell you? Champion. It is not a title, it is a CORK.','Eleven years I have been standing on it.']);
+  if(S.bad)await vale(['We have done this. Have we done this? You let it go, and I heard it... I heard it swallow.','Please. The other one. Do the other one.']);
+  else await vale(['No. No, no. You should not have been able to... I was TRYING.','It is not a title. Did nobody tell you? Champion. It is not a title, it is a CORK.','Eleven years I have been standing on it.']);
   snd('boom');if(!isStill.matches)camKick=1;mode='talk';await say('',['The floor of the arena opens along a seam. It has always been a seam.','Two hundred kinds of monster were cut from something. It has been awake the whole time, and it would like them back.',dead.length?`It speaks in the voices it has. You know some of them. ${dead.join('. ')}. You put them in the machine yourself.`:'It speaks in the voices it has. It is still learning yours.'],null);
   for(;;){healAll();mode='talk';const r=await startBattle(S.party,firstOne(Math.min(48,leagueLv()+3)),{biome:'ember',story:1,boss:1,smart:1,noScar:1});mode='talk';if(r.over==='win')break;
     const k=await(mode='talk',say('Marrow Vale',['GET UP. Get up. Get up. It has got hold of my foot.'],V,['Get up','Not yet']));if(k===1){healAll();mode='world';rib().lg.run={done:4};save(true);toast('It waits. It is very good at waiting. Face Marrow Vale again when you are ready.',5200);return false}}
   healAll();mode='talk';await say('',['It folds back into the hole. It is not dead. It is not a thing that does that. It is only surprised.','The hole is about the size of a person. It has always been about the size of a person.'],null);
-  mode='talk';const k=await vale2(V);S.end=k===0?'hold':'loose';S.omen=0;save(true);
-  if(k===0){await say('',['You step onto the seam, and it closes under you, and it knows your weight.','Everything stops humming. You had forgotten that it was humming.','You may walk about by day. You will know when to come back. You will always know.'],null);mode='talk';await vale(['You did not have to... thank you. Thank you. I am going to go and look at a cow.'])}
-  else{await say('',['Nobody stands on the seam. It takes a moment to believe it.','Then it comes up, and it is so much bigger than the hole, and it is so gentle. It touches the top of your head on the way past.','It goes down the stairs, one at a time, towards the lights.'],null);mode='talk';await vale(['Oh.','Well. It is out of my hands, isn\'t it. It is out of everybody\'s.'])}
-  mode='world';thinOut();return k===0;
+  mode='talk';const k=await vale2(V);S.omen=0;if(k!==0)return'bad';S.end='hold';save(true);
+  {await say('',['You step onto the seam, and it closes under you, and it knows your weight.','Everything stops humming. You had forgotten that it was humming.','It is dark, and it is quiet, and you are so tired.'],null);mode='talk';await vale(['You did not have to... thank you. Thank you. I am going to go and look at a cow.'])}
+  mode='world';return'good';
 }
 const vale2=V=>say('Marrow Vale',['Somebody has to stand here. That is all that it ever was. Somebody has to stand here.','I can do it again. I can. Do not look at my hands. Or it could be you. Or it could be nobody, and we find out.'],V,['Stand on the seam','Let it go']);
 

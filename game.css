@@ -191,3 +191,5 @@ button:hover:not(:disabled){filter:none;background:linear-gradient(180deg,#4a1c2
 .seed{border:1px solid #474a52!important;box-shadow:none!important;background:rgba(10,10,13,.9)}.seed input,.name{border:1px solid #474a52;background:#08080b}#title>p:not(.tiny){font-family:var(--head);color:#cfcabd;letter-spacing:.02em}
 .ctrack{background:#0b0b0e;border:1px solid #6a6d75;box-shadow:none}.jack,.dencard{background:#141519}#slotcv{border:1px solid #565a63;box-shadow:none}.bk{border-radius:0}
 .stat i,.stats i,.st i,.sb i{background:linear-gradient(#c9b98f,#8a7b56)!important}
+
+#film{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}#film u{position:absolute;left:0;right:0;height:11vh;background:#000;top:0}#film u+u{top:auto;bottom:0}.fblack{position:absolute;inset:0;background:#000}.fcap{position:absolute;left:0;right:0;bottom:3.4vh;text-align:center;font:500 25px/1.3 "Barlow","Arial Narrow",sans-serif;color:#e8e2d6;margin:0;padding:0 8vw}.fcap.loud{bottom:auto;top:44vh;font:700 58px var(--head);letter-spacing:.24em;color:#a3222b}.fskip{position:absolute;right:20px;top:3.6vh;font-size:14px;color:#6d6f76}

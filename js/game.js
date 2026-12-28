@@ -246,7 +246,7 @@ $('act').onclick=()=>{const b=doorAt(S.x,S.y-1);if(b&&$('act').textContent==='En
 function frame(now){
   const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
   try{musicTick()}catch(e){if(!frame.merr){frame.merr=1;console.error(e)}}
-  try{if(mode==='title')drawTitle(now,dt);else if(arena.on)drawArena(now,dt);else if(W){update(dt);if(arena.on||!W)return;room?drawRoom(now,dt):drawWorld(now,dt);actButton();drawMini(now)}}catch(e){if(!frame.err){frame.err=1;console.error(e)}}
+  try{if(film)drawFilm(now);else if(mode==='title')drawTitle(now,dt);else if(arena.on)drawArena(now,dt);else if(W){update(dt);if(arena.on||!W)return;room?drawRoom(now,dt):drawWorld(now,dt);actButton();drawMini(now)}}catch(e){if(!frame.err){frame.err=1;console.error(e)}}
   finally{requestAnimationFrame(frame)}
 }
 /* this one is for keyboards and mice */
