@@ -112,7 +112,7 @@ $('battle').addEventListener('pointerdown',e=>{if(press&&!e.target.closest('butt
 V.addEventListener('pointerdown',e=>{if(press){hitKey('h',e.timeStamp);return}if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();if(!isFree())return;V.setPointerCapture(e.pointerId);hold={x:e.clientX,y:e.clientY,t:performance.now()};const at=toTile(e.clientX,e.clientY),T=P.trail;if(at&&T&&S.party.length&&!room&&P.t>=1&&at.x===Math.round(T.fx)&&at.y===Math.round(T.fy)&&(at.x!==S.x||at.y!==S.y)){hold=null;return banter()}goTo(at)});
 V.addEventListener('pointermove',e=>{if(hold){hold.x=e.clientX;hold.y=e.clientY}});
 for(const k of['pointerup','pointercancel'])V.addEventListener(k,()=>hold=null);
-const solidAt=(x,y)=>{const A=area();return!A.inb(x,y)||room&&mtTramAt(x,y)||A.solid[A.I(x,y)]||(room&&room.mons.some(m=>!m.pen&&!m.still&&m.x===x&&m.y===y))};
+const solidAt=(x,y)=>{const A=area();return!A.inb(x,y)||room&&mtTramAt(x,y)||!room&&CT.on&&ctCarAt(x,y)||A.solid[A.I(x,y)]||(room&&room.mons.some(m=>!m.pen&&!m.still&&m.x===x&&m.y===y))};
 const roomDoor=(x,y)=>{const d=y===0&&room.doors&&room.doors.find(d=>d.x===x);return d?d.b:null};
 const doorAt=(x,y)=>room?roomDoor(x,y):nearBy().buildings.find(b=>y===b.dy&&(x===b.dx||b.k==='stadium'&&x===b.dx+1||b.k==='league'&&Math.abs(x-b.dx)<2));
 const npcAt=(x,y)=>(room||nearBy()).npcs.find(n=>n.x===x&&n.y===y),monAt=(x,y)=>room&&room.mons.find(m=>m.x===x&&m.y===y),nestAt=(x,y)=>room?null:nearBy().nests.find(n=>n.x===x&&n.y===y&&!S.beat['nest'+n.id]);
