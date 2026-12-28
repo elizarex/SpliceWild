@@ -1,5 +1,14 @@
 /* Impacts, built from nothing: a click, a crack, a body, and something wet. Each is computed once, sample by sample, then crushed a little. */
 const SFXB={};
+/* ---------- recorded clips: which event plays which, how loud, how long, and whether the built sound plays under it ---------- */
+const CLP={buf:null,busy:0,last:{},load(){if(CLP.buf||CLP.busy||!AC||typeof CLIPS_MP3==='undefined')return;CLP.busy=1;try{const q=atob(CLIPS_MP3),u=new Uint8Array(q.length);for(let i=0;i<q.length;i++)u[i]=q.charCodeAt(i);const p=AC.decodeAudioData(u.buffer,b=>{CLP.buf=b},()=>{});if(p&&p.catch)p.catch(()=>{})}catch(e){}}};
+const CLP_MAP={hit:{c:['hit','punch'],v:.26,d:.42},hit2:{c:['punch','hit'],v:.28,d:.45},punch:{c:['strong','punch'],v:.3,d:.9},big:{c:['bigdry','strong'],v:.36},smash:{c:['bigwet','bigdry'],v:.42,d:1.6},ko:{c:['bigwet'],v:.44,also:1},boom:{c:['boom'],v:.38,d:2.4},thud:{c:['fall17','fall18'],v:.34},fall:{c:['fall19a','fall19b'],v:.4},squeak:{c:['squeak'],v:.36},zip:{c:['tele1','tele2'],v:.2},warp:{c:['tele2'],v:.3},power:{c:['power'],v:.4},beam:{c:['laser'],v:.26,d:1.5},pew:{c:['laser'],v:.2,d:.26,r:1.5},bigbeam:{c:['laser'],v:.32,d:2.2,r:.8},charge0:{c:['charge'],v:.2,d:2.4},skid:{c:['skid'],v:.28},gong:{c:['bell'],v:.34},ding:{c:['bell'],v:.3,d:.8}};
+/* true when the clip stands on its own; false lets the built sound play as well */
+function clipPlay(k,x){
+  CLP.load();if(k==='charge'){if(x)return false;k='charge0'}const m=CLP_MAP[k];if(!m||!CLP.buf)return false;const now=AC.currentTime;if(now-(CLP.last[k]??-1)<.045)return true;CLP.last[k]=now;
+  let n=m.c[Math.floor(Math.random()*m.c.length)];const[at,len]=CLIPS_AT[n],s=AC.createBufferSource(),g=AC.createGain(),d=Math.min(m.d||9,len),r=(m.r||1)*(k==='gong'||k==='ding'?1:.95+Math.random()*.1);
+  s.buffer=CLP.buf;s.playbackRate.value=r;const T=d/r;g.gain.setValueAtTime(m.v,now);g.gain.setValueAtTime(m.v,now+T*.7);g.gain.linearRampToValueAtTime(0,now+T);s.connect(g).connect(AC.destination);s.start(now,at,d);return!m.also&&k!=='charge0';
+}
 const SFX=(()=>{
   const R=22050,mk=(k,d,f)=>{const n=Math.floor(R*d),b=AC.createBuffer(1,n,R),o=b.getChannelData(0),r=makeRng('sfx'+k);let pk=0;f(o,n,r);for(let i=0;i<n;i++){o[i]=Math.tanh(o[i]*1.7);pk=Math.max(pk,Math.abs(o[i]))}for(let i=0;i<n;i++){const e=Math.min(1,(n-i)/400);o[i]=Math.round(o[i]/pk*96)/96*e}return b};
   /* one pole filters, kept by hand */
@@ -58,6 +67,6 @@ const SFX=(()=>{
     riff:[.62,(o,n,r)=>{const S_=[0,3,5,7,10,12],f=146.8*Math.pow(2,S_[Math.floor(r()*6)]/12);let a=0,b=0,c=0,l=0;for(let i=0;i<n;i++){const t=i/R,v=1+Math.sin(t*36)*.006*Math.min(1,t*4);a+=f*v/R;b+=f*1.4983*v/R;c+=f*2.003*v/R;const x=Math.tanh((((a%1)*2-1)+((b%1)*2-1)*.7+((c%1)*2-1)*.6)*3.2);l+=(x-l)*.34;o[i]+=l*Math.min(1,t*260)*Math.exp(-t*4.4)*Math.min(1,(.62-t)*14)*.8}}],
     door:[.8,(o,n,r)=>{let p=0;for(let i=0;i<n;i++){const t=i/R,q=Math.max(0,Math.sin(Math.min(1,t/.55)*3.14));p+=6.283*(190+Math.sin(t*21)*60+t*120)/R;o[i]+=(((p/6.283)%1)-.5)*q*(r()<.7?.4:.05)}body(o,n,.6,110,48,.02,1.2,.07);noise(o,n,r,.6,.1,.9,100,1200,.02)}]};
   const V={riff:.34,train:.3,whisper:.17,joint:.36,rip:.17,fade:.24,sob:.18,chime:.2,hit:.34,hit2:.38,big:.5,boom:.5,thud:.32,block:.3,ko:.5,miss:.16,dash:.16,snap:.34,lock:.26,tap:.09,blip:.05,alert:.26,fuse:.4,door:.3,heart:.42,punch:.36,smash:.5,fall:.36,zip:.15,power:.3,bell:.16,birds:.12,stab:.3,drone:.3,growl:.32,burp:.85},N={punch:4,smash:2,fall:2,hit:4,hit2:4,blip:5,thud:2,big:2};
-  const play=k=>{const d=D[k];if(!d)return false;const i=Math.floor(Math.random()*(N[k]||1)),id=k+i;if(!SFXB[id])SFXB[id]=mk(id,d[0],d[1]);const s=AC.createBufferSource(),g=AC.createGain();s.buffer=SFXB[id];s.playbackRate.value=k==='chime'||k==='fade'?1:.94+Math.random()*.12;g.gain.value=V[k];s.connect(g).connect(AC.destination);s.start();return true};
+  const play=(k,x)=>{if(clipPlay(k,x))return true;const d=D[k];if(!d)return false;const i=Math.floor(Math.random()*(N[k]||1)),id=k+i;if(!SFXB[id])SFXB[id]=mk(id,d[0],d[1]);const s=AC.createBufferSource(),g=AC.createGain();s.buffer=SFXB[id];s.playbackRate.value=k==='chime'||k==='fade'?1:.94+Math.random()*.12;g.gain.value=V[k];s.connect(g).connect(AC.destination);s.start();return true};
   play.make=k=>mk(k+0,D[k][0],D[k][1]);play.V=V;return play;
 })();

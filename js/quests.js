@@ -13,10 +13,10 @@ function questWants(){
   if(W.questWant)return W.questWant;const r=makeRng(W.seed+'|questwant');
   /* a body part that some common species always wears, and no starter does */
   const st=['Grass','Fire','Water'].map(t=>SP.find(s=>s.rar===1&&s.types[0]===t)).filter(Boolean),L=[];
-  for(const s of SP)if(s.rar===0)for(const k in QUEST_PART)if(QUEST_PART[k][s.ph[k]]&&!st.some(q=>q.ph[k]===s.ph[k]))L.push({k,v:s.ph[k],home:s.home,sp:s.id});
+  for(const s of SP.slice(0,205))if(s.rar===0)for(const k in QUEST_PART)if(QUEST_PART[k][s.ph[k]]&&!st.some(q=>q.ph[k]===s.ph[k]))L.push({k,v:s.ph[k],home:s.home,sp:s.id});
   const part=L.length?r.pick(L):{k:'tail',v:SP[0].ph.tail,home:SP[0].home,sp:SP[0].id};part.t=(QUEST_PART[part.k]||{})[part.v]||'a good tail';
   /* two types that no wild monster carries together */
-  const pairs=[];for(const a of TYPE_NAMES)for(const b of TYPE_NAMES)if(a!==b&&!SP.some(s=>s.types.includes(a)&&s.types.includes(b)))pairs.push([a,b]);
+  const pairs=[];for(const a of TYPE_NAMES)for(const b of TYPE_NAMES)if(a!==b&&!SP.slice(0,205).some(s=>s.types.includes(a)&&s.types.includes(b)))pairs.push([a,b]);
   return W.questWant={part,pair:pairs.length?r.pick(pairs):['Fire','Water'],brew:r.pick(QUEST_BREW)};
 }
 

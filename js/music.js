@@ -423,7 +423,7 @@ function musicCue(k,x){
 }
 if(typeof document!=='undefined'){
   /* browsers only allow sound after a tap or a key */
-  const wake=()=>{if(!volume())return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();THR.load()}catch(e){}};
+  const wake=()=>{if(!volume())return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();THR.load(),CLP.load()}catch(e){}};
   for(const k of['pointerdown','keydown','touchend'])addEventListener(k,wake,{capture:true,passive:true});
   document.addEventListener('visibilitychange',()=>{hidden=document.hidden;if(hidden&&AC)rest(.12)});
 }
