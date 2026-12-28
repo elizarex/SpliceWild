@@ -4,8 +4,8 @@ const arena={on:false,shake:0,pose:[{},{}],txt:[],focus:null,t0:0};
 const isStill=matchMedia('(prefers-reduced-motion:reduce)');
 function startBattle(pTeam,fTeam,opt){if(opt.trainer||opt.stadium)setTimeout(()=>snd('gong'),500);stHint('');
   return new Promise(async res=>{
-    const b=new Battle(pTeam,fTeam,{species:SP,odds:captureOdds(),...opt});
-    B={b,opt,res,log:[]};for(const c of fTeam)if(c.sp>=0)S.seen[c.sp]=1;
+    const bm=bmode(opt),b=new Battle(pTeam,fTeam,{species:SP,odds:captureOdds(),...opt,bm});
+    B={b,opt,res,log:[],mode:bm};dbQ=[];dbAsk=null;arena.dbOn=0;arena.db=null;for(const c of fTeam)if(c.sp>=0)S.seen[c.sp]=1;
     arena.pose=[0,1].map(()=>({x:0,y:0,z:0,s:1,fade:0,flash:0}));arena.txt=[];arena.focus=null;arena.ring=null;arena.combo=0;arena.hits=0;arena.real=0;arena.vib=null;arena.slow=0;arena.next=null;press=null;
     $('toasts').replaceChildren();snd('alert');if(!isStill.matches){$('flash').classList.remove('go');void $('flash').offsetWidth;$('flash').classList.add('go')}
     await wait(isStill.matches?0:200);
@@ -14,7 +14,7 @@ function startBattle(pTeam,fTeam,opt){if(opt.trainer||opt.stadium)setTimeout(()=
     if(opt.spectate)specBar(opt);line(opt.spectate?`${opt.myName} against ${opt.foeName}!`:opt.trainer?`${opt.foeName} wants to battle!`:opt.queen?fTeam.length>1?`${nameOf(foe)} and the swarm close in!`:`You slip past the court. ${nameOf(foe)} is alone!`:opt.mates?`${nameOf(foe)} and its mate defend their nest!`:opt.ambush?`You catch ${nameOf(foe)} off guard! It will panic less in a ring.`:opt.story?`${nameOf(foe)} gets up. It looks embarrassed, which makes it worse.`:`A wild ${nameOf(foe)} looks up!`,1);
     if(opt.trainer){cut('crew',1,{again:1});crew(1,'point',900);crew(1,'laugh',900);await wait(S.fast?420:900);line(`${opt.foeName} sends out ${nameOf(foe)}!`,1);await landing(1)}
     else{cut('hero',1,{again:1});act(1,'surprise',560);cry(foe,'ask');await wait(S.fast?180:330);act(1,'roar',900);cry(foe,'call');await wait(S.fast?200:400)}
-    line(opt.spectate?`${opt.myName} sends out ${nameOf(b.a(0).c)}!`:`Go, ${nameOf(b.a(0).c)}!`,0);cut('crew',0);crew(0,'point',700);await wait(S.fast?160:opt.trainer?330:200);await landing(0);menuBack();
+    line(opt.spectate?`${opt.myName} sends out ${nameOf(b.a(0).c)}!`:`Go, ${nameOf(b.a(0).c)}!`,0);cut('crew',0);crew(0,'point',700);await wait(S.fast?160:opt.trainer?330:200);await landing(0);bm==='brawl'?brawl():menuBack();
   });
 }
 const line=(s,by)=>{$('line').textContent=s;const c=$('cmd');c.classList.toggle('mine',by===0);c.classList.toggle('foes',by===1);if(!$('acts').childElementCount&&c.animate&&!isStill.matches)c.animate([{clipPath:'inset(46% 34%)'},{clipPath:'inset(0 0)'}],{duration:110})};
@@ -31,6 +31,7 @@ function plate(s){
 /* ---------- choices ---------- */
 function menu(){
   const b=B.b,A=b.a(0),D=b.a(1);B.wait=true;home(0);home(1);cam.beat=0;arena.orb=null;cut('wide',0,{move:cam.k==='wide'?0:480,dim:1});
+  if(isDeath())return dbMenu();
   const mv=el('div.moves',A.c.mv.map((m,i)=>{
     let note=null;if(m.p){const x=b.raw(A,D,m).x;note=x>1.2?el('small.hit-hard','Strong here'):x<.8?el('small.hit-soft','Weak here'):null}
     return moveCard(m,{off:A.en<costOf(A,m),cost:costOf(A,m),on:()=>go({a:'move',i}),note});}));
@@ -63,9 +64,9 @@ function itemMenu(){
   $('acts').replaceChildren(el('div.moves',out.map(([k,i])=>el('button',{onclick:()=>{S.bag[k]--;if(k==='revive')b.s[0].team[i].down=false;go({a:'item',id:k,on:i})}},`${ITEMS[k].n} (${S.bag[k]})`,el('small',{style:'display:block;font-size:14px'},'on '+nameOf(b.s[0].team[i].c))))),el('div.cmds',el('button',{onclick:menuBack},'Back')));
 }
 async function go(x){
-  if(!B||!B.wait)return;B.wait=false;$('acts').replaceChildren();const b=B.b;
+  if(!B||!B.wait)return;B.wait=false;$('acts').replaceChildren();const b=B.b;arena.dbOn=x.a==='chain'?1:0;
   if(x.forced){b.flush();b.swap(0,x.i,true);b.needSwap=false;await play(b.flush());return menuBack()}
-  const g=b.turnOf(x);let n=g.next();while(!n.done){await play(b.flush());n=g.next(b.opt.spectate?specAct(n.value,b.opt.skill):await({def:defend,seal,chase:runAway}[n.value.kind]||combo)(n.value))}
+  const g=b.turnOf(x);let n=g.next();while(!n.done){await play(b.flush());n=g.next(b.opt.spectate?specAct(n.value,b.opt.skill):await({def:defend,seal,chase:runAway,chain:dbInput}[n.value.kind]||combo)(n.value))}arena.dbOn=0;
   await play(b.flush());
   if(b.over)return finish();
   if(b.needSwap&&b.opt.spectate){b.swap(0,b.s[0].team.findIndex(t=>t.c.hp>0),true);b.needSwap=false;await play(b.flush());return menuBack()}
@@ -130,6 +131,10 @@ async function play(ev){
         break}
       case'attack':if(e.res&&e.res.shown)break;await strike(e);break;
       case'arm':await armExtra(e);break;
+      case'blow':await dbBlow(e);break;
+      case'ap':break;
+      case'deathblow':arena.dbOn=0;dbQ=[];await dbZoom(e.side,e.m,e.foe||e.n>1);break;
+      case'chainEnd':arena.combo=0;arena.real=0;noButtons();{const R=rigOf(e.side);if(R)R.next=R.t+3}if(Math.hypot(P.x||0,P.z||0)>.3){backOff(e.side);await T(200)}break;
       case'fail':{arena.orb=null;home(e.side);cut('wide',e.side);snd('miss');act(e.side,'stumble',850);crew(e.side,'facepalm',1300);if(!e.sup){await tween(230,u=>slide(e.side,reachOf(e.side)*u));act(1-e.side,'look',500);snd('tap');setTimeout(()=>B&&tween(320,u=>slide(e.side,reachOf(e.side)*(1-u))).then(()=>B&&home(e.side)),160)}await T(240);break}
       case'sp':P.sp=e.sp;plate(e.side);break;
       case'awaken':{const M=arena.mon[e.side];P.aw=e.on;if(e.on){snd('power');{const q=body(e.side);SPK.put('pillar',{x:q.x,y:1.9,z:q.z+.2},2.1,actor(e.side).types?.[0]||typesOf(actor(e.side).c)[0],{len:1.5})}cut('hero',e.side,{dim:.3,tint:[1,.8,.35]});act(e.side,'powerup',1300);crew(1-e.side,'gasp',1500);crew(e.side,'cheer',1300);arena.lines=.6;setTimeout(()=>{if(B){act(e.side,'roar',1000);cry(actor(e.side).c,'angry')}},actMs(1050));for(let r=0;r<3;r++){ring(e.side,[[.6,.5,.15],[.25,.45,.6],[.6,.25,.5]][r],true);await T(200)}burst(mid(e.side),'Magic',20);dustWall(spot(e.side).x,spot(e.side).z,1,e.side);arena.shake=.3;await T(650);dim(1)}plate(e.side);break}
@@ -145,6 +150,7 @@ async function play(ev){
         arena.air=(async()=>{await thaw();if(!B)return;if(ko)arena.slow=isStill.matches?0:.3;if(stay&&big&&!guard&&last)cut('hit',e.side,{move:110});if(last&&near)backOff(at);if(perf&&last)act(at,'stumble',620);await launch(e.side,guard?0:big&&last?ko?1.25:1:.5)})();break}
       case'hp':{
         const c=actor(e.side).c;
+        if(e.why==='chain'){P.hpv=e.hp;tickHp(e.side);pop(e.side,String(e.amt),'#fff',.85);break}
         if(e.amt<0){
           if(!arena.air){on('hit',{dim:.6});act(e.side,'flinch',520);snd('hit2');burst(body(e.side),{burn:'Fire',venom:'Grass',thorns:'Grass',boom:'Fire'}[e.why]||'Normie',10)}
           const heavy=clamp01(-e.amt/maxHp(c)*2.2);if(!P.hf)P.hf=1;pop(e.side,String(e.amt),heavy>.75?'#fff04a':'#fff',1+heavy*.45);const from=P.hpv??e.hp-e.amt;
@@ -288,7 +294,7 @@ async function combo(q){
 /* one quick hit inside a combo. The blow lands on the same frame as the press */
 async function jab(side,m,i,last,hits=1,n=9){
   const M=arena.mon[side],Q=arena.pose[1-side],P=arena.pose[side],z=body(1-side),t=m.t[i%m.t.length],wp=armed(side),{u}=axes(side);if(!M)return;
-  const f=M.m.userData.f,grip=wp&&!['wings','fins','none'].includes(f.arms),aw=armOf(side),set=aw?ARM_CLIP[aw.fam]||BLADE:grip?BLADE:STRIKES[f.torso]||STRIKES.biped,cl=set[(i+(arena.off||0))%set.length];
+  const f=M.m.userData.f,grip=wp&&!['wings','fins','none'].includes(f.arms),aw=armOf(side),set=aw?ARM_CLIP[aw.fam]||BLADE:grip?BLADE:STRIKES[f.torso]||STRIKES.biped,cl=arena.clipNext||set[(i+(arena.off||0))%set.length];
   act(side,cl,380,{at:.34});act(1-side,last?'knock':pickOf(['flinch','flinch','startle']),last?950:320,{at:.04});const w=hits/n,end=hits===n||last;snd(end?'big':i%2?'hit':'hit2');snd('beat',hits);jolt(side,1-side,{stop:end?.075:.03+w*.025,vib:end?.08:.035+w*.03,kick:end?.17:.05+w*.06,punch:end?.7:.3,shake:end?.14:.05});if(end)arena.lines=.1;
   const at=front(z,.45);burst.t=performance.now();boom(at,t,last?1:end?.84:.4+w*.25,{sword:!!wp&&(!aw||['waver','scythe','dagger','odd','spear'].includes(aw.fam)),rot:(i%2?2.4:-.7)+(i*.9)%1.4});
   if(aw){armTouch(side,at,t,end,i);if(ARM_SND[aw.fam])snd(ARM_SND[aw.fam])}
@@ -381,14 +387,14 @@ function setMon(s,c){const o=arena.mon[s];if(o){stage.scene.remove(o.g);freeMode
 /* daylight for the battlefield: a little cooler in the shade, brighter in the sun than the overworld */
 function arenaLight(){const mk=arena.stadium?'meadow':arena.biome;for(const q of['fog','amb','sun'])mood[q]=MOOD[mk][q];if(arena.stadium){mood.fog=arena.hall?arena.hall.fog:[.16,.12,.32];mood.amb=[.62,.58,.7];mood.sun=[.6,.55,.45]}applyMood(arena.stadium?22:24,arena.stadium?70:62);if(R3){const c=arena.stadium?arena.hall?mulc(arena.hall.fog,.75):[.1,.08,.22]:hex(BIOMES[mk].sky[0]),d=U.uDim.value;R3.setClearColor(new THREE.Color(c[0]*d.x,c[1]*d.y,c[2]*d.z),1)}}
 function drawArena(now,dt){
-  if(chase)return drawChase(now,dt);
+  if(chase)return drawChase(now,dt);if(BW&&B)return drawBrawl(now,dt);
   const asp=lowW/lowH,t=now/1000,still=isStill.matches,busy=$('acts').childElementCount>0;cam.cmd=busy?Math.min(.62,$('cmd').offsetHeight/vh):0;arenaLight();U.uTime.value=t;
   /* hit stop: the whole cast freezes for a few frames on impact */
   if(arena.stop>0){arena.stop-=dt;arena.clock+=dt*.04}else if(arena.slow>0){arena.slow-=dt;arena.clock+=dt*.35}else arena.clock+=dt;arena.punch=Math.max(0,(arena.punch||0)-dt*4.4);
   const vib=arena.stop>0&&!still&&arena.vib?arena.vib:null,vj=vib?Math.sin(now*.17)*vib.a*(.35+.65*clamp01(arena.stop/vib.d)):0;
   if(B)for(const s of[0,1]){
     const M=arena.mon[s],P=arena.pose[s],p=spot(s);if(!M)continue;const{u,n}=axes(s),c=actor(s).c,R=M.m.userData.rig;
-    M.g.visible=!(cam.k==='crew'&&cam.s===s);{const j=vib?vj*(vib.s===s?1:-.4):0;M.g.position.set(p.x+(P.x||0)+(vib?vib.u[0]*j:0),0,p.z+(P.z||0)+(vib?vib.u[1]*j:0))}if(P.hf>0)P.hf=Math.max(0,P.hf-dt*13);M.m.position.y=P.y||0;const turn=cam.k==='hero'&&cam.s===s?.34:.16;P.turn=(P.turn??turn)+(turn-(P.turn??turn))*Math.min(1,dt*5);M.m.rotation.y=Math.atan2(u[0]+n[0]*P.turn,u[1]+n[1]*P.turn);
+    M.g.visible=!(cam.k==='crew'&&cam.s===s)&&!(cam.k==='death'&&cam.s!==s);{const j=vib?vj*(vib.s===s?1:-.4):0;M.g.position.set(p.x+(P.x||0)+(vib?vib.u[0]*j:0),0,p.z+(P.z||0)+(vib?vib.u[1]*j:0))}if(P.hf>0)P.hf=Math.max(0,P.hf-dt*13);M.m.position.y=P.y||0;const turn=cam.k==='hero'&&cam.s===s?.34:.16;P.turn=(P.turn??turn)+(turn-(P.turn??turn))*Math.min(1,dt*5);M.m.rotation.y=Math.atan2(u[0]+n[0]*P.turn,u[1]+n[1]*P.turn);
     R.low=c.hp>0&&c.hp<maxHp(c)*.25;M.m.userData.tick(arena.clock,0);const z=P.fade<.2&&(R.faceNow==='dizzy'||R.low),q=body(s);
     if(z&&!still&&Math.random()<dt*8){const a=arena.clock*5+s;emote(arena.sol,q.x+Math.sin(a)*.4,M.top*1.02+(P.y||0),q.z+Math.cos(a)*.3,R.low&&R.faceNow!=='dizzy'?'drop':'star',R.low&&R.faceNow!=='dizzy'?[.5,.8,1]:[1,.88,.3],{vy:R.low?-.5:.1,life:.35,size:.2})}
     if(R.persona==='sleepy'&&P.fade<.2&&!R.low&&R.faceNow==='shut'&&!R.clip&&Math.random()<dt*1.4)emote(arena.sol,q.x+.3,M.top,q.z,'zed',[1,1,1],{size:.26,life:1.3,vy:.5,vx:.2});
@@ -400,10 +406,10 @@ function drawArena(now,dt){
   {const h=arena.hoop;for(const k of['ring','gring']){const m=stage[k]=stage[k]||new THREE.Mesh(torusGeo(k),plainMat),on=h&&h.k===k;if(on){m.position.set(h.x+(Math.random()-.5)*(h.sh||0),h.y,h.z);m.rotation.set(h.rx||0,h.ry||0,h.rz||0);m.scale.set(h.r,h.r*(h.th||1),h.r);if(m.parent!==stage.scene)stage.scene.add(m)}else if(m.parent)m.parent.remove(m)}}
   const C=stage.cam;runCam(now,dt,C,asp);if(B){drawOrb(now,dt);drawFlow(now,dt)}
   if(arena.stadium&&Math.random()<dt*7&&!still){const a=1.9+Math.random()*2.5,r=8.8+Math.random()*6;arena.glow.add({x:Math.sin(a)*r*1.2,y:1.5+(r-8.5)*.78,z:Math.cos(a)*r,life:.14,size:1,cell:'spark',col:WHITE})}
-  arena.glow.update(dt,C);arena.smk.update(dt,C);arena.sol.update(dt,C);SPK.tick(dt,C);draw(stage.scene,C);
+  ghostTick(dt);arena.glow.update(dt,C);arena.smk.update(dt,C);arena.sol.update(dt,C);SPK.tick(dt,C);draw(stage.scene,C);
   X.clearRect(0,0,lowW,lowH);ghost(dt);const h=lowH;
   if(arena.lines>0&&!still){arena.lines-=dt;const cx=lowW*.5,cy=h*.5;X.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<34;i++){const a=i/34*6.283+Math.random()*.12,r0=Math.max(lowW,h)*(.36+Math.random()*.16),r1=Math.max(lowW,h),w=.012+Math.random()*.02;X.beginPath();X.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0*.8);X.lineTo(cx+Math.cos(a-w)*r1,cy+Math.sin(a-w)*r1);X.lineTo(cx+Math.cos(a+w)*r1,cy+Math.sin(a+w)*r1);X.fill()}}
   drawZaps(C,dt);arena.txt=arena.txt.filter(q=>(q.l-=dt*1.1)>0);
   for(const q of arena.txt){const p=project(C,q.x,q.y+(q.pow?0:(1-q.l)*.6),q.z,h);if(p.w>1)continue;if(q.pow){comic(q,p,h);continue}const pop=(q.call?1+.6*Math.pow(clamp01((q.l-.6)/.1),2):q.num?1+.7*Math.pow(clamp01((q.l-.88)/.12),2):1)*(q.k||1);X.font=Math.round((q.sm?8:16)*pop)+'px "Chakra Petch","Arial Narrow",sans-serif';X.textAlign='left';const w=X.measureText(q.s).width,x=Math.round(clamp(p.x-w/2,4,lowW-w-4)),y=Math.round(clamp(p.y,tallView()?underPlates()+(q.sm?50:60):34,h-60));X.fillStyle='#14082c';for(const[a,b]of[[-2,0],[2,0],[0,-2],[0,2],[2,2]])X.fillText(q.s,x+a,y+b);X.fillStyle=q.c;X.fillText(q.s,x,y)}
-  drawRing(C,dt);
+  drawRing(C,dt);dbTitle();
 }

@@ -17,7 +17,7 @@ function save(now){
   now===true?f():saveT=setTimeout(f,500);
 }
 const saveInfo=()=>cloudState==='ok'?'The game saves by itself, in this browser and to your account, so you can pick it up on another device.':localOk?'The game saves by itself in this browser. Copy a save code to move it somewhere else.':'This browser is not letting the game save. Copy a save code before you leave.';
-addEventListener('visibilitychange',()=>{if(document.hidden&&S&&mode!=='title')save(true)});
+addEventListener('visibilitychange',()=>{if(document.hidden&&S&&mode!=='title'){/* a weapon off the arena floor is not yours to keep */const f=BW&&BW.f[0],c=f&&f.own!==undefined&&f.c,w=c&&c.w;if(c)c.w=f.own||undefined;save(true);if(c)c.w=w}});
 async function linkCloud(){
   try{if(!window.claude||!claude.use)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
     const ref=db.doc('data/users/'+id+'/save'),snap=await ref.get();const d=snap.exists?snap.data():null,l=readLocal();cloud=ref;cloudState='ok';
@@ -33,7 +33,7 @@ function setTitleSeed(s){tSeed=s;tSpecies=makeSpecies(s||'island')}
 function showContinue(){const b=$('btnContinue');b.hidden=!pending;if(pending)b.textContent=`Continue on ${pending.name||'your island'}`}
 function toTitle(){if(room){room=null;clearEnts();actScene=worldScene;worldScene.add(glow.mesh,emo.mesh)}glow.list=[];emo.list=[];sneaking=sneakTog=false;S=null;W=null;mode='title';$('hud').hidden=true;$('title').hidden=false;pending=readLocal();showContinue();$('seed').value=newSeed();setTitleSeed($('seed').value)}
 $('seed').oninput=e=>setTitleSeed(e.target.value.trim());$('btnDice').onclick=()=>{$('seed').value=newSeed();setTitleSeed($('seed').value)};
-$('btnContinue').onclick=()=>pending&&loadGame(pending);
+$('btnContinue').onclick=()=>{const was=S;try{if(pending)loadGame(pending)}catch(e){S=was;$('titleNote').textContent='That save is damaged and was not opened. It has been left as it is.'}};
 let sureNew=false;
 $('btnNew').onclick=()=>{if(pending&&!sureNew){sureNew=true;$('btnNew').textContent='Replace your saved island?';setTimeout(()=>{sureNew=false;$('btnNew').textContent='New island'},4000);return}sureNew=false;$('btnNew').textContent='New island';newGame($('seed').value.trim()||newSeed())};
 
@@ -60,7 +60,7 @@ function upgrade(d){
 }
 /* treats became soul rings */
 function toRings(d){for(const[o,n]of[['treat','ring'],['honey','gring']])if(d.bag[o]!==undefined){d.bag[n]=(d.bag[n]||0)+d.bag[o];delete d.bag[o]}}
-function loadGame(d){S=upgrade(d);toRings(S);U.uSort.value=S.zbuf?0:1;if(S.camD)VW.dist=S.camD;const fresh=!S.rings;S.rings=1;for(const[k,v]of Object.entries({goals:{},swords:[],shops:{},seenIn:{},myth:{},clock:0}))if(S[k]===undefined)S[k]=v;
+function loadGame(d){S=cleanSave(upgrade(gdCopy(d)));toRings(S);U.uSort.value=S.zbuf?0:1;if(S.camD)VW.dist=S.camD;const fresh=!S.rings;S.rings=1;for(const[k,v]of Object.entries({goals:{},swords:[],shops:{},seenIn:{},myth:{},clock:0}))if(S[k]===undefined)S[k]=v;
   const moved=S.moved,grown=!moved&&(S.gen||0)<2;delete S.moved;if(grown){S.fog='';S.marks={};}let w=null;if(moved){w=makeWorld(S.seed);S.x=w.start.x;S.y=w.start.y;S.visited=moved===2?{...S.visited,a:1}:{a:1};S.rest='a';S.gen=WGEN}bootWorld(w);if(S.end==='hold'){delete S.made.brutal;S.made.lost=S.made.lost||[];for(const c of everyone())delete c.scars}save(true);
   if(moved===2)say('Professor Tansy',['Do not panic. The island grew in the night. It is about twenty times the size and it did not ask me.','Your towns are where they were, roughly. Everything past them is new: ten towns, a lighthouse, a mountain with a cough.','Your team is just as you left it. Hold Shift to run. You will want to run.'],TANSY);else if(moved)say('Professor Tansy',['While you were away the island grew. Bigger towns, thirty new kinds of monster, and somebody opened a Game Corner.','Your team is just as you left it. Well, better looking.'],TANSY);
   else if(grown)say('Professor Tansy',['The island moved again. Five new towns, and a mountain in the middle with a shining dome on it. I went to lunch. I was gone an hour.','Eight cities have a stadium. Win seven ribbons, from any seven of them, and climb the stairs.','You are back at your last Rest House. Your team is just as you left it.'],TANSY);

@@ -47,9 +47,9 @@ const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 const cam={k:'wide',s:0,t0:0,from:null,mv:0,pos:V3(0,2,9),look:V3(0,1,0),fov:40,shift:0,dim:1,dimTo:1,tint:WHITE,blur:0};
 /* where everyone stands: along the field on a wide screen, over the shoulder on a tall one */
 const tallView=()=>lowW/lowH<.9;
-const spot=s=>tallView()?(s?{x:.85,y:0,z:-2.3}:{x:-.8,y:0,z:1.7}):(s?{x:3.9,y:0,z:-.35}:{x:-3.9,y:0,z:.35});
+const spot=s=>BW?{x:BW.f[s].x,y:0,z:BW.f[s].z}:tallView()?(s?{x:.85,y:0,z:-2.3}:{x:-.8,y:0,z:1.7}):(s?{x:3.9,y:0,z:-.35}:{x:-3.9,y:0,z:.35});
 /* u points from this fighter to the other, n points to the camera's side of the line */
-function axes(s){const a=spot(s),b=spot(1-s),l=Math.hypot(b.x-a.x,b.z-a.z),u=[(b.x-a.x)/l,(b.z-a.z)/l];let n=[-u[1],u[0]];if(n[1]<0)n=[-n[0],-n[1]];if(tallView()&&n[1]<.3)n=[.8,.6];return{a,b,l,u,n}}
+function axes(s){const a=spot(s),b=spot(1-s),l=Math.hypot(b.x-a.x,b.z-a.z)||.01,u=[(b.x-a.x)/l,(b.z-a.z)/l];let n=[-u[1],u[0]];if(n[1]<0)n=[-n[0],-n[1]];if(tallView()&&n[1]<.3)n=[.8,.6];return{a,b,l,u,n}}
 const topOf=s=>arena.mon&&arena.mon[s]?arena.mon[s].top:1.2;
 /* headroom under the nameplates for anyone tall */
 const airOf=h=>clamp(h-1.35,0,2.2)*.24;
