@@ -46,10 +46,10 @@ function ribbonPic(id,on=true,w=64){
   const disc=(r,f,n=0)=>{x.fillStyle=f;x.beginPath();for(let i=0;i<=72;i++){const a=i/72*2*PI,k=r+(n?Math.sin(a*n)*3:0);x.lineTo(64+Math.sin(a)*k,48+Math.cos(a)*k)}x.fill()};disc(45,'#17102c',14);disc(41,on?q:'#a8acc8',14);disc(31,on?lt:'#c8ccdf');disc(26,'#fff8e4');
   x.fillStyle=on?dk:'#8a8fb8';x.beginPath();for(let i=0;i<10;i++){const a=i/10*2*PI,k=i%2?8:19;x.lineTo(64+Math.sin(a)*k,48-Math.cos(a)*k)}x.fill();return c;
 }
-const ribbonCase=()=>el('div',{style:'display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:10px 0'},W.towns.filter(t=>!t.story).map(t=>{const on=!!rib().won[t.id];return el('div',{style:'text-align:center;line-height:1.15'},ribbonPic(t.id,on,60),el('small',{style:'display:block;'+(on?'':'opacity:.6')},on?LEAD[t.id].r:S.visited[t.id]?t.n:'Somewhere'))}));
-const ribLine=()=>{const n=ribN();return n>=NEED?`You hold ${n} ribbons. The Spliceleague is open to you.`:`You hold ${n} of the ${NEED} ribbons you need. Any ${NEED} towns will do.`};
+const ribbonCase=()=>el('div',{style:'display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:10px 0'},W.towns.filter(t=>isCity(t.id)||rib().won[t.id]).map(t=>{const on=!!rib().won[t.id];return el('div',{style:'text-align:center;line-height:1.15'},ribbonPic(t.id,on,60),el('small',{style:'display:block;'+(on?'':'opacity:.6')},on?LEAD[t.id].r:S.visited[t.id]?t.n:'Somewhere'))}));
+const ribLine=()=>{const n=ribN();return n>=NEED?`You hold ${n} ribbons. The Spliceleague is open to you.`:`You hold ${n} of the ${NEED} ribbons you need. Any ${NEED} of the eight cities will do.`};
 /* what the map says about a town */
-const ringInfo=t=>rib().won[t.id]?` You have its ${LEAD[t.id].r}.`:` Stadium: ${LEAD[t.id].l}${LEAD[t.id].t?`, ${LEAD[t.id].t} type`:''}, around level ${ringBase(t.id)}, ${fieldOfRib(t.id)} entrants right now.`;
+const ringInfo=t=>!isCity(t.id)&&!rib().won[t.id]?' No stadium here.':rib().won[t.id]?` You have its ${LEAD[t.id].r}.`:` Stadium: ${LEAD[t.id].l}${LEAD[t.id].t?`, ${LEAD[t.id].t} type`:''}, around level ${ringBase(t.id)}, ${fieldOfRib(t.id)} entrants right now.`;
 function giveRibbon(id){
   const R=rib(),first=!R.won[id];R.won[id]=1;if(first&&ribN()>3)S.omen=ribN();if(first)trainerXp(60);const n=ribN();if(first)toast(n===NEED?`Seven ribbons! The doors of the Spliceleague are open. Climb the stairs in the middle of the island.`:`${LEAD[id].r}! That is ribbon ${n}.`,6000);return first;
 }
@@ -66,7 +66,7 @@ function ribbonShow(id,s){openPanel(LEAD[id].r,shade(LEAD[id].c,-.25),()=>[el('d
 /* ---------- the dome ---------- */
 function leagueGate(){
   if(ribN()>=NEED)return false;const n=ribN();
-  say('Gatekeeper Humphrey',[r1(['Seven ribbons to come in. I count '+(n?n===1?'one':n:'none')+'. I counted twice, because you walked all that way.',`Seven, please. You have ${n}. I do not make the rules. I just stand here being the rule.`]),'Any seven towns. Their stadiums have the round roofs and the shouting.',r1(['Mind the steps on the way down. People battle on them. I have stopped asking.','You can sit for a moment. The view is free.'])],LOOKS[6]);return true;
+  say('Gatekeeper Humphrey',[r1(['Seven ribbons to come in. I count '+(n?n===1?'one':n:'none')+'. I counted twice, because you walked all that way.',`Seven, please. You have ${n}. I do not make the rules. I just stand here being the rule.`]),'Any seven of the eight cities. Their stadiums have the round roofs and the shouting.',r1(['Mind the steps on the way down. People battle on them. I have stopped asking.','You can sit for a moment. The view is free.'])],LOOKS[6]);return true;
 }
 function leaguePanel(){
   const G=rib().lg,run=G.run,done=run?run.done:0,L=leagueLv();

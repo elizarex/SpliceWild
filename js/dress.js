@@ -53,10 +53,10 @@ const CORNER={
 const FLAGC={a:[[1,.36,.4],[1,.82,.3],[.4,.72,1]],d:[[1,.5,.15],[.86,.26,.16],[1,.84,.4]],e:[[.24,.76,.84],[1,1,1],[1,.5,.42]],f:[[.5,.5,.9],[1,.82,.3],[.76,.76,.95]],g:[[.4,.8,.36],[1,.62,.3],[1,.9,.5]],h:[[1,.72,.9],[.7,.94,1],[1,1,1]],i:[[1,.72,.34],[.72,.4,.95],[1,.5,.6]],j:[[.94,.26,.3],[1,1,1],[.3,.66,.5]]};
 function dressHouse(p,b,list){
   const T=b.town,z=b.y+b.h+.1,Y=heightAt(b.dx+.5,b.dy+1.5),fn=CORNER[T]||CORNER.a;
-  [b.x+.42,b.x+b.w-.42].forEach((x,i)=>{const k=DR(b.x+i,b.y,8);if(Math.abs(x-b.dx-.5)<.95||k>.72||(b.k==='stadium'))return;p.at(0,Y,0);fn(p,x,z,DR(b.x+i,b.y,9))});
+  [b.x+.42,b.x+b.w-.42].forEach((x,i)=>{const k=DR(b.x+i,b.y,8);if(Math.abs(x-b.dx-.5)<.95||k>.72||b.k==='stadium'||b.k==='flats'||b.k==='station')return;p.at(0,Y,0);fn(p,x,z,DR(b.x+i,b.y,9))});
   /* flags run to the next roof along the same street */
   const n=list.find(q=>q!==b&&q.town===T&&q.x>=b.x+b.w&&q.x-b.x-b.w<9&&Math.abs(q.y+q.h-b.y-b.h)<=1&&!list.some(o=>o!==b&&o!==q&&o.x>=b.x+b.w&&o.x+o.w<=q.x&&Math.abs(o.y+o.h-b.y-b.h)<=1));
-  if(!n||b.k==='stadium'||n.k==='stadium')return;const A=[b.x+b.w-.25,Y+1.62,b.y+b.h-.05],B=[n.x+.25,heightAt(n.dx+.5,n.dy+1.5)+1.62,n.y+n.h-.05],N=Math.max(5,Math.round((B[0]-A[0])*2.4)),C=FLAGC[T]||FLAGC.a,at=u=>[A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u-Math.sin(u*PI)*.42,A[2]+(B[2]-A[2])*u];p.at(0,0,0);if(turned())return darkFlags(p,A,B,N,C,turned());
+  if(!n||['stadium','flats','station'].includes(b.k)||['stadium','flats','station'].includes(n.k))return;const A=[b.x+b.w-.25,Y+1.62,b.y+b.h-.05],B=[n.x+.25,heightAt(n.dx+.5,n.dy+1.5)+1.62,n.y+n.h-.05],N=Math.max(5,Math.round((B[0]-A[0])*2.4)),C=FLAGC[T]||FLAGC.a,at=u=>[A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u-Math.sin(u*PI)*.42,A[2]+(B[2]-A[2])*u];p.at(0,0,0);if(turned())return darkFlags(p,A,B,N,C,turned());
   for(let i=0;i<N;i++){const a=at(i/N),c=at((i+1)/N);p.limb(a,c,.013,.013,'white',[.96,.94,.9],{n:3});const m=[(a[0]+c[0])/2,(a[1]+c[1])/2-.27,(a[2]+c[2])/2+.03],L=T==='i';if(L)p.ellipsoid(m[0],m[1]+.14,m[2],.07,.09,.07,'white',C[i%3],{seg:6,ring:4,s:-2});else p.tri([a[0]+.03,a[1],a[2]],[c[0]-.03,c[1],c[2]],m,'white',C[i%3],{n:[0,.3,.95]})}
 }
 

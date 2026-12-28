@@ -69,7 +69,7 @@ const THEMES=[
   {n:'family',wall:[1,.88,.82],floor:'plank',fc:[1,.94,.86],a:'tv',b:'books',rug:[.95,.55,.5],sofa:[.85,.5,.35],bed:[.95,.6,.6],lines:['Dinner is at six. It is always at six.','The little one wants a worm with a sword. I said maybe for a birthday.'],more:[['We have one rule at the table. No fusing at the table.'],['It is quiet. I do not like it when it is quiet. Who has the scissors?'],['Dinner is still at six. There was talk of half past. We do not speak of it now.']]}
 ];
 function makeRoom(b){
-  const r=makeRng(W.seed+b.id),N=WW*24,R={b,k:b.k,n:b.k==='house'?'':BUILD[b.k].n,w:11,h:8,ex:6,solid:new Uint8Array(N),tallB:new Uint8Array(N),furn:[],npcs:[],mons:[],wall:[.9,.86,.8],cell:'paper',floor:'plank',fc:WHITE,basket:[],goods:[]};
+  const r=makeRng(W.seed+b.id),N=WW*24,R={b,k:b.k,n:b.k==='house'?'':(BUILD[b.k]||b).n,w:11,h:8,ex:6,solid:new Uint8Array(N),tallB:new Uint8Array(N),furn:[],npcs:[],mons:[],wall:[.9,.86,.8],cell:'paper',floor:'plank',fc:WHITE,basket:[],goods:[]};
   const I=(x,y)=>y*WW+x;R.I=I;R.inb=(x,y)=>x>=1&&y>=1&&x<=R.w&&y<=R.h;
   const put=(k,x,y,w=1,h=1,o={})=>{R.furn.push({k,x,y,w,h,...o});if(FURN[k])for(let j=0;j<h;j++)for(let i=0;i<w;i++){R.solid[I(x+i,y+j)]=1;if(['rack','books','wardrobe','fridge'].includes(k))R.tallB[I(x+i,y+j)]=1}};
   const who=(x,y,n,lines,o={})=>{const p={id:b.id+'p'+R.npcs.length,x,y,dir:0,n,lines,look:r.int(0,LOOKS.length-1),hx:x,hy:y,...o};R.npcs.push(p);R.solid[I(x,y)]=1;return p};
@@ -123,16 +123,18 @@ function makeRoom(b){
   if(b.k==='arcade')arcadeExtras(R,put,who,makeRng(W.seed+b.id+'bun'));if(b.k==='den')denRoom(R,put,who,pet,makeRng(W.seed+b.id));
   if(b.k==='stadium')ringLobby(R,who,b.town);
   if(b.k==='league')leagueRoom(R,put,who,pet,r);
+  if(MT_ROOMS[b.k])MT_ROOMS[b.k](R,b,put,who,pet,r);if(b.ret&&!R.onExit)R.onExit=()=>enterRoom(b.ret,mtAtDoor(b.id));
   put('mat',R.ex,R.h);return R;
 }
 /* ---------- scene ---------- */
 function buildRoomScene(R){
-  while(roomScene.children.length){const c=roomScene.children[0];roomScene.remove(c);if(c.userData.own)c.geometry.dispose()}roomScene.add(glow.mesh,emo.mesh);
+  while(roomScene.children.length){const c=roomScene.children[0];roomScene.remove(c);if(c.userData.own&&c.geometry)c.geometry.dispose()}roomScene.add(glow.mesh,emo.mesh);
   const g=new Geo();g.at(0,0,0);const w=R.w,h=R.h,H=2.35,cell=R.cell,col=R.wall;
+  if(R.out==='street'||R.out==='plat')mtBuild(R,g);else{
   for(let y=1;y<=h;y++)for(let x=1;x<=w;x++)g.quad([x,0,y+1],[x+1,0,y+1],[x+1,0,y],[x,0,y],R.floor,mulc(R.fc,.94+h2(x,y,4)*.08),{n:[0,1,0]});
-  for(let x=1;x<=w;x++)for(let j=0;j<2;j++)g.quad([x,j*H/2,1],[x+1,j*H/2,1],[x+1,(j+1)*H/2,1],[x,(j+1)*H/2,1],cell,j?col:mulc(col,.9),{n:[0,.35,.9]});
+  if(!R.out)for(let x=1;x<=w;x++)for(let j=0;j<2;j++)g.quad([x,j*H/2,1],[x+1,j*H/2,1],[x+1,(j+1)*H/2,1],[x,(j+1)*H/2,1],cell,j?col:mulc(col,.9),{n:[0,.35,.9]});
   for(let y=1;y<=h;y++)for(const s of[0,1]){const X=s?w+1:1,o=y===h?.42:1;for(let j=0;j<2;j++)g.quad([X,j*H/2*o,s?y:y+1],[X,j*H/2*o,s?y+1:y],[X,(j+1)*H/2*o,s?y+1:y],[X,(j+1)*H/2*o,s?y:y+1],cell,mulc(col,s?.7:.82),{n:[s?-.8:.8,.4,.3]})}
-  g.box(1,0,1.0,w+1,.14,1.05,'board',DARKW);for(let x=1;x<=w;x++)if(x!==R.ex)g.box(x,0,h+1,x+1,.22,h+1.12,'board',mulc(col,.6));g.box(.88,H,.88,w+1.12,H+.12,1.02,'board',DARKW,{back:1});
+  if(!R.out)g.box(1,0,1.0,w+1,.14,1.05,'board',DARKW);for(let x=1;x<=w;x++)if(x!==R.ex)g.box(x,0,h+1,x+1,.22,h+1.12,'board',mulc(col,.6));if(!R.out)g.box(.88,H,.88,w+1.12,H+.12,1.02,'board',DARKW,{back:1});}
   for(const f of R.furn){const cx=f.x+f.w/2,cz=f.y+f.h/2;g.at(cx,0,cz,1,f.ry||0);(FURN[f.k]||FLAT[f.k])(g,f)}g.at(0,0,0);
   const m=new THREE.Mesh(g.build(),worldMat);m.userData.own=1;roomScene.add(m);
   for(const[x,id]of R.wallSwords||[]){const s=new THREE.Mesh(swordGeo(id),plainMat);s.position.set(x,.98,1.1);s.rotation.z=.12;roomScene.add(s)}
@@ -141,9 +143,9 @@ function buildRoomScene(R){
 }
 const goodGone=(R,q)=>{const t=(S.shops[R.b.id]||{}).gone||{};return R.basket.includes(q)||t[q.i]!=null&&S.steps-t[q.i]<450};
 let sneaking=false;
-function enterRoom(b){
+function enterRoom(b,at){
   if(b.k==='league'&&leagueGate())return;
-  snd('door');wipe(()=>{room=makeRoom(b);room.ox=b.dx;room.oy=b.dy+1;clearEnts();glow.list=[];emo.list=[];actScene=roomScene;buildRoomScene(room);S.x=room.ex;S.y=room.h;S.dir=3;Object.assign(P,{fx:S.x,fy:S.y,t:1,path:[]});P.trail={x:S.x,y:S.y,fx:S.x,fy:S.y,ox:S.x,oy:S.y};sneaking=false;S.seenIn[b.id]=1;checkGoals();hud()});
+  snd('door');wipe(()=>{room=makeRoom(b);room.ox=b.dx;room.oy=b.dy+1;clearEnts();glow.list=[];emo.list=[];actScene=roomScene;if(room.mood){setMood(room.mood)}buildRoomScene(room);if(room.onBuild)room.onBuild();const p0=at&&at(room);S.x=p0?p0[0]:room.ex;S.y=p0?p0[1]:room.h;S.dir=p0?0:3;for(const n of room.npcs.slice())if(n.x===S.x&&n.y===S.y&&room.fix)mtDrop(room,n);Object.assign(P,{fx:S.x,fy:S.y,t:1,path:[]});P.trail={x:S.x,y:S.y,fx:S.x,fy:S.y,ox:S.x,oy:S.y};sneaking=false;S.seenIn[b.id]=1;checkGoals();hud()});
 }
 function closeRoom(back=true){if(!room)return;const R=room;room=null;clearEnts();glow.list=[];emo.list=[];actScene=worldScene;worldScene.add(glow.mesh,emo.mesh);sneaking=sneakTog=false;if(back){S.x=R.ox;S.y=R.oy;S.dir=0;Object.assign(P,{fx:S.x,fy:S.y,t:1,path:[]});P.trail={x:S.x,y:S.y,fx:S.x,fy:S.y,ox:S.x,oy:S.y};camY=0;setMood(W.biome(S.x,S.y));streamChunks(20)}hud()}
 /* a quick pixel wipe between inside and outside */
@@ -153,7 +155,7 @@ function tryExit(){
     if(sneaking){if(!R.ease){R.ease=.01;toast('You ease the door open. Do not get seen.',2200)}return}
     return caught('The bell over the door rings.');
   }
-  if(R.b.den)return enterRoom(R.b.den);
+  if(R.onExit)return R.onExit();if(R.b.den)return enterRoom(R.b.den);
   snd('door');wipe(()=>{closeRoom();save()});
 }
 const furnAt=(x,y)=>room&&room.furn.find(f=>FURN[f.k]&&x>=f.x&&x<f.x+f.w&&y>=f.y&&y<f.y+f.h);
@@ -188,7 +190,7 @@ function updateClerk(dt){
   if(c.sus>=1)return caught(R.ease?'"The door is not a secret passage," says a voice behind you.':'"You can stand up straight. I can see you."');
   if(R.ease){if(!sneaking||P.t<1||S.x!==R.ex||S.y!==R.h||!unpaid)R.ease=0;else{R.ease+=dt/1.7;if(R.ease>=1)slipOut()}}
 }
-function slipOut(){const R=room,sh=S.shops[R.b.id]=S.shops[R.b.id]||{gone:{}},names=R.basket.map(q=>q.name);R.ease=0;for(const q of R.basket){pocket(q);sh.gone[q.i]=S.steps}R.basket=[];S.made.lifted=(S.made.lifted||0)+names.length;questEvent('lift');wipe(()=>{closeRoom();save();toast(`You slip out with ${names.join(', ')}. The bell never rang.`,4600)})}
+function slipOut(){const R=room,sh=S.shops[R.b.id]=S.shops[R.b.id]||{gone:{}},names=R.basket.map(q=>q.name);R.ease=0;for(const q of R.basket){pocket(q);sh.gone[q.i]=S.steps}R.basket=[];S.made.lifted=(S.made.lifted||0)+names.length;questEvent('lift');wipe(()=>{R.onExit?R.onExit():closeRoom();save();toast(`You slip out with ${names.join(', ')}. The bell never rang.`,4600)})}
 async function caught(why){
   const R=room,c=R.clerk,n=c.n,sum=R.basket.reduce((s,q)=>s+q.p,0),goods=R.basket;if(R.busted)return;R.busted=1;R.ease=0;c.sus=0;P.path=[];after=null;keys.clear();hold=null;mode='talk';snd('alert');n.alert=performance.now();n.cue=['surprise',700];talkNpc=n;P.cue=['gasp',900];await wait(650);n.cue=['stomp',1100];
   await say(n.n,[why,r1(['That is not paid for. Nobody walks out on my stock.','That belongs to the shelf. The shelf is upset. I am upset for it.','Twenty years behind this counter. You thought it would be you?'])],LOOKS[n.look]);
@@ -199,10 +201,11 @@ async function caught(why){
   else{R.basket=[];await settle(res)}
 }
 /* ---------- drawing ---------- */
+const RCAM={y:8.3,z:7.6,ly:.4,lz:-.7,fov:38};
 function drawRoom(now,dt){
-  const R=room;if(R.tick&&isFree())R.tick(now/1000,dt);const t=now/1000,px=P.fx+.5,pz=P.fy+.6,asp=lowW/lowH,k=asp<.8?1.12:1,still=isStill.matches;U.uTime.value=t;mood.fog=[.03,.025,.07];mood.amb=[.66,.62,.7];mood.sun=[.5,.46,.38];applyMood(40,70);U.uNight.value=0;
+  const R=room;if(R.tick&&isFree())R.tick(now/1000,dt);const t=now/1000,px=P.fx+.5,pz=P.fy+.6,asp=lowW/lowH,k=asp<.8?1.12:1,still=isStill.matches;U.uTime.value=t;const C=R.cam||RCAM;if(R.out==='street'||R.out==='plat'){setMood(R.mood||'meadow');const dk=dread()*.09;applyMood(26-dk*30,58-dk*70,R.dark?1:nightness(),goldness()*(1-nightness()*.6))}else{mood.fog=[.03,.025,.07];mood.amb=[.66,.62,.7];mood.sun=[.5,.46,.38];if(R.b.gh){mood.amb=[.3,.32,.42];mood.sun=[.3,.2,.2]}applyMood(40,70);U.uNight.value=R.out?nightness()*.4:0;}
   const hw=(R.w+2)/2,vis=Math.min(1,(asp*4.3*k)/hw),tx=(R.w+2)/2+(px-(R.w+2)/2)*(asp<.8?.86:Math.max(0,1-vis)*.9+.12),tz=(R.h+1)/2+.9+(pz-(R.h+1)/2)*.42;
-  cam3.aspect=asp;cam3.fov=38;cam3.updateProjectionMatrix();const lift=asp<.8?.2:1.15;cam3.position.set(tx,8.3*k,tz-lift+7.6*k);cam3.lookAt(tx,.4,tz-lift-.7);cam3.updateMatrixWorld();actScene=roomScene;used=new Set();
+  cam3.aspect=asp;cam3.fov=C.fov;cam3.updateProjectionMatrix();const lift=asp<.8?.2:1.15,sk=R.shake>now?Math.sin(now*.09)*.09:0;cam3.position.set(tx+sk,C.y*k,tz-lift+C.z*k);cam3.lookAt(tx+sk,C.ly,tz-lift+C.lz);cam3.updateMatrixWorld();actScene=roomScene;used=new Set();
   const e=ent('me',()=>personModel(HERO,5),px,pz,YAW[S.dir],t,P.t<1?1:0,{shadow:.62,person:1,actor:P});e.m.scale.set(1,sneaking?.8:1,1);const lead=S.party[0];if(lead&&P.trail){const T=P.trail;if(T.fx!==P.fx||T.fy!==P.fy)ent('lead'+lead.id+(lead.w||''),()=>monModel(lead),T.fx+.5,T.fy+.55,Math.atan2(P.fx-T.fx,P.fy-T.fy),t,P.t<1?1:0,{scale:.76,shadow:.85,actor:P.trail})}
   for(const n of R.npcs){const e=ent('n'+n.id,()=>personModel(LOOKS[n.look],hashStr(n.id)),(n.fx??n.x)+.5,(n.fy??n.y)+.6,n.clerk?R.clerk.yaw:YAW[n.dir],t,n.t<1?1:0,{shadow:.62,scale:n.small?.72:1,person:1,actor:n});if(n.clerk)e.m.userData.rig.hold=R.clerk.st==='read'?'read':R.clerk.st==='stock'?'reach':null}
   for(const[i,m]of R.mons.entries()){const o=ent('m'+i,()=>monModel(m.c),m.fx+.5,m.fy+.55,m.still?Math.sin(t*.4+i)*.6:m.yaw,t,m.t<1?1:0,{scale:m.k||.72,shadow:m.still?0:.8,actor:m});if(m.lift)o.o.position.y=m.lift+Math.sin(t*1.3+i)*.05;if(m.still&&!still&&Math.random()<dt*3)glow.add({x:m.x+.2+Math.random()*.6,y:.4,z:m.y0||m.fy+.8,vy:.7,life:1.3,size:.1,cell:'ring',col:[.4,1,.85]})}
@@ -214,5 +217,5 @@ function drawRoom(now,dt){
   if(R.clerk){const c=R.clerk,q=project(cam3,c.n.x+.5,1.35,c.n.y+.6),al=c.n.alert&&now-c.n.alert<900;if(al)label('!',q.x,q.y-14,'#ffcf2e','#200');else if(R.basket.length&&(c.st==='read'||c.st==='stock'))label(c.st==='read'?'reading':'restocking',q.x,q.y-12,'#1c6b3a');
     if(c.sus>.02||R.ease){const u=project(cam3,px,1.45,pz),bar=(y,v,col)=>{X.fillStyle='#0b0820';X.fillRect(Math.round(u.x)-17,y,34,6);X.fillStyle=col;X.fillRect(Math.round(u.x)-16,y+1,Math.round(32*clamp01(v)),4)};if(c.sus>.02)bar(Math.round(u.y)-10,c.sus,'#ff4050');if(R.ease)bar(Math.round(u.y)-18,R.ease,'#60e080')}}
   for(const n of R.npcs){if(n.clerk||n.act){const near=Math.hypot(n.x-P.fx,n.y-P.fy)<3.4;if(near&&!(n.clerk&&R.basket.length)){const q=project(cam3,n.x+.5,1.32,n.y+.6);label(n.clerk?'Cashier':n.n,q.x,q.y-12,'#1c2f9c')}}}
-  if(Math.hypot(R.ex-P.fx,R.h-P.fy)>1.2){const q=project(cam3,R.ex+.5,0,R.h+1.1);label('exit',q.x,q.y-2,'#6b1c3a')}
+  if(Math.hypot(R.ex-P.fx,R.h-P.fy)>1.2){const q=project(cam3,R.ex+.5,0,R.h+1.1);label(R.exn||'exit',q.x,q.y-2,'#6b1c3a')}if(R.over)R.over(now);
 }

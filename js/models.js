@@ -465,7 +465,7 @@ function propNest(g){const N=9;for(let i=0;i<N;i++){const a=i/N*6.283,b=(i+1.3)/
 
 /* ---------- buildings; origin is the back-left corner of the footprint ---------- */
 function buildingGeo(k,role){
-  const d=BUILD[k],g=new Geo(),W=d.w,D=d.h-.12,dx=Math.floor((d.w-1)/2),wh=1.35;g.at(0,0,0);
+  if(MT_GEO[k])return MT_GEO[k]();const d=BUILD[k],g=new Geo(),W=d.w,D=d.h-.12,dx=Math.floor((d.w-1)/2),wh=1.35;g.at(0,0,0);
   const front=(x0,y0,w,h,cell,col=WHITE,z=D+.03)=>g.quad([x0,y0,z],[x0+w,y0,z],[x0+w,y0+h,z],[x0,y0+h,z],cell,col,{n:[0,.3,.95]});
   const board=(cx,cy,z,cell,s=1.15)=>g.quad([cx-s/2,cy-s/2,z],[cx+s/2,cy-s/2,z],[cx+s/2,cy+s/2,z],[cx-s/2,cy+s/2,z],cell,WHITE,{n:[0,.6,.8]});
   if(k==='stadium'){

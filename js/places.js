@@ -13,9 +13,11 @@ const GOALS=[
   ['forge','Forge a new move','The Move Factory has the smokestacks.',{gring:2},()=>S.made.moves>0],
   ['city',()=>`Reach ${W.towns[2].n}`,'The road past the second town ends at the city.',{revive:2},()=>S.visited.c],
   ['cup','Win the Splice Cup','Single elimination in the city Stadium. Bring three monsters around level 14 or higher.',{mutagen:2,catalyst:2},()=>S.cup.n>0],
+  ['rail','Ride the Island Railway','Every town has a station with a clock on it. The cities are far bigger than they look: five districts each, and only the trains go there.',{tonic:2},()=>S.rides>0],
+  ['lost','Give somebody back what they lost','Ask at Lost Property, in the main station of any city. Then work out whose it is.',{gring:1},()=>S.made.errands>0],
   ['comfort','Comfort a crying monster','Listen for sobbing out in the wild. Walk up, press Space, and work out what it needs.',{cake:1},()=>S.made.comforted>0],
   ['bond','Fill three hearts with one monster','Hug it, feed it, walk with it and battle beside it. Look on its Team page.',{cake:2},()=>everyone().some(c=>c.love>=300)],
-  ['ribbon','Win a town ribbon','Every town has a stadium. Win its knockout tournament. The field grows with every ribbon you hold.',{gring:3},()=>ribN()>0],
+  ['ribbon','Win a town ribbon','Eight cities have a stadium. Win a knockout tournament. The field grows with every ribbon you hold.',{gring:3},()=>ribN()>0],
   ['seven','Collect seven ribbons',()=>ribLine(),{revive:3,catalyst:2},()=>ribN()>=NEED],
   ['league','Win the Spliceleague','Climb the great stairs in the middle of the island and beat everyone inside the dome.',{mutagen:5},()=>rib().lg.n>0]
 ];
@@ -27,7 +29,7 @@ function checkGoals(){
 const nextGoal=()=>GOALS.find(g=>!S.goals[g[0]]);
 function goalsPanel(){openPanel('Goals','var(--sun)',()=>[el('h3','Ribbons'),el('p',ribLine()),ribbonCase(),el('div.list',GOALS.map(([k,n,t,rw])=>el('div.item',{style:S.goals[k]?'opacity:.55':''},el('div',el('b',(S.goals[k]?'Done: ':'')+(typeof n==='function'?n():n)),el('small',tx(t))),el('span.tag',Object.entries(rw).map(([i,c])=>`${c} × ${ITEMS[i].n}`).join(', '))))),...questSection()])}
 
-const enter=b=>b.k==='garage'?rlJuno():enterRoom(b);
+const enter=b=>b.k==='garage'?rlJuno():b.k==='station'||b.k==='ven'||b.k==='knock'||b.k==='gdoor'?mtEnter(b):enterRoom(b);
 async function restHouse(){
   S.rest=room?room.b.town:'a';
   const k=await say('Innkeeper',[r1(['Beds are made and soup is on. Shall I look after your team?','You look tired. Your team looks worse. Shall I see to them?','One of yours is already in a bed. Shall I do the rest?','Clean sheets, warm soup, no questions about the mud. Shall I look after them?'])],LOOKS[1],['Yes, please','Not now']);if(k!==0)return;healAll();snd('heal');save();await say('Innkeeper',[r1(['There. Everyone is back to full health, the ones at the ranch too.','All mended, ranch included. One of them made its own bed. Badly, but still.','Full health, all of them, even at the ranch. They had seconds. I admire that.'])],LOOKS[1]);

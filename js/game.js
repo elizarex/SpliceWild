@@ -39,7 +39,7 @@ $('btnNew').onclick=()=>{if(pending&&!sureNew){sureNew=true;$('btnNew').textCont
 
 const heightAt_=(x,y)=>W.hgt[y*(WW+1)+x]||0;
 function bootWorld(w){
-  SP=makeSpecies(S.seed);W=w||makeWorld(S.seed);rlStamp(W);S.name=W.name;S.v=3;
+  SP=makeSpecies(S.seed);W=w||makeWorld(S.seed);rlStamp(W);mtStamp(W);S.name=W.name;S.v=3;
   /* the coast has moved since this was saved, or a wall has grown where you stood: back to the nearest bed */
   if(S.gen!==WGEN||!(W.dist[W.I(S.x,S.y)]>=0)){const old=(S.gen||0)<2;S.gen=WGEN;if(old||!(W.dist[W.I(S.x,S.y)]>=0)){const t=W.towns.find(t=>t.id===S.rest)||W.towns[0],b=W.buildings.find(b=>b.town===t.id&&b.k==='rest');S.x=b.dx;S.y=b.dy+1}}
   for(const n of W.nests)if(S.beat['nest'+n.id])W.solid[W.I(n.x,n.y)]=0;
@@ -63,7 +63,7 @@ function toRings(d){for(const[o,n]of[['treat','ring'],['honey','gring']])if(d.ba
 function loadGame(d){S=upgrade(d);toRings(S);U.uSort.value=S.zbuf?0:1;if(S.camD)VW.dist=S.camD;const fresh=!S.rings;S.rings=1;for(const[k,v]of Object.entries({goals:{},swords:[],shops:{},seenIn:{},myth:{},clock:0}))if(S[k]===undefined)S[k]=v;
   const moved=S.moved,grown=!moved&&(S.gen||0)<2;delete S.moved;if(grown){S.fog='';S.marks={};}let w=null;if(moved){w=makeWorld(S.seed);S.x=w.start.x;S.y=w.start.y;S.visited=moved===2?{...S.visited,a:1}:{a:1};S.rest='a';S.gen=WGEN}bootWorld(w);if(S.end==='hold'){delete S.made.brutal;S.made.lost=S.made.lost||[];for(const c of everyone())delete c.scars}save(true);
   if(moved===2)say('Professor Tansy',['Do not panic. The island grew in the night. It is about twenty times the size and it did not ask me.','Your towns are where they were, roughly. Everything past them is new: ten towns, a lighthouse, a mountain with a cough.','Your team is just as you left it. Hold Shift to run. You will want to run.'],TANSY);else if(moved)say('Professor Tansy',['While you were away the island grew. Bigger towns, thirty new kinds of monster, and somebody opened a Game Corner.','Your team is just as you left it. Well, better looking.'],TANSY);
-  else if(grown)say('Professor Tansy',['The island moved again. Five new towns, and a mountain in the middle with a shining dome on it. I went to lunch. I was gone an hour.','Every town has a stadium now. Win seven ribbons, from any seven towns you like, and climb the stairs.','You are back at your last Rest House. Your team is just as you left it.'],TANSY);
+  else if(grown)say('Professor Tansy',['The island moved again. Five new towns, and a mountain in the middle with a shining dome on it. I went to lunch. I was gone an hour.','Eight cities have a stadium. Win seven ribbons, from any seven of them, and climb the stairs.','You are back at your last Rest House. Your team is just as you left it.'],TANSY);
   else if(fresh)say('Professor Tansy',['Treats are out. Soul rings are in! I swapped the ones in your bag, one for one.','Throw a ring over a tired monster and push to close three locks. Every push also fills a red bar. Let that one fill up and it escapes!','Oh, and watch the tall grass. Wild pairs have started nesting. Sneak up quietly and there may be an egg in it for you.'],TANSY)}
 async function newGame(seed){
   $('titleNote').textContent='Growing the land. This takes a moment, there is a lot of it.';await new Promise(r=>setTimeout(r,40));const w=makeWorld(seed);$('titleNote').textContent='Every seed grows a different map and different monsters.';
@@ -77,7 +77,7 @@ $('goal').onclick=()=>isFree()&&goalsPanel();$('act').onclick=()=>interact();$('
 function hud(){
   flushLove();  tlBar();
   if(!S||!W)return;$('goal').hidden=!!room;$('sneak').hidden=room?room.k!=='shop':!sneaking&&!!W.townAt(S.x,S.y);$('sneak').classList.toggle('sun',sneaking);
-  if(room){$('place').textContent=room.n;$('coins').textContent=`${S.coins} coins`+(room.basket.length?` · basket ${room.basket.length} (${room.basket.reduce((s,q)=>s+q.p,0)} coins)`:'')}else{
+  if(room){$('place').textContent=room.n;$('coins').textContent=`${S.coins} coins`+(room.doors?` · ${mtTime()}`:'')+(room.basket.length?` · basket ${room.basket.length} (${room.basket.reduce((s,q)=>s+q.p,0)} coins)`:'')}else{
   const t=W.townAt(S.x,S.y),b=BIOMES[W.biome(S.x,S.y)];$('place').textContent=t?t.n:b.n[0].toUpperCase()+b.n.slice(1);
   $('coins').textContent=`${S.coins} coins · ${dayName()}`+(t?'':` · wild level ${Math.max(3,W.lvAt(S.x,S.y)-1)} to ${W.lvAt(S.x,S.y)+1}`)}
   if(early()){$('goal').replaceChildren(el('b',"Go to Professor Tansy's lab"),'Purple roof, across the square. Follow the arrow.');return}
@@ -112,8 +112,9 @@ $('battle').addEventListener('pointerdown',e=>{if(press&&!e.target.closest('butt
 V.addEventListener('pointerdown',e=>{if(press){hitKey('h',e.timeStamp);return}if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();if(!isFree())return;V.setPointerCapture(e.pointerId);hold={x:e.clientX,y:e.clientY,t:performance.now()};const at=toTile(e.clientX,e.clientY),T=P.trail;if(at&&T&&S.party.length&&!room&&P.t>=1&&at.x===Math.round(T.fx)&&at.y===Math.round(T.fy)&&(at.x!==S.x||at.y!==S.y)){hold=null;return banter()}goTo(at)});
 V.addEventListener('pointermove',e=>{if(hold){hold.x=e.clientX;hold.y=e.clientY}});
 for(const k of['pointerup','pointercancel'])V.addEventListener(k,()=>hold=null);
-const solidAt=(x,y)=>{const A=area();return!A.inb(x,y)||A.solid[A.I(x,y)]||(room&&room.mons.some(m=>!m.pen&&!m.still&&m.x===x&&m.y===y))};
-const doorAt=(x,y)=>room?null:nearBy().buildings.find(b=>y===b.dy&&(x===b.dx||b.k==='stadium'&&x===b.dx+1||b.k==='league'&&Math.abs(x-b.dx)<2));
+const solidAt=(x,y)=>{const A=area();return!A.inb(x,y)||room&&mtTramAt(x,y)||A.solid[A.I(x,y)]||(room&&room.mons.some(m=>!m.pen&&!m.still&&m.x===x&&m.y===y))};
+const roomDoor=(x,y)=>{const d=y===0&&room.doors&&room.doors.find(d=>d.x===x);return d?d.b:null};
+const doorAt=(x,y)=>room?roomDoor(x,y):nearBy().buildings.find(b=>y===b.dy&&(x===b.dx||b.k==='stadium'&&x===b.dx+1||b.k==='league'&&Math.abs(x-b.dx)<2));
 const npcAt=(x,y)=>(room||nearBy()).npcs.find(n=>n.x===x&&n.y===y),monAt=(x,y)=>room&&room.mons.find(m=>m.x===x&&m.y===y),nestAt=(x,y)=>room?null:nearBy().nests.find(n=>n.x===x&&n.y===y&&!S.beat['nest'+n.id]);
 function findPath(tx,ty,near){
   const from=new Map([[W.I(S.x,S.y),-1]]),q=[[S.x,S.y]];let best=null,bd=1e9;
@@ -122,12 +123,15 @@ function findPath(tx,ty,near){
   const p=[];let i=W.I(...best);while(i!==-1&&from.get(i)!==-1){p.unshift(i);i=from.get(i)}return{p,d:bd,end:best};
 }
 function goTo({x,y}){
-  after=null;{const n=npcAt(x,y)||npcAt(x,y+1)||room&&monAt(x,y);if(n)n.w=Math.max(n.w||0,4)}
+  after=null;{const n=npcAt(x,y)||npcAt(x,y+1)||room&&monAt(x,y);if(n){n.w=Math.max(n.w||0,4);if(room&&room.crowd&&!n.fixd&&n.go){n.go=null;n.path=null;n.w=6}}}
   if(room){
+    /* people in a crowd move, so plan as if they were not there */
+    const crowd=room.crowd?room.npcs.filter(n=>!n.fixd):[];for(const n of crowd)room.solid[room.I(n.x,n.y)]=0;try{
+    if(y<1&&room.doors){const d=room.doors.slice().sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];if(d&&Math.abs(d.x-x)<3){const r=findPath(d.x,1);P.path=r.p;const f=()=>{S.dir=3;enter(d.b)};if(r.p.length)after=f;else if(S.x===d.x&&S.y===1)f()}return}
     if(y>room.h){const r=findPath(room.ex,room.h);P.path=r.p;after=()=>{S.dir=0;tryExit()};if(!r.p.length&&P.t>=1){const f=after;after=null;f()}return}
     const f=npcAt(x,y)||monAt(x,y)||npcAt(x,y+1),q=f?null:furnAt(x,y)||furnAt(x,y+1),tx_=f?f.x:q?(furnAt(x,y)?x:x):x,ty_=f?f.y:q?(furnAt(x,y)?y:y+1):y;
     if(f||q){const r=findPath(tx_,ty_,true);P.path=r.p;if(r.d<=1)after=()=>{face(tx_,ty_);interact()};if(!r.p.length&&after&&P.t>=1){const g=after;after=null;g()}return}
-    P.path=findPath(x,y).p;return}
+    P.path=findPath(x,y).p;return}finally{for(const n of crowd)room.solid[room.I(n.x,n.y)]=1}}
   const b=nearBy().buildings.find(b=>x>=b.x-0&&x<b.x+b.w&&y>=b.y-1&&y<b.y+b.h);
   if(b){const r=findPath(b.dx,b.dy+1);P.path=r.p;if(!r.d)after=()=>{S.dir=3;enter(b)};if(!r.p.length&&after&&P.t>=1){const f=after;after=null;f()}return}
   {const w=nests.find(n=>!n.gone&&n.x===x&&Math.abs(n.y-y)<=0);if(w){const r=findPath(w.x,w.y,true);P.path=r.p;if(r.d<=1)after=()=>reachEgg();if(!r.p.length&&after&&P.t>=1){const f=after;after=null;f()}return}}
@@ -140,7 +144,7 @@ const face=(x,y)=>{const dx=x-S.x,dy=y-S.y;S.dir=Math.abs(dx)>Math.abs(dy)?(dx>0
 function tryStep(d,noDoor){
   S.dir=d;const x=S.x+DIRS[d][0],y=S.y+DIRS[d][1];
   if(room&&d===0&&x===room.ex&&y===room.h+1){if(!noDoor||hold)tryExit();return false}
-  if(solidAt(x,y)){if(d===3&&!noDoor){const b=doorAt(x,y);if(b){keys.clear();hold=null;P.path=[];enter(b);return true}}return false}
+  if(solidAt(x,y)&&!(mtAside(x,y,noDoor)&&!solidAt(x,y))){if(d===3&&!noDoor){const b=doorAt(x,y);if(b){keys.clear();hold=null;P.path=[];enter(b);return true}}return false}
   if(storyBlocks(x,y)){P.path=[];after=null;if(!(performance.now()-tryStep.t<3500)){tryStep.t=performance.now();toast('No tall grass, Mom said. The lab first.')}return false}
   const T=P.trail;T.ox=T.x;T.oy=T.y;T.x=S.x;T.y=S.y;P.sx=S.x;P.sy=S.y;S.x=x;S.y=y;P.t=0;P.tap=null;return true;
 }
@@ -158,7 +162,7 @@ function arrive(){
 }
 function interact(){
   if(isFree()&&P.t<1)P.ask=performance.now();if(!isFree()||P.t<1)return;const x=S.x+DIRS[S.dir][0],y=S.y+DIRS[S.dir][1];let n=npcAt(x,y),ne=nestAt(x,y),b=S.dir===3&&doorAt(x,y);
-  if(room){const f=furnAt(x,y),m=monAt(x,y);if(!n&&!m&&!f)n=DIRS.map(([a,b])=>npcAt(S.x+a,S.y+b)).find(Boolean);if(n){face(n.x,n.y);talkNpc=n;return talkTo(n)}if(m)return petMon(m);if(f)return useFurn(f,x,y);return}
+  if(room){{const b=doorAt(x,y);if(b)return enter(b)}const f=furnAt(x,y),m=monAt(x,y);if(!n&&!m&&!f)n=DIRS.map(([a,b])=>npcAt(S.x+a,S.y+b)).find(Boolean);if(n){face(n.x,n.y);talkNpc=n;return talkTo(n)}if(m)return petMon(m);if(f)return useFurn(f,x,y);return}
   if(!n&&!ne&&!b){const q=sadNear();if(q)return comfort(q)}
   if(!n&&!ne&&!b&&nestNear())return reachEgg();
   if(!n&&!ne&&!b)for(const[ox,oy]of DIRS){n=n||npcAt(S.x+ox,S.y+oy);ne=ne||nestAt(S.x+ox,S.y+oy)}
@@ -247,7 +251,7 @@ function update(dt){
     else if(ks.length)tryStep(ks[ks.length-1]);
     else if(tap&&performance.now()-tap.t<240){P.tap=null;P.path=[];after=null;tryStep(tap.d)}
     else if(hold&&performance.now()-hold.t>260){P.path=[];after=null;const g=groundPoint(hold.x,hold.y),dx=g.x-P.fx-.5,dy=g.y-P.fy-.5;if(Math.max(Math.abs(dx),Math.abs(dy))>.6){const h=dx>0?2:1,v=dy>0?0:3,o=Math.abs(dx)>Math.abs(dy)?[h,v]:[v,h];if(!tryStep(o[0],true)&&Math.min(Math.abs(dx),Math.abs(dy))>.5)tryStep(o[1],true)}}
-    else if(P.path.length){const i=P.path.shift(),x=i%WW,y=(i/WW)|0;const d=DIRS.findIndex(d=>S.x+d[0]===x&&S.y+d[1]===y);if(d<0||!tryStep(d,true))P.path=[]}
+    else if(P.path.length){const i=P.path.shift(),x=i%WW,y=(i/WW)|0;const d=DIRS.findIndex(d=>S.x+d[0]===x&&S.y+d[1]===y);if(d<0)P.path=[];else if(!tryStep(d,true)){if(room&&room.crowd)mtHeld(i);else P.path=[]}}
     if(P.t>=1){P.step=0;P.v=.7}else if(P.t===0){P.t=over||Math.min(.5,dt*walkSpeed()*P.v);glide()}
   }
   footfall(dt);
