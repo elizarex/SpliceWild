@@ -111,6 +111,7 @@ const PAINT={
   face_shock:()=>pface((x,y)=>{const d=Math.hypot(x/4.5,(y-13)/5.6);return d<1?(Math.hypot(x,y-13)<1.7?FI:d<.76?[1,1,1]:FI):null},(x,y)=>oval(x,y-24.6,3.2,4.2)?(y>25.4?[.9,.36,.42]:[.4,.1,.14]):null),
   face_angry:()=>pface((x,y,s)=>{if(Math.abs(x)<5&&Math.abs(y-(9+x*s*.6))<1.5)return FI;return y>9.6+x*s*.6&&oval(x,y-14.4,3,4.2)?(oval(x+1,y-13.4,.9,1)?[1,1,1]:FI):null},(x,y)=>{if(Math.abs(x)<5.8&&Math.abs(y-23.8)<2.6)return Math.abs(y-23.8)>1.7||Math.abs(x)>4.9||Math.abs(((x+18)%4)-2)<.36?[.24,.1,.12]:[1,1,1];return null}),
   face_talk:()=>pface(eyeOpen,(x,y)=>oval(x,y-23.6,4.3,3.7)?(y>24.8?[1,.46,.5]:[.45,.12,.16]):null),
+  face_sad:()=>pface((x,y,s=1)=>Math.abs(x)<4.4&&Math.abs(y-(8.6-x*s*.42))<.95?FI:Math.abs(x)<4.3&&Math.abs(y-(12.6+x*x*.05))<.8?FI:y>12.6&&oval(x,y-15,3.2,3.4)?(oval(x+.8,y-14,.9,1)?[1,1,1]:oval(x,y-15.6,2.1,2.7)?FI:[1,1,1]):null,(x,y)=>Math.abs(x)<4.2&&Math.abs(y-(23.4+x*x*.12))<.85?[.45,.16,.18]:null),
   bark2:n=>(x,y)=>mulc(WHITE,.74+n.f(x,y,8,3)*.32),
   fabric:n=>(x,y)=>{const s=Math.floor(x/8)&1,f=((x%8)+8)%8-4;return mulc(s?[1,.99,.96]:[.95,.3,.33],.9+.12*Math.cos(f*.7)+n.f(x,y,8)*.04)},
   s_rest:()=>sign((x,y)=>{const a=Math.abs(x-16),k=y<15?Math.hypot(a-4.5,y-12.4)<5.4:a+(y-13)<10.6&&y<25;return k?(Math.hypot(a-6,y-10.5)<1.7&&x<16?[1,.8,.84]:[1,.3,.42]):null}),

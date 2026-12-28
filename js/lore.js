@@ -41,7 +41,7 @@ bonds:[
     ['"Where is Pocket now?"',[['dad',['Hm? Oh. It got too big for the pocket.','I might have a look at that lamp.']]]],
     ['"Can you teach {lead}?"',[['dad',['Of course I can. Up. And down. And up. No, that is falling over. Up.','There. That is a wave. If anybody asks, that is a wave.']]]]]}},
 {id:'mom_frame',at:1,who:'mom',where:'home',gives:'verse1',steps:[
-  ['mom',['Shoes off. Back against the door frame. Let me see what they have been feeding you.','You have grown the width of a pencil.']],
+  ['mom',['Shoes off. Back against the door frame. Let me see what they have been feeding you.','You have grown the width of a pencil. At twenty-one. It is all this fresh air.']],
   ['',['{lead} has got into the queue behind you.']],
   ['mom',['Oh, all right. Back straight. Ears do not count.']],
   ['',['She writes {lead} on the door frame, in pencil, next to your name.','Later she comes up to shut your window. She is singing under her breath, the way she does when she is not listening to herself.']],

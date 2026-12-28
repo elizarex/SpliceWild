@@ -393,7 +393,7 @@ function trophyGeo(){const g=new Geo(),G=[1,.82,.25];g.at(0,0,0).box(-.32,0,-.32
 const LOOKS=[['#ff5c5c','#f6c79c','#5a3320',null],['#2fa7c9','#8a5a3a','#241a2e',null],['#ffb52e','#f3d1b0','#b5482a','#37477d'],['#6ab04a','#c98d62','#1d1626',null],['#e05a9c','#f8d9bf','#e9c14c',null],['#6a62c9','#a8714a','#3a2030','#ffd23f'],['#3d5a80','#f0c39a','#8a8a94','#ff5c5c'],['#f07b3f','#70462c','#161019',null]].map(l=>({shirt:l[0],skin:l[1],hair:l[2],hat:l[3],pants:'#3a3560',bag:'#c98a4b'}));
 const HERO={shirt:'#26324f',skin:'#e0a478',hair:'#2a1a26',hat:'#e0303f',pants:'#23263a',bag:'#1f9a90'};
 const TANSY={...LOOKS[3],shirt:'#f2f0ff',hair:'#d9d3ea',hat:'#7b55d1'};
-const PFACES=['face','face_shut','face_happy','face_shock','face_angry','face_talk'];
+const PFACES=['face','face_shut','face_happy','face_shock','face_angry','face_talk','face_sad'];
 /* people are drawn from the same few shapes again and again, so keep them */
 const folkGeo=new Map();
 function personModel(l,seed=1){
@@ -441,7 +441,7 @@ function personModel(l,seed=1){
   const ax=sw*.96,arm=s=>{const A=[s*ax,.885,0],e=[s*(ax+.035),.735,-.008],w=[s*(ax+.046),.6,.012],h=[s*(ax+.048),.555,.018],a=mesh(A,G=>{E(G,...A,.056*big,.054,.056*big,F,sh,{seg:8,ring:5});tube(G,[[...A,.054*big],[s*(ax+.02),.81,-.004,.05*big],[...e,.043]],F,sh,{n:7});if(!bun)G.limb([s*(ax+.012),.85,0],[s*(ax+.017),.83,-.002],.058*big,.057*big,F,sl,{n:7})}),b=mesh(e,G=>{E(G,...e,.044,.044,.044,F,sh,{seg:7,ring:4});tube(G,[[...e,.043],[s*(ax+.042),.67,.0,.041],[...w,.036]],F,sh,{n:7});G.limb([w[0],w[1]+.022,w[2]-.004],[w[0],w[1]-.004,w[2]+.002],.042,.042,F,bun?W1:sd,{n:7,cap:1});
     E(G,h[0],h[1]+.006,h[2],.03,.036,.036,F,sk,{seg:7,ring:5});for(let i=0;i<3;i++)G.limb([h[0],h[1]-.018,h[2]+(i-1)*.021],[h[0]-s*.008,h[1]-.062+Math.abs(i-1)*.006,h[2]+.006+(i-1)*.02],.0135,.0105,F,i%2?sk:mulc(sk,.94),{n:5,cap:1});G.limb([h[0]-s*.006,h[1]+.006,h[2]+.026],[h[0]-s*.016,h[1]-.028,h[2]+.052],.0135,.0105,F,mulc(sk,.97),{n:5,cap:1});
     if(bun&&s>0){G.limb([h[0],h[1]-.04,.09],[h[0],h[1]-.04,.108],.17,.178,'gold',[.9,.92,1],{n:14,cap:1});for(const[x,y,q]of[[-.06,.03,[1,.6,.2]],[.06,.0,[.5,.95,.5]],[-.01,-.11,[.95,.95,1]]])G.limb([h[0]+x,h[1]-.04+y,.11],[h[0]+x,h[1]-.04+y,.22],.027,.037,F,q,{n:7,cap:1})}},a,A);a.userData.j=[b];return a};
-  let cur=0;const rig=new Rig({inner:rt,person:1,seed:seed%97,mid:.7,head,legA:[leg(-1)],legB:[leg(1)],armR:arm(-1),armL:arm(1),persona:PERSONAS.filter(p=>p!=='fierce')[seed%5],fids:null,face:n=>{const i=Math.max(0,PFACES.indexOf('face_'+({hurt:'shut',dizzy:'shut'}[n]||n)));if(i!==cur){faces[cur].visible=false;faces[i].visible=true;cur=i}}});
+  let cur=0;const rig=new Rig({inner:rt,person:1,seed:seed%97,mid:.7,head,legA:[leg(-1)],legB:[leg(1)],armR:arm(-1),armL:arm(1),persona:PERSONAS.filter(p=>p!=='fierce')[seed%5],fids:null,face:n=>{const i=Math.max(0,PFACES.indexOf('face_'+({hurt:'sad',dizzy:'shut'}[n]||n)));if(i!==cur){faces[cur].visible=false;faces[i].visible=true;cur=i}}});
   rig.fids={bouncy:['hop','wave','look','dance'],cocky:['flexing','tap','laugh','look'],sleepy:['yawn','scratch','look'],shy:['look','sneeze','tap'],goofy:['dance','scratch','laugh','shrug']}[rig.persona];
   if(bun){rig.hold='tray';rig.fids=['look','nod','wave']}
   if(l.axe){const m=new THREE.Mesh(swordGeo('guitar'),plainMat);m.scale.setScalar(.78);m.position.set(-.05,.72,.17);m.rotation.set(-.12,0,-1.15);rt.add(m)}

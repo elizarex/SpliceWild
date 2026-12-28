@@ -27,7 +27,7 @@ async function momTalk(){
   const L=S.party[0],heal=()=>{healAll();S.rest='a';snd('heal');save()};
   if(early())return say(MOM,['The professor is waiting for you. Purple roof, other side of the square.','Straight there. No tall grass. I mean it.'],LOOKS.mom);
   if(!S.got.momHug){S.got.momHug=1;P.cue=['startle',500];
-    await say(MOM,['You were WHAT? Outside the LAB? In your GOOD SHOES?',`And this is ${nameOf(L)}. You saved my child. You may sleep on the sofa. Not the good side.`,'Here. Tonics, and a sandwich. The sandwich is for you.'],LOOKS.mom);S.bag.tonic=(S.bag.tonic||0)+3;heal();toast('Mom gives you 3 Tonics. Everyone feels better.');return hud()}
+    await say(MOM,['You were WHAT? Outside the LAB? In your GOOD SHOES? You are twenty-one years old!',`And this is ${nameOf(L)}. You saved my child. You may sleep on the sofa. Not the good side.`,'Here. Tonics, and a sandwich. The sandwich is for you.'],LOOKS.mom);S.bag.tonic=(S.bag.tonic||0)+3;heal();toast('Mom gives you 3 Tonics. Everyone feels better.');return hud()}
   if(S.cup.n&&!S.got.momCup){S.got.momCup=1;S.bag.mutagen=(S.bag.mutagen||0)+1;save();return say(MOM,['Champion! I told the whole street. I told the street over from the street.','Your father cried. He says it was the onions. We had toast.','I found this in your pocket when I did the wash. It hums. Take it away.'],LOOKS.mom)}
   if(S.eggs.length&&!S.got.momEgg){S.got.momEgg=1;save();return say(MOM,['Is that an egg? Are you keeping it warm? Give it here a moment.','There. Now it knows somebody.'],LOOKS.mom)}
   const hurt=S.party.some(c=>c.hp<maxHp(c));

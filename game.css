@@ -268,7 +268,7 @@ body.dark .stat i,body.dark .stats i,body.dark .st i,body.dark .sb i{background:
 #film u{transition:transform 1.6s ease-in-out}#film.open u{transform:translateY(-101%)}#film.open u+u{transform:translateY(101%)}#film.warm .fcap{color:#fff4d8;font-weight:600}.fblack{transition:opacity .0s}#film.warm .fblack{transition:opacity .9s}
 
 /* the telling: the same black bars as a film, but underneath the talking */
-#film.telling{z-index:4}#choices .known{box-shadow:0 0 0 2px #ffe9a8,0 0 22px 4px rgba(255,206,96,.65)}#choices .known::before{content:'\266A  '}.song p{font-size:20px;line-height:1.5;margin:0 0 12px;max-width:62ch}.song .gap{opacity:.4;letter-spacing:.2em}
+body:has(#film:not(.telling)) #toasts{visibility:hidden}#film:not(.telling) .fcap:not(.loud):not(:empty){bottom:0;padding:5vh 8vw 2.4vh;font-size:clamp(17px,3.2vh,28px);line-height:1.24;background:linear-gradient(transparent,rgba(0,0,0,.86) 38%,#000 70%);text-shadow:0 2px 4px #000}#film.telling{z-index:4}#choices .known{box-shadow:0 0 0 2px #ffe9a8,0 0 22px 4px rgba(255,206,96,.65)}#choices .known::before{content:'\266A  '}.song p{font-size:20px;line-height:1.5;margin:0 0 12px;max-width:62ch}.song .gap{opacity:.4;letter-spacing:.2em}
 #film.warm .fcap{font-size:clamp(17px,3.3vh,30px);line-height:1.22;bottom:2.2vh;text-shadow:0 2px 5px #000,0 0 3px #000}#film.telling u{height:7vh}
 
 /* ================= battle: two name patches, a strip of cards, and the field left open ================= */

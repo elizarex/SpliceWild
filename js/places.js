@@ -32,7 +32,7 @@ function goalsPanel(){openPanel('Goals','var(--sun)',()=>[el('h3','Ribbons'),el(
 const enter=b=>b.k==='garage'?rlJuno():b.k==='station'||b.k==='ven'||b.k==='knock'||b.k==='gdoor'?mtEnter(b):enterRoom(b);
 async function restHouse(){
   S.rest=room?room.b.town:'a';
-  const k=await say('Innkeeper',[r1(['Beds are made and soup is on. Shall I look after your team?','You look tired. Your team looks worse. Shall I see to them?','One of yours is already in a bed. Shall I do the rest?','Clean sheets, warm soup, no questions about the mud. Shall I look after them?'])],LOOKS[1],['Yes, please','Not now']);if(k!==0)return;healAll();snd('heal');save();await say('Innkeeper',[r1(['There. Everyone is back to full health, the ones at the ranch too.','All mended, ranch included. One of them made its own bed. Badly, but still.','Full health, all of them, even at the ranch. They had seconds. I admire that.'])],LOOKS[1]);
+  const k=await say('Innkeeper',[r1(['Beds are made and soup is on. Shall I look after your team?','You look tired. Your team looks worse. Shall I see to them?','One of yours is already in a bed. Shall I do the rest?','Clean sheets, warm soup, no questions about the mud. Shall I look after them?'])],LOOKS[1],['Yes, please','Not now']);if(k!==0)return;healAll();snd('heal');save();await say('Innkeeper',[r1(['There. Everyone is back to full health, the ones at the ranch too.','All mended, ranch included. One of them made its own bed. Badly, but still.','Full health, all of them, even at the ranch. They had seconds. I admire that.'])],LOOKS[1]);return 1;
 }
 /* ---------- shop ---------- */
 function shopPanel(b){

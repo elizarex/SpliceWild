@@ -169,7 +169,7 @@ function dome(b){
       else{let k=0;for(const[X,Y,u,v]of puff){let e=Math.abs(x-X);if(e>TW/2)e=TW-e;if(e<u&&Math.abs(y-Y)<v)k=Math.max(k,1-Math.hypot(e/u,(y-Y)/v))}c=mixc(c,lv?[.6,.57,.52]:[1,1,1],smooth(0,.6,k)*(lv?.4:.85))}
       if(lv>.3){const v=y-70-Math.sin(a*3)*9-Math.sin(a*11)*3,e=Math.abs(v),q=1+lv*lv*7;c=mixc(c,mulc(c,.5),smooth(q+13,q,e));if(e<q)c=lv>.7?[.4,.04,.03]:[.05,.01,.02];if(x%17<2+(e>q?0:1)&&e<q+5)c=[.5,.07,.09]}
       const f=148+Math.sin(a*3)*18+Math.sin(a*7+1)*10+Math.sin(a*13)*4,n=180+Math.sin(a*4+2)*14+Math.sin(a*9)*7;c=mixc(c,mixc(h0,s1,.28),smooth(f-1.4,f+1.4,y));c=mixc(c,mulc(h1,1.06-.2*(y-n)/80),smooth(n-1.6,n+1.6,y));put(d,W,x,y,c)}},true);
-  const g=new Geo();g.map=(c,u,v)=>[u,v];g.at(0,0,0);const N=24,R=19;for(let i=0;i<N;i++){const p=(j,y)=>[Math.sin(j/N*6.283)*R,y,Math.cos(j/N*6.283)*R];for(let q=0;q<3;q++)g.quad(p(i,-2.4+q*4),p(i+1,-2.4+q*4),p(i+1,1.6+q*4),p(i,1.6+q*4),'x',WHITE,{s:-1,uv:[i/N,1-(q+1)/3,(i+1)/N,1-q/3]})}
+  const g=new Geo();g.map=(c,u,v)=>[u,v];g.at(0,0,0);const N=24,R=19;for(let i=0;i<N;i++){const p=(j,y)=>[Math.sin(j/N*6.283)*R,y,Math.cos(j/N*6.283)*R];for(let q=0;q<3;q++)g.quad(p(i,-2.4+q*4),p(i+1,-2.4+q*4),p(i+1,1.6+q*4),p(i,1.6+q*4),'x',WHITE,{s:-1,uv:[i/N,1-(q+1)/3,(i+1)/N,1-q/3]});g.quad(p(i,9.6),p(i+1,9.6),[0,17,0],[0,17,0],'x',WHITE,{s:-1,uv:[i/N,.002,(i+1)/N,.008]})}
   const m=psMat(tex);m.side=THREE.DoubleSide;return new THREE.Mesh(g.build(),m);
 }
 let tPick=[];const tSet={lv:-1,o:[]};
