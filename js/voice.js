@@ -37,6 +37,10 @@ function voiceOf(c){
    Times in seconds, pitches in Hz for a medium-sized animal. Each entry returns syllables:
    s source (v voice, t whistle, n breath, c clicks, b bell)   f pitch points   F mouth resonances, each a list of points
    n breath mixed in   ro [rate, depth] roughness   vi [rate, depth] vibrato   a attack   e fade shape   g loudness */
+/* the recorded animals: decoded once, in the background. Until they are ready a cry is all synthesis */
+const THR={pcm:null,sr:22050,busy:false,load(){if(THR.pcm||THR.busy||!AC||typeof THROAT_MP3==='undefined')return;THR.busy=true;try{const q=atob(THROAT_MP3),u=new Uint8Array(q.length);for(let i=0;i<q.length;i++)u[i]=q.charCodeAt(i);const p=AC.decodeAudioData(u.buffer,b=>{THR.pcm=b.getChannelData(0);THR.sr=b.sampleRate;cryCache.clear()},()=>{});if(p&&p.catch)p.catch(()=>{})}catch(e){}}};
+const T_HEAD={round:['cat','dog','frog'],canine:['dog','wolf','growl'],feline:['cat','lion'],dragon:['lion','beast','elephant'],avian:['mouse','elephant'],deer:['donkey','cow'],frog:['frog'],insect:['rattle','mouse'],robot:['rattle','beast'],maw:['beast','lion'],rodent:['mouse','sniff'],shark:['beast','cow'],trunk:['elephant'],owl:['wolf','cat'],skull:['rattle','beast'],croc:['lion','rattle'],boar:['sniff','growl'],squid:['frog','rattle'],pumpkin:['beast','wolf'],hammer:['cow','donkey'],duck:['donkey','dog'],moon:['wolf','cow'],helm:['elephant','beast']},
+  T_BODY={quad:['donkey','dog','cow'],bug:['rattle'],beetle:['rattle'],mantis:['rattle','cat'],crab:['rattle','frog'],snake:['rattle','growl'],wyrm:['beast','rattle'],worm:['mouse','frog'],bird:['mouse','cat'],raptor:['lion','elephant'],stilt:['donkey'],brute:['lion','cow'],sauro:['cow','elephant'],titan:['beast'],centaur:['donkey'],turtle:['frog','cow'],queen:['cat'],ghost:['wolf'],hand:['growl'],jar:['sniff'],shroom:['frog','sniff'],anthro:['growl','dog','cat'],biped:['growl','frog']};
 const ANIMAL={
   /* these follow how real animals move their voices: pitch and mouth shapes were measured, then written down as a few points */
   hen:r=>[{at:0,d:.17,f:[666,615,592,640,615],F:[[1342,1251,1242],[2340,2540,2985],[3395,3740]],n:.1,ro:[24,.3],a:.02,e:.7},{at:r.range(.2,.27),d:.36,f:[842,941,888,900,1142],F:[[1633,1768,1771],[2500,2683],[3370,3715]],n:.08,ro:[19,.25],a:.03,e:.5}],
@@ -120,6 +124,16 @@ function cryData(c,mood='call',sr=22050,take=0,form=cryForm()){
       out[i0+i]+=x*env*q.g*(q.s==='t'?.62:q.s==='c'?1.1:1);
     }
   }
+  /* three animals in one throat: one leads, one runs underneath and lower, one answers at the end. The synthesised voice sings along quietly */
+  if(THR.pcm){
+    const h=T_HEAD[v.head]||T_HEAD.round,b=T_BODY[v.torso]||['growl','sniff','beast'],q=makeRng('throat'+v.seed),all=Object.keys(THROATS),A1=q.pick(q.chance(.7)?h:b),A2=q.pick(b.concat(h).filter(k=>k!==A1).concat(all.filter(k=>k!==A1).slice(0,2))),A3=q.pick(all.filter(k=>k!==A1&&k!==A2)),P=THR.pcm,sR=THR.sr,cl=k=>THROATS[k][Math.floor(q()*THROATS[k].length)],c1=cl(A1),c2=cl(A2),c3=cl(A3),
+      rate=clamp(Math.pow(1/big,.55)*Math.pow(2,q.range(-3.5,3.5)/12)*Math.pow(M.p||1,.8)*[1,.94,.74,.58][form]*j.range(.95,1.06),.38,2.3),body=Math.min(N/sr,len*[1,1,1.12,1.35][form]);
+    for(let i=0;i<N;i++)out[i]*=.34;
+    const lay=(c,at0,dur,rt,g,lp,ring)=>{const s0=c[0]*sR,sN=c[1]*sR,i0=Math.floor(at0*sr),n=Math.min(N-i0,Math.floor(Math.min(dur,c[1]/rt)*sr));let x=0,z=0;const a=lp?1-Math.exp(-6.283*lp/sr):1,sag=M.fall?.55:0;for(let i=0;i<n;i++){const u=i/n,w=form?1+.05*form*Math.sin(i/sr*(9+form*8)+Math.sin(i/sr*3)*2)*u:1;x+=rt*w*(1-sag*u)*sR/sr;if(x>=sN-2)break;const e=s0+x,k=Math.floor(e),f=e-k,y=(P[k]||0)*(1-f)+(P[k+1]||0)*f;z+=(y-z)*a;out[i0+i]+=z*g*(ring?.45+.55*Math.sin(6.283*ring*i/sr):1)*Math.min(1,i/110)*Math.min(1,(n-i)/700)}return Math.max(0,n)/sr};
+    const d1=lay(c1,0,M.one?.55:body,rate,.95,0,0);if(!M.one)lay(c2,.01,Math.max(.3,d1),rate*(big>1?.62:.8),M.soft?.22:.42,big>1?1500:3200,0);
+    if(!M.one&&!M.soft&&d1<body-.18)lay(c3,d1*.86,body-d1*.86,rate*q.range(.85,1.25),.4,0,types.has('Cyber')||types.has('Metal')?q.range(40,90):0);
+    if(form>1)lay(c1,.05,body,rate*.5,.55,900,form>2?31:0);
+  }
   /* what it is made of leaves a texture on the voice */
   const T=len*sr|0,tex=(k,amt)=>{
     if(k==='Fire'){let e=0;for(let i=0;i<T;i++){if(nz()<.0016)e=nz();e*=.985;out[i]+=(nz()*2-1)*e*.5*amt}}
@@ -160,8 +174,8 @@ function cry(c,mood='call',o={}){
   if(!c||S&&S.mute)return;const now=performance.now();if(o.far&&now-cryLast<260)return;cryLast=now;
   try{
     AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
-    const take=Math.floor(Math.random()*3),form=cryForm(),key=form+'|'+voiceOf(c).seed+mood+take+((c.g.sz||[1])[0]);let b=cryCache.get(key);
-    if(!b){const d=cryData(c,mood,22050,take,form);b=AC.createBuffer(1,d.length,22050);b.getChannelData(0).set(d);cryCache.set(key,b);if(cryCache.size>110)cryCache.delete(cryCache.keys().next().value)}
+    const take=Math.floor(Math.random()*3),form=cryForm(),key=(THR.pcm?'r':'s')+form+'|'+voiceOf(c).seed+mood+take+((c.g.sz||[1])[0]);let b=cryCache.get(key);
+    if(!b){const d=(THR.load(),cryData(c,mood,22050,take,form));b=AC.createBuffer(1,d.length,22050);b.getChannelData(0).set(d);cryCache.set(key,b);if(cryCache.size>110)cryCache.delete(cryCache.keys().next().value)}
     const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.playbackRate.value=.97+Math.random()*.06;g.gain.value=.2*(o.vol??1);s.connect(g);
     if(o.pan&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=clamp(o.pan,-.8,.8);g.connect(p).connect(AC.destination)}else g.connect(AC.destination);s.start();
   }catch(e){}
