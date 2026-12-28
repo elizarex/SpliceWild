@@ -79,7 +79,7 @@ function mapPanel(){
   const hold_=()=>{V_.z=clamp(V_.z,fit,12);const a=w/2/V_.z,b=h/2/V_.z;V_.x=WW<=2*a?WW/2:clamp(V_.x,a,WW-a);V_.y=WH<=2*b?WH/2:clamp(V_.y,b,WH-b)};
   function paint(){
     hold_();const x=cv.getContext('2d'),z=V_.z;x.fillStyle='#1a1e4a';x.fillRect(0,0,w,h);x.imageSmoothingEnabled=z<MK;x.drawImage(base,X2(0),Y2(0),WW*z,WH*z);x.imageSmoothingEnabled=true;x.drawImage(fogMap(),X2(0),Y2(0),FW*FC*z,FH*FC*z);x.imageSmoothingEnabled=false;hits.length=0;
-    const text=(s,a,b,c='#fff',size=8)=>{x.font=size+'px "Lilita One","Baloo 2","Trebuchet MS",sans-serif';const tw=x.measureText(s).width;a=Math.round(clamp(a-tw/2,4,w-tw-4));b=Math.round(b);x.fillStyle='#17102c';for(const[p,q]of[[-1,0],[1,0],[0,-1],[0,1],[1,1],[2,2]])x.fillText(s,a+p,b+q);x.fillStyle=c;x.fillText(s,a,b)};
+    const text=(s,a,b,c='#fff',size=8)=>{x.font=size+'px "Chakra Petch","Arial Narrow",sans-serif';const tw=x.measureText(s).width;a=Math.round(clamp(a-tw/2,4,w-tw-4));b=Math.round(b);x.fillStyle='#17102c';for(const[p,q]of[[-1,0],[1,0],[0,-1],[0,1],[1,1],[2,2]])x.fillText(s,a+p,b+q);x.fillStyle=c;x.fillText(s,a,b)};
     const dot=(a,b,r,c)=>{x.fillStyle='#17102c';x.fillRect(a-r-2,b-r-2,r*2+4,r*2+4);x.fillStyle='#fff';x.fillRect(a-r-1,b-r-1,r*2+2,r*2+2);x.fillStyle=c;x.fillRect(a-r,b-r,r*2,r*2)};
     const gem=(a,b,r,c)=>{for(const[k,q]of[[r+3,'#17102c'],[r+1.5,'#fff'],[r,c]]){x.fillStyle=q;x.beginPath();x.moveTo(a,b-k);x.lineTo(a+k,b);x.lineTo(a,b+k);x.lineTo(a-k,b);x.fill()}};
     for(const n of W.nests)if(!S.beat['nest'+n.id]&&seenAt(n.x,n.y))dot(X2(n.x+.5),Y2(n.y+.5),3,'#ff4fb0');
@@ -106,7 +106,7 @@ function mapPanel(){
   const key=e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],a:[-1,0],d:[1,0],w:[0,-1],s:[0,1]}[e.key];if(!document.contains(cv))return removeEventListener('keydown',key,true);if(m){e.preventDefault();e.stopPropagation();V_.x+=m[0]*90/V_.z;V_.y+=m[1]*90/V_.z;paint()}else if(e.key==='+'||e.key==='=')zoom(1.3);else if(e.key==='-')zoom(.77);else if(e.key==='m'||e.key==='M'){e.preventDefault();e.stopPropagation();closePanel()}};addEventListener('keydown',key,true);
   openPanel(W.name+' island','#1f6fb0',()=>[el('div',{id:'mapbox'},cv,el('div',{id:'mapbtns'},btn('+',()=>zoom(1.4),'Zoom in'),btn('-',()=>zoom(.7),'Zoom out'),btn('Me',()=>{V_.x=me[0]+.5;V_.y=me[1]+.5;V_.z=Math.max(V_.z,3.2);paint()},'Find me'),btn('All',()=>{V_.z=fit;paint()},'Whole island'))),info,
     el('div.row',W.towns.filter(t=>S.visited[t.id]).map(t=>el('button.sun',{onclick:()=>{closePanel();travel(t)}},'Travel to '+t.n))),el('p.tiny',{style:'margin-top:8px'},'Drag to look around, wheel to zoom, click a place to read about it. Clouds hide what you have not seen.')],()=>removeEventListener('keydown',key,true));
-  size();tell();if(document.fonts&&document.fonts.load)document.fonts.load('12px "Lilita One"').then(()=>document.contains(cv)&&paint()).catch(()=>{});
+  size();tell();if(document.fonts&&document.fonts.load)document.fonts.load('12px "Chakra Petch"').then(()=>document.contains(cv)&&paint()).catch(()=>{});
 }
 
 /* ---------- the little map in the corner ---------- */

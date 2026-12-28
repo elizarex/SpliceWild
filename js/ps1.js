@@ -274,12 +274,13 @@ const PVS='varying vec2 q; void main(){q=position.xy*.5+.5;gl_Position=vec4(posi
 const brightMat=new THREE.ShaderMaterial({vertexShader:PVS,fragmentShader:`precision highp float;uniform sampler2D map;uniform vec2 uPix;varying vec2 q;
 vec3 t(vec2 o){vec3 c=min(texture2D(map,q+o*uPix).rgb,vec3(1.));float m=max(c.r,max(c.g,c.b));return c*smoothstep(.72,1.05,m);}
 void main(){gl_FragColor=vec4((t(vec2(-1.5,-1.5))+t(vec2(1.5,-1.5))+t(vec2(-1.5,1.5))+t(vec2(1.5,1.5)))*.25,1.);}`,uniforms:POST,depthTest:false,depthWrite:false});
-const postMat=new THREE.ShaderMaterial({vertexShader:PVS,fragmentShader:`precision highp float;uniform sampler2D map,bl;uniform vec2 uPix;uniform float uBloom,uSoft;varying vec2 q;
+const postMat=new THREE.ShaderMaterial({vertexShader:PVS,fragmentShader:`precision highp float;uniform sampler2D map,bl;uniform vec2 uPix;uniform float uBloom,uSoft,uDread;varying vec2 q;
 ${BAYER}
 void main(){vec2 fc=floor(q/uPix);vec3 c=texture2D(map,(fc+.5)*uPix).rgb;
 vec3 b=texture2D(bl,q,1.).rgb*.5+texture2D(bl,q,2.6).rgb*.5;c=1.-(1.-min(c,1.))*(1.-b*.3*uBloom);
 float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,.84);c*=mix(vec3(.7,.88,1.12),vec3(1.03,1.,.94),smoothstep(.12,.75,l));c*=.84;c=min(c,vec3(.8)+(c-.8)*.45);   /* cold in the dark, warm in the light */
 c=mix(c,c*c*(3.-2.*c),.55);
+{float g=dot(c,vec3(.3,.59,.11)),D=uDread;vec3 r=vec3(g)*mix(vec3(1.06,.98,.9),vec3(.92,.86,.98),step(.5,D)*.4);c=mix(c,mix(r,c*vec3(1.12,.7,.66),smoothstep(.02,.22,c.r-max(c.g,c.b))),D*.86);c=mix(c,c*vec3(1.05,.86,.8)+vec3(.05,.0,.0)*q.y,smoothstep(.55,1.,D));c*=1.-D*.46;vec2 v=q-.5;c*=1.-smoothstep(.22,.82,length(v))*(.3+D*.75);}
 c=floor(clamp(c,0.,1.)*31.+b4(fc)*.94)/31.;gl_FragColor=vec4(c,1.);}`,uniforms:POST,depthTest:false,depthWrite:false});
 /* a slow computer gets a smaller picture. window.GFX_LOCK keeps the size */
 let slowT=0,lastDraw=0;
@@ -294,7 +295,7 @@ const snapScene=new THREE.Scene(),snapCam=new THREE.PerspectiveCamera(24,1,.1,40
 function snap(obj,size,o={}){
   const c=document.createElement('canvas');c.width=c.height=size;if(!R3)return c;const Z=size*2;
   if(!snapRT||snapRT.width!==Z){if(snapRT)snapRT.dispose();snapRT=new THREE.WebGLRenderTarget(Z,Z,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});snapCv=document.createElement('canvas');snapCv.width=snapCv.height=Z}
-  const dim=U.uDim.value.clone(),keep=[U.uFog.value.x,U.uFog.value.y,U.uNight.value],amb=U.uAmb.value.clone(),sun=U.uSunC.value.clone(),par=obj.parent;U.uDim.value.set(1,1,1);U.uFog.value.set(900,999);U.uNight.value=0;U.uAmb.value.set(.62,.62,.7);U.uSunC.value.set(.6,.56,.46);
+  const dim=U.uDim.value.clone(),keep=[U.uFog.value.x,U.uFog.value.y,U.uNight.value],amb=U.uAmb.value.clone(),sun=U.uSunC.value.clone(),par=obj.parent;U.uDim.value.set(1,1,1);U.uFog.value.set(900,999);U.uNight.value=0;U.uAmb.value.set(.34,.36,.5);U.uSunC.value.set(1.02,.94,.8);
   snapScene.add(obj);const y=o.y??.62,d=o.d??4.4;snapCam.position.set(0,y+(o.up??.75),d);snapCam.lookAt(0,y,0);const cc=new THREE.Color();R3.getClearColor(cc);const ca=R3.getClearAlpha();
   R3.setRenderTarget(snapRT);R3.setScissorTest(false);R3.setClearColor(0,0);R3.clear();R3.render(snapScene,snapCam);
   const b=new Uint8Array(Z*Z*4);R3.readRenderTargetPixels(snapRT,0,0,Z,Z,b);R3.setRenderTarget(null);R3.setClearColor(cc,ca);snapScene.remove(obj);if(par)par.add(obj);U.uFog.value.set(keep[0],keep[1]);U.uNight.value=keep[2];U.uDim.value.copy(dim);U.uAmb.value.copy(amb);U.uSunC.value.copy(sun);

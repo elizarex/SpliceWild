@@ -41,7 +41,7 @@ function stat(c,k){
   if(c.tr.includes('overlord'))v=Math.round(v*1.12);
   if(k==='spd'&&c.tr.includes('swift'))v=Math.round(v*1.2);
   const w=c.w&&SWORDS[c.w];if(w&&w.st[k])v=Math.max(1,Math.round(v*(1+w.st[k])+(w.st[k]>0?1:0)));
-  if(c.love>=100)v=Math.round(v*(1+Math.min(5,Math.floor(c.love/100))*.02));if(c.pal&&typeof palHere==='function'&&palHere(c))v=Math.round(v*1.04);
+  if(c.love>=100)v=Math.round(v*(1+Math.min(5,Math.floor(c.love/100))*.02));if(c.scars)v=Math.max(1,Math.round(v*(1-c.scars*.03)));if(c.pal&&typeof palHere==='function'&&palHere(c))v=Math.round(v*1.04);
   return v;
 }
 const maxHp=c=>stat(c,'hp');

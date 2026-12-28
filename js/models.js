@@ -3,7 +3,7 @@ const TONE={vivid:[78,56],deep:[58,38],earth:[38,52],pale:[60,77],steel:[16,60],
 const PI=Math.PI;
 
 /* ---------- monster skin: body coat, face, blinking face, plain fur, head coat, plating (64px each) ---------- */
-function monColors(f){const[s,l]=TONE[f.tone],H=f.hue,H2=f.hue2;return{main:rgb(H,s,l),far:rgb(H,s,l-13),lite:rgb(H,s*.9,Math.min(90,l+10)),pale:rgb(H+8,s*.65,Math.min(93,l+28)),acc:rgb(H2,Math.max(50,s),clamp(l+4,46,68)),accD:rgb(H2,Math.max(40,s),clamp(l-12,28,52)),ink:rgb(H,48,11),iris:rgb(H2,78,46),cloth:rgb(H2+150,62,48),cloth2:rgb(H2+150,62,34)}}
+function monColors(f){let[s,l]=TONE[f.tone];s*=.74;l*=.9;const H=f.hue,H2=f.hue2;return{main:rgb(H,s,l),far:rgb(H,s,l-13),lite:rgb(H,s*.9,Math.min(90,l+10)),pale:rgb(H+8,s*.65,Math.min(93,l+28)),acc:rgb(H2,Math.max(42,s),clamp(l+4,40,60)),accD:rgb(H2,Math.max(40,s),clamp(l-12,28,52)),ink:rgb(H,48,11),iris:rgb(H2,78,46),cloth:rgb(H2+150,62,48),cloth2:rgb(H2+150,62,34)}}
 const MUZZLE=['canine','feline','dragon','deer','rodent','avian','insect','maw'];
 function skin(f){
   const C=monColors(f),r=makeRng(hashStr(f.torso+f.pat+Math.round(f.hue2))),n=noise2('fur'),spots=Array.from({length:13},()=>[r()*64,r()*56,3.6+r()*5]),stars=Array.from({length:26},()=>[r()*64,r()*64,.7+r()*1.3]);
@@ -18,7 +18,7 @@ function skin(f){
     else if(f.pat==='socks'&&head)c=mixc(C.acc,c,smooth(.19,.25,fy));
     if(BEAST.pat[f.pat])c=BEAST.pat[f.pat](x,y,C,head)||c;
     if(f.pat==='belly'||f.pat==='socks')c=mixc(c,C.pale,head?smooth(.56,.66,fy)*smooth(.56,.44,Math.abs(fx)):belly);
-    const pn=Math.min(Math.abs(y-20.5+Math.abs(fx)*5),Math.abs(y-43.5+Math.abs(fx)*7)),gr=n.f(x/2,y/2,16,16);return mulc(c,(.84+n.f(x/2,y/2,8,5)*.2+(gr>.72?-.12:gr<.24?.07:0)+(1-fy)*.16-fy*fy*.26)*(pn<.75?.66:pn<1.7?1.1:1)*plate(x,y));
+    const pn=Math.min(Math.abs(y-20.5+Math.abs(fx)*5),Math.abs(y-43.5+Math.abs(fx)*7)),gr=n.f(x/2,y/2,16,16);if(head&&fy>.6&&n.f(x/2,y/2,9,5)>.5+Math.abs(fx)*.5)c=mixc(c,[.3,.04,.05],smooth(.6,.9,fy)*.7);return mulc(c,(.84+n.f(x/2,y/2,8,5)*.2+(gr>.72?-.12:gr<.24?.07:0)+(1-fy)*.16-fy*fy*.26)*(pn<.75?.66:pn<1.7?1.1:1)*plate(x,y));
   };
   const faces=Object.keys(FACE).map(k=>[FACE[k],paintFace(f,C,k)]),body=coat(false),hd=coat(true);
   const fur=(x,y)=>mulc(WHITE,.9+n.f(x/2,y/2,6,4)*.12+n.f(x/2,y/2,14,7)*.07),pl=(x,y)=>{const e=Math.min(x%16,16-x%16,y%16,16-y%16);return mulc(WHITE,(.64+.34*smooth(.1,1.8,e))*(1+.12*smooth(10,2,y%16))+.22*dot2(x%16,y%16,4,4,1.4,.7))},S4=[.25,.75];
@@ -49,9 +49,9 @@ function paintFace(f,C,mode){
     if(mode==='dizzy'){for(let a=0;a<17;a+=.12){const r=a/17*s*1.05;rect(rd(x+Math.cos(a)*r),rd(y+Math.sin(a)*r),2,2,K)}return}
     if(mode==='shock'){disc(x,y-1,s*1.18,s*1.4,K);disc(x,y-1,s*1.18-1.8,s*1.4-1.8,W);disc(x-side,y,s*.3,s*.36,K);return}
     if(BEAST.eye[f.eye]){BEAST.eye[f.eye](x,y,s,side,{disc,rect,C,W,K,mode});return}
-    if(f.eye==='dot'){disc(x,y,s*.55,s*.7,K);disc(x-s*.18,y-s*.25,1.6,1.6,W);return}
+    if(f.eye==='dot'){disc(x,y,s*.8,s*.92,mulc(C.ink,.8));disc(x,y,s*.66,s*.78,K);disc(x-side,y+.5,1.5,1.5,[.92,.2,.16]);return}
     if(f.eye==='star'){disc(x,y,s*1.05,s*1.15,K);for(let j=-s;j<=s;j++)for(let i=-s;i<=s;i++){const r=Math.hypot(i,j)/s,a=Math.atan2(j,i);if(r<.36+.42*Math.max(0,Math.cos(a*5+PI/2)))rect(rd(x+i),rd(y+j),1,1,[1,.9,.36])}return}
-    disc(x,y,s*.98,s*1.16,K);disc(x,y,s*.98-1.5,s*1.16-1.5,f.eye==='fierce'||f.eye==='tri'||f.eye==='cyclops'?mixc(C.ink,C.iris,.16):[.93,.92,.88]);disc(x-side,y+1,s*.62,s*.82,C.iris);disc(x-side,y+2.5,s*.5,s*.55,mulc(C.iris,1.35));disc(x-side,y+1,s*.36,s*.54,K);disc(x-s*.25,y-s*.38,s*.24,s*.26,W);
+    disc(x,y,s*.98,s*1.16,K);disc(x,y,s*.98-1.5,s*1.16-1.5,f.eye==='fierce'||f.eye==='tri'||f.eye==='cyclops'?mixc(C.ink,C.iris,.16):[.93,.92,.88]);for(let q=0;q<7;q++){const a=q*.9+x,b=s*.86;for(let i=0;i<5;i++)rect(x+Math.cos(a)*b*(1-i*.11),y+Math.sin(a)*b*(1-i*.11)+(i%2),1.1,1.1,[.62,.14,.14])}disc(x-side,y+.5,s*.4,s*.46,mulc(C.iris,.9));disc(x-side,y+.5,s*.17,s*.3,K);disc(x-s*.3,y-s*.36,s*.12,s*.12,W);
     if(f.eye==='lash'){const sl=mode==='angry'?.5:.2;for(let i=-s-2;i<=s+2;i++){const o=side?i*side:Math.abs(i)*.6,t=rd(y-s*.62-o*sl),e=rd(Math.max(0,1-(i/(s+2.5))**2)*5);rect(rd(x+i),t-9,1,9,null);if(e>0)rect(rd(x+i),t-1-e,1,e,C.accD);rect(rd(x+i),t-1,1,3,K)}lash(y-s*.62-(side?s*sl:0)-1,-1);return}
     if(f.eye==='sleepy'&&mode!=='angry'){rect(rd(x-s-1),rd(y-s*1.3),Math.ceil(s*2+2),rd(s*1.15),null);for(let i=-s;i<=s;i++)rect(rd(x+i),rd(y-s*.16),1,2,K)}
     if(f.eye!=='lash'&&f.eye!=='sleepy'||mode==='angry')for(let i=-s-1;i<=s+1;i++){const t=rd(y-s*(f.eye==='fierce'||mode==='angry'?.42:.56)-i*side*(f.eye==='fierce'||mode==='angry'?.46:.3));rect(rd(x+i),rd(y-s*1.4),1,Math.max(0,t-rd(y-s*1.4)),null);rect(rd(x+i),t-1,1,3,K)}
@@ -69,7 +69,7 @@ function paintFace(f,C,mode){
   const my=f.eye==='cyclops'?47:44;const arc=(cx,w,d)=>{for(let i=-w;i<=w;i++)rect(rd(cx+i),rd(my+(1-(i/w)**2)*d),1,2,K)};
   if(f.head==='frog'){for(let i=-22;i<=22;i++)rect(32+i,rd(my+(1-(i/22)**2)*4),1,2,K);if(f.mouth==='fang')for(const q of[22,40])rect(q,my+4,3,4,W);if(f.mouth==='open')disc(32,my+7,5,4,[1,.42,.5]);return done()}
   if(BEAST.mouth[f.mouth])BEAST.mouth[f.mouth]({disc,rect,C,W,K,my});
-  if(f.mouth==='smile')arc(32,7,4);if(f.mouth==='cat'){arc(28,4,3);arc(36,4,3)}
+  if(f.mouth==='smile'||f.mouth==='cat'||f.mouth==='tongue'){const w=f.mouth==='smile'?14:f.mouth==='cat'?10:17;for(let i=-w;i<=w;i++){const u=i/w,h=6.5*(1-u*u*.8),t=my-Math.abs(u)**2*5.5;rect(32+i,t,1.2,h+1.6,K);rect(32+i,t+.8,1.2,1.5,[.34,.05,.07])}for(let i=0;i<w;i++){const u=(i+.5)/w*2-1,h=5*(1-u*u*.8),t=my-Math.abs(u)**2*5.5;rect(32+u*w-.7,t+1.6,1.5,h*(i%3?.8:.5),[.8,.76,.62])}}
   if(f.mouth==='fang'){arc(32,8,3);for(const q of[26,37]){rect(q,my+2,3,3,W);rect(q+1,my+5,1,2,W)}}
   if(f.mouth==='open'){disc(32,my+3,7,6,K);rect(24,my-4,17,3,null);disc(32,my+6,4.5,2.6,[1,.42,.5])}
   if(f.mouth==='grin'){rect(22,my-1,21,8,K);rect(24,my+1,17,4,W);for(const q of[28,32,36])rect(q,my+1,1,4,K)}
@@ -325,7 +325,7 @@ function monModel(c){
   if(b.f.ghost)mat.uniforms.uFade.value=.16;const seed=hashStr(b.key),L=k=>(P[k]||[]).map(m=>m[0]),fv=mat.uniforms.uFace.value;
   const rig=new Rig({inner,seed:seed%97,n:b.nrm,hover:b.hover,mid:(b.top/b.nrm)*.5,gait:GAIT[b.f.torso],persona:b.f.torso==='queen'?'regal':personaOf(seed>>>4,b.f.eye),head:by.head,jaw:by.jaw,ears:by.ears,armR:by.armR,armL:by.armL,legA:L('legA'),legB:L('legB'),tails:L('tail'),wingL:by.wingL,wingR:by.wingR,tent:L('tent'),segs:P.seg||[],hips:by.hips,skirts:[by.skirt,by.skirtR,by.skirtL],coiled:b.f.torso==='queen'&&b.f.legs==='none',armWings:b.f.arms==='wings',armed:!!blade&&!free,free,freeY:free?b.grip.pos[1]:0,face:n=>{const q=FACE[n]||FACE[n==='talk'?'normal':''];q&&n!=='normal'?fv.set(q[0],q[1]):fv.set(0,0)}});
   if(BEAST.gait[b.f.torso]||P.cape||P.prop)rig.beast=P;
-  g.userData={mat,key:b.key,f:b.f,inner,blade,rig,top:b.top+b.hover,base:b.f.ghost?.16:0,tick:(t,w=0,q)=>rig.tick(t,w,q)};
+  g.userData={headM:by.head,mat,key:b.key,f:b.f,inner,blade,rig,top:b.top+b.hover,base:b.f.ghost?.16:0,tick:(t,w=0,q)=>rig.tick(t,w,q)};
   if(b.f.aura){const a=new Geo();a.map=fxUv;a.quad([-.95,-.35,-.25],[.95,-.35,-.25],[.95,1.55,-.25],[-.95,1.55,-.25],'glow',mulc(hex(b.f.aura),.75),{s:-1});const m=new THREE.Mesh(a.build(),glowMat);m.renderOrder=2;m.userData.aura=true;g.add(m);g.userData.aura=m}
   rig.tick(.01,0,true);castAll(g);return g;
 }
@@ -389,7 +389,6 @@ function personModel(l,seed=1){
   if(l.bunny){rig.hold='tray';rig.fids=['look','nod','wave']}
   g.userData={rig,tick:(t,w=0,q)=>rig.tick(t,w,q)};rig.tick(.01,0,true);castAll(g,castMat);return g;
 }
-function personSnap(l,face=''){const k='h'+JSON.stringify(l)+face;let v=snaps.get(k);if(!v){const m=personModel(l);m.rotation.y=.35;m.userData.rig.persona='cocky';m.userData.tick(.4,0,true);m.userData.rig.face(face);v=snap(m,SNAP,{y:1.0,d:1.95,up:.12});snaps.set(k,v)}return v}
 
 /* ---------- scenery; g is already placed at the tile ---------- */
 const PROPC={meadow:[.38,.72,.26],marsh:[.22,.58,.46],badlands:[.42,.62,.3],storm:[.55,.58,.8],gloom:[.42,.28,.62],frost:[.3,.6,.58],amber:[.9,.52,.18],reef:[.28,.68,.42],canopy:[.2,.56,.28],glass:[.7,.9,.96],bone:[.94,.9,.8],ember:[.3,.24,.26]};

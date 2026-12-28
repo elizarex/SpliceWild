@@ -156,7 +156,7 @@ async function ringRound(id){
   hud();
   if(!last){nextRound(run,'P');mode='world';toast(`Through to the ${roundName(size/2).toLowerCase()}. ${prize} coins.`);if(run.rd[run.rd.length-1].length===2&&ringOpp(run)!=='L')news(`UPSET! ${LEAD[id].l} is out! ${entrant(ringOpp(run),id).n} reaches the final and seems as surprised as anyone.`);save();return ringPanel(id)}
   /* the ribbon */
-  R.run=null;const up=k!=='L';mode='talk';await say(D.l,up?[`I lost to somebody, who lost to somebody, who lost to you. I have done the sum twice and I would like to sit down.`,`Take the ${D.r}. I had it ironed for somebody else, but it suits you.`]:D.bye,LOOKS['ld_'+id]);mode='world';
+  R.run=null;const up=k!=='L';mode='talk';await say(D.l,up?[`I lost to somebody, who lost to somebody, who lost to you. I have done the sum twice and I would like to sit down.`,`Take the ${D.r}. I had it ironed for somebody else, but it suits you.`]:D.bye,LOOKS['ld_'+id]);if(!R.won[id]&&LEAD_TAIL[Math.min(7,ribN()+1)]){mode='talk';await say(D.l,[LEAD_TAIL[Math.min(7,ribN()+1)]],LOOKS['ld_'+id])}mode='world';
   const first=giveRibbon(id);if(first){const g=lv<18?'gring':lv<32?'mutagen':'catalyst';S.bag[g]=(S.bag[g]||0)+2;S.bag.revive=(S.bag.revive||0)+1}
   news(r1([`${S.party[0]?nameOf(S.party[0]):'A monster'} and friends take the ${D.r}. ${run.n-1} trainers go home and blame the floor.`,`Another ribbon falls. ${plain(D.l)}: "Ow."`,`${D.r} won. Witnesses describe the winner as "smouldering".`]));
   P.cue=['cheer',1200];if(id==='c')return cupPrize(D.l,prize);

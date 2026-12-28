@@ -48,6 +48,7 @@ function bootWorld(w){
   for(const s of SP.filter(s=>s.rar===3).reverse()){const n=W.nests.filter(n=>!put.has(n)&&n.k===s.home).pop()||W.nests.filter(n=>!put.has(n)).pop();if(n)put.set(n,s)}
   W.nests.forEach((n,i)=>{const r=makeRng(S.seed+'nest'+i);const own=rares.filter(s=>s.home===n.k);n.c=spawn(put.get(n)||(own.length?own[i%own.length]:rares[i%rares.length]),clamp(W.lvAt(n.x,n.y+1)+(put.has(n)?3:2),6,54),r,{special:1});n.c.id=uid()});
   storyPlaces();room=null;placeQuests();Object.assign(P,{fx:S.x,fy:S.y,t:1,path:[],trail:{x:S.x,y:S.y,fx:S.x,fy:S.y,ox:S.x,oy:S.y}});riding=false;fogOpen();resetWilds();camY=heightAt_(S.x,S.y);openWorldScene();$('title').hidden=true;$('hud').hidden=false;mode='world';hud();
+  if(typeof thinOut==='function')thinOut();
 }
 /* saves from earlier versions: same monsters, items and island name, on the redrawn map */
 function upgrade(d){
@@ -168,10 +169,10 @@ function interact(){
 async function banter(){
   const c=S.party[0],T=P.trail;if(!c||c.hp<=0||room||!T)return;const m=monBuild(c),f=m.f,k=f.torso==='queen'?0:personaOf(hashStr(m.key)>>>4,f.eye);
   if(T.fx!==S.x||T.fy!==S.y)S.dir=T.fx>S.x?2:T.fx<S.x?1:T.fy>S.y?0:3;T.cue=[f.torso==='queen'?'preen':'joy',1100];cry(c,'love');emote(emo,T.fx+.5,.9,T.fy+.6,'heart',[1,.32,.5],{size:.24});
-  const q=await say(nameOf(c),[k?r1(LINES.monster[k]):quip('queenJoins',c)],c,['Give it a hug','Share a snack','Carry on']);if(q===0)return hugLead();if(q===1)return feedLead();
+  const q=await say(nameOf(c),[dread()>1&&live()<.3+dread()*.14?r1(MON_DARK):k?r1(LINES.monster[k]):quip('queenJoins',c)],c,['Give it a hug','Share a snack','Carry on']);if(q===0)return hugLead();if(q===1)return feedLead();
 }
 /* people take turns through their sets of lines, the first set first; S.chat remembers how often you have talked */
-function linesFor(n){const sets=[n.lines,...(n.more||[]).filter(l=>l[0]!==n.lines[0])],C=S.chat=S.chat||{},k=C[n.id]||0;C[n.id]=(k+1)%sets.length;return sets[k%sets.length]}
+function linesFor(n){const dk=darkLines(n);if(dk)return dk;const sets=[n.lines,...(n.more||[]).filter(l=>l[0]!==n.lines[0])],C=S.chat=S.chat||{},k=C[n.id]||0;C[n.id]=(k+1)%sets.length;return sets[k%sets.length]}
 async function talkTo(n){
   if(n.clerk)return clerkTalk();if(n.act)return n.act();const R=room;n.dir=[3,2,1,0][S.dir];await say(n.n,linesFor(n),LOOKS[n.look]);if(room!==R)return;
   if(n.gift&&!S.got['gift'+room.b.id]){S.got['gift'+room.b.id]=1;const r=makeRng(S.seed+room.b.id+'gift'),it=r.pick(['ring','ring','tonic','tonic','gring','revive','mutagen','catalyst','coins']),k=it==='coins'?r.int(3,8)*10:it==='ring'?3:1;if(it==='coins')S.coins+=k;else S.bag[it]=(S.bag[it]||0)+k;snd('up');await say(n.n,[`Oh, and take this. ${it==='coins'?`${k} coins, found them in the sofa.`:`${k>1?k+' ':'A '}${ITEMS[it].n}${k>1?'s':''}. We have too many.`}`],LOOKS[n.look]);hud();save()}
@@ -192,7 +193,7 @@ async function trainerTalk(n){
 }
 /* what happens after a fight; true if you won */
 async function settle(r){
-  mode='world';$('hud').hidden=false;hud();
+  mode='world';$('hud').hidden=false;if(r.b&&!r.b.opt.noScar)scarTeam(r.b.s[0].team);hud();
   if(r.over==='lose'){if(room)closeRoom(false);const c=Math.floor(S.coins*.1);S.coins-=c;healAll();const t=W.towns.find(t=>t.id===S.rest)||W.towns[0];const b=W.buildings.find(b=>b.town===t.id&&b.k==='rest');place(b.dx,b.dy+1);save(true);hud();await say('Innkeeper',[`${r1(['You came in carrying everyone. They are rested now.','You were asleep before you reached the bed. Your team tucked you in.','Everyone is mended. One of them ate the soup and the spoon.'])}${c?` You dropped ${c} coins on the way.`:''}`,r1(['New moves help. So does fusing. Or just a few more levels.','Look at what beat you and bring whatever it hates. Everything hates something.','A tonic halfway through a fight is not cheating. I checked. I sell the soup.'])],LOOKS[1]);return false}
   save();return r.over==='win';
 }
@@ -254,7 +255,7 @@ function start(d){
   if(pcOnly()){document.body.replaceChildren(el('div',{id:'pconly'},el('h1','Splicewild'),el('p','This is a PC game. Open it on a computer with a keyboard and mouse.'),el('p.tiny','Your monsters will wait. Most of them are asleep anyway.')));return}
   if(!R3){$('title').classList.add('nogl');$('titleNote').textContent='This game draws in 3D and your browser has WebGL turned off. Turn on hardware acceleration, or try another browser.';$('btnNew').disabled=true;return}
   toTitle();linkCloud();if(d&&d.resume&&pending)loadGame(pending);
-  requestAnimationFrame(frame);if(document.fonts&&document.fonts.load)document.fonts.load('20px "Lilita One"').catch(()=>{});
+  requestAnimationFrame(frame);if(document.fonts&&document.fonts.load)document.fonts.load('20px "Chakra Petch"').catch(()=>{});
 }
 try{window.claude?.hot?.snapshot(()=>({resume:!!S}))}catch(e){}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

@@ -271,7 +271,7 @@ function open(ctx,dest,name,o={}){
 function play1(I,e,t){
   const{ctx,C}=I,b=bufOf(ctx,e.i,e.m),s=ctx.createBufferSource(),st=I.st[e.s];s.buffer=b.a;const g=ctx.createGain();let end;
   if(b.f){
-    const E=INS[e.i].e,d=e.d*C.sd,a=Math.min(E[0],d*.6);s.loop=true;s.loopStart=b.la;s.loopEnd=b.lb;s.playbackRate.value=440*Math.pow(2,(e.m-69)/12)/b.f;
+    const E=INS[e.i].e,d=e.d*C.sd,a=Math.min(E[0],d*.6);s.loop=true;s.loopStart=b.la;s.loopEnd=b.lb;s.playbackRate.value=440*Math.pow(2,(e.m-69-(typeof dread==='function'?dread()*.5:0))/12)/b.f*(typeof dread==='function'&&dread()>1?1+Math.sin(t*.9)*.0035*dread():1);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(e.v,t+a);g.gain.setTargetAtTime(e.v*E[2],t+a,E[1]);g.gain.setTargetAtTime(0,t+d,E[3]);end=t+d+E[3]*4;
   }else{g.gain.setValueAtTime(e.v*DV[e.i],t);end=t+b.a.duration}
   s.connect(g);g.connect(st);I.live.add(s);s.onended=()=>{I.live.delete(s);g.disconnect()};s.start(t);s.stop(end);I.ends.push(end);
@@ -337,7 +337,7 @@ function pickSong(){
   if(typeof B!=='undefined'&&B&&B!==ended){const o=B.opt||{};return o.queen?'queen':o.stadium||o.boss?'cup':o.trainer?'trainer':'wild'}
   if(!S||!W||mode==='title')return'title';
   if(room){const k=room.b&&room.b.k;return k==='arcade'?'corner':'indoor'}
-  const n=nightness();night=night?n>.35:n>.6;const t=W.townAt(S.x,S.y);
+  const n=nightness();night=(night?n>.35:n>.6)||typeof dread==='function'&&dread()>=3;const t=W.townAt(S.x,S.y);
   return(t?t.city?'city':'town':'field-'+(BIOMES[W.biome(S.x,S.y)].mu||W.biome(S.x,S.y)))+(night?'-night':'');
 }
 function musicTick(){

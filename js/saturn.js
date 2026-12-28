@@ -27,6 +27,9 @@ function kitOut(X){
   if(!['none','wings','fins','flippers','branches','sleeves'].includes(f.arms)&&f.wear!=='pauldron')for(const s of[-1,1]){const g=out[s<0?'armR':'armL'];if(!g)continue;const G=g.g,q=al*tk*(qn?.72:1);
     slab(G,[s*(ax+.045*q),ay+.045*q,az],[0,0,1],[s*.62,-.55,0],[[-.1*q,-.085*q],[.1*q,-.085*q],[.12*q,.04*q],[0,.12*q],[-.12*q,.04*q]],.018*q,pl,dark,{puff:2.4,mid:mixc(dark,WHITE,.18)});
     G.limb([s*(ax+.02*q),ay+.1*q,az-.02],[s*(ax+.17*q),ay+.19*q,az-.07],.036*q,0,pl,dark,{n:4,...hd});G.box(Math.min(s*(ax+.1*q),s*(ax+.112*q)),ay-.015*q,az-.055*q,Math.max(s*(ax+.1*q),s*(ax+.112*q)),ay+.005*q,az+.055*q,F,glow_,{s:-1})}
+  /* put together by somebody in a hurry: a seam down the front, held with staples */
+  if(!mg&&!qn&&s0%5<3){const[cx,cy,cz]=M.chest,[wx,wy,wa,wb]=M.waist,A=[.03,cy+.05,cz+.004],Z=[-.02,wy,(M.waist[3]||.15)+.004],up=M.upright;if(up){for(let i=0;i<7;i++){const p=v3(A,Z,i/6),q=v3(A,Z,Math.min(1,(i+1)/6));if(i<6)B.limb(p,q,.011,.011,F,[.3,.03,.05],{n:4});if(i%2===0)B.limb([p[0]-.05,p[1]-.008,p[2]+.004],[p[0]+.05,p[1]+.008,p[2]+.004],.008,.008,'plate',[.6,.62,.66],{n:3})}}}
+  if(s0%4===0&&!qn){const y=M.back.y,z=M.back.z*.4;for(let i=0;i<3;i++){const s=s0%8?1:-1,x=s*(M.waist[2]||.18)*1.02;B.ellipsoid(x,y-.04-i*.06,z+i*.02,.02,.03+i*.004,.05,F,[.42,.05,.07],{seg:6,ring:4});B.limb([x,y-.04-i*.06,z-.05],[x+s*.03,y-.03-i*.06,z+.07],.011,.006,F,[.86,.8,.66],{n:5})}}
   const bk=M.back;
   if(f.back==='none'&&!mg&&!qn){const n=4;for(let i=0;i<n;i++){const u=i/(n-1)-.5,p=bk.up?[0,bk.y-u*.34,bk.z+.05]:[0,bk.y-.05-Math.abs(u)*.05,bk.z-u*bk.l*.95],k=1-Math.abs(u)*.7,e=bk.up?[0,p[1]+.09*k,p[2]-.17*k]:[0,p[1]+.17*k,p[2]-.1*k];B.limb(p,e,.055*k,0,pl,dark,{n:3,...hd,col2:mixc(C.acc,WHITE,.2)})}}
   if(s0%3!==1){const[cx,cy,cz]=M.chest,q=mg?.75:1,z=cz+(mg?.0:.012);B.limb([0,cy,z-.05],[0,cy,z+.02],.062*q,.05*q,pl,dark,{n:6,cap:1,...hd});B.ellipsoid(0,cy,z+.022,.03*q,.03*q,.016,F,glow_,{seg:6,ring:4,s:-1})}

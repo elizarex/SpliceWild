@@ -51,7 +51,7 @@ const ribLine=()=>{const n=ribN();return n>=NEED?`You hold ${n} ribbons. The Spl
 /* what the map says about a town */
 const ringInfo=t=>rib().won[t.id]?` You have its ${LEAD[t.id].r}.`:` Stadium: ${LEAD[t.id].l}${LEAD[t.id].t?`, ${LEAD[t.id].t} type`:''}, around level ${ringBase(t.id)}, ${fieldOfRib(t.id)} entrants right now.`;
 function giveRibbon(id){
-  const R=rib(),first=!R.won[id];R.won[id]=1;if(first)trainerXp(60);const n=ribN();if(first)toast(n===NEED?`Seven ribbons! The doors of the Spliceleague are open. Climb the stairs in the middle of the island.`:`${LEAD[id].r}! That is ribbon ${n}.`,6000);return first;
+  const R=rib(),first=!R.won[id];R.won[id]=1;if(first){S.omen=ribN()}if(first)trainerXp(60);const n=ribN();if(first)toast(n===NEED?`Seven ribbons! The doors of the Spliceleague are open. Climb the stairs in the middle of the island.`:`${LEAD[id].r}! That is ribbon ${n}.`,6000);return first;
 }
 
 function trioPick(back){return S.party.length>=3?el('div.grid',{style:'grid-template-columns:repeat(3,minmax(0,150px))'},S.party.slice(0,3).map(c=>monPick(c,{on:()=>monPanel(c,back)}))):el('p','You need three monsters on your team to enter.')}
@@ -81,9 +81,10 @@ async function leagueRound(){
   if(q<4){toast(`${m.n} steps aside. ${prize} coins.`);return leaguePanel()}
   G.run=null;G.n++;S.bag.mutagen=(S.bag.mutagen||0)+3;S.bag.catalyst=(S.bag.catalyst||0)+3;S.bag.gring=(S.bag.gring||0)+5;trainerXp(200);
   (G.hall=G.hall||[]).unshift({t:S.party.slice(0,3).map(c=>nameOf(c)),lv:Math.max(...S.party.slice(0,3).map(c=>c.lv))});G.hall.length=Math.min(8,G.hall.length);
-  await say(m.n,['Listen to that. That is for you. They have not made that noise since me.','Nine hundred and eighty-four steps, seven ribbons and one absolute menace of a team. Champion.','I will be at the bottom of the stairs tomorrow morning. It is my turn to climb.'],LOOKS[look]);if(G.n===1)await epilogue();
+  if(!S.end){const h=await theUnder();if(h===false&&!S.end){G.n--;S.coins-=prize;hud();return}if(h)await epilogue()}
+  else await say(m.n,S.end==='hold'?['Up the stairs again? You only live at the top of them.','Well fought. I will hold the seam while you have your supper. It is my turn.']:['You came back. I did not think that there was a you left to come back.','There is nobody in the seats, but it clapped. Did you hear? It has learned to clap.'],LOOKS[look]);
   snd('win');checkGoals();save();
-  openPanel('Champion of the Spliceleague','#a8741a',()=>[el('div.stage',null,trophy(),el('h2',{style:'font-size:34px;margin-top:6px'},'You are the Champion'),el('div.row',{style:'justify-content:center;margin-top:8px'},S.party.slice(0,3).map(c=>{const p=pic(c,260);p.style.width='31%';p.style.maxWidth='150px';return p}))),el('p',{style:'margin:14px 0'},`Your team goes up on the wall of the dome. ${prize} coins, five Gilded Rings, and more supplies than you can carry gracefully. Next time, everyone is three levels stronger.`),ribbonCase(),el('div.row',el('button.sun',{onclick:closePanel},'Take a bow'))]);
+  openPanel('Champion of the Spliceleague','#a8741a',()=>[el('div.stage',null,trophy(),el('h2',{style:'font-size:34px;margin-top:6px'},S.end==='loose'?'You are what is left':'You are the Champion'),el('div.row',{style:'justify-content:center;margin-top:8px'},S.party.slice(0,3).map(c=>{const p=pic(c,260);p.style.width='31%';p.style.maxWidth='150px';return p}))),el('p',{style:'margin:14px 0'},`Your team goes up on the wall of the dome. ${prize} coins, five Gilded Rings, and more supplies than you can carry gracefully. Next time, everyone is three levels stronger.`),ribbonCase(),el('div.row',el('button.sun',{onclick:closePanel},'Take a bow'))]);
 }
 function hallPanel(){const H=rib().lg.hall||[];openPanel('Wall of champions','#a8741a',()=>[H.length?el('div.list',H.map((h,i)=>el('div.item',el('div',el('b',`Champion ${H.length-i}: you`),el('small',h.t.join(', ')+`, top level ${h.lv}`))))):el('p','Marrow Vale, Marrow Vale, Marrow Vale. Somebody has left a space at the bottom.')])}
 function leagueRoom(R,put,who,pet,r){

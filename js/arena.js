@@ -88,7 +88,7 @@ const pickOf=l=>l[Math.floor(Math.random()*l.length)];
 function emote(layer,x,y,z,cell,col,o={}){const q={x,y,z,vy:.9,life:.9,size:.36,cell,...o};layer.add({...q,z:z-.02,size:q.size*1.34,col:[.07,.04,.14]});layer.add({...q,col})}
 function dust(s,n=8){const p=spot(s),P={x:0,z:0,...arena.pose[s]};if(isStill.matches)return;for(let i=0;i<n;i++){const a=i/n*6.283;arena.sol.add({x:p.x+P.x+Math.sin(a)*.35,y:.1,z:p.z+P.z+Math.cos(a)*.3,vx:Math.sin(a)*1.7,vz:Math.cos(a)*1.1,vy:.5,g:.6,life:.42,size:.3,grow:-.35,cell:'puff',col:arena.stadium?[.96,.86,.66]:[.95,.94,.88]})}}
 const POW={hit:['POW','BAM','BONK','WHAM','SMACK','THWACK'],blade:['SLASH','SHING','SLICE','SWISH'],big:['KA-POW','KABOOM','WHAMMO'],block:['CLANG','NOPE','TINK'],magic:['ZAP','FWOOSH','ZOOM'],lock:['CLICK','CLINK','CLACK'],seal:['SEALED'],snap:['SNAP']};
-function pow(side,kind,big){const m=mid(side);{const{n}=axes(side),b=body(side);const{u}=axes(side);m.x=b.x+u[0]*1.15;m.y=b.y;m.z=b.z+u[1]*1.15}arena.txt.push({x:m.x,y:m.y+.75,z:m.z,s:pickOf(POW[kind])+'!',c:big?'#fff04a':'#ffffff',l:big?.95:.7,pow:1,big,rot:(Math.random()-.5)*.3,bg:big?'#e8283c':'#2a50d8'})}
+function pow(side,kind,big){const m=mid(side);{const{n}=axes(side),b=body(side);const{u}=axes(side);m.x=b.x+u[0]*1.15;m.y=b.y;m.z=b.z+u[1]*1.15}arena.txt.push({x:m.x,y:m.y+.75,z:m.z,s:pickOf(POW[kind])+'!',c:big?'#f6e6d0':'#e4e0d8',l:big?.95:.7,pow:1,big,rot:(Math.random()-.5)*.3,bg:big?'#8c0f18':'#1b1c22'})}
 /* ---------- playback ---------- */
 const T=ms=>wait((S.fast?.45:1)*ms);
 const tween=(ms,f)=>new Promise(r=>{const t0=performance.now(),d=(S.fast&&!arena.real?.55:1)*ms;const k=()=>{const p=Math.min(1,(performance.now()-t0)/d);f(p);p<1?requestAnimationFrame(k):r()};k()});
@@ -214,9 +214,9 @@ async function strike(e){
 }
 /* a comic-book word on a jagged star */
 function comic(q,p,h){
-  const age=(q.big?.95:.7)-q.l,k=age<.07?age/.07*1.25:age<.13?1.12:1,f=q.big?(lowW>300?12:10):8;X.save();X.font=f+'px "Lilita One","Baloo 2","Trebuchet MS",sans-serif';const w=X.measureText(q.s).width,x=clamp(p.x,w*.68+12,lowW-w*.68-12),y=clamp(p.y,Math.min(h*.4,($('plate0').offsetHeight+34)/PXS+12),h-40);X.translate(Math.round(x),Math.round(y));X.rotate(q.rot);X.scale(k,k);
+  const age=(q.big?.95:.7)-q.l,k=age<.07?age/.07*1.25:age<.13?1.12:1,f=q.big?(lowW>300?12:10):8;X.save();X.font=f+'px "Chakra Petch","Arial Narrow",sans-serif';const w=X.measureText(q.s).width,x=clamp(p.x,w*.68+12,lowW-w*.68-12),y=clamp(p.y,Math.min(h*.4,($('plate0').offsetHeight+34)/PXS+12),h-40);X.translate(Math.round(x),Math.round(y));X.rotate(q.rot);X.scale(k,k);
   const N=q.big?13:10,a=w*.62+8,b=f*1.5+4,star=(e,c)=>{X.fillStyle=c;X.beginPath();for(let i=0;i<N*2;i++){const r=(i%2?.68:1.06)*(1+((i*7)%5)*.03),t=i/N*3.1416;X.lineTo(Math.cos(t)*(a+e)*r,Math.sin(t)*(b+e)*r)}X.closePath();X.fill()};
-  star(4,'#0b0820');star(1,'#fff');star(-2,q.bg);X.textAlign='left';X.fillStyle='#0b0820';for(const[i,j]of[[-1,0],[1,0],[0,-1],[0,1],[2,2],[1,2],[2,1]])X.fillText(q.s,Math.round(-w/2)+i,f*.5+j);X.fillStyle=q.c;X.fillText(q.s,Math.round(-w/2),f*.5);X.restore();
+  {const gash=(e,c)=>{X.fillStyle=c;X.beginPath();X.moveTo(-a-14-e,b*.5);X.lineTo(-a*.5,-b*.62-e);X.lineTo(a*.35,-b*.5-e);X.lineTo(a+18+e,-b*.62);X.lineTo(a*.55,b*.55+e);X.lineTo(-a*.4,b*.66+e);X.closePath();X.fill()};gash(2,'#050406');gash(0,q.bg)}X.textAlign='left';X.fillStyle='#0b0820';for(const[i,j]of[[-1,0],[1,0],[0,-1],[0,1],[2,2],[1,2],[2,1]])X.fillText(q.s,Math.round(-w/2)+i,f*.5+j);X.fillStyle=q.c;X.fillText(q.s,Math.round(-w/2),f*.5);X.restore();
 }
 /* ---------- timed combos ----------
    A big square spins and closes on a small one. Press when they meet. Every hit of the combo is its own square,
@@ -330,7 +330,7 @@ function drawRing(C,dt){
     for(let g=3;g>=0;g--){const q=p-g*.035;if(q<0)continue;const s=S0+Math.max(-S0+2,(1-q)*52),a=(1-q)*2.6;X.globalAlpha=[1,.5,.28,.14][g];sq(x,y,s,a,'#0b0820',6-g);sq(x,y,s,a,main,3.4-g*.6);X.globalAlpha=1}
     if(r.red){X.font=LB;X.fillStyle='#0b0820';X.fillRect(x-33,y-38,66,13);X.fillStyle='#ff8090';X.textAlign='left';X.fillText('COUNTER',x-28,y-27)}}
   arena.pops=arena.pops.filter(q=>now-q.t0<230);for(const q of arena.pops){const c=project(C,q.at.x,q.at.y,q.at.z),u=(now-q.t0)/230,x=Math.round(c.x),y=Math.round(c.y),e=1-(1-u)**3;X.globalAlpha=1-u;sq(x,y,15+e*(q.great?40:24),e*.8,q.col,4*(1-u)+1);if(q.great)sq(x,y,15+e*22,-e*.5,'#fff',2);X.globalAlpha=1;if(u<.28){X.fillStyle='#fff';X.fillRect(x-13,y-13,26,26)}}
-  if(arena.combo&&arena.hits){X.font='16px "Lilita One","Baloo 2","Trebuchet MS",sans-serif';X.textAlign='left';const s=arena.hits+' HIT',x=lowW-X.measureText(s).width-10,y=Math.round(tallView()?underPlates()+20:lowH*.36);X.fillStyle='#0b0820';for(const[a,b]of[[-2,0],[2,0],[0,-2],[0,2],[2,2]])X.fillText(s,x+a,y+b);X.fillStyle='#ffd23f';X.fillText(s,x,y);for(let i=0;i<arena.hitN;i++){X.fillStyle='#0b0820';X.fillRect(x+i*11,y+5,10,7);X.fillStyle=i<arena.hits?'#ffd23f':'#46508c';X.fillRect(x+i*11+1,y+6,8,5)}}
+  if(arena.combo&&arena.hits){X.font='700 16px "Chakra Petch","Arial Narrow",sans-serif';X.textAlign='left';const s=arena.hits+' HIT',x=lowW-X.measureText(s).width-10,y=Math.round(tallView()?underPlates()+20:lowH*.36);X.fillStyle='#0b0820';for(const[a,b]of[[-2,0],[2,0],[0,-2],[0,2],[2,2]])X.fillText(s,x+a,y+b);X.fillStyle='#ffd23f';X.fillText(s,x,y);for(let i=0;i<arena.hitN;i++){X.fillStyle='#0b0820';X.fillRect(x+i*11,y+5,10,7);X.fillStyle=i<arena.hits?'#ffd23f':'#46508c';X.fillRect(x+i*11+1,y+6,8,5)}}
 }
 /* power gathering in front of a fighter */
 function drawOrb(now,dt){
@@ -376,6 +376,6 @@ function drawArena(now,dt){
   X.clearRect(0,0,lowW,lowH);ghost(dt);const h=lowH;
   if(arena.lines>0&&!still){arena.lines-=dt;const cx=lowW*.5,cy=h*.5;X.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<34;i++){const a=i/34*6.283+Math.random()*.12,r0=Math.max(lowW,h)*(.36+Math.random()*.16),r1=Math.max(lowW,h),w=.012+Math.random()*.02;X.beginPath();X.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0*.8);X.lineTo(cx+Math.cos(a-w)*r1,cy+Math.sin(a-w)*r1);X.lineTo(cx+Math.cos(a+w)*r1,cy+Math.sin(a+w)*r1);X.fill()}}
   drawZaps(C,dt);arena.txt=arena.txt.filter(q=>(q.l-=dt*1.1)>0);
-  for(const q of arena.txt){const p=project(C,q.x,q.y+(q.pow?0:(1-q.l)*.6),q.z,h);if(p.w>1)continue;if(q.pow){comic(q,p,h);continue}const pop=q.call?1+.6*Math.pow(clamp01((q.l-.6)/.1),2):1;X.font=Math.round((q.sm?8:16)*pop)+'px "Lilita One","Baloo 2","Trebuchet MS",sans-serif';X.textAlign='left';const w=X.measureText(q.s).width,x=Math.round(clamp(p.x-w/2,4,lowW-w-4)),y=Math.round(clamp(p.y,tallView()?underPlates()+(q.sm?50:60):34,h-60));X.fillStyle='#14082c';for(const[a,b]of[[-2,0],[2,0],[0,-2],[0,2],[2,2]])X.fillText(q.s,x+a,y+b);X.fillStyle=q.c;X.fillText(q.s,x,y)}
+  for(const q of arena.txt){const p=project(C,q.x,q.y+(q.pow?0:(1-q.l)*.6),q.z,h);if(p.w>1)continue;if(q.pow){comic(q,p,h);continue}const pop=q.call?1+.6*Math.pow(clamp01((q.l-.6)/.1),2):1;X.font=Math.round((q.sm?8:16)*pop)+'px "Chakra Petch","Arial Narrow",sans-serif';X.textAlign='left';const w=X.measureText(q.s).width,x=Math.round(clamp(p.x-w/2,4,lowW-w-4)),y=Math.round(clamp(p.y,tallView()?underPlates()+(q.sm?50:60):34,h-60));X.fillStyle='#14082c';for(const[a,b]of[[-2,0],[2,0],[0,-2],[0,2],[2,2]])X.fillText(q.s,x+a,y+b);X.fillStyle=q.c;X.fillText(q.s,x,y)}
   drawRing(C,dt);
 }

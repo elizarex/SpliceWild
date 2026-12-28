@@ -32,7 +32,7 @@ const FED=[['It eats, watching you the whole time.','It takes one bite, thinks, 
 const hugReady=c=>c.hugAt===undefined||S.steps-c.hugAt>=50,belly=c=>Math.max(0,(c.belly||0)-Math.floor((S.steps-(c.ateAt||0))/70));
 function giveHug(c){const ok=hugReady(c);if(ok)c.hugAt=S.steps;const n=ok?addLove(c,18):0;S.made.hugs=(S.made.hugs||0)+1;cry(c,'love');save();return n}
 function giveFood(c,k){if(!S.bag[k])return null;const b=belly(c);if(b>=3)return -1;S.bag[k]--;c.belly=b+1;c.ateAt=S.steps;const fav=favOf(c)===k,n=addLove(c,ITEMS[k].food*(fav?1.6:1));if(fav)c.favKnown=1;if(ITEMS[k].heal&&c.hp>0)c.hp=Math.min(maxHp(c),c.hp+Math.round(maxHp(c)*ITEMS[k].heal));snd('heal');cry(c,'love');save();return{n,fav}}
-const heartRow=c=>{const h=heartsOf(c),f=((c.love||0)%100)/100;return el('div',{style:'display:flex;gap:5px;align-items:center',title:`${c.love||0} of 500`},Array.from({length:5},(_,i)=>{const p=i<h?1:i===h?f:0;return el('span',{style:`font-size:27px;line-height:1;background:linear-gradient(0deg,#ff4f7e ${p*100}%,rgba(10,10,40,.55) ${p*100}%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.5px #fff`},'\u2665')}),el('b',{style:'margin-left:6px'},HEART_NAME[h]))};
+const heartRow=c=>{const h=heartsOf(c),f=((c.love||0)%100)/100;return el('div',{style:'display:flex;gap:5px;align-items:center',title:`${c.love||0} of 500`},Array.from({length:5},(_,i)=>{const p=i<h?1:i===h?f:0;return el('span',{style:`font-size:27px;line-height:1;background:linear-gradient(0deg,#a3222b ${p*100}%,rgba(10,10,40,.55) ${p*100}%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px #8d8f96`},'\u2665')}),el('b',{style:'margin-left:6px'},HEART_NAME[h]))};
 function lovePanel(c,re){
   const p=palOf(c),b=belly(c),say_=el('p.tiny',{style:'min-height:1.4em;margin-top:6px'},c.favKnown?`Favourite food: ${ITEMS[favOf(c)].n}.`:'You have not found its favourite food yet.'),h=heartsOf(c);
   const done=t=>{re();const q=document.getElementById('lovesay');if(q)q.textContent=t};say_.id='lovesay';
@@ -122,4 +122,4 @@ async function comfort(r){
   checkGoals();hud();save(true);
 }
 /* walking together counts, slowly */
-function walkLove(){if(S.steps%30===0&&!room){const c=S.party[0];if(c&&c.hp>0)addLove(c,2)}if(S.steps%240===0)S.party.slice(1).forEach(c=>c.hp>0&&addLove(c,3))}
+function walkLove(){if(S.omen&&!room&&S.steps%4===0)setTimeout(omen,60);if(S.steps%30===0&&!room){const c=S.party[0];if(c&&c.hp>0)addLove(c,2)}if(S.steps%240===0)S.party.slice(1).forEach(c=>c.hp>0&&addLove(c,3))}

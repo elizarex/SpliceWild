@@ -177,6 +177,6 @@ function landOpen(){
     if(g.p.length)grp.add(new THREE.Mesh(g.build(),plainMat))}
 }
 function landFrame(px,pz,y,t,dt){
-  const fk={gloom:.62,storm:.8,canopy:.75,ember:.7,marsh:.85}[W.biome(S.x,S.y)]||1;landFrame.k=(landFrame.k||1)+(fk-(landFrame.k||1))*Math.min(1,dt*1.2);applyMood(FOGV[0]*landFrame.k,FOGV[1]*landFrame.k,nightness(),goldness()*(1-nightness()*.6));
+  let fk={gloom:.62,storm:.8,canopy:.75,ember:.7,marsh:.85}[W.biome(S.x,S.y)]||1;fk*=1-dread()*.12;dreadTick(dt);landFrame.k=(landFrame.k||1)+(fk-(landFrame.k||1))*Math.min(1,dt*1.2);applyMood(FOGV[0]*landFrame.k,FOGV[1]*landFrame.k,nightness(),goldness()*(1-nightness()*.6));
   U.uNear.value.set(px,pz,NEAR_R-3,0);seaMesh.position.set(Math.round(px/8)*8,-.17,Math.round(pz/8)*8);
 }

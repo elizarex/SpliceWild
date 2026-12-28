@@ -94,7 +94,7 @@ function fusionPanel(st){
 async function doFuse(st){
   const D=st.D;if(!pay(fuseFee(D.length)))return;if(st.mut)S.bag.mutagen--;
   const r=fuse(D,st.pick,makeRng(D.map(d=>d.id).join('')+JSON.stringify(st.pick)),st.mut?.6:.12,live),c=r.c,inP=D.some(d=>S.party.includes(d));
-  for(const d of D)if(d.w)S.swords.push(d.w);S.party=S.party.filter(x=>!D.includes(x));S.box=S.box.filter(x=>!D.includes(x));(inP?S.party:S.box).unshift(c);r.rest.forEach(m=>S.chips.push(chipOf(m)));S.made.fused++;for(const m of r.myths)S.myth[m]=1;if(!S.party.length)S.party.push(S.box.shift());
+  for(const d of D)if(d.w)S.swords.push(d.w);S.party=S.party.filter(x=>!D.includes(x));S.box=S.box.filter(x=>!D.includes(x));(inP?S.party:S.box).unshift(c);r.rest.forEach(m=>S.chips.push(chipOf(m)));S.made.fused++;S.made.lost=[...(S.made.lost||[]),...D.map(nameOf)].slice(-12);for(const m of r.myths)S.myth[m]=1;if(!S.party.length)S.party.push(S.box.shift());
   save();snd('fuse');openPanel('Fusion Lab','#6a4fc2',()=>el('div.fuse.go',D.map((d,i)=>{const p=pic(d),a=i/D.length*6.283-PI/2;p.classList.add('in');p.style.setProperty('--x',Math.round(Math.cos(a+(D.length===2?PI/2:0))*190)+'px');p.style.setProperty('--y',Math.round(Math.sin(a+(D.length===2?PI/2:0))*80)+'px');return p}),el('div.ring')));$('pclose').hidden=true;await wait(isStill.matches?150:1650);snd('big');
   revealPanel('Fusion complete','#6a4fc2',c,r.notes,inP?`${nameOf(c)} takes its place on your team.`:`${nameOf(c)} is waiting at the ranch.`,el('button',{onclick:()=>fusionPanel()},'Fuse again'));checkGoals();
 }
