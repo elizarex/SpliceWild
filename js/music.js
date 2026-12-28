@@ -225,6 +225,10 @@ const SONGS={
     D:{c:'1M 1M 5s 4M 4M 4M b2M 5M',l:"#3:4 2:4 #6:4|5:8 #3:4|2:4 1:4 5:4|4:8 2:4|#3:4 2:4 #6:4|1':8 #7:4|6:4 b5:4 b2:4|#7,:12",ld:{i:'strings',v:.46},ec:{i:'choir',v:.3,o:0,d:0},hm:{i:'brass',v:.18,p:.5},cr:1}}},
   /* stingers: played once */
   win:{k:60,m:'major',t:150,g:1,one:.78,parts:{ld:{i:'brass',v:.42,e:.3},hm:{i:'lead',v:.2,p:.54},bs:{i:'bass',v:.43,l:'R.R.R.R.R.R.R.R.'},pd:{i:'strings',v:.2,p:-.36},dr:{b:'pop',v:.525}},ord:['A'],s:{A:{c:'1 4,5 1',l:"5:3 5:1 1':4 7:2 1':2 3':4|1':3 6:1 4:4 5:2 7:2 2':4|1':10 .:6",cr:1}}},
+  /* what the fanfare turns into, for as long as you stand there enjoying it */
+  spoils:{k:60,m:'major',t:116,w:.3,g:1,parts:{ld:{i:'ep',v:.46,o:1,e:.3},bs:{i:'bass',v:.42,l:'R...R.5.R...5.R.'},cp:{i:'organ',v:.11,p:-.5,l:'..x...x...x...x.'},ar:{i:'marimba',v:.2,p:.6,l:'0.2.3.2.4.2.3.2.'},pd:{i:'strings',v:.13,p:-.36},dr:{b:'pop',v:.36}},ord:['A','B'],s:{
+    A:{c:'1 6 4 5 1 6 4,5 1',l:"5:3 5:1 1':4 7:2 5:2 .:4|6:3 1':3 6:2 5:4 .:4|4:3 4:1 6:4 1':2 6:2 .:4|5:3 7:3 2':2 7:4 .:4|5:3 5:1 1':4 3':2 1':2 .:4|6:3 1':3 3':2 1':4 .:4|6:4 5:4 4:4 2:4|1:10 .:6"},
+    B:{c:'4 5 3 6 4 5 1 1',l:"6:4 1':4 6:2 4:2 .:4|7:4 5:4 7:2 2':2 .:4|5:6 3:2 5:4 .:4|1':6 6:2 3:4 .:4|4:2 6:2 1':4 6:4 .:4|2':4 7:4 5:4 .:4|1':8 5:4 .:4|1':4 .:12",ld:{i:'whistle',v:.36,o:1}}}},
   lose:{k:57,m:'minor',t:84,g:1,one:.8,parts:{ld:{i:'reed',v:.4,e:.5},bs:{i:'round',v:.4,l:'R-------R-------'},pd:{i:'strings',v:.192}},ord:['A'],s:{A:{c:'6,4 1',l:"3:4 1:4 6:4 4:2 2:2|1:12 .:4"}}},
   seal:{k:60,m:'major',t:138,g:1,one:.95,parts:{ld:{i:'bell',v:.5,e:.5},ar:{i:'box',v:.24,p:.63,l:'0.1.2.3.4.3.4.5.'},bs:{i:'round',v:.47,l:'R-------R-------'},pd:{i:'glass',v:.192}},ord:['A'],s:{A:{c:'4 5 1',l:"6:2 1':2 4':6 1':2 6:4|2':2 7:2 5:4 7:4 2':4|3':3 5':1 1':10 .:2"}}},
   hatch:{k:65,m:'major',t:122,w:.3,g:1,one:.95,parts:{ld:{i:'box',v:.58,o:1,e:.45},hm:{i:'whistle',v:.22,o:1,p:.54},bs:{i:'round',v:.43,l:'R---5---R---5---'},cp:{i:'ep',v:.2,p:-.54,l:'....x-......x-..'},dr:{b:'soft',v:.5}},ord:['A'],s:{A:{c:'1 4,5 1',l:"1:2 .:2 3:2 .:2 5:3 6:1 5:4|6:2 .:2 1':2 .:2 7:2 2':2 7:4|1':10 .:6"}}}
@@ -237,7 +241,7 @@ for(const n of Object.keys(SONGS))if(n==='town'||n==='city'||n.startsWith('field
   SONGS[n+'-night']={...q,t:Math.round(q.t*.84),parts:P,s};
 }
 /* mix levels, measured from offline renders so that every song sits where it should */
-const LEVEL={title:.94,town:.75,city:.82,'field-meadow':.76,'field-marsh':.75,'field-badlands':.91,'field-storm':.91,'field-gloom':.89,'field-frost':.83,indoor:.78,lullaby:1.2,curse:1.18,farewell:1.05,dawn:1,under:.88,corner:.9,wild:1.01,trainer:1.05,cup:1.08,queen:1.02,win:1.15,lose:1.15,seal:1.05,hatch:1.06,
+const LEVEL={title:.94,town:.75,city:.82,'field-meadow':.76,'field-marsh':.75,'field-badlands':.91,'field-storm':.91,'field-gloom':.89,'field-frost':.83,spoils:.8,indoor:.78,lullaby:1.2,curse:1.18,farewell:1.05,dawn:1,under:.88,corner:.9,wild:1.01,trainer:1.05,cup:1.08,queen:1.02,win:1.15,lose:1.15,seal:1.05,hatch:1.06,
   'town-night':.73,'city-night':.71,'field-meadow-night':.76,'field-marsh-night':.81,'field-badlands-night':.81,'field-storm-night':.72,'field-gloom-night':.79,'field-frost-night':.87};
 for(const n in LEVEL)if(SONGS[n])SONGS[n].g=LEVEL[n];
 
@@ -372,10 +376,15 @@ function music(name){
   pin=true;want=name;if(ready()&&volume()&&!hidden)go(name);
 }
 function musicStop(){pin=true;want='';if(AC)rest(.5)}
-let night=false,ended=null;   /* the battle whose closing stinger has already played */
+let night=false,ended=null,after=null;   /* after: {win, steps, t} from the end of a battle until the player walks on */   /* ended: the battle whose closing tune has already played */
 function pickSong(){
   if(typeof B!=='undefined'&&B&&B!==ended){const o=B.opt||{};return o.under||o.story&&o.boss?'under':o.queen?'queen':o.stadium||o.boss?'cup':o.trainer?'trainer':'wild'}
-  if(!S||!W||mode==='title')return'title';
+  if(!S||!W||mode==='title'){after=null;return'title'}
+  if(after){
+    if(typeof B!=='undefined'&&B&&B===ended&&!after.win)return'';   /* beaten: let it be quiet until the picture changes */
+    if(after.win&&!after.story&&S.steps===after.steps&&performance.now()-after.t<60000)return'spoils';
+    if(!(typeof B!=='undefined'&&B&&B===ended))after=null;else return'';
+  }
   if(S.made&&S.made.brutal&&S.end!=='hold')return'curse';
   if(room){const k=room.b&&room.b.k;return k==='arcade'?'corner':'indoor'}
   const n=nightness();night=(night?n>.35:n>.6)||typeof dread==='function'&&dread()>=3;const t=W.townAt(S.x,S.y);
@@ -390,15 +399,18 @@ function musicTick(){
   if(cryLast!==crySeen){crySeen=cryLast;ducked=now+800;duck.gain.cancelScheduledValues(AC.currentTime);duck.gain.setTargetAtTime(.7,AC.currentTime,.03)}
   else if(ducked&&now>ducked){ducked=0;duck.gain.setTargetAtTime(1,AC.currentTime,.14)}
   if(pin){if(want&&cur&&curName===want&&cur.fin&&cur.C.q.free&&AC.currentTime>cur.fin+2.5)pin=false;else{if(want)go(want);return}}
-  const n=pickSong();if(n===curName){want=n;return}
+  const n=pickSong();if(!n){want='';return}if(n===curName){want=n;return}
   if(n!==want){want=n;hold=now}
+  if(n==='spoils'&&sting&&now<stingEnd)return;
   /* walking along a border should not flip the tune back and forth */
   const out=/^(field|town|city)/;if(out.test(n)&&out.test(curName)&&(now-hold<900||now-since<5000))return;
   go(n);
 }
 function musicCue(k,x){
-  const n=k==='lock'?x===3&&'seal':(k==='win'||k==='lose')&&k;if(!n||!B||B===ended||!arena.on)return;if(n!=='seal'&&B.b.over!==n)return;   /* only when the whole battle is decided */
-  ended=B;stinger(n);
+  const n=k==='lock'?x===3&&arena.hoop&&'seal':(k==='win'||k==='lose')&&k;if(!n||!B||B===ended||!arena.on)return;if(n!=='seal'&&B.b.over!==n)return;   /* only when the whole battle is decided */
+  if(n==='seal'){ended=B;after={win:1,steps:S.steps,t:performance.now()};stinger(n);return}
+  const o=B.opt||{};ended=B;after={win:n==='win',steps:S.steps,t:performance.now(),story:o.story};if(o.story&&o.boss&&n==='win'){rest(1.2);return}   /* nobody cheers under the dome */
+  stinger(n);
 }
 if(typeof document!=='undefined'){
   /* browsers only allow sound after a tap or a key */

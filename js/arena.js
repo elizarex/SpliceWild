@@ -161,7 +161,7 @@ async function play(ev){
         P.hpv=P.en=P.sp=undefined;P.sh=0;P.aw=0;P.fade=1.1;P.s=1;P.flash=0;home(e.side);home(1-e.side);P.idx=e.i;P.id=null;plate(e.side);const c=actor(e.side).c;if(e.side&&c.sp>=0)S.seen[c.sp]=1;
         if(arena.crew[e.side]){cut('crew',e.side,{dim:1});crew(e.side,'point',700);await T(330)}P.fade=1;setMon(e.side,c);await landing(e.side);break}
       case'faint':{
-        const m=body(e.side);cut('high',e.side,{dim:.5});cry(actor(e.side).c,'faint');act(e.side,'ko',960,{keep:1});crew(e.side,'facepalm',1500);crew(1-e.side,'cheer',1300);await T(600);snd('fall');SPK.put('puff',{x:m.x,y:.45,z:m.z+.3},1.1,'smoke');dustWall(m.x,m.z,.9,e.side);kickCam([0,0],.09,1);await T(180);dim(.3,[.5,.7,1]);
+        const m=body(e.side);cut('high',e.side,{dim:.5});cry(actor(e.side).c,'faint');act(e.side,'ko',960,{keep:1});crew(e.side,'facepalm',1500);crew(1-e.side,'cheer',1300);await T(600);{const w=B&&B.b.over;if((w==='win'||w==='lose')&&!B.opt.spectate)musicCue(w)}snd('fall');SPK.put('puff',{x:m.x,y:.45,z:m.z+.3},1.1,'smoke');dustWall(m.x,m.z,.9,e.side);kickCam([0,0],.09,1);await T(180);dim(.3,[.5,.7,1]);
         for(let k=0;k<26;k++)arena.glow.add({x:m.x+(Math.random()-.5)*1.7,y:Math.random()*.5,z:m.z+(Math.random()-.5)*1.7,vy:.5+Math.random()*1.5,life:.7+Math.random()*.8,size:.16+Math.random()*.12,cell:'spark',col:[.75,1,.9]});
         await tween(260,q=>{P.flash=q});arena.glow.add({x:m.x,y:.5,z:m.z,life:.5,size:1.7,grow:-2,cell:'glow',col:[.5,.9,.85]});await tween(220,q=>{P.fade=q*1.05;P.s=1-q*.5});
         for(let k=0;k<12;k++)arena.glow.add({x:m.x+(Math.random()-.5)*.3,y:.3+k*.12,z:m.z,vy:1.6+Math.random(),life:.6+k*.03,size:.18,cell:'spark',col:[.5,1,.85]});await T(150);P.flash=0;P.s=1;dim(1);break}
@@ -296,7 +296,7 @@ async function defend(q){
   cut('hero',1,{dim:.7,tint:tcol(m.t[0])});act(1,melee?'roar':'charge',420);cry(B.b.a(1).c,'angry',{vol:.5});if(!melee){arena.orb={s:1,m,n:3,k:.1};snd('charge',.5)}await wait(relaxed_()?300:220);
   beatButtons('def');line(`${nameOf(B.b.a(1).c)} attacks. Block!`,1);cut('brace',0,{dim:.7});crew(0,'gasp',700);arena.ring={tgt:0,t0:performance.now(),gap,red:false,def:1};
   const shot=assault(1,m,gap,{from:axes(1).l*.3,hold:260}),r=await awaitPress(arena.ring,win,tm.auto),at=ringAt(arena.ring);arena.ring=null;const ok=r.k!==null&&Math.abs(r.d)<=win,block=ok?(Math.abs(r.d)<=great?2:1):0;
-  if(block){snap_(at,block===2?'#8cf4ff':'#fff',block===2);callOut(0,block===2?'PERFECT':'BLOCK',block===2?'#8cf4ff':'#fff');snd('block');const p=front(body(0),.6);SPK.guard(p,block===2);act(0,block===2?'parry':'guard',block===2?700:560);if(block===2){pow(0,'block',true);snd('lock',3);dustWall(p.x,p.z,.6,0);kickCam(axes(0).u,.12);arena.lines=.1}arena.stop=block===2?.08:.05;crew(0,'cheer',800)}else if(r.k!==null)callOut(0,r.d<0?'EARLY':'LATE','#ff7a8a');
+  if(block){snap_(at,block===2?'#8cf4ff':'#fff',block===2);callOut(0,block===2?'PERFECT':'BLOCK',block===2?'#8cf4ff':'#fff');snd('block');const p=front(body(0),.6);SPK.guard(p,block===2);act(0,block===2?'parry':'guard',block===2?700:560);if(block===2){pow(0,'block',true);snd('lock',2);dustWall(p.x,p.z,.6,0);kickCam(axes(0).u,.12);arena.lines=.1}arena.stop=block===2?.08:.05;crew(0,'cheer',800)}else if(r.k!==null)callOut(0,r.d<0?'EARLY':'LATE','#ff7a8a');
   await shot;arena.orb=null;arena.real=0;noButtons();return{block,shown:1};
 }
 /* ---------- sealing a soul ----------
@@ -331,7 +331,7 @@ async function seal(q){
   if(how==='ok'){
     pow(1,'seal',true);line('Sealed!',0);dim(.35,hue);arena.lines=.3;crew(0,'cheer',1500);cry(c,'faint',{vol:.6});act(1,'spin',620);const s0=P.s,r0=H.r,y0=H.y;
     await tween(620,u=>{P.s=Math.max(.02,s0*(1-u*u));P.flash=.4+u*.6;H.r=r0+(.17-r0)*u*u;H.th=1+u*.5;H.y=y0+u*.35;H.ry+=.35;H.rz=0;H.rx=0});P.fade=1.1;burst({x:z.x,y:H.y,z:z.z},'Magic',26);snd('boom');arena.shake=still?0:.25;const y1=H.y;cut('high',1,{dim:.6,tint:hue});
-    await tween(560,u=>{const b=u<.5?1-(u/.5)**2:Math.sin((u-.5)/.5*3.14)*.26;H.y=.06+(y1-.06)*Math.max(0,b);H.rx=u*6.283});H.rx=0;snd('lock',3);dust(1,6);await T(200);
+    await tween(560,u=>{const b=u<.5?1-(u/.5)**2:Math.sin((u-.5)/.5*3.14)*.26;H.y=.06+(y1-.06)*Math.max(0,b);H.rx=u*6.283});H.rx=0;snd('lock',2);dust(1,6);await T(200);
     for(let i=0;i<8;i++)emote(arena.sol,z.x,.4,z.z,'star',hue,{vx:(Math.random()-.5)*2.4,vz:(Math.random()-.5)*2,vy:1.4+Math.random(),g:3,life:.9,size:.22});snd('up');cry(c,'love');await T(300);dim(1);
   }else{
     const wild=how==='panic';line(wild?'It tears itself free!':'The ring slips off!',1);snd('snap');if(wild)snd('boom');arena.punch=1;arena.shake=still?0:wild?.42:.25;dim(1);pow(1,'snap',true);if(wild)boom(front(body(1),.4),'Fire',.9);for(let i=0;i<18;i++){const r=i/18*6.283;arena.sol.add({x:H.x+Math.sin(r)*H.r,y:H.y,z:H.z+Math.cos(r)*H.r,vx:Math.sin(r)*(wild?4.4:2.6),vz:Math.cos(r)*(wild?4.4:2.6),vy:1.6+Math.random()*2,g:7,life:.7,size:.22,cell:'shard',col:gold?[1,.82,.3]:[.82,.88,1],spin:9})}
