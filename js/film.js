@@ -10,7 +10,7 @@ function drawFilm(now){
   X.clearRect(0,0,lowW,lowH);if(F.t>=F.end&&!F.over){F.over=1;F.res()}
 }
 /* shots: d in beats. p,q camera and target, r the tilt in degrees */
-function rollFilm(o){return new Promise(res=>{
+function rollFilm(o){return new Promise(res=>{stHint('');
   const cap=el('p.fcap'),black=el('i.fblack'),box=el('div',{id:'film'},black,el('u'),el('u'),cap,el('span.fskip',o.read?'Space for the next line, Esc to skip':'Esc to skip'));document.body.append(box);if(o.warm)box.classList.add('warm');$('hud').hidden=true;$('act')&&($('act').hidden=true);mode='talk';musicStop();if(o.song)music(o.song);
   let at=0;for(const s of o.shots){s.at=at;s.d*=BEAT;at+=s.d}
   const F=film={...o,t:0,i:-1,b:-1,cap,black,box,end:at,cam:new THREE.PerspectiveCamera(38,1.7,.05,90)};F.shots=o.shots;
@@ -85,7 +85,7 @@ async function goodEnding(){
   /* light: evening, a grey morning, the inside of a dream, and the first warm one */
   const LT={eve:[[.86,.52,.34],[.5,.4,.42],[.98,.6,.32],7,30],grey:[[.1,.11,.14],[.3,.33,.4],[.2,.22,.28],8,30],night:[[.02,.03,.08],[.12,.14,.28],[.1,.12,.26],8,30],dream:[[.42,.4,.62],[.56,.5,.66],[.8,.6,.42],2.5,13],warm:[[.98,.86,.6],[.78,.66,.54],[1.05,.8,.44],12,40],close:[[.98,.86,.6],[1.15,1,.86],[.6,.48,.3],12,40]};
   F.light=(s,u)=>{const a=LT[s.l||'eve'],b=LT[s.l2||s.l||'eve'],e=smooth(0,1,u),m=k=>a[k].map((v,i)=>v+(b[k][i]-v)*e);filmMood(m(0),m(1),m(2),a[3]+(b[3]-a[3])*e,a[4]+(b[4]-a[4])*e);U.uDread.value=0;U.uNight.value=0};
-  const secs=t=>Math.max(3.4,1.9+t.length/15)/BEAT,flat=st=>bdFlat(st),far=flat(LORE.farewell),n=far.length||1;
+  const secs=t=>Math.max(3.4,1.9+t.length/15)/BEAT,flat=st=>bdFlat(st),far=flat(S.got.strings?LORE.farewell2:LORE.farewell),n=far.length||1;
   /* face to face, close enough to hold */
   const hold=k=>()=>{none();field(true);fadeOf(L,k*.92);stand(me,-.36,0,PI/2);stand(L,.36,0,-PI/2,ks);rest.forEach((a,i)=>{const f=k*2.6;stand(a,[1.7,-1.6,.5][i],[-1.5,-1.7,-2.4][i],[-.7,.7,-.1][i],1.15/(a.m.userData.top||1));fadeOf(a,f);a.g.visible=f<1})};
   const views=[{p:[2.5,.8,4.2],p2:[2,.85,3.6],q:[0,.8,-.2],f:38},{p:[-1.25,1.3,1.25],p2:[-1.05,1.25,1.05],q:[.36,lt*.72,0],f:34},{p:[1.2,1.15,1.35],p2:[1.05,1.12,1.15],q:[-.36,.95,0],f:32},{p:[0,.95,2.6],p2:[0,.9,2.1],q:[0,.74,0],f:36},{p:[-2,.45,2.6],p2:[-1.6,.5,2.4],q:[.1,.85,0],f:36}];

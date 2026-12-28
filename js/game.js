@@ -75,7 +75,7 @@ async function newGame(seed){
 $('menu').append(...[['Team',teamPanel],['Bag',()=>bagPanel()],['Guide',()=>guidePanel()],['Map',()=>mapPanel()],['Snap',()=>openSnap()],['Options',()=>settingsPanel()]].map(([n,f])=>el('button',{onclick:e=>{e.currentTarget.blur();isFree()&&f()}},n)));
 $('goal').onclick=()=>isFree()&&goalsPanel();$('act').onclick=()=>interact();$('sneak').onclick=e=>{e.currentTarget.blur();sneakTog=!sneakTog;sneaking=sneakTog;hud()};
 function hud(){
-  flushLove();  tlBar();
+  flushLove();  tlBar();if(!(room&&room.sth))stHint('');
   if(!S||!W)return;$('goal').hidden=!!room;$('sneak').hidden=room?room.k!=='shop':!sneaking&&!!W.townAt(S.x,S.y);$('sneak').classList.toggle('sun',sneaking);
   if(room){$('place').textContent=room.n;$('coins').textContent=`${S.coins} coins`+(room.doors?` · ${mtTime()}`:'')+(room.basket.length?` · basket ${room.basket.length} (${room.basket.reduce((s,q)=>s+q.p,0)} coins)`:'')}else{
   const t=W.townAt(S.x,S.y),b=BIOMES[W.biome(S.x,S.y)];$('place').textContent=t?t.n:b.n[0].toUpperCase()+b.n.slice(1);
@@ -100,7 +100,7 @@ addEventListener('keydown',e=>{
   if(e.key in KEYDIR){e.preventDefault();if(e.repeat)return;const k=e.key.toLowerCase(),d=camDir(KEYDIR[e.key]);keymap[k]=d;keys.delete(d);keys.add(d);P.tap={d,t:performance.now()};P.path=[];after=null;return}
   if(!e.repeat&&camKey(e)){e.preventDefault();return}
   if([' ','Enter','f','F'].includes(e.key)&&!(e.target.closest&&e.target.closest('button'))){e.preventDefault();interact()}
-  if(e.key==='c'||e.key==='C'){if(!e.repeat&&(!room||room.k==='shop')){riding=false;sneakTog=!sneakTog;sneaking=sneakTog;hud()}return}
+  if(e.key==='c'||e.key==='C'){if(!e.repeat&&(!room||room.k==='shop'||room.sneak)){riding=false;sneakTog=!sneakTog;sneaking=sneakTog;hud()}return}
   if(e.key==='h'||e.key==='H'){if(!e.repeat)hugLead();return}
   if(e.key==='r'||e.key==='R'){if(!e.repeat)toggleRide();return}
   if(e.key==='n'||e.key==='N'){S.nomini=S.nomini?0:1;return}
@@ -162,7 +162,7 @@ function arrive(){
 }
 function interact(){
   if(isFree()&&P.t<1)P.ask=performance.now();if(!isFree()||P.t<1)return;const x=S.x+DIRS[S.dir][0],y=S.y+DIRS[S.dir][1];let n=npcAt(x,y),ne=nestAt(x,y),b=S.dir===3&&doorAt(x,y);
-  if(room){{const b=doorAt(x,y);if(b)return enter(b)}const f=furnAt(x,y),m=monAt(x,y);if(!n&&!m&&!f)n=DIRS.map(([a,b])=>npcAt(S.x+a,S.y+b)).find(Boolean);if(n){face(n.x,n.y);talkNpc=n;return talkTo(n)}if(m)return petMon(m);if(f)return useFurn(f,x,y);return}
+  if(room){{const b=doorAt(x,y);if(b)return enter(b)}const f=furnAt(x,y),m=monAt(x,y);if(!n&&!m&&!f)n=DIRS.map(([a,b])=>npcAt(S.x+a,S.y+b)).find(Boolean);if(n){face(n.x,n.y);talkNpc=n;return talkTo(n)}if(m)return petMon(m);if(f)return useFurn(f,x,y);if(room.onSpace)return room.onSpace();return}
   if(!n&&!ne&&!b){const q=sadNear();if(q)return comfort(q)}
   if(!n&&!ne&&!b&&nestNear())return reachEgg();
   if(!n&&!ne&&!b)for(const[ox,oy]of DIRS){n=n||npcAt(S.x+ox,S.y+oy);ne=ne||nestAt(S.x+ox,S.y+oy)}
@@ -181,7 +181,7 @@ async function talkTo(n){
   if(n.clerk)return clerkTalk();if(n.act)return n.act();const R=room;n.dir=[3,2,1,0][S.dir];await say(n.n,linesFor(n),LOOKS[n.look]);if(room!==R)return;
   if(n.gift&&!S.got['gift'+room.b.id]){S.got['gift'+room.b.id]=1;const r=makeRng(S.seed+room.b.id+'gift'),it=r.pick(['ring','ring','tonic','tonic','gring','revive','mutagen','catalyst','coins']),k=it==='coins'?r.int(3,8)*10:it==='ring'?3:1;if(it==='coins')S.coins+=k;else S.bag[it]=(S.bag[it]||0)+k;snd('up');await say(n.n,[`Oh, and take this. ${it==='coins'?`${k} coins, found them in the sofa.`:`${k>1?k+' ':'A '}${ITEMS[it].n}${k>1?'s':''}. We have too many.`}`],LOOKS[n.look]);hud();save()}
 }
-async function petMon(m){if(everyone().includes(m.c)&&giveHug(m.c))hud();m.cue=['joy',1100];cry(m.c,'love');P.cue=['cheer',900];await say(nameOf(m.c),[r1(m.still?['It blinks at you through the glass. A bubble comes out.','It presses one foot to the glass. You press your hand. It takes its foot away.','It turns a slow circle and seems pleased with how that went.','You wave. It waves a different part.']:['It sniffs your hand and decides you are fine.','It leans on your leg with its whole weight.','It shows you a sock. It does not give you the sock.','It makes a sound like a small door closing.','It has brought you a leaf. It would like the leaf back.','It closes its eyes. You are not allowed to stop now.','It smells faintly of toast. There is no toast here.','You scratch behind an ear. It turns out not to be an ear. Everyone is fine with it.','It offers you a paw, then looks at your hand as if you started it.','It sits on your foot. You live here now.','It sneezes, then looks at you for an explanation.'])],m.c);if(!m.still)for(let i=0;i<5;i++)emote(emo,m.fx+.5+(Math.random()-.5)*.6,.8,m.fy+.6,'heart',[1,.32,.5],{size:.22})}
+async function petMon(m){if(m.wit&&room&&room.lw)return wkWitness(m);if(everyone().includes(m.c)&&giveHug(m.c))hud();m.cue=['joy',1100];cry(m.c,'love');P.cue=['cheer',900];await say(nameOf(m.c),[r1(m.still?['It blinks at you through the glass. A bubble comes out.','It presses one foot to the glass. You press your hand. It takes its foot away.','It turns a slow circle and seems pleased with how that went.','You wave. It waves a different part.']:['It sniffs your hand and decides you are fine.','It leans on your leg with its whole weight.','It shows you a sock. It does not give you the sock.','It makes a sound like a small door closing.','It has brought you a leaf. It would like the leaf back.','It closes its eyes. You are not allowed to stop now.','It smells faintly of toast. There is no toast here.','You scratch behind an ear. It turns out not to be an ear. Everyone is fine with it.','It offers you a paw, then looks at your hand as if you started it.','It sits on your foot. You live here now.','It sneezes, then looks at you for an explanation.'])],m.c);if(!m.still)for(let i=0;i<5;i++)emote(emo,m.fx+.5+(Math.random()-.5)*.6,.8,m.fy+.6,'heart',[1,.32,.5],{size:.22})}
 /* pairs: LOST[i] is the same trainer as TAUNT[i], so keep both lists the same length and order */
 const TAUNT=['My team has been waiting all morning for someone to walk by.','You there, with the interesting monster. Show me what it does.','I only just taught mine a new move. Hold still.','Nobody passes without a friendly battle. Fairly friendly.','I bred this one myself. Took eleven eggs.','Stop right there. Not you. Your monster. You may also stop.','I have a strategy. It is written on my hand.','My mother packed my lunch and my team. She is very thorough.','I have not lost since breakfast.','Careful. This one bites. Mostly me, but still.','I know every monster on this island by name. What is yours called?','I have been standing in this exact spot for three days. For drama.','We trained in the rain. It was not on purpose.','You look like someone with spare coins.','My monster has never been hit in the face. Let us keep it that way.','I read a whole book about battling. There were diagrams.'];
 const LOST=['Back to the ranch for me, then.','That thing you have is not in any book.','Well fought. My lot will sleep tonight.','I need to visit a Fusion Lab.','Eleven eggs. Eleven.','Fine. Carry on. Both of you.','My hand got sweaty.','Please do not tell my mother.','It was a late breakfast.','It bit me on the way back, too.','I will remember that name. I will not enjoy it.','Can I sit down now?','I think mine has a cold.','I looked like someone with spare coins. That was the problem.','It has asked for a mirror. I am stalling.','You were not in the diagrams.'];
@@ -255,7 +255,7 @@ function update(dt){
     if(P.t>=1){P.step=0;P.v=.7}else if(P.t===0){P.t=over||Math.min(.5,dt*walkSpeed()*P.v);glide()}
   }
   footfall(dt);
-  if(isFree()){if(room){if(room.clerk)sneaking=keys.has('sneak')||sneakTog;stroll(room.npcs,dt);stroll(room.mons,dt,true);updateClerk(dt)}else{sneaking=keys.has('sneak')||sneakTog;stroll(nearBy().npcs,dt);questTick(dt);if(isFree())updateRoam(dt)}}
+  if(isFree()){if(room){if(room.clerk||room.sneak)sneaking=keys.has('sneak')||sneakTog;stroll(room.npcs,dt);stroll(room.mons,dt,true);updateClerk(dt)}else{sneaking=keys.has('sneak')||sneakTog;stroll(nearBy().npcs,dt);questTick(dt);if(isFree())updateRoam(dt)}}
 }
 function actButton(){
   const near=isFree()&&P.t>=1&&(DIRS.some(([a,b])=>npcAt(S.x+a,S.y+b)||nestAt(S.x+a,S.y+b))?'Talk':sadNear()?'Comfort':nestNear()?(nab?null:'Take egg'):doorAt(S.x,S.y-1)?'Enter':room&&S.x===room.ex&&S.y===room.h?'Leave':room&&(furnAt(S.x+DIRS[S.dir][0],S.y+DIRS[S.dir][1])||monAt(S.x+DIRS[S.dir][0],S.y+DIRS[S.dir][1]))||questNear()||markNear()?'Look':signNear()?'Read':null),A=$('act');

@@ -395,7 +395,7 @@ function pickSong(){
     if(!(typeof B!=='undefined'&&B&&B===ended))after=null;else return'';
   }
   if(S.made&&S.made.brutal&&S.end!=='hold')return'curse';
-  if(room){const k=room.b&&room.b.k;if(k==='gstreet'||k==='gflat'||room.b&&room.b.gh)return'under';if(k==='plat'||k==='car')return'rails';if(k==='dist'){const n=nightness();night=(night?n>.35:n>.6)||dread()>=3;return'city'+(night?'-night':'')}return k==='arcade'?'corner':'indoor'}
+  if(room){const k=room.b&&room.b.k;if(k==='gstreet'||k==='gflat'||room.b&&room.b.gh)return'under';if(k==='tale'){const c=room.b.city,h=S.tale&&S.tale[c]&&!room.b.again;return h?'town':c==='u'?'corner':room.hu&&!room.hu.on?'':'field-gloom-night'}if(k==='plat'||k==='car')return'rails';if(k==='dist'){const n=nightness();night=(night?n>.35:n>.6)||dread()>=3;return'city'+(night?'-night':'')}return k==='arcade'?'corner':'indoor'}
   const n=nightness();night=(night?n>.35:n>.6)||typeof dread==='function'&&dread()>=3;const t=W.townAt(S.x,S.y);
   return(t?t.city?'city':'town':'field-'+(BIOMES[W.biome(S.x,S.y)].mu||W.biome(S.x,S.y)))+(night?'-night':'');
 }

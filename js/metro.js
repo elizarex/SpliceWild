@@ -12,7 +12,7 @@ const MT_CITY={
   i:{ln:'Neon Loop',c:'#19a99a',wall:[[.46,.42,.62],[.34,.36,.52],[.58,.46,.6]],roof:[.2,.18,.32],mood:'gloom',d:['Neon Row','Tower Nine','Electric Avenue','The Substation','Moonlit Gardens']}};
 const MT_X={ex:{n:'Island Express',c:'#d4a017'},cn:{n:'Country Line',c:'#4f8f4a'}};
 const MTV={cafe:{n:'Cafe',h:[4,20]},bar:{n:'Noodle Bar',h:[15,25]},office:{n:'Office',h:[8,22]},works:{n:'Works',h:[6,22]},museum:{n:'Museum',h:[9,28]},clinic:{n:'Monster Clinic',h:[0,24]},school:{n:'School',h:[8,22]},street:{n:'Street',h:[0,24]}};
-const mtT=c=>W.towns.find(t=>t.id===c),mtDist=(c,d)=>d<0?(isCity(c)?mtT(c).n+' Central':mtT(c)?mtT(c).n:c):MT_CITY[c]?MT_CITY[c].d[d]:c;
+const mtT=c=>W.towns.find(t=>t.id===c)||stTown(c),mtDist=(c,d)=>d<0?(isCity(c)?mtT(c).n+' Central':mtT(c)?mtT(c).n:c):MT_CITY[c]?MT_CITY[c].d[d]:c;
 const mtBlock=(c,d,b)=>d<0?'the Apartments':d===1?`${MT_CITY[c].d[1].replace(/^The /,'')} House`:['Weaver House','Orchard House'][b];
 /* stops that the map stops admitting to. Never the way in, never the shops */
 const mtLost=(c,d)=>{const k=dread();if(k<3||d<0||d===2||!isCity(c))return false;return hashStr(S.seed+'lost'+c+d)%100<(k===3?14:30)};
@@ -25,6 +25,7 @@ function mtNet(){
   const tour=(L,ring)=>{let P_=L.slice();const len=p=>{let s=0;for(let i=1;i<p.length;i++)s+=D(p[i-1],p[i]);return ring?s+D(p[p.length-1],p[0]):s};P_.sort((a,b)=>a.x-b.x);for(let go=1;go;){go=0;let best=len(P_);for(let i=0;i<P_.length-1;i++)for(let j=i+1;j<P_.length;j++){const q=[...P_.slice(0,i),...P_.slice(i,j+1).reverse(),...P_.slice(j+1)],l=len(q);if(l<best-.01){best=l;P_=q;go=1}}}return P_};
   const ct=T.filter(t=>isCity(t.id)),ex=tour(ct,1).map(t=>t.id);lines.push({k:'ex',...MT_X.ex,s:[...ex,ex[0]],x:1});lines.push({k:'cn',...MT_X.cn,s:tour(T,0).map(t=>t.id)});
   for(const t of ct){const M=MT_CITY[t.id];lines.push({k:t.id,n:M.ln,c:M.c,s:[t.id,t.id+2,t.id+0,t.id+4,t.id+1,t.id+3,t.id],loop:1})}
+  lines.push({k:'nm',n:'Night Mail',c:'#4a4fae',s:['c',...STK]});for(const k of STK)T.push(stTown(k));
   const adj={};for(const l of lines)for(let i=1;i<l.s.length;i++){const[a,b]=[l.s[i-1],l.s[i]];(adj[a]=adj[a]||[]).push([b,l]);(adj[b]=adj[b]||[]).push([a,l])}
   return mtNet_={seed:W.seed,T,lines,adj,stops:Object.keys(adj)};
 }
@@ -35,7 +36,7 @@ function mtRoute(a,b){
 const mtLegs=r=>{const L=[];for(const[n,l]of r.p){const e=L[L.length-1];if(e&&e.l===l){e.to=n;e.n++}else L.push({l,to:n,n:1})}return L};
 const mtCityOf=id=>id[0],mtFare=(a,b)=>S.got.mtPass?0:mtCityOf(a)===mtCityOf(b)?3:10+6*mtRoute(a,b).p.filter(([n])=>n.length===1).length;
 /* you may ride to anywhere you have walked into, and one stop past it */
-const mtOpen=id=>{const c=id[0];if(S.visited[c])return true;return(mtNet().adj[c]||[]).some(([n])=>n.length===1&&S.visited[n])};
+const mtOpen=id=>{const c=id[0];if(STO[c]&&!stReady(c))return false;if(S.visited[c])return true;return(mtNet().adj[c]||[]).some(([n])=>n.length===1&&S.visited[n])};
 const mtRuns=(h=mtHour())=>h>=5||h<1,mtLast=(h=mtHour())=>h>=.3&&h<1;
 
 /* ---------- the map on the wall ---------- */
@@ -54,9 +55,9 @@ const mtBend=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],m=Math.min(Math.abs(dx),Mat
 function mtMap(here,pick){
   const N=mtNet(),P_=mtLayout(),X_='http://www.w3.org/2000/svg',s=(t,a,...k)=>{const e=document.createElementNS(X_,t);for(const q in a)e.setAttribute(q,a[q]);e.append(...k);return e},svg=s('svg',{viewBox:`0 0 ${MT_W} ${MT_H}`,class:'mtmap',role:'img','aria-label':'Map of the Island Railway'}),d=dread(),info=el('div.mtinfo'),dots={};let sel=null;
   const show_=id=>{const m=mtOf(id),open=mtOpen(id),here_=id===here,lost=mtLost(m.c,m.d),L=N.lines.filter(l=>l.s.includes(id)),t=mtT(m.c),r=here_||lost?null:mtRoute(here,id),fare=r&&mtFare(here,id);
-    svg.querySelectorAll('.hot').forEach(e=>e.remove());if(r){let a=here;for(const[n]of r.p){const l=r.p.find(q=>q[0]===n)[1];path_([a,n],l,'hot');a=n}for(const e of Object.values(dots))svg.append(e)}
+    svg.querySelectorAll('.hot').forEach(e=>e.remove());if(r){let a=here;for(const[n]of r.p){const l=r.p.find(q=>q[0]===n)[1];path_([a,n],l,'hot');a=n}for(const e of Object.values(dots))svg.append(e);svg.querySelectorAll('text.city').forEach(e=>svg.append(e))}
     const chips=L.map(l=>el('span.mtl',{style:`background:${l.c}`},l.n));
-    info.replaceChildren(...[el('b',S.visited[m.c]||m.d<0||open?mtDist(m.c,m.d):'Not on your map yet'),...chips,el('small',lost?'There is no such stop. The clerk says that there has never been one.':here_?'You are here.':!open?'Too far for now. Ride to a place you know, and the next stop along opens up.':m.d<0?`${isCity(m.c)?'City':'Town'}, level ${t.lv}. ${isCity(m.c)?'The stadium is in the middle.':'No stadium here.'}`:['Where most people live. Two apartment houses.','The high apartment house, and the school.','Shops, food, and most of the noise.','Where the work is done.','Trees, a museum, and the clinic.'][m.d]),r?el('small',mtLegs(r).map((g,i)=>`${i?'change to the ':'Take the '}${g.l.n} for ${g.n} stop${g.n>1?'s':''}`).join(', ')+'.'):null,r&&open&&pick?el('div.row',el('button.sun',{disabled:S.coins<fare||!mtRuns(),onclick:()=>pick(id,fare)},fare?`Ride for ${fare} coins`:'Ride')):null].filter(Boolean))};
+    info.replaceChildren(...[el('b',S.visited[m.c]||m.d<0||open?mtDist(m.c,m.d):'Not on your map yet'),...chips,el('small',lost?'There is no such stop. The clerk says that there has never been one.':here_?'You are here.':!open&&STO[m.c]&&!stReady(m.c)?`They are still laying the rails. This stop opens when you hold ${STO[m.c].need} ribbon${STO[m.c].need>1?'s':''}.`:!open?'Too far for now. Ride to a place you know, and the next stop along opens up.':m.d<0?`${isCity(m.c)?'City':'Town'}, level ${t.lv}. ${isCity(m.c)?'The stadium is in the middle.':STO[m.c]?stDone(m.c)?'You know this place now.':'Something is happening here.':'No stadium here.'}`:['Where most people live. Two apartment houses.','The high apartment house, and the school.','Shops, food, and most of the noise.','Where the work is done.','Trees, a museum, and the clinic.'][m.d]),r?el('small',mtLegs(r).map((g,i)=>`${i?'change to the ':'Take the '}${g.l.n} for ${g.n} stop${g.n>1?'s':''}`).join(', ')+'.'):null,r&&open&&pick?el('div.row',el('button.sun',{disabled:S.coins<fare||!mtRuns(),onclick:()=>pick(id,fare)},fare?`Ride for ${fare} coins`:'Ride')):null].filter(Boolean))};
   const path_=(ids,l,cls)=>{let p='M'+P_[ids[0]];for(let i=1;i<ids.length;i++){const a=P_[ids[i-1]],b=P_[ids[i]];p+=l.loop?`L${b}`:mtBend(a,b)}svg.append(s('path',{d:p,class:'case'+(cls?' '+cls:'')}),s('path',{d:p,stroke:l.c,class:(l.x?'xp ':'')+(cls||'')}));if(l.x&&!cls)svg.append(s('path',{d:p,class:'xs'}))};
   for(let y=0;y<MT_H;y+=60)svg.append(s('path',{d:`M0,${y}H${MT_W}`,class:'grid'}));for(let x=0;x<MT_W;x+=60)svg.append(s('path',{d:`M${x},0V${MT_H}`,class:'grid'}));
   for(const l of N.lines.slice().sort((a,b)=>(b.k==='cn')-(a.k==='cn')))path_(l.s,l);
@@ -76,7 +77,7 @@ function mtPanel(here){
 function mtFoot(c){S.clock+=25;const b=mtStation(c);snd('door');wipe(()=>{closeRoom(false);place(b.dx,b.dy+1);S.dir=0;hud();save();toast(`You walk to ${mtDist(c,-1)}. It takes a good while. It is ${mtTime()}.`)})}
 
 /* ---------- laying the stations into a finished island, and turning seven stadiums into homes ---------- */
-const mtStation=c=>W.buildings.find(b=>b.k==='station'&&b.town===c);
+const mtStation=c=>W.buildings.find(b=>b.k==='station'&&b.town===(STO[c]?'c':c));
 function mtStamp(w){
   if(w.mt)return;w.mt=1;const I=w.I,mine=[];
   for(const b of w.buildings)if(b.k==='stadium'&&!isCity(b.town)){b.k='flats';b.city=b.town;b.d=-1;b.n=0}

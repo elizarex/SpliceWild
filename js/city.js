@@ -149,8 +149,8 @@ const MT_ROOMS={
     const c=b.city,d=b.d,M=MT_CITY[c]||MT_CITY.c,w=26,id=mtId(c,d);mtSet(R,{w,h:6,ex:13,n:mtDist(c,d)+' station',out:'plat',key:`P:${c}:${d}`,crowd:1,mood:M.mood,cam:{y:5.6,z:9.2,ly:1.2,lz:-1.6,fov:38},exn:d<0?'to the town':'to the street',sign:[13.5,2.62,1.2,mtDist(c,d),M.c]});
     put('mboard',9,3,3,1,{act:()=>mtPanel(id)});put('mvend',16,3,1,1,{act:mtVend});for(const x of[4,20])put('mseat',x,4,3,1,{act:mtBench,c:mulc(hex(M.c),.8)});put('mbin',2,5);put('plant',24,5);for(let x=2;x<=w;x+=6)R.solid[R.I(x,3)]=1;for(let x=5;x<w;x+=6)R.lamps.push([x,2.5,3,[.42,.38,.26],1.7]);
     if(d<0&&isCity(c)){put('counter',21,3,3,1,{act:mtLostProp});R.solid[R.I(22,2)]=1;who(22,2,'Lost Property',[''],{act:mtLostProp,look:'mt_lost'})}
-    mtCameo(R,b,who);mtReady(R);if(d>=0)R.onExit=()=>enterRoom(mtStreet(c,d));
-    R.onBuild=()=>{const gh=b.ghost||mtGhostNow(b),T=R.trn=mtMesh(R,mtTrain(4,gh?'#1a1a1e':d<0&&isCity(c)?MT_X.ex.c:isCity(c)?M.c:MT_X.cn.c));T.position.set(-40,-.42,.52);R.ts=0;R.tw=3+Math.random()*4};
+    mtCameo(R,b,who);mtReady(R);if(d>=0)R.onExit=()=>enterRoom(mtStreet(c,d));else if(STO[c])R.onExit=()=>stEnter(c);
+    R.onBuild=()=>{const gh=b.ghost||mtGhostNow(b),T=R.trn=mtMesh(R,mtTrain(4,gh?'#1a1a1e':d<0&&isCity(c)?MT_X.ex.c:isCity(c)?M.c:STO[c]?'#4a4fae':MT_X.cn.c));T.position.set(-40,-.42,.52);R.ts=0;R.tw=3+Math.random()*4};
     /* waits off the end, slides in, stands with its doors open, goes */
     R.tick2=(t,dt)=>mtTrack(R,dt);
   },
@@ -242,7 +242,7 @@ async function mtBoard(from,to){
   const m=mtOf(from);S.rides=(S.rides||0)+1;mode='world';enterRoom(mtB('car',m.c,m.d,'',{from,to}));
 }
 function mtArrive(R){
-  if(R.b.gh){snd('door');return enterRoom(mtB('gstreet','c',-1))}const m=mtOf(R.to);S.clock+=R.hops*5;const nw=!S.visited[m.c];S.visited[m.c]=1;snd('door');fogSee(mtT(m.c).x,mtT(m.c).y,6);enterRoom(mtPlat(m.c,m.d));setTimeout(()=>{toast(nw?`${mtT(m.c).n}. You have never been here before.`:mtDist(m.c,m.d));checkGoals();save()},420);
+  if(R.b.gh){snd('door');return enterRoom(mtB('gstreet','c',-1))}const m=mtOf(R.to);S.clock+=R.hops*5;const nw=!S.visited[m.c];S.visited[m.c]=1;snd('door');if(!STO[m.c])fogSee(mtT(m.c).x,mtT(m.c).y,6);enterRoom(mtPlat(m.c,m.d));setTimeout(()=>{toast(nw?`${mtT(m.c).n}. You have never been here before.`:mtDist(m.c,m.d));checkGoals();save()},420);
 }
 async function mtDoze(){if(!room||room.k!=='car')return;const m=mtOf(room.to),k=await say('Your seat',['It is warm from the last person. The window hums.'],null,[`Close your eyes until ${mtDist(m.c,m.d)}`,'Look out of the window']);if(k===0&&room&&room.k==='car')room.T=Math.min(room.T,.05);else if(k===1)await say('The window',[mtView()])}
 const mtView=()=>r1(dread()>2?['Your face in the glass blinks. You did not.','There are people standing in the fields. They are all the same distance from the track.','For a moment, the island is not there. Then it is.']:nightness()>.5?['A hundred lit windows. In one of them, somebody is dancing with a broom.','You can see yourself, and through yourself, the lights of a town.']:['Washing on every balcony. Somebody has pegged out a very small jumper, with six arms.','A child on a bridge waves at the train. You wave back. It waves harder.','The sea, then a wall, then the sea.']);

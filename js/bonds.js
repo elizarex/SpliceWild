@@ -35,7 +35,7 @@ async function bdAfter(who){const l=LORE.after&&LORE.after[who];if(S.end!=='hold
 momTalk=async()=>await bdAfter('mom')||await bdTalk('mom')&&(healAll(),true)||m();dadTalk=async()=>await bdAfter('dad')||await bdTalk('dad')||d();labTalk=async()=>await bdAfter('tansy')||await bdTalk('tansy')||l();
 lobbyChat=async(n,id,k)=>k[0]==='r'&&await bdTalk(k.slice(2))||c(n,id,k)}
 /* coming through a door: whoever is not already standing in the room */
-{const e=enterRoom;enterRoom=b=>{e(b);setTimeout(()=>{if(!room||room.b!==b||!isFree())return;const w=bdPlace();if(!w)return;if(b.k==='league'&&S.end==='hold'&&LORE.after.vale&&!(S.told||{}).vale){bdAfter('vale');return}const s=bdNext(q=>(q.where===w||q.where==='any'&&q.who==='lead')&&!room.npcs.some(n=>n.n===bdWho(q.who)[0]));if(s)bdScene(s)},950)}}
+{const e=enterRoom;enterRoom=(b,at)=>{e(b,at);setTimeout(()=>{if(!room||room.b!==b||!isFree())return;const w=bdPlace();if(!w)return;if(b.k==='league'&&S.end==='hold'&&LORE.after.vale&&!(S.told||{}).vale){bdAfter('vale');return}const s=bdNext(q=>(q.where===w||q.where==='any'&&q.who==='lead')&&!room.npcs.some(n=>n.n===bdWho(q.who)[0]));if(s)bdScene(s)},950)}}
 /* and on a quiet stretch of road */
 function bdOutside(){
   if(room||S.steps%9||S.omen||riding||sneaking||!isFree()||nab||roam.some(r=>Math.hypot(r.x-S.x,r.y-S.y)<5))return false;

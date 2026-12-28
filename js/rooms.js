@@ -130,7 +130,7 @@ function makeRoom(b){
 function buildRoomScene(R){
   while(roomScene.children.length){const c=roomScene.children[0];roomScene.remove(c);if(c.userData.own&&c.geometry)c.geometry.dispose()}roomScene.add(glow.mesh,emo.mesh);
   const g=new Geo();g.at(0,0,0);const w=R.w,h=R.h,H=2.35,cell=R.cell,col=R.wall;
-  if(R.out==='street'||R.out==='plat')mtBuild(R,g);else{
+  if(R.make)R.make(g);else if(R.out==='street'||R.out==='plat')mtBuild(R,g);else{
   for(let y=1;y<=h;y++)for(let x=1;x<=w;x++)g.quad([x,0,y+1],[x+1,0,y+1],[x+1,0,y],[x,0,y],R.floor,mulc(R.fc,.94+h2(x,y,4)*.08),{n:[0,1,0]});
   if(!R.out)for(let x=1;x<=w;x++)for(let j=0;j<2;j++)g.quad([x,j*H/2,1],[x+1,j*H/2,1],[x+1,(j+1)*H/2,1],[x,(j+1)*H/2,1],cell,j?col:mulc(col,.9),{n:[0,.35,.9]});
   for(let y=1;y<=h;y++)for(const s of[0,1]){const X=s?w+1:1,o=y===h?.42:1;for(let j=0;j<2;j++)g.quad([X,j*H/2*o,s?y:y+1],[X,j*H/2*o,s?y+1:y],[X,(j+1)*H/2*o,s?y+1:y],[X,(j+1)*H/2*o,s?y:y+1],cell,mulc(col,s?.7:.82),{n:[s?-.8:.8,.4,.3]})}
@@ -203,13 +203,13 @@ async function caught(why){
 /* ---------- drawing ---------- */
 const RCAM={y:8.3,z:7.6,ly:.4,lz:-.7,fov:38};
 function drawRoom(now,dt){
-  const R=room;if(R.tick&&isFree())R.tick(now/1000,dt);const t=now/1000,px=P.fx+.5,pz=P.fy+.6,asp=lowW/lowH,k=asp<.8?1.12:1,still=isStill.matches;U.uTime.value=t;const C=R.cam||RCAM;if(R.out==='street'||R.out==='plat'){setMood(R.mood||'meadow');const dk=dread()*.09;applyMood(26-dk*30,58-dk*70,R.dark?1:nightness(),goldness()*(1-nightness()*.6))}else{mood.fog=[.03,.025,.07];mood.amb=[.66,.62,.7];mood.sun=[.5,.46,.38];if(R.b.gh){mood.amb=[.3,.32,.42];mood.sun=[.3,.2,.2]}applyMood(40,70);U.uNight.value=R.out?nightness()*.4:0;}
-  const hw=(R.w+2)/2,vis=Math.min(1,(asp*4.3*k)/hw),tx=(R.w+2)/2+(px-(R.w+2)/2)*(asp<.8?.86:Math.max(0,1-vis)*.9+.12),tz=(R.h+1)/2+.9+(pz-(R.h+1)/2)*.42;
+  const R=room;if(R.tick&&isFree())R.tick(now/1000,dt);const t=now/1000,px=P.fx+.5,pz=P.fy+.6,asp=lowW/lowH,k=asp<.8?1.12:1,still=isStill.matches;U.uTime.value=t;const C=R.cam||RCAM;if(R.out==='street'||R.out==='plat'){setMood(R.mood||'meadow');const dk=dread()*.09;applyMood(26-dk*30,58-dk*70,R.nk??(R.dark?1:nightness()),goldness()*(1-nightness()*.6))}else{mood.fog=[.03,.025,.07];mood.amb=[.66,.62,.7];mood.sun=[.5,.46,.38];if(R.b.gh){mood.amb=[.3,.32,.42];mood.sun=[.3,.2,.2]}applyMood(40,70);U.uNight.value=R.out?nightness()*.4:0;}
+  const hw=(R.w+2)/2,vis=Math.min(1,(asp*4.3*k)/hw),tx=(R.w+2)/2+(px-(R.w+2)/2)*(asp<.8?.86:Math.max(0,1-vis)*.9+.12),tz=(R.h+1)/2+.9+(pz-(R.h+1)/2)*(R.follow||.42);
   cam3.aspect=asp;cam3.fov=C.fov;cam3.updateProjectionMatrix();const lift=asp<.8?.2:1.15,sk=R.shake>now?Math.sin(now*.09)*.09:0;cam3.position.set(tx+sk,C.y*k,tz-lift+C.z*k);cam3.lookAt(tx+sk,C.ly,tz-lift+C.lz);cam3.updateMatrixWorld();actScene=roomScene;used=new Set();
   const e=ent('me',()=>personModel(HERO,5),px,pz,YAW[S.dir],t,P.t<1?1:0,{shadow:.62,person:1,actor:P});e.m.scale.set(1,sneaking?.8:1,1);const lead=S.party[0];if(lead&&P.trail){const T=P.trail;if(T.fx!==P.fx||T.fy!==P.fy)ent('lead'+lead.id+(lead.w||''),()=>monModel(lead),T.fx+.5,T.fy+.55,Math.atan2(P.fx-T.fx,P.fy-T.fy),t,P.t<1?1:0,{scale:.76,shadow:.85,actor:P.trail})}
   for(const n of R.npcs){const e=ent('n'+n.id,()=>personModel(LOOKS[n.look],hashStr(n.id)),(n.fx??n.x)+.5,(n.fy??n.y)+.6,n.clerk?R.clerk.yaw:YAW[n.dir],t,n.t<1?1:0,{shadow:.62,scale:n.small?.72:1,person:1,actor:n});if(n.clerk)e.m.userData.rig.hold=R.clerk.st==='read'?'read':R.clerk.st==='stock'?'reach':null}
   for(const[i,m]of R.mons.entries()){const o=ent('m'+i,()=>monModel(m.c),m.fx+.5,m.fy+.55,m.still?Math.sin(t*.4+i)*.6:m.yaw,t,m.t<1?1:0,{scale:m.k||.72,shadow:m.still?0:.8,actor:m});if(m.lift)o.o.position.y=m.lift+Math.sin(t*1.3+i)*.05;if(m.still&&!still&&Math.random()<dt*3)glow.add({x:m.x+.2+Math.random()*.6,y:.4,z:m.y0||m.fy+.8,vy:.7,life:1.3,size:.1,cell:'ring',col:[.4,1,.85]})}
-  dropEnts();
+  if(R.cast2)R.cast2(t,dt);dropEnts();
   if(!still)for(const f of R.furn){if((f.k==='fireplace'||f.k==='forge')&&Math.random()<dt*9)glow.add({x:f.x+.6+Math.random()*.8,y:f.k==='forge'?.9:.4,z:f.y+.75,vy:.9,vx:(Math.random()-.5)*.3,life:.8,size:.1,cell:'orb',col:[1,.55,.15]});if(f.k==='cauldron'&&Math.random()<dt*5)glow.add({x:f.x+.3+Math.random()*.4,y:.7,z:f.y+.5,vy:.6,life:1,size:.18,cell:'ring',col:[.4,1,.4]})}
   if(R.cone){const c=R.clerk,p=R.cone.geometry.attributes.position.array,q=R.cone.geometry.attributes.color.array,N=14,x=c.n.x+.5,y=c.n.y+.7,on=c.look!=null&&R.basket.length>0;R.cone.visible=on;if(on){const col=c.sees?[.75,.12,.12]:[.3,.28,.08];let pr=null;for(let i=0;i<=N;i++){const a=c.look-.56+1.12*i/N;let d=9;d=clear(x,y,x+Math.sin(a)*d,y+Math.cos(a)*d);const v=[x+Math.sin(a)*d,.05,y+Math.cos(a)*d];if(pr){const o=(i-1)*9;p.set([x,.05,y,...pr,...v],o);q.set([...col,...mulc(col,.35),...mulc(col,.35)],o)}pr=v}R.cone.geometry.attributes.position.needsUpdate=R.cone.geometry.attributes.color.needsUpdate=true}}
   glow.update(dt,cam3);emo.update(dt,cam3);_v.set(px,.6,pz).applyMatrix4(cam3.matrixWorldInverse);const f=project(cam3,px,.6,pz);U.uFocus.value.set(f.x,lowH-f.y,24,-_v.z);draw(roomScene,cam3);

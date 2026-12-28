@@ -38,7 +38,7 @@ function openWorldScene(){
   HG=W.hgt;
   setMood(W.biome(S.x,S.y));if(typeof landOpen==='function')landOpen();streamChunks(999);
 }
-const heightAt=(fx,fy)=>{if(room||!HG)return 0;const x=clamp(Math.floor(fx),0,WW-1),y=clamp(Math.floor(fy),0,WH-1);if(W.ground[W.I(x,y)]===G.BRIDGE)return W.deck[W.I(x,y)];const u=clamp01(fx-x),v=clamp01(fy-y),q=(a,b)=>HG[b*(WW+1)+a];return(q(x,y)*(1-u)+q(x+1,y)*u)*(1-v)+(q(x,y+1)*(1-u)+q(x+1,y+1)*u)*v};
+const heightAt=(fx,fy)=>{if(room)return room.lift?room.lift(fx,fy):0;if(!HG)return 0;const x=clamp(Math.floor(fx),0,WW-1),y=clamp(Math.floor(fy),0,WH-1);if(W.ground[W.I(x,y)]===G.BRIDGE)return W.deck[W.I(x,y)];const u=clamp01(fx-x),v=clamp01(fy-y),q=(a,b)=>HG[b*(WW+1)+a];return(q(x,y)*(1-u)+q(x+1,y)*u)*(1-v)+(q(x,y+1)*(1-u)+q(x+1,y+1)*u)*v};
 const tileCol=(x,y)=>{if(!W.inb(x,y))return hex(GCOL[1]);const g=W.ground[W.I(x,y)];return hex(GCOL[g||1])};
 /* one square of the land, CS tiles a side: ground, props, landmarks and buildings, each kind merged into one mesh */
 function buildChunk(cx,cy){
