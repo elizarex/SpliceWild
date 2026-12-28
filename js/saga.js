@@ -59,7 +59,7 @@ const SG_LT={...STL,moon:[[.07,.08,.17],[.42,.42,.58],[.8,.78,.95],7,30],dusk:[[
 const sgShot=s=>({...s,say:s.say?sgTx(s.say)[0]:'',do:(A,F)=>{
   if(s.pr){const g=new Geo();g.at(0,0,0);for(const[k,...a]of s.pr)SG_PROP[k](g,...a);const m=new THREE.Mesh(g.build(),plainMat);m.material.side=THREE.DoubleSide;F.scene.add(m);F.junk.push(m)}
   for(const w in s.wear||{})if(A[w])A[w].m.userData.rig.wear(s.wear[w]);for(const w of s.talk||[])if(A[w])A[w].m.userData.rig.talk=1;for(const w of s.walk||[])if(A[w])A[w].walk=1;for(const w of s.low||[])if(A[w])A[w].m.userData.rig.low=1;for(const w in s.up||{})A[w].g.position.y=s.up[w];for(const w in s.big||{})A[w].m.scale.multiplyScalar(s.big[w])}});
-const sgFilm=(bio,light,list,o={})=>stFilm(bio==='cellar'?'gloom':bio,SG_LT[light]||light,list.map(sgShot),{song:o.song,room:bio==='cellar'?sgCellar:null,tint:bio==='gloom'?null:SG_TINT[light],cast:{ash:()=>personModel(LOOKS.ash,6),nell:()=>personModel(LOOKS.sg_nell,7),tansy:()=>personModel(TANSY,6),mom:()=>personModel(LOOKS.mom,3)}});
+const sgFilm=(bio,light,list,o={})=>(light==='storm'&&snd('thunder'),stFilm)(bio==='cellar'?'gloom':bio,SG_LT[light]||light,list.map(sgShot),{song:o.song,room:bio==='cellar'?sgCellar:null,tint:bio==='gloom'?null:SG_TINT[light],cast:{ash:()=>personModel(LOOKS.ash,6),nell:()=>personModel(LOOKS.sg_nell,7),tansy:()=>personModel(TANSY,6),mom:()=>personModel(LOOKS.mom,3)}});
 
 /* ---------- playing one ---------- */
 let sgBusy=0;

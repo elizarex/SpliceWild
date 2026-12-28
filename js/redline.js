@@ -130,12 +130,12 @@ function rlStep(dt){
   if(L.state==='grid'){const a=Math.ceil(-L.t);L.t+=dt;const b=Math.ceil(-L.t);if(b!==a&&b>0){rlSay(''+b,1);snd('tap')}if(L.t>=0){L.state='run';rlSay('GO!',1);snd('power');L.v=14;for(const q of L.R)q.v=q.vane?42:15}return}
   L.t+=dt;L.inv=Math.max(0,(L.inv||0)-dt);const seg=clamp(Math.floor(L.s/SEG),0,T.n-1),bend=T.bend[seg],run=L.state==='run';let st=K.r-K.l,bo=K.b,br=K.d;
   if(L.auto&&run){let want=0;const V=L.R[0];if(L.chase&&V.s-L.s<60)want=V.lat;for(const t of L.things)if(!t.gone&&t.s>L.s+2&&t.s<L.s+38&&(t.k!=='pad')&&Math.abs(t.lat-Y.lat)<2){want=t.lat>0?t.lat-2.8:t.lat+2.8;break}else if(t.k==='pad'&&!t.gone&&t.s>L.s&&t.s<L.s+34&&want===0)want=t.lat;st=clamp((want-Y.lat)*1.4+bend*.9,-1,1);bo=L.boost>(L.chase?.35:.5)||L.abo&&L.boost>.04;L.abo=bo}
-  const boost=run&&bo&&L.boost>.02;if(boost&&!L.was){snd('dash');L.shake=Math.max(L.shake,.12)}L.was=boost;L.boost=clamp01(L.boost+(boost?-.3:.035)*dt);
+  const boost=run&&bo&&L.boost>.02;if(boost&&!L.was){snd('jet');L.shake=Math.max(L.shake,.12)}L.was=boost;L.boost=clamp01(L.boost+(boost?-.3:.035)*dt);
   const off=Math.abs(Y.lat)>ROADW,top=(boost?61:44)*(off?.6:1)*(br?.4:1),acc=L.v<top?(boost?30:15):(L.v-top>12?26:14);L.v+=clamp(top-L.v,-acc*dt,acc*dt);if(L.state==='over')L.v*=Math.pow(.35,dt);
   Y.steer=(Y.steer||0)+(st-(Y.steer||0))*Math.min(1,dt*9);if(!Y.air)Y.lat+=(Y.steer*11.5*Math.min(1,L.v/26)-bend*L.v*L.v*.0031*(L.easy?.6:1))*dt;Y.lat=clamp(Y.lat,-8.4,8.4);if(off&&Math.random()<dt*20){L.shake=Math.max(L.shake,.09)}
   const s0=L.s;L.s+=L.v*dt;
   /* the broken bridge */
-  if(L.jump&&s0<L.jump&&L.s>=L.jump){Y.air=1;Y.vy=9.5;L.slow=.28;L.cut={k:'jump',t:0};snd('dash');L.boost=clamp01(L.boost+.4);if(L.lead)cry(L.lead,'hurt',{vol:.8});rlSay('...');for(const q of L.R){q.air=1;q.vy=10.5}}
+  if(L.jump&&s0<L.jump&&L.s>=L.jump){Y.air=1;Y.vy=9.5;L.slow=.28;L.cut={k:'jump',t:0};snd('launch');L.boost=clamp01(L.boost+.4);if(L.lead)cry(L.lead,'hurt',{vol:.8});rlSay('...');for(const q of L.R){q.air=1;q.vy=10.5}}
   for(const a of[Y,...L.R])if(a.air){a.vy-=15*dt;a.y+=a.vy*dt;if(a.y<=0){a.y=0;a.air=0;if(a===Y){snd('thud');L.shake=.45;L.cut=null;rlSay('HA!',1);rlDust(8)}}}
   if(L.cut)L.cut.t+=dt/Math.max(.2,L.slow);
   /* what is on the road */
@@ -240,7 +240,7 @@ async function rlPell(){
 }
 async function rlTrial(){const r=await rlRace('rally'),b=S.rlBest,rec=!b||r.time<b;if(rec)S.rlBest=r.time;const c=[300,160,90,40][r.place-1]+(rec?200:0);S.coins+=c;music('auto');mode='world';$('hud').hidden=false;hud();save(true);toast(`${['First','Second','Third','Last'][r.place-1]} in ${r.time.toFixed(1)} seconds.${rec?' A new best!':''} ${c} coins.`,5200)}
 async function vaneChase(){
-  for(;;){const r=await rlRace('chase');if(r.won)break;music('auto');const k=await rlTalk(JUNO,['He is letting you catch up. I do not like that. He WANTS you behind him.','Get close, then hold Space. Hit him with the front of the bike. It is what the front is for.'],'rl_juno',['Again','Give me a minute']);if(k!==0){music('auto');mode='world';$('hud').hidden=false;hud();save(true);return}}
+  for(;;){snd('siren');const r=await rlRace('chase');if(r.won)break;music('auto');const k=await rlTalk(JUNO,['He is letting you catch up. I do not like that. He WANTS you behind him.','Get close, then hold Space. Hit him with the front of the bike. It is what the front is for.'],'rl_juno',['Again','Give me a minute']);if(k!==0){music('auto');mode='world';$('hud').hidden=false;hud();save(true);return}}
   S.rl=2;save(true);await vaneFalls();return vaneFight();
 }
 async function vaneFight(){

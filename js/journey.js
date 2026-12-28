@@ -11,6 +11,7 @@ const seenAt=(x,y)=>!!fog&&!!fog[clamp(Math.floor(y/FC),0,FH-1)*FW+clamp(Math.fl
 
 /* ---------- each step outside ---------- */
 function journeyStep(){
+  if(Math.random()<.012&&W.biome(S.x,S.y)==='storm')snd('thunder');
   const k=Math.floor(S.y/4)*1000+Math.floor(S.x/4);if(k!==fogAt){fogAt=k;fogSee(S.x,S.y,3.2)}
   for(const m of nearBy().marks)if(!S.marks[m.id]&&Math.hypot(S.x-m.x,S.y-m.y)<(m.w?7:9)){S.marks[m.id]=1;const n=Object.keys(S.marks).length,c=40+m.lv*8;S.coins+=c;snd('win');fogSee(m.cx,m.cy,5);toast(`You found ${m.n}. Landmark ${n} of ${W.marks.length}. A passing sailor is so impressed that you get ${c} coins.`.replace('A passing sailor is',r1(['A passing sailor is','Somebody behind a rock is','The Rambler Society is'])),5200);hud();save();if(n===W.marks.length){S.bag.mutagen=(S.bag.mutagen||0)+3;S.bag.gring=(S.bag.gring||0)+5;toast('Every landmark on the map. The Rambler Society sends 5 Gilded Rings, 3 Mutagens and a badge that says "Walker".',7000)}break}
 }
