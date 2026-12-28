@@ -107,7 +107,7 @@ SHOT.death=(s,t)=>{const{a,u,n}=axes(s),h=topOf(s),P=arena.pose[s],x=a.x+(P.x||0
 /* side on and well back, with the lower third left for the panel */
 SHOT.blows=(s,t)=>{const q=SHOT.duel(s,t),G=Math.max(topOf(0),topOf(1));const k=1.3*Math.max(1,G/1.5);q.p=[q.l[0]+(q.p[0]-q.l[0])*k,q.p[1]+.1,q.l[2]+(q.p[2]-q.l[2])*k];q.l=[q.l[0],G*.5+.5,q.l[2]];return q};
 async function dbZoom(s,m,short){
-  const c1=tcol(m.t[0]),c2=tcol(m.t[1]||m.t[0]),{u}=axes(s);arena.stop=0;$('acts').replaceChildren();line(short&&s?`${nameOf(actor(s).c)} winds up!`:`${nameOf(actor(s).c)} finds the opening!`);cam.beat=0;cut('death',s,{again:1,dim:.22,tint:mixc([.7,.6,1],c1,.6)});snd('warp');snd('charge',0);cry(actor(s).c,'angry');act(s,'powerup',1050);arena.lines=.9;arena.db={s,n:m.n,t0:performance.now(),c:c1};const M=arena.mon[s];ring(s,c1,true);
+  const c1=tcol(m.t[0]),c2=tcol(m.t[1]||m.t[0]),{u}=axes(s);arena.stop=0;$('acts').replaceChildren();line(short&&s?`${nameOf(actor(s).c)} winds up!`:`${nameOf(actor(s).c)} finds the opening!`);cam.beat=0;cut('death',s,{again:1,dim:.22,tint:mixc([.7,.6,1],c1,.6)});snd('warp');snd('charge',0);cry(actor(s).c,'angry');arena.rear=isBD(m)?s:null;act(s,isBD(m)?'backup':'powerup',isBD(m)?3000:1050);arena.lines=.9;arena.db={s,n:m.n,t0:performance.now(),c:c1};const M=arena.mon[s];ring(s,c1,true);
   let k=0;await tween(short?700:1000,q=>{if(q*7>k){k++;const d=(k%2?1:-1)*(.28+k*.13);afterImage(s,k%2?c1:c2,.5,[u[0]*d,0,u[1]*d]);if(k===5)snd('snap')}const P=arena.pose[s];P.flash=.12+.2*Math.max(0,Math.sin(q*22))},1);
   arena.pose[s].flash=0;/* a shot is fired from its own mark, where the next camera is looking */if(!isMelee(s,m))home(s);arena.punch=1.1;snd('power');arena.db=null;while(dbGhosts.length)dbDrop(0);dim(1);
 }

@@ -155,7 +155,7 @@ function makeNewcomers(seed){
     s.mv.forEach((m,j)=>{if(!learn.some(l=>l[1]===m))learn.push([[13,18,26][j],m])});learn.sort((a,b)=>a[0]-b[0]);
     const rec={};for(const k of['head','arms','legs','ear','tail','back','eye','pat','tone','fluff','wear'])rec[k]=r.pick(PARTS[k].filter(x=>x!==MUTANT[k]&&!VOID_NEW.has(k+x)&&(s.w3||!NEW3.has(k+x))&&rank(k,x)>=rank(k,s.ph[k])&&x!=='lash'));
     const o={id:DEX2_AT+i,nm:s.nm.slice(),types:s.types.slice(),rar:s.rar,ph:{...s.ph},rec,b,learn:learn.filter((l,i,a)=>a.findIndex(x=>x[1]===l[1])===i),home:have&&!have[s.home]?HOME_WAS[s.home]:s.home,hue:(s.hue+r.range(-5,5)+360)%360,hue2:(s.hue2+r.range(-6,6)+360)%360,bw:(s.bw||1)*r.range(.97,1.03),bh:(s.bh||1)*r.range(.97,1.03),traits:s.traits.slice(),d:s.d};
-    if(s.queen)o.queen=true;if(s.tn)o.titan=s.tn;if(s.sz)o.sz=s.sz;if(s.to)o.grow={to:ids[s.to],lv:s.at};return o;
+    if(s.own)o.learn.push([10,s.own],[28,s.own]),o.learn.sort((a,b)=>a[0]-b[0]);if(s.queen)o.queen=true;if(s.tn)o.titan=s.tn;if(s.sz)o.sz=s.sz;if(s.to)o.grow={to:ids[s.to],lv:s.at};return o;
   });
 }
 /* ---------- growing up: some species become another one at a certain level ---------- */

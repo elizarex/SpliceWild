@@ -91,12 +91,12 @@ function bwCine(dt){
     if(c.t<c.z){if(Math.floor(c.t*10)>c.n){c.n++;const{u:q}=axes(s),d=c.n%2?1:-1;afterImage(s,tcol(m.t[c.n%m.t.length]),.5,[q[0]*d*(.25+.13*c.n),0,q[1]*d*(.25+.13*c.n)])}return}
     if(!c.go){c.go=1;arena.db=null;dim(1);snd('power');arena.punch=1;c.aim={x:o.x,z:o.z};c.y=o.y;
       if(!m.p){[...B.b.useMove(s,m,{free:1,death:1})];bwEvents();act(s,'flexing',800);ring(s,tcol(m.t[0]),true);BW.cine=null;f.st='idle';return}
-      c.melee=isMelee(s,m);o.st=['cine'].includes(o.st)?'hurt':o.st;if(c.melee){act(s,'pounce',420);snd('dash');c.fx=f.x;c.fz=f.z;c.d=.95}else{act(s,'release',620,{at:.1});if(!axeOf(s))snd('beam');c.d=.85;if(m.d==='beam'&&!axeOf(s))arena.flow={s,m,t0:performance.now(),ms:620}}c.t0=c.t}
+      arena.rear=isBD(m)?s:null;if(isBD(m))f.face=bwFace(f,o);c.melee=isMelee(s,m);o.st=['cine'].includes(o.st)?'hurt':o.st;if(c.melee){act(s,'pounce',420);snd('dash');c.fx=f.x;c.fz=f.z;c.d=.95}else{act(s,isBD(m)?'backdraft':'release',isBD(m)?1250:620,{at:.1});const no=isBD(m)||!axeOf(s);if(no)snd(isBD(m)?'blat':'beam');c.d=isBD(m)?1.15:.85;if(m.d==='beam'&&no)arena.flow={s,m,t0:performance.now(),ms:620}}c.t0=c.t}
     const q=(c.t-c.t0),w=armOf(s);
     if(c.melee){if(q<.24){const e=q/.24,a=Math.atan2(o.x-c.fx,o.z-c.fz),L=Math.max(0,Math.hypot(o.x-c.fx,o.z-c.fz)-.95-bwBig(0)-bwBig(1));f.x=c.fx+Math.sin(a)*L*e;f.z=c.fz+Math.cos(a)*L*e;f.y=o.y*e;f.face=a;if(Math.random()<.5)afterImage(s,tcol(m.t[0]),.3)}
       else{const n=Math.floor((q-.24)/.09);if(n>c.hits&&n<5){c.hits=n;{const q=['jab','cross','uppercut','overhead'][n%4];act(s,q,240,{at:HITP[q]})};if(!c.miss){snd(n%2?'hit':'hit2');boom(front(body(1-s),.4),m.t[n%m.t.length],.45,{});act(1-s,'flinch',240);arena.pose[1-s].hf=1}}if(n>=5&&!c.done)bwSuper(s,c)}}
-    else{const a=muzzle(s),z={x:c.aim.x,y:mid(1-s).y+c.y,z:c.aim.z},e=Math.min(1,q/.4);if(e<1){if(w&&w.far)for(let i=0;i<3;i++)armShot(w,B.b.a(s).c.w,a,z,e*1.3-i*.15,i,1.2);else if(axeOf(s))flyNotes(m,a,z,e,6);else if(m.d!=='beam')flyShot(m,a,z,e)}else if(!c.done)bwSuper(s,c,z)}
-    if(c.done&&c.t-c.t0>c.d){BW.cine=null;arena.flow=null;if(f.st==='cine')f.st='idle';f.y=Math.max(0,f.y)}
+    else{const a=muzzle(s),z={x:c.aim.x,y:mid(1-s).y+c.y,z:c.aim.z},e=Math.min(1,q/.4);if(e<1){if(isBD(m));else if(w&&w.far)for(let i=0;i<3;i++)armShot(w,B.b.a(s).c.w,a,z,e*1.3-i*.15,i,1.2);else if(axeOf(s))flyNotes(m,a,z,e,6);else if(m.d!=='beam')flyShot(m,a,z,e)}else if(!c.done)bwSuper(s,c,z)}
+    if(c.done&&c.t-c.t0>c.d){BW.cine=null;arena.flow=null;arena.rear=null;if(f.st==='cine')f.st='idle';f.y=Math.max(0,f.y)}
   }
 }
 /* the special connects, or somebody was not standing there any more */
@@ -121,7 +121,7 @@ function bwShoot(f){
 }
 function bwSpecial(f,slot){
   const s=f.s,A=B.b.a(s),m=A.c.mv[slot]||A.c.mv[0];if(!m)return false;const cost=bwCost(m);if(A.sp<cost){if(!s){snd('miss');bwSay(`${m.n} needs ${cost}% of the bar.`)}return false}
-  A.sp-=cost;arena.pose[s].sp=A.sp;plate(s);const o=BW.f[1-s];f.st='cine';f.t=0;f.atk=null;f.guard=0;f.vx=f.vz=0;f.face=bwFace(f,o);BW.cine={k:'sup',s,m,t:0,z:isStill.matches?.35:.62,n:0,d:1,hits:0};arena.db={s,n:m.n,t0:performance.now(),c:tcol(m.t[0])};cam.k='death';cam.s=s;cam.t0=performance.now()-320;cam.from=null;dim(.3,mixc([.7,.6,1],tcol(m.t[0]),.6));act(s,'powerup',760);snd('warp');snd('charge',0);cry(A.c,'angry',{vol:.7});arena.lines=.5;return true;
+  A.sp-=cost;arena.pose[s].sp=A.sp;plate(s);const o=BW.f[1-s];f.st='cine';f.t=0;f.atk=null;f.guard=0;f.vx=f.vz=0;f.face=bwFace(f,o);BW.cine={k:'sup',s,m,t:0,z:isStill.matches?.35:.62,n:0,d:1,hits:0};arena.db={s,n:m.n,t0:performance.now(),c:tcol(m.t[0])};cam.k='death';cam.s=s;cam.t0=performance.now()-320;cam.from=null;dim(.3,mixc([.7,.6,1],tcol(m.t[0]),.6));act(s,isBD(m)?'backup':'powerup',isBD(m)?2400:760);snd('warp');snd('charge',0);cry(A.c,'angry',{vol:.7});arena.lines=.5;return true;
 }
 function bwStep(f,dt){
   const s=f.s,o=BW.f[1-s],A=B.b.a(s),I=f.in,air=f.y>.02,slow=A.status==='chill'?.62:1,spd=clamp(3.1+eff(A,'spd')/Math.max(20,A.c.lv*2.6+18)*1.5,3,5.6)*slow;f.t+=dt;f.inv-=dt;f.cd-=dt;f.dcd-=dt;f.bufT-=dt;f.gp+=dt;if(f.gl>0)f.gl=Math.max(0,f.gl-dt);if(f.gotT>0&&(f.gotT-=dt)<=0||f.got&&bwCan(f)&&f.t>.12){f.got=0;f.juggle=0;BW.combo[1-s]=0}if(f.bufT<=0)f.buf=null;

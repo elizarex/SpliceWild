@@ -10,7 +10,11 @@ const hopArc=(p,a,b,h)=>p<a||p>b?0:Math.sin((p-a)/(b-a)*3.1416)*h;
 
 /* the point in each strike where it arrives, so picture, sound and freeze can meet there */
 const HITP={jab:.46,cross:.46,kick:.46,bite:.46,headbutt:.47,coil:.47,slashDown:.47,thrust:.47,uppercut:.48,slashUp:.48,flap:.48,tailwhip:.5,overhead:.51,slam:.54,leapSlash:.54,pounce:.56,lash:.42,bash:.42,spin:.42,hold:.3};
+const isBD=m=>!!m&&m.n==='Backdraft';
 const CLIPS={
+  /* turning round, on purpose. It winds up over the shoulder, lets go, and is very pleased with itself */
+  backup:(p,o)=>{const e=K(p,0,0,.06,1,1,1),q=Math.sin(p*160);o.ry+=e*Math.PI;o.rx+=e*.34;o.s+=e*(-.16+q*.025);o.hx+=e*-.3;o.hy+=e*.75;o.tail+=e*1.1;o.aR+=e*-1.0;o.aL+=e*-1.0;o.oR+=e*.5;o.oL+=e*.5;o.lA+=e*.22;o.lB+=e*-.22;o.hip+=e*q*.5;o.face='angry'},
+  backdraft:(p,o)=>{const e=K(p,0,.6,.05,1,.8,1,.97,0,1,0),b=K(p,0,0,.1,0,.14,1,.7,1,.8,0,1,0),q=Math.sin(p*210);o.ry+=e*Math.PI;o.rx+=e*.4+b*.16;o.s+=K(p,0,-.24,.1,-.36,.16,.2,.3,.02,.7,0,.8,-.12,1,0)+b*q*.03;o.x+=b*q*.03;o.hx+=e*-.4;o.hy+=e*(.75-b*.5);o.tail+=e*1.5+b*q*.12;o.aR+=e*-1.3+b*q*.1;o.aL+=e*-1.3-b*q*.1;o.oR+=e*.7;o.oL+=e*.7;o.lA+=b*.4;o.lB+=b*-.4;o.y+=b*.05;o.face=p<.14?'angry':p<.72?'hurt':'happy'},
   /* carried by somebody else: no moves of its own */
   held:(p,o)=>{const e=K(p,0,0,.1,1,.92,1,1,0),q=Math.sin(p*30);o.aR+=e*(-2.1+q*.25);o.aL+=e*(-1.9-q*.25);o.oR+=e*.5;o.oL+=e*.5;o.lA+=e*.4*q;o.lB+=e*-.4*q;o.hx+=e*-.35;o.rx+=e*-.3;o.jaw+=e*.6;o.face='hurt'},
   floored:(p,o)=>{o.s+=K(p,0,-.5,.14,-.4,.4,-.12,1,-.05);o.rx+=K(p,0,-1.35,.6,-1.3,1,-.9);o.aR+=-1.2;o.aL+=-1.2;o.oR+=.8;o.oL+=.8;o.hx+=-.3;o.face='dizzy'},

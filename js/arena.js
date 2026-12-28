@@ -106,13 +106,13 @@ function backOff(s){const P=arena.pose[s],x=P.x||0,z=P.z||0;if(Math.hypot(x,z)<.
 /* mid: where a fighter belongs. body: where it is right now. muzzle: where its shots come from */
 const mid=s=>{const p=spot(s),m=arena.mon&&arena.mon[s];return{x:p.x,y:(m?m.top:1)*.55,z:p.z}};
 const body=s=>{const m=mid(s),P=arena.pose[s];return{x:m.x+(P.x||0),y:m.y+(P.y||0),z:m.z+(P.z||0)}};
-const muzzle=s=>{const m=body(s),{u}=axes(s),r=.5+topOf(s)*.22;return{x:m.x+u[0]*r,y:m.y+.12,z:m.z+u[1]*r}};
+const muzzle=s=>{const m=body(s),{u}=axes(s),r=.5+topOf(s)*.22;if(arena.rear===s)return{x:m.x+u[0]*r*1.15,y:m.y-topOf(s)*.17,z:m.z+u[1]*r*1.15};return{x:m.x+u[0]*r,y:m.y+.12,z:m.z+u[1]*r}};
 const front=(m,d)=>{const x=cam.pos.x-m.x,y=cam.pos.y-m.y,z=cam.pos.z-m.z,l=Math.hypot(x,y,z)||1;return{x:m.x+x/l*d,y:m.y+y/l*d,z:m.z+z/l*d}};
 const home=s=>{const P=arena.pose[s];P.x=P.y=P.z=0;P.tok=(P.tok||0)+1};
 const reachOf=s=>{const{l}=axes(s);const w=armOf(s);return l-1.0-(topOf(s)+topOf(1-s))*.16-(w&&w.reach||0)};
 const slide=(s,d,y=0)=>{const{u}=axes(s),P=arena.pose[s];P.x=u[0]*d;P.z=u[1]*d;P.y=y};
 const tcol=t=>mixc(hex(TYPES[t].c),WHITE,.18);
-const axeOf=s=>{const w=B&&B.b.a(s).c.w;return w&&(SWORDS[w].notes||SWORDS[w].far)?w:0},armed=s=>B&&!axeOf(s)&&B.b.a(s).c.w,isMelee=(s,m)=>!axeOf(s)&&(m.d==='slam'||!!armed(s));
+const axeOf=s=>{const w=B&&B.b.a(s).c.w;return w&&(SWORDS[w].notes||SWORDS[w].far)?w:0},armed=s=>B&&!axeOf(s)&&B.b.a(s).c.w,isMelee=(s,m)=>!isBD(m)&&!axeOf(s)&&(m.d==='slam'||!!armed(s));
 /* who is on screen, which can lag behind who the rules say is next */
 const actor=s=>B.b.s[s].team[arena.pose[s].idx??B.b.s[s].i];
 /* what is still to come for this fighter in this batch: decides whether it gets back up yet */
@@ -210,9 +210,11 @@ function flyShot(m,a,z,q){
     default:p.y+=Math.sin(q*3.14)*.3;A(K(0),{...p,size:.95,rot:q*10,life:.14});arena.glow.add({...p,life:.1,size:1.5,col:mulc(tcol(K(1)),.75)});for(let i=0;i<2;i++)arena.glow.add({...p,x:p.x+(Math.random()-.5)*.3,y:p.y+(Math.random()-.5)*.3,vy:.3,life:.32,size:.34,cell:'orb',col:mulc(tcol(K(i)),.8)});
   }
 }
+/* what hangs in the air around a Backdraft, and for a while after it */
+const gasTrail=(a,z,r,dt)=>{if(isStill.matches)return 1;for(let i=0;i<5;i++){const u=Math.random()*r,k=.2+u*.5;arena.smk.add({x:a.x+(z.x-a.x)*u+(Math.random()-.5)*k,y:Math.max(.12,a.y+(z.y-a.y)*u+(Math.random()-.4)*k),z:a.z+(z.z-a.z)*u+(Math.random()-.5)*k,vx:(z.x-a.x)*.25,vz:(z.z-a.z)*.25,vy:.25+Math.random()*.5,life:.8+Math.random()*.9,size:.4+u*.5,grow:.9,cell:'smoke',col:Math.random()<.5?[.66,.86,.24]:[.86,.88,.34],rot:Math.random()*6,a:.62})}return 1};
 /* a sustained beam: keeps pouring through the cut from the shooter to the victim */
 function drawFlow(now,dt){
-  const f=arena.flow;if(!f)return;const q=(now-f.t0)/f.ms;if(q>=1){arena.flow=null;return}const a=muzzle(f.s),z=body(1-f.s),r=Math.min(1,q*3.2),end=q>.82?(1-q)/.18:1,c0=tcol(f.m.t[0]),c1=tcol(f.m.t[1%f.m.t.length]),N=30;
+  const f=arena.flow;if(!f)return;const q=(now-f.t0)/f.ms;if(q>=1){arena.flow=null;return}const a=muzzle(f.s),z=body(1-f.s),r=Math.min(1,q*3.2),end=q>.82?(1-q)/.18:1,gas=isBD(f.m)&&gasTrail(a,z,r,dt),c0=tcol(f.m.t[0]),c1=tcol(f.m.t[1%f.m.t.length]),N=30;
   const tip={x:a.x+(z.x-a.x)*r,y:a.y+(z.y-a.y)*r,z:a.z+(z.z-a.z)*r},big=SIG_LOOK[f.m.n];SPK.hold('beam'+f.s,'beam',a,tip,(big?.62:.4)*(.94+.06*Math.sin(now/28)),f.m.t[0],q>.82?.34+(1-end)*.6:.3);if(Math.random()<.5)SPK.chips(tip,1,f.m.t[0],.6);
   arena.glow.add({...a,life:.05,max:.02,size:1.7*end,cell:'glow',col:c0});arena.glow.add({...a,life:.05,max:.02,size:.9*end,cell:'glow',col:WHITE});if(!isStill.matches){const h=css3(mixc(c0,[1,.9,.3],.4)),e={x:a.x+(z.x-a.x)*r,y:a.y+(z.y-a.y)*r,z:a.z+(z.z-a.z)*r};if(f.m.t[0]==='Cyber')zap(a,e,h,{life:.05,w:1,j:.5,n:14});if(cam.k==='hit'&&Math.random()<.6)for(let i=0;i<2;i++){const an=Math.random()*6.283;zap(e,{x:e.x+Math.cos(an)*2.6,y:e.y+Math.sin(an)*2.2+.4,z:e.z},h,{life:.05,w:1,j:.8,n:6})}}
 }
@@ -225,19 +227,19 @@ async function assault(s,m,ms,o={}){
     if(near){act(s,clip,ms/lead,{at:0});await wait(ms);return}
     setTimeout(()=>B&&act(s,clip,ms*1.35,{at:.12}),ms*.35);if(ms>420)act(s,'hop',ms*.4);
     await tween(S.fast&&!arena.real?ms*1.8:ms,q=>{const e=q<.35?q*.5:.175+(q-.35)/.65*.825;slide(s,st+(end-st)*e,q>.35?Math.sin((q-.35)/.65*3.1416)*.55:0);if(Math.random()<.5&&P.y<.2){const b=body(s);arena.smk.add({x:b.x,y:.1,z:b.z,vy:.3,life:.4,size:.35,grow:.7,cell:'smoke',col:[.94,.94,.86],a:.7})}},1);return}
-  act(s,'release',620,{at:.1});dustWall(spot(s).x,spot(s).z,.5,s);const a=muzzle(s),z=o.miss?{...mid(1-s),y:mid(1-s).y+1.3}:mid(1-s);
-  if(axeOf(s)&&armOf(s))return armVolley(s,m,ms,o);if(axeOf(s)){act(s,'strum',ms+260);snd('riff',1);await tween(S.fast&&!arena.real?ms*1.8:ms,q=>flyNotes(m,a,z,q,7),1);return}
+  act(s,isBD(m)?'backdraft':'release',isBD(m)?1500:620,{at:.1});dustWall(spot(s).x,spot(s).z,.5,s);const a=muzzle(s),z=o.miss?{...mid(1-s),y:mid(1-s).y+1.3}:mid(1-s);
+  if(!isBD(m)&&axeOf(s)&&armOf(s))return armVolley(s,m,ms,o);if(!isBD(m)&&axeOf(s)){act(s,'strum',ms+260);snd('riff',1);await tween(S.fast&&!arena.real?ms*1.8:ms,q=>flyNotes(m,a,z,q,7),1);return}
   if(m.d==='beam'){arena.flow={s,m,t0:performance.now(),ms:ms+(o.hold??330)};await wait(ms);return}
   await tween(S.fast&&!arena.real?ms*1.8:ms,q=>flyShot(m,a,z,q),1);
 }
 /* a finished move: camera on the attacker, then across to the victim just before it lands */
 async function strike(e){
-  const s=e.side,m=e.m;arena.sig=m.p&&!e.miss?SIG_LOOK[m.n]:0;const P=arena.pose[s],wp=armed(s),ax=axeOf(s),melee=isMelee(s,m),z=mid(1-s),weak=e.res&&m.p&&e.res.hits<e.res.n;arena.cast=!melee;arena.fin=e.res&&m.p&&e.res.hits===e.res.n&&!e.miss?1:0;crew(s,'point',800);
+  const s=e.side,m=e.m;arena.rear=isBD(m)?s:null;arena.sig=m.p&&!e.miss?SIG_LOOK[m.n]:0;const P=arena.pose[s],wp=armed(s),ax=isBD(m)?0:axeOf(s),melee=isMelee(s,m),z=mid(1-s),weak=e.res&&m.p&&e.res.hits<e.res.n;arena.cast=!melee;arena.fin=e.res&&m.p&&e.res.hits===e.res.n&&!e.miss?1:0;crew(s,'point',800);
   if(!m.p){cut('hero',s,{dim:.7,tint:tcol(m.t[0])});act(s,pickOf(['powerup','flexing','joy']),1000);snd('cast');ring(s,tcol(m.t[0]),true);if(m.t[1])ring(s,tcol(m.t[1]),true);await T(420);dim(1);return}
   if(melee){
     const near=Math.hypot(P.x,P.z)>1;cut('duel',1-s,{dim:.7});await thaw();snd('dash');const go=assault(s,m,near?165:300,{from:near?0:axes(s).l*.42});if(e.miss)setTimeout(()=>B&&(snd('zip'),act(1-s,'dodge',800)),near?40:140);await go;
     if(e.miss){act(s,'stumble',1100);act(1-s,'laugh',900);snd('miss');callOut(1-s,'MISS','#ff7a8a');crew(s,'facepalm',1200);crew(1-s,'laugh',1200);await T(430);home(s);dim(1);arena.orb=null}return}
-  cut('gun',s,{dim:m.d==='beam'?.2:.45,tint:mixc([.8,.12,.1],tcol(m.t[0]),m.d==='beam'?.25:.6)});const orb=arena.orb;if(!orb){arena.orb={s,m,n:2,k:.2};act(s,'charge',240);snd('charge',.4);await T(190)}if(!ax)snd('beam');arena.punch=.6;const k=weak?.7:1;
+  cut('gun',s,{dim:m.d==='beam'?.2:.45,tint:mixc([.8,.12,.1],tcol(m.t[0]),m.d==='beam'?.25:.6)});const orb=arena.orb;if(!orb){arena.orb={s,m,n:2,k:.2};act(s,isBD(m)?'backup':'charge',isBD(m)?900:240);snd('charge',.4);await T(190)}if(!ax)snd(isBD(m)?'blat':'beam');arena.punch=.6;if(isBD(m))setTimeout(()=>{if(B){arena.rear=null;act(1-s,'swoon',1300);crew(1-s,'facepalm',1400);crew(s,'laugh',1400)}},1250);const k=weak?.7:1;
   if(m.d==='beam'&&!ax){const t=S.fast?230:330,p=assault(s,m,t,{miss:e.miss,hold:e.miss?120:330});if(!e.miss)setTimeout(()=>{if(B)cut('hit',1-s,{dim:.42})},t*.62);await p;arena.orb=null}
   else{const t=S.fast?260:360,p=assault(s,m,t,{miss:e.miss});setTimeout(()=>{arena.orb=null;if(B)cut('hit',1-s,{dim:.5})},t*.45);if(e.miss)setTimeout(()=>B&&act(1-s,'dodge',800),t*.55);await p}
   if(e.miss){cut('hit',1-s,{dim:.8});if(m.d==='beam'&&!ax)act(1-s,'dodge',800);snd('miss');callOut(1-s,'MISS','#ff7a8a');await T(320);act(1-s,'laugh',900);dim(1);await T(120)}
@@ -271,12 +273,12 @@ const callOut=(side,s,c)=>{const m=body(side);arena.txt.push({x:m.x,y:m.y+.8,z:m
 /* the instant a press lands: the square bursts, the picture kicks */
 function snap_(at,col,great){arena.pops.push({at,col,t0:performance.now(),great});arena.stop=Math.max(arena.stop||0,great?.045:.03);arena.punch=Math.max(arena.punch,great?.5:.28);const f=front(at,.5);SPK.put('star',f,great?1:.7,great?'ice':'gold')}
 async function combo(q){
-  const m=q.m,b=B.b,me=b.a(0),foe=b.a(1),tm=timing(),sw=swordOf(me),sup=q.kind==='sup',beats=sup?beatsOf(m):armBeats(sw,m),n=beats.length,ax=!sup&&axeOf(0),close=!sup&&isMelee(0,m),tgt=close?1:0,win=(112*(.62+.38*m.acc/100)+(sw.win||0))*tm.win,great=46*Math.sqrt(tm.win),P=arena.pose[0];
+  const m=q.m,b=B.b,me=b.a(0),foe=b.a(1),tm=timing(),sw=swordOf(me),sup=q.kind==='sup',beats=sup?beatsOf(m):armBeats(sw,m),n=beats.length,ax=!sup&&!isBD(m)&&axeOf(0),close=!sup&&isMelee(0,m),tgt=close?1:0,win=(112*(.62+.38*m.acc/100)+(sw.win||0))*tm.win,great=46*Math.sqrt(tm.win),P=arena.pose[0];
   const canCounter=!sup&&B.opt.trainer&&n>2;arena.real=1;crew(0,'point',800);{const R=rigOf(0);if(R)R.next=R.t+99}beatButtons(canCounter);line(sup?'Keep the beat.':ax&&sw.fam?ARM_SAY[sw.fam]||'Shoot on the beat.':ax?'Play it! Every beat fires a note.':close?'Hit when the squares meet.':'Charge it up on the beat.',0);
   if(close){const end=reachOf(0),st=axes(0).l*.4;cut('duel',1,{dim:.78});cam.blur=.32;act(0,'pounce',440);snd('dash');slide(0,st);tween(250,u=>{const e=1-(1-u)**2;slide(0,st+(end-st)*e,Math.sin(u*3.14)*.3)},1).then(()=>{const p=body(0);dustWall(p.x,p.z,.5,0)})}
   else if(sup){cut('hero',0,{dim:.85});act(0,'dance',beats.reduce((x,y)=>x+y,0)*tm.gap)}
   else if(ax){cut('gun',0,{dim:.6,tint:tcol(m.t[0])});act(0,sw.fam?ARM_FAR[sw.fam]?'look':'aim':'strum',beats.reduce((x,y)=>x+y,0)*tm.gap+500)}
-  else{cut('hero',0,{dim:.55,tint:tcol(m.t[0])});act(0,'charge',9000);arena.orb={s:0,m,n:0,k:.05};snd('charge',0)}
+  else{cut('hero',0,{dim:.55,tint:tcol(m.t[0])});arena.rear=isBD(m)?0:null;act(0,isBD(m)?'backup':'charge',9000);arena.orb={s:0,m,n:0,k:.05};snd('charge',0)}
   let hits=0,perfect=0,countered=false;arena.hits=0;arena.hitN=n;
   for(let i=0;i<n;i++){
     const red=canCounter&&i>0&&Math.random()<(B.opt.smart?.17:.09);arena.ring={tgt,orb:!close&&!sup,t0:performance.now(),gap:beats[i]*tm.gap,red};if(red)snd('alert');
@@ -286,9 +288,9 @@ async function combo(q){
     if(sup){ring(0,tcol(m.t[i%m.t.length]),true);snd('beat',hits);act(0,hits===n?'flip':'hop',hits===n?900:420);emote(arena.sol,at.x+(i%2?.5:-.5),at.y+.6,at.z,'note',[1,.85,.3])}
     else if(ax&&sw.fam)armBeat(m,i,hits,n,pf);else if(ax)noteShot(m,i,hits,n,pf);
     else if(close){jab(0,m,i,false,hits,n);if(red)act(0,'parry',420)}
-    else{arena.orb.n=hits/n*4;snd('charge',hits/n);burst(muzzle(0),m.t[i%m.t.length],6);if(hits===n){arena.lines=.16;act(0,'charge',9000,{at:.05})}}
+    else{arena.orb.n=hits/n*4;snd('charge',hits/n);burst(muzzle(0),m.t[i%m.t.length],6);if(hits===n){arena.lines=.16;act(0,isBD(m)?'backup':'charge',9000,{at:.05})}}
   }
-  arena.real=0;noButtons();{const R=rigOf(0);if(R){R.next=R.t+3;if(R.clip&&R.clip.n==='charge')R.stop()}}
+  arena.real=0;noButtons();{const R=rigOf(0);if(R){R.next=R.t+3;if(R.clip&&['charge','backup'].includes(R.clip.n))R.stop()}}
   if(!hits&&close){await tween(200,u=>{slide(0,reachOf(0)*(1-u))},1);home(0)}await wait(hits===n?180:20);arena.combo=0;return{hits,n,perfect,countered};
 }
 /* one quick hit inside a combo. The blow lands on the same frame as the press */
