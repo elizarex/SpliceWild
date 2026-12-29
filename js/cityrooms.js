@@ -11,7 +11,7 @@ const ciB=(root,ct,ret,o={})=>({id:root.root?root.root.id+':'+ct:root.id+':'+ct,
 function ciSet(R,o){mtSet(R,{...o,crowd:0});R.exn=''}
 function ciDoor(R,put,x,n,b,c){put('ctdoor',x,1,1,1,{c});R.doors.push({x,n,b})}
 const ciBack=(R,b)=>{R.onExit=()=>enterRoom(b.ret,mtAtDoor(b.id))};
-const ciHi=b=>Math.max(1,(b.root||b).f||1),ciType=b=>(b.root||b).t||'terrace',ciWall=(b,r)=>{const T=CT_T[ciType(b)];return mixc(T.wall[(b.root||b).v||0],WHITE,.28)};
+const ciHi=b=>(b.root||b).k==='house'?2+(!(b.root||b).role&&hashStr((b.root||b).id)%3===0?1:0):Math.max(1,(b.root||b).f||1),ciType=b=>(b.root||b).t||'terrace',ciWall=(b,r)=>{const T=CT_T[ciType(b)];return mixc(T.wall[(b.root||b).v||0],WHITE,.28)};
 const ciNo=(b,f,i)=>`${f}${String.fromCharCode(65+i)}`;
 
 /* ---------- what may be behind a door ---------- */
@@ -36,7 +36,7 @@ const CI={
 };
 if(!FURN.tub&&!FURN.basket_)0;FURN.basket_=()=>{};
 const CI_MIX={home:['bedroom','bedroom','bath','kitchen','bedroom','studio','store'],flats:['flat','flat','flat','flat','flat','store','laundry','bedroom','studio','shrine'],tower:['office','office','office','flat','bar','gym','server','archive','class','gallery','studio','flat'],works:['store','store','boiler','office','server','archive','laundry'],hall:['archive','store','bedroom','shrine','class']};
-const ciMix=b=>{const g=(b.root||b).g,k=(b.root||b).k;return k==='ct_home'?'home':k==='ct_store'?'works':k==='ct_hall'?'hall':['bl','ap'].includes(g)||ciType(b)==='estate'?'flats':'tower'};
+const ciMix=b=>{const g=(b.root||b).g,k=(b.root||b).k;return k==='ct_home'||k==='house'?'home':k==='ct_store'?'works':k==='ct_hall'?'hall':['bl','ap'].includes(g)||ciType(b)==='estate'?'flats':'tower'};
 
 /* ---------- putting a room together ---------- */
 MT_ROOMS.ct_in=(R,b,put,who,pet,r)=>{

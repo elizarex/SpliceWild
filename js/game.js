@@ -39,7 +39,7 @@ $('btnNew').onclick=()=>{if(pending&&!sureNew){sureNew=true;$('btnNew').textCont
 
 const heightAt_=(x,y)=>W.hgt[y*(WW+1)+x]||0;
 function bootWorld(w){
-  SP=makeSpecies(S.seed);W=w||makeWorld(S.seed);rlStamp(W);mtStamp(W);S.name=W.name;S.v=3;
+  SP=makeSpecies(S.seed);W=w||makeWorld(S.seed);rlStamp(W);mtStamp(W);pdStamp(W);S.name=W.name;S.v=3;
   /* the coast has moved since this was saved, or a wall has grown where you stood: back to the nearest bed */
   if(S.gen!==WGEN||!(W.dist[W.I(S.x,S.y)]>=0)){const old=(S.gen||0)<2;S.gen=WGEN;if(old||!(W.dist[W.I(S.x,S.y)]>=0)){const t=W.towns.find(t=>t.id===S.rest)||W.towns[0],b=W.buildings.find(b=>b.town===t.id&&b.k==='rest');S.x=b.dx;S.y=b.dy+1}}
   for(const n of W.nests)if(S.beat['nest'+n.id])W.solid[W.I(n.x,n.y)]=0;

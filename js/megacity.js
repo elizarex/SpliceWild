@@ -31,7 +31,8 @@ const ctDist_={};
 function ctDistrict(c,dx,dy){
   dx=clamp(dx,0,13);dy=clamp(dy,0,13);const k=W.seed+c+dx+','+dy;if(ctDist_[k])return ctDist_[k];
   const r=ctR(c,'d',dx,dy),ring=Math.min(6,Math.floor(Math.hypot(dx-6.5,dy-6.5)*.98)),pool=CT_RING[ring];let t=dx===7&&dy===7?'downtown':r()<.2&&ring?CT_LEAN[c]:r.pick(pool);
-  const T=CT_T[t],used=ctR(c,'names').shuffle(CT_A.flatMap(a=>CT_B.map(b=>a+b))),n=used[dy*14+dx]+(r()<.62?' '+r.pick(T.n):'');
+  const P_=ctPlan(c),nm=P_&&P_.names&&P_.names[dx+','+dy];if(nm)t=nm[0];else if(P_&&P_.kind)t=P_.kind(dx,dy,t);
+  const T=CT_T[t],used=ctR(c,'names').shuffle(CT_A.flatMap(a=>CT_B.map(b=>a+b))),n=nm?nm[1]:used[dy*14+dx]+(r()<.62?' '+r.pick(T.n):'');
   return ctDist_[k]={id:dx+','+dy,n,type:t,T,dx,dy};
 }
 CT.district=(gx,gy)=>ctDistrict(CT.c,Math.floor(gx/CSB/CTD),Math.floor(gy/CSB/CTD));
@@ -42,7 +43,7 @@ const CT_AN={gate:'The Old Gate',plaza:'Grand Plaza',market:'The Long Market',st
 const ctAn_={};
 function ctAnchors(c){
   const k=W.seed+c;if(ctAn_[k])return ctAn_[k];const G=CTG/CSB,r=ctR(c,'an'),spots=[];
-  for(let y=-6;y<=5;y++)for(let x=-6;x<=5;x++)if((x||y)&&(x+y)%2===0)spots.push([x,y,Math.hypot(x+.5,y+.5)+r()*1.6]);spots.sort((a,b)=>a[2]-b[2]);const near=spots.slice(0,23),o={},sb={};
+  for(let y=-6;y<=5;y++)for(let x=-6;x<=5;x++)if((x||y)&&(x+y)%2===0&&!ctRiver(c,G+x,G+y))spots.push([x,y,Math.hypot(x+.5,y+.5)+r()*1.6]);spots.sort((a,b)=>a[2]-b[2]);const near=spots.slice(0,23),o={},sb={};
   const first=['plaza','station','market'],rest=r.shuffle(CT_KEYS.filter(q=>q!=='gate'&&!first.includes(q)));[...first,...rest].forEach((q,i)=>{const[x,y]=near[i];o[q]=[G+x,G+y]});o.gate=[G,G];
   for(const q in o){const[x,y]=o[q];sb[x+','+y]=q;o[q]={x:x*CSB+52,y:y*CSB+52,n:CT_AN[q],k:q,sx:x,sy:y}}return ctAn_[k]={o,sb};
 }
@@ -70,10 +71,11 @@ function ctBlock(c,sx,sy){
   for(let i=10;i<94;i+=7)for(const f of[(a,b)=>[a,b],(a,b)=>[b,a]]){const lamp=(i/7|0)%2;for(const k of[1,6]){const[x,y]=f(k,i+(k===6?3:0));if(lamp)fix(x,y,7);else if(r()<T.tree*1.4)fix(x,y,TL(r.int(0,2)))}}
   /* where nothing may be built */
   const keep=ctSkyKeep(c,sx,sy);let pl=null;
+  const rv=an?null:ctRiver(c,sx,sy);if(rv)for(let y=0;y<CSB;y++)for(let x=Math.max(0,Math.floor(rv.L[y]-rv.h-1));x<Math.min(CSB,rv.L[y]+rv.h+1);x++){const i=I(x,y),d=Math.abs(x+.5-rv.L[y]);if(d>=rv.h)continue;o[i]=0;if(g[i]===G.PATH||y>=47&&y<=49){s[i]=0;if(g[i]!==G.PATH)g[i]=G.PATH}else{g[i]=0;s[i]=1}}
   if(an){pl={x0:32,y0:40,x1:72,y1:64};keep.push(pl);flat.push({x0:30,y0:32,x1:74,y1:66,cx:52,cy:52,r:22,wet:1})}
-  const canal=!an&&T.canal&&r()<T.canal?r.int(40,56):-1;if(canal>0){for(let y=canal;y<canal+5;y++)for(let x=15;x<88;x++){g[I(x,y)]=0;s[I(x,y)]=1}keep.push({x0:8,y0:canal-1,x1:95,y1:canal+5});flat.push({x0:14,y0:canal-1,x1:88,y1:canal+6,cx:50,cy:canal,r:7.5,wet:1});for(const x0 of[r.int(24,34),r.int(58,70)])for(let y=canal;y<canal+5;y++)for(let x=x0;x<x0+4;x++){g[I(x,y)]=G.PATH;s[I(x,y)]=0}}
-  const park=!an&&(T.park?r()<.62:r()<.05);if(park){keep.push({x0:12,y0:12,x1:91,y1:91});ctPark(q,r,I,fix,T,flat)}
-  const hit=(x,y,w,h)=>keep.some(k=>x+w>k.x0-1&&x<=k.x1+1&&y+h>k.y0-1&&y<=k.y1+1);
+  const canal=!an&&!rv&&T.canal&&r()<T.canal?r.int(40,56):-1;if(canal>0){for(let y=canal;y<canal+5;y++)for(let x=15;x<88;x++){g[I(x,y)]=0;s[I(x,y)]=1}keep.push({x0:8,y0:canal-1,x1:95,y1:canal+5});flat.push({x0:14,y0:canal-1,x1:88,y1:canal+6,cx:50,cy:canal,r:7.5,wet:1});for(const x0 of[r.int(24,34),r.int(58,70)])for(let y=canal;y<canal+5;y++)for(let x=x0;x<x0+4;x++){g[I(x,y)]=G.PATH;s[I(x,y)]=0}}
+  const park=!an&&!rv&&(T.park?r()<.62:r()<.05);if(park){keep.push({x0:12,y0:12,x1:91,y1:91});ctPark(q,r,I,fix,T,flat)}
+  const wetAt=(x,y,w,h)=>{if(!rv)return false;for(let j=Math.max(0,y-1);j<=Math.min(CSB,y+h+1);j++)if(rv.L[j]>x-rv.h-3&&rv.L[j]<x+w+rv.h+3)return true;return false},hit=(x,y,w,h)=>wetAt(x,y,w,h)||keep.some(k=>x+w>k.x0-1&&x<=k.x1+1&&y+h>k.y0-1&&y<=k.y1+1);
   /* rows of buildings, each with a street in front. The gaps between them never quite line up */
   const kinds=[];for(const k in T.k)for(let i=0;i<T.k[k];i++)kinds.push(k);const put=(k,x,y,x_={})=>{const K=CK[k]||BUILD[k],b={id:id+B.length,x,y,w:K.w,h:K.h,dx:x+((K.w-1)>>1),dy:y+K.h-1,town:c,city:c,...x_};
       if(CK[k]){const f=x_.f||r.int(K.f[0],K.f[1])+(K.f[1]>4?Math.round(r()*(K.f[1]>8?7:3)*Math.exp(-((sx-70)**2+(sy-70)**2)/160)):K.f[1]<4&&k!=='wh'&&r()<.35?1:0);Object.assign(b,{k:K.r,g:k,f,v:r.int(0,3),t:d.type,H:1.2+f*1.15})}else b.k=k;for(let j=0;j<K.h;j++)for(let i=0;i<K.w;i++){s[I(x+i,y+j)]=1;o[I(x+i,y+j)]=0}B.push(b);return b};
@@ -86,7 +88,7 @@ function ctBlock(c,sx,sy){
       put(svc||pick,x,y);tallest=Math.max(tallest,h);x+=w;if(T.yard&&r()<.6){for(let j=0;j<2;j++)for(let i=0;i<w;i++){const X=x-w+i,Y=y+h+j;if(X<95&&Y<94&&X!==x-w+((w-1)>>1)&&!hit(X,Y,1,1)&&!s[I(X,Y)])g[I(X,Y)]=G.MEADOW}}
       if(r()<T.gap*.45)x+=r.int(1,T.yard?3:2)}
     y+=Math.max(5,tallest)+st}
-  Object.assign(q,ctShape(c,sx,sy,flat));ctSkyLay(c,sx,sy,q,I);
+  Object.assign(q,ctShape(c,sx,sy,flat));if(rv)q.wz=CTH;ctSkyLay(c,sx,sy,q,I);
   /* no building may stand on the step of another */
   for(const b of B){const i=I(b.dx,Math.min(95,b.dy+1));if(!(q.dt&&q.dt[i]===2)){s[i]=0;o[i]=0}if(g[i]===G.MEADOW)g[i]=G.PATH}
   /* back streets: trees, lamps, benches, bins */
@@ -353,6 +355,7 @@ function ctMapPanel(){
   const cv=el('canvas',{id:'map',role:'img',ariaLabel:'Map of the city'}),info=el('div',{id:'mapinfo'}),c=CT.c,q=S.ct||{},L=(q.seen||{})[c]||{},M=(q.an||{})[c]||{},A=ctAnchors(c).o,CL={downtown:'#7f8fc0',oldtown:'#c98d5a',neon:'#8a4fc8',terrace:'#b06a56',suburb:'#8fc07a',works:'#8a7466',docks:'#4f8fb0',canals:'#6fc0c8',estate:'#8a8f98',campus:'#c8a85a',gothic:'#6a6480',parkland:'#4f9a55'};
   let w=960,h=520,z=.11,vx=S.x+CT.ox,vy=S.y+CT.oy,pick=null,drag=null;const X2=x=>(x-vx)*z+w/2,Y2=y=>(y-vy)*z+h/2;
   function paint(){const x=cv.getContext('2d'),D=CTD*CSB;z=clamp(z,Math.min(w,h)/CTN*.96,3);x.fillStyle='#1c4a72';x.fillRect(0,0,w,h);for(let j=0;j<14;j++)for(let i=0;i<14;i++){const d=ctDistrict(c,i,j),on=L[j*14+i],a=X2(i*D),b=Y2(j*D),s=D*z;if(a>w||b>h||a+s<0||b+s<0)continue;x.fillStyle=on?CL[d.type]:'#2a3050';x.fillRect(a+1,b+1,s-2,s-2);if(on&&z>.05){x.strokeStyle='rgba(20,16,40,.35)';x.lineWidth=1;for(let k=1;k<CTD;k++){x.beginPath();x.moveTo(a+k*CSB*z,b);x.lineTo(a+k*CSB*z,b+s);x.moveTo(a,b+k*CSB*z);x.lineTo(a+s,b+k*CSB*z);x.stroke()}}}
+    {const p=ctPlan(c);if(p&&p.river){x.strokeStyle='#5db4e0';x.lineWidth=Math.max(2.5,p.half*2*z);x.beginPath();for(let y=0;y<=CTN;y+=60)x.lineTo(X2(p.river(y)),Y2(y));x.stroke()}}
     if(z>.2)x.drawImage(ctMini,X2(CT.ox),Y2(CT.oy),WW*z,WH*z);const text=(s,a,b,sz,c)=>{x.font=`600 ${sz}px "Chakra Petch","Arial Narrow",sans-serif`;x.textAlign='center';x.lineWidth=4;x.strokeStyle='#17102c';x.strokeText(s,a,b);x.fillStyle=c;x.fillText(s,a,b);x.textAlign='left'};
     if(z>.045)for(let j=0;j<14;j++)for(let i=0;i<14;i++)if(L[j*14+i]){const d=ctDistrict(c,i,j);text(d.n,X2((i+.5)*D),Y2((j+.5)*D),clamp(D*z*.075,9,18),'#fff')}
     for(const k in A)if(M[k]||k==='gate'){const a=X2(A[k].x),b=Y2(A[k].y);x.fillStyle='#17102c';x.fillRect(a-6,b-6,12,12);x.fillStyle=pick===A[k]?'#fff':'#ffcf2e';x.fillRect(a-4,b-4,8,8);if(z>.12)text(A[k].n,a,b-11,12,'#ffe9a8')}
