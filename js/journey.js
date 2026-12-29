@@ -39,7 +39,7 @@ async function lookMark(m){
   if(typeof Saga!=='undefined'&&Saga.mark&&await Saga.mark(m))return;
   const l=MARK_SAY[m.id]||[['It is very impressive from here.']],C=S.chat=S.chat||{},k=C['m_'+m.id]||0;C['m_'+m.id]=Math.min(k+1,l.length-1);await say(m.n,l[Math.min(k,l.length-1)]);
 }
-const lookSign=s=>say('Signpost',s.lines);
+const lookSign=s=>s.act?s.act():say('Signpost',s.lines);
 
 /* ---------- running and riding ---------- */
 let riding=false;const RIDE=['quad','brute','bird','snake','worm','bug'];

@@ -23,9 +23,9 @@ const FOGV=[44,150];
 function setMood(b,k=1){const m=moodOf(b);for(const q of MKEYS)mood[q]=mixc(mood[q],m[q],k);applyMood(FOGV[0],FOGV[1],nightness())}
 /* one island day takes ten minutes of walking around */
 let duskK=0;   /* the second city never gets past evening */
-const dayT=()=>((S&&S.clock||0)/600+.18)%1,nightness=()=>Math.max(duskK*.62,clamp01((-Math.sin(dayT()*2*PI)+.12)*2.2)),dayName=()=>{const d=dayT();return d<.08?'dawn':d<.42?'day':d<.54?'dusk':'night'};
+const dayT=()=>((S&&S.clock||0)/600+.18)%1,nightness=()=>typeof UN!=='undefined'&&UN.on?arena.on||film?0:.9:Math.max(duskK*.62,clamp01((-Math.sin(dayT()*2*PI)+.12)*2.2)),dayName=()=>{const d=dayT();return d<.08?'dawn':d<.42?'day':d<.54?'dusk':'night'};
 /* how golden the hour is: 1 at sunrise and sunset */
-const goldness=()=>{const d=dayT();return Math.max(smooth(.12,.03,Math.abs(d-.02)),smooth(.1,.02,Math.abs(d-.47)))};
+const goldness=()=>{if(typeof UN!=='undefined'&&UN.on)return 0;const d=dayT();return Math.max(smooth(.12,.03,Math.abs(d-.02)),smooth(.1,.02,Math.abs(d-.47)))};
 const _f=[0,0,0];
 /* uRot: how far the land has turned, 0 to 1, eased. uPool: pools of lamp light on the ground, x z radius strength */
 U.uRot={value:0};U.uPool={value:Array.from({length:10},()=>new THREE.Vector4(0,0,1,0))};

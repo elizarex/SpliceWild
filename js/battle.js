@@ -205,7 +205,7 @@ sealCalm(item){const b=this.a(1),rar=b.c.sp>=0?this.opt.species[b.c.sp].rar:2;re
   }
 }
 function gainXp(c,x){
-  const ups=[];c.xp+=x;while(c.xp>=xpNeed(c.lv)&&c.lv<50){c.xp-=xpNeed(c.lv);const o=maxHp(c);c.lv++;c.hp+=maxHp(c)-o;const got=[],chip=[];
+  const ups=[];c.xp+=x;while(c.xp>=xpNeed(c.lv)&&c.lv<unCap()){c.xp-=xpNeed(c.lv);const o=maxHp(c);c.lv++;c.hp+=maxHp(c)-o;const got=[],chip=[];
     if(c.lv>=22&&!c.sig){c.sig=1;const g=sigOf(typesOf(c)[0]);if(g&&!c.mv.some(k=>k.n===g.n))c.learn.push([c.lv,g.n])}
     c.learn=c.learn.filter(([l,n])=>{if(l>c.lv)return true;const m=baseMove(n);if(c.mv.some(k=>k.n===n))return false;if(c.mv.length<4){c.mv.push(m);got.push(n)}else chip.push(m);return false});ups.push({lv:c.lv,got,chip})}
   return ups;
@@ -216,6 +216,7 @@ function trainerTeam(w,species,n){
   for(let i=0;i<n.size;i++){const id=+r.weighted(pool);let c=spawn(species[id],Math.max(3,n.lv-(i<n.size-1?1:0)),r);if(n.hyb&&i===n.size-1){const o=spawn(species[+r.weighted(pool)],n.lv,r);c=breed(c,o,r,.3).c;c.lv=n.lv}if(n.sw&&i===n.size-1){c.w=r.pick(['gladius','jian','shamshir','rapier','khopesh']);if(n.lv>7&&hashStr(w.seed+n.id+'arm')%4)c.w=armFor(w.seed+n.id,n.lv)}c.hp=maxHp(c);t.push(c)}
   return t;
 }
+const unCap=()=>typeof S!=='undefined'&&S&&S.un&&S.un.f>0?60:50;   /* level 60 once you have seen the second round of the Underneath */
 function boostMoves(c,r,k){for(let i=0;i<k;i++){const a=r.pick(c.mv),b=r.pick(c.mv.filter(m=>m!==a));if(!b)return;const f=fuseMoves(a,b,r,.4).move;if(f.p||!c.mv.some(m=>m.p>0&&m!==a&&m!==b)){c.mv=c.mv.filter(m=>m!==a);c.mv.push(f)}}}
 const CUP_STYLE=['Champion','Alchemist','Beast Whisperer','Gene Baron','Storm Rider','Night Gardener','Iron Chef','Ringmaster'];
 function cupRival(species,seed,round,cup){

@@ -2,7 +2,7 @@
    It is a film with no end, in the way of bdStage in bonds.js: CP is that film while you are there. Time only moves when you do something.
    Kept in S.fd.camp: n nights, st bit per constellation, e_ID events seen, ph photographs. */
 let CP=null;
-const cpKind=()=>{const h=mtHour();return h>=6&&h<17.8?'picnic':'camp'},cpC=()=>fdS().camp;
+const cpKind=()=>{const h=mtHour();return typeof UN!=='undefined'&&UN.on?'camp': h>=6&&h<17.8?'picnic':'camp'},cpC=()=>fdS().camp;
 /* why you cannot, or nothing if you can */
 function cpWhy(){
   if(!S||!W||!S.party.length||early())return'Meet somebody to camp with first.';if(room)return'You are indoors. There is a roof. You are winning already.';
