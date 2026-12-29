@@ -14,7 +14,7 @@
 const cnHas=(()=>{if(!GL2)return false;const g=R3.getContext();if(!g.getExtension('EXT_color_buffer_float')&&!g.getExtension('EXT_color_buffer_half_float'))return false;
   try{const t=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,generateMipmaps:false});R3.setRenderTarget(t);const ok=g.checkFramebufferStatus(g.FRAMEBUFFER)===g.FRAMEBUFFER_COMPLETE;R3.setRenderTarget(null);t.dispose();return ok}catch(e){return false}})();
 GFX.hdr=cnHas&&!window.GFX_NOHDR?1:0;GFX.depth=GL2?1:0;U.uHdr.value=GFX.hdr;
-Object.assign(POST,{uTh:{value:GFX.hdr?1.2:.78},uZ:{value:null},uDof:{value:null},uLumT:{value:null},uHalf:{value:null},uPrev:{value:null},uDofK:{value:0},uFo:{value:4},uNF:{value:new THREE.Vector2(.05,90)},uAsp:{value:1.78},
+Object.assign(POST,{uTh:{value:GFX.hdr?1.08:.78},uZ:{value:null},uDof:{value:null},uLumT:{value:null},uHalf:{value:null},uPrev:{value:null},uDofK:{value:0},uFo:{value:4},uNF:{value:new THREE.Vector2(.05,90)},uAsp:{value:1.78},
   uExpo:{value:1},uAd:{value:0},uVig:{value:.3},uGrain:{value:0},uGt:{value:0},uSh:{value:new THREE.Vector3(.76,.9,1.12)},uHi:{value:new THREE.Vector3(1.04,1,.94)},uSat:{value:.92},uCon:{value:.5},uLift:{value:0},
   uSunP:{value:new THREE.Vector3(.5,.5,0)},uWhip:{value:new THREE.Vector2()},uMx:{value:0},uMxK:{value:0},uLumK:{value:1},uFlashK:{value:0}});
 const CN_NOISE='float cnH(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}',CN_LIN='float cnZ(float d){float n=uNF.x,f=uNF.y;return 2.*n*f/(f+n-(2.*d-1.)*(f-n));}';
@@ -40,8 +40,8 @@ gl_FragColor=vec4(s.rgb/s.a,clamp(max(c0*190.,nr/18.*2.2),0.,1.));}`);
   let s=a.slice(0,i)+`
 if(uWhip.x!=0.||uWhip.y!=0.){vec3 w=c;for(int i=1;i<9;i++)w+=texture2D(map,q+uWhip*(float(i)/8.-.5)).rgb;c=w/9.;}
 if(uDofK>.0005){float z=cnZ(texture2D(uZ,(fc+.5)*uPix).r),k=clamp((uDofK*abs(z-uFo)/max(z,.2)-.0016)*190.,0.,1.);vec4 d=texture2D(uDof,q);c=mix(c,d.rgb,smoothstep(.12,.75,z<uFo*.8||d.a<k?max(k,d.a):max(k,(d.a-.35)*.6)));}
-vec3 b=texture2D(uHalf,q).rgb*.34+texture2D(bl,q,2.).rgb*.34+texture2D(bl,q,3.6).rgb*.3+texture2D(bl,q,5.).rgb*.26;c+=b*uBloom*.62;
-{float A=texture2D(uLumT,vec2(.5)).r;c*=uExpo*mix(1.,clamp(pow(.42/(A+.03),.32),.96,1.24),uAd);c+=uFlashK;}
+vec3 b=texture2D(uHalf,q).rgb*.34+texture2D(bl,q,2.).rgb*.34+texture2D(bl,q,3.6).rgb*.3+texture2D(bl,q,5.).rgb*.26;c+=b*uBloom*.95;
+{float A=texture2D(uLumT,vec2(.5)).r;c*=uExpo*mix(1.,clamp(pow(.36/(A+.03),.34),.88,1.22),uAd);c+=uFlashK;}
 c*=.93;{float m=max(c.r,max(c.g,c.b)),g=min(m,.52)+.48*(1.-exp(-max(m-.52,0.)/.48));vec3 h=max(c-.52,0.),e=min(c,vec3(.52))+.48*(1.-exp(-h/.48));c=mix(e,c*g/max(m,.001),.55);}   /* a shoulder: bright things roll off and lose their colour last */
 float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,uSat);c*=mix(uSh,uHi,smoothstep(.1,.72,l));
 {vec3 t=c*c*(3.-2.*c);c=mix(c,t,uCon*smoothstep(.0,.16,l+.03));}c=c*(1.-uLift)+uLift*vec3(.5,.46,.62);
@@ -70,7 +70,7 @@ glPost=function(cam){
 /* ---------- grades ---------- */
 const CN_G0={sh:[.76,.9,1.12],hi:[1.05,1,.93],sat:1,con:.62,lift:0,expo:1,bloom:1,vig:.3};
 const CN_GRADE={
-  day:{sh:[.8,.92,1.12],hi:[1.05,1.02,.97],sat:1.1,con:.6,expo:1.1,vig:.24},dusk:{sh:[.84,.78,1.14],hi:[1.12,.98,.82],sat:1.04,con:.5,expo:1.08,bloom:1.15,vig:.36},night:{sh:[.66,.84,1.24],hi:[1.04,1,.94],sat:.96,con:.42,expo:1.16,bloom:1.3,vig:.4},
+  day:{sh:[.8,.92,1.12],hi:[1.05,1.02,.97],sat:1.08,con:.64,expo:1.05,vig:.24},dusk:{sh:[.84,.78,1.14],hi:[1.12,.98,.82],sat:1.04,con:.5,expo:1.08,bloom:1.15,vig:.36},night:{sh:[.66,.84,1.24],hi:[1.04,1,.94],sat:.96,con:.42,expo:1.16,bloom:1.3,vig:.4},
   hell:{sh:[1,.66,.74],hi:[1.16,.92,.76],sat:1.02,con:.6,expo:1.08,bloom:1.3,vig:.5},dream:{sh:[.95,.88,1.15],hi:[1.05,1,1.02],sat:.92,con:.28,lift:.05,bloom:1.8,vig:.34},stage:{sh:[.74,.7,1.2],hi:[1.12,1.02,.88],sat:1.08,con:.6,expo:1.06,bloom:1.45,vig:.48},
   noir:{sh:[.86,.92,1.08],hi:[1.04,1,.94],sat:.34,con:.62,expo:1.04,bloom:1.1,vig:.5},gold:{sh:[.92,.82,.94],hi:[1.11,1.02,.86],sat:1.06,con:.56,expo:1.1,bloom:1.35,vig:.32}};
 /* dark, but not because of the hour: caves, cellars, whatever is underneath. More light through the lens, and the place keeps its own colours */
@@ -83,7 +83,7 @@ const cnMixG=(a,b,k)=>{const o={};for(const q of['sh','hi'])o[q]=a[q].map((v,i)=
 function cnWant(){
   const n=U.uNight.value||0,pl=cnS.plan&&(film||RS)?cnS.plan:null,m=cnS.man;let w;
   if(pl&&pl.grade)w=cnMixG(CN_G0,CN_GRADE[pl.grade]||CN_G0,.85);else{w=cnMixG(cnMixG(CN_G0,CN_DIM,cnDark()),CN_GRADE.night,n*.55);const g=U.uGold?U.uGold.value*(1-n):0;if(g>.02)w=cnMixG(w,CN_GRADE.dusk,g*.6)}
-  w.grain=pl?.035:0;w.dof=pl?pl.dof||0:0;if(pl)w.vig+=.03;if(pl&&pl.expo)w.expo*=pl.expo;
+  w.grain=pl?.02:0;if(pl)w.expo*=1+.22*cnDark()+.4*(U.uDread.value||0);   /* a face must stay a face, even at the bottom of the stairs */w.dof=pl?pl.dof||0:0;if(pl)w.vig+=.03;if(pl&&pl.expo)w.expo*=pl.expo;
   if(m){if(CN_GRADE[m.grade])w={...w,...cnMixG(CN_G0,CN_GRADE[m.grade],1)};if(m.expo!=null)w.expo*=m.expo;if(m.bloom!=null)w.bloom*=m.bloom;for(const k of['vig','grain','sat','con','lift'])if(m[k]!=null)w[k]=m[k];if(m.dof!==undefined)w.dof=m.dof?m.dof.f??.04:0}
   return w}
 const cnStill=()=>isStill.matches;
@@ -143,7 +143,7 @@ function cnWho(a,h){
   const E=[cnA.x,cnA.y,cnA.z];m.getWorldPosition(cnA);return{e:E,h:Math.max(top,.35),hd:F.h*s,yaw:st?a.yaw:m.rotation.y,g:cnA.y}}
 
 /* ---------- sizes: how much of the world the free part of the picture is high ---------- */
-const CN_SIZE=['wide','full','mid','close','eye'],cnTall=(z,w)=>z==='wide'?Math.max(w.h*2.05,1.7):z==='full'?w.h*1.5:z==='mid'?Math.max(w.h*.84,w.hd*2.7):z==='close'?Math.max(w.h*.52,w.hd*2.02):Math.max(w.h*.3,w.hd*1.12);
+const CN_SIZE=['wide','full','mid','close','eye'],cnTall=(z,w)=>z==='wide'?Math.max(w.h*2.05,1.7):z==='full'?w.h*1.5:z==='mid'?Math.max(w.h*.9,w.hd*2.9):z==='close'?Math.max(w.h*.6,w.hd*2.35):Math.max(w.h*.3,w.hd*1.12);
 const cnLens={wide:38,full:36,mid:33,close:29,eye:24};
 const cnWrap=a=>{while(a>PI)a-=2*PI;while(a<-PI)a+=2*PI;return a};
 /* one subject. The spec that comes back holds for every moment: move the subject and solve it again */
@@ -211,7 +211,7 @@ const cnH={sz:[],on:null,who:null,n:0,side:{},whip:0};
 function cnSize(z){const h=cnH.sz;if(h.length>1&&h[h.length-1]===z&&h[h.length-2]===z){const i=CN_SIZE.indexOf(z);z=i>=3?'mid':i===2?(cnH.n%2?'close':'full'):CN_SIZE[i+1]}h.push(z);if(h.length>12)h.shift();cnH.n++;return z}
 const cnNewScene=()=>{cnH.sz=[];cnH.on=null;cnH.who=null;cnH.side={};cnH.whip=0;CN.hist=[]};
 /* a light that knows how sharp each size of shot should be */
-const CN_FOC={eye:.075,close:.06,mid:.044,full:.021,wide:.009};
+const CN_FOC={eye:.07,close:.052,mid:.038,full:.019,wide:.008};
 
 /* ================= 4. THE FILMS (film.js, tales.js) ================= */
 const cnKey=l=>{if(typeof l==='string')return l;for(const T of[SG_LT,STL])for(const k in T)if(T[k]===l)return k;return''};
@@ -251,16 +251,16 @@ function cnSlide(pl,b,e,o){
   const a=cnSee(b,[e])[0];if(a.x>5)return[0,0,2];return[pl.line!=null?clamp(pl.line-a.x,-.36,.36):0,pl.small?0:clamp(y0-a.y,-.3,.3),a.z]}
 function cnOperate(F,s,base,pl,vis){
   if(s.cn==='raw'||s.track||Math.abs(base.r)>40||(s.f2||0)-(s.f||0)>30||F.box&&F.box.classList.contains('open')||s.id==='go'&&F.skip==='go'&&F.junk&&F.warm)return pl;
-  const end={...base,p:s.p2||s.p,q:s.q2||s.q,f:s.f2||base.f},W_=vis.map(a=>({a,w:cnWho(a)})),strip=1-cnVw.tt-cnVw.tb,bx=new Map;let out=null;
-  const inside=p=>W_.some(({a,w})=>{if(Math.hypot(p[0]-w.e[0],p[2]-w.e[2])>2.2*Math.max(1,w.h/1.4))return false;let b=bx.get(a);if(!b){b=new THREE.Box3().setFromObject(a.m).expandByScalar(.06);bx.set(a,b)}return b.containsPoint(cnA.set(...p))});
+  const end={...base,p:s.p2||s.p,q:s.q2||s.q,f:s.f2||base.f},W_=vis.map(a=>({a,w:cnWho(a)})),strip=1-cnVw.tt-cnVw.tb,bx=new Map;let out=null,bs=1e9,who=null,tw=null;
+  const inside=(p,m)=>W_.some(({a,w})=>{if(a!==m.a&&Math.hypot(p[0]-w.e[0],p[2]-w.e[2])>Math.hypot(p[0]-m.w.e[0],p[2]-m.w.e[2])||Math.hypot(p[0]-w.e[0],p[2]-w.e[2])>2.2*Math.max(1,w.h/1.4))return false;let b=bx.get(a);if(!b){b=new THREE.Box3().setFromObject(a.m).expandByScalar(.06);bx.set(a,b)}return b.containsPoint(cnA.set(...p))});
   for(const back of[1,1.14,1.3,1.48,1.7,2,2.4]){const Q=cnBack(base,back),tn=Math.tan(Q.f*CN_RAD/2),v=cnSee(Q,W_.map(q=>q.w.e)),L=W_.map((q,i)=>({...q,v:v[i],big:v[i].z>.2?q.w.hd/(2*v[i].z*tn):0}));let best=null;
-    for(const q of L)if(q.v.x>-.02&&q.v.x<1.02&&q.v.y>-.12&&q.v.y<1.05){q.fc=q.w.yaw!=null?cnWrap(q.w.yaw-Math.atan2(Q.p[0]-q.w.e[0],Q.p[2]-q.w.e[2])):0;q.k=Math.min(.7,q.big)*(1.3-Math.abs(q.v.x-.5)-Math.abs(q.v.y-.42))*(Math.abs(q.fc)>1.75?.3:1);if(!best||q.k>best.k)best=q}
-    if(!best||best.big<.05){if(out||!best)return out||pl;return{...pl,sub0:best.a}}const two=L.filter(q=>q!==best&&q.k&&q.k>best.k*.55&&Math.abs(q.v.x-best.v.x)>.14);if(cnIsCamp()&&two.length||L.length>6)return pl;
+    for(const q of L)if((!who||q.a===who)&&q.v.x>-.02&&q.v.x<1.02&&q.v.y>-.12&&q.v.y<1.05){q.fc=q.w.yaw!=null?cnWrap(q.w.yaw-Math.atan2(Q.p[0]-q.w.e[0],Q.p[2]-q.w.e[2])):0;q.k=Math.min(.7,q.big)*(1.3-Math.abs(q.v.x-.5)-Math.abs(q.v.y-.42))*(Math.abs(q.fc)>1.75?.3:1);if(!best||q.k>best.k)best=q}
+    if(!best||best.big<.05){if(out||!best)return out||pl;return{...pl,sub0:best.a}}who=best.a;for(const q of L)if(q.k==null&&q.v.x>.02&&q.v.x<.98&&q.v.y>0&&q.v.y<1)q.k=Math.min(.7,q.big)*(1.3-Math.abs(q.v.x-.5)-Math.abs(q.v.y-.42))*(q.w.yaw!=null&&Math.abs(cnWrap(q.w.yaw-Math.atan2(Q.p[0]-q.w.e[0],Q.p[2]-q.w.e[2])))>1.75?.3:1);const two=L.filter(q=>q!==best&&q.k&&(tw?tw.includes(q.a):q.k>best.k*.55&&Math.abs(q.v.x-best.v.x)>.14));tw=tw||two.map(q=>q.a);if(cnIsCamp()&&two.length||L.length>6)return pl;
     const g=Math.sin(best.fc),o={...pl,sub0:best.a,small:best.big<=.1,dof:best.big>.3?.05:best.big>.16?.036:.014,back,why:best.big>.3?'close':best.big>.16?'mid':'full',E0:best.w.e.slice(),line:null,oth:null};
     if(two.length===1){o.oth=two[0].a;o.E1=two[0].w.e.slice()}else if(!two.length&&best.big>.08){o.line=o.lineX=Math.abs(g)>.35?g>0?CN_G:1-CN_G:Math.abs(best.v.x-.5)<.03?(cnH.on==='L'?1-CN_G:CN_G):best.v.x<.5?CN_G:1-CN_G;o.sub=best.a}
     /* is every head whole, at the beginning and at the end, and are we standing in somebody? */
-    const bad=[Q,cnBack(end,back)].some(b=>{if(inside(b.p))return true;const[dx,dy]=cnSlide(o,b,o.E0,o.E1),t2=Math.tan(b.f*CN_RAD/2),u=cnSee(b,W_.map(q=>q.w.e));return u.some((c,i)=>{if(c.z<.2||c.x+dx<-.05||c.x+dx>1.05)return false;const big=W_[i].w.hd/(2*c.z*t2),main=W_[i].a===o.sub0||W_[i].a===o.oth;if(!main&&big<.14)return false;return cnStrip(c.y+dy)-big*(main?.62:.5)/strip<-.03||main&&cnStrip(c.y+dy)>.93})});
-    if(!out||!bad)out=o;if(!bad)break}
+    let bad=(back-1)*.5;for(const b of[Q,cnBack(end,back)]){if(inside(b.p,best))bad+=10;const[dx,dy]=cnSlide(o,b,o.E0,o.E1),t2=Math.tan(b.f*CN_RAD/2),u=cnSee(b,W_.map(q=>q.w.e));bad+=u.filter((c,i)=>{if(c.z<.2||c.x+dx<-.05||c.x+dx>1.05)return false;const big=W_[i].w.hd/(2*c.z*t2),main=W_[i].a===o.sub0||W_[i].a===o.oth;if(!main&&big<.14)return false;/* a real close-up may cut the hair */if(big<.33&&cnStrip(c.y+dy)-big*(main?.62:.5)/strip<-.03)return true;return main&&cnStrip(c.y+dy)>.93}).length}
+    if(bad<bs-1e-6){bs=bad;out=o}if(bad<1)break}
   if(out.line!=null)cnH.on=out.line<.5?'L':'R';CN.hist.push([s.c||'own',out.why,out.line!=null?cnH.on:'2',out.back>1?'back':'op',Math.round(base.r)]);return out}
 
 const cnFocus=d=>{cnS.foT=d};
@@ -287,7 +287,7 @@ const CN_RAY={stage:[[.5,.4,.26],3,.9,-.6],lamp:[[.42,.27,.12],2,.8,-.9],rite:[[
 const cnRayMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uTime:U.uTime},vertexShader:'attribute vec3 color;varying vec2 v;varying vec3 vC;varying float vZ;void main(){v=uv;vC=color;vec4 p=modelViewMatrix*vec4(position,1.);vZ=-p.z;gl_Position=projectionMatrix*p;}',fragmentShader:'precision highp float;varying vec2 v;varying vec3 vC;varying float vZ;uniform float uTime;void main(){float a=pow(max(0.,1.-abs(v.x*2.-1.)),1.6)*smoothstep(0.,.2,v.y)*smoothstep(1.,.55,v.y);a*=.8+.2*sin(v.x*17.+uTime*.35+vC.r*9.);gl_FragColor=vec4(vC*a*smoothstep(.6,2.4,vZ),1.);}'});
 function cnRays(F,k){const R=CN_RAY[k];if(!R||GFX.lines<220&&!window.GFX_LOW)return;if(!cnRayG[k]){const[c,n,w,z]=R,p=[],u=[],col=[],r=makeRng('ray'+k),one=k==='stage'||k==='lamp';for(let i=0;i<n;i++){const x=one?(i-(n-1)/2)*1.7:-3+i*1.9+r()*.6,z0=z-(one?0:i*.35),t=[x+(one?0:-3.4),5.6,z0-1.2],b=[x+(one?(r()-.5)*.5:1.0),-.05,z0+.6],a=w*(one?.25:.6),q=w*(one?1.5:1.1),A=[t[0]-a,t[1],t[2]],B=[t[0]+a,t[1],t[2]],C=[b[0]+q,b[1],b[2]],D=[b[0]-q,b[1],b[2]];for(const[P,U1]of[[D,[0,0]],[C,[1,0]],[B,[1,1]],[D,[0,0]],[B,[1,1]],[A,[0,1]]]){p.push(...P);u.push(...U1);col.push(...c.map(v=>v*(.75+.4*((i*7)%3)/2)))}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));cnRayG[k]=g}
   const m=new THREE.Mesh(cnRayG[k],cnRayMat);m.renderOrder=6;m.frustumCulled=false;F.scene.add(m);return m}
-{const o=rollFilm;rollFilm=function(F){if(F.lk===undefined&&F.shots){const s=F.shots.find(q=>q.l);F.lk=s?s.l:''}if(F.lk&&!F.warm)cnRays(F,F.lk);const pr=o(F);cnLook(1);return pr.then(v=>{cnS.plan=null;return v})}}
+{const o=rollFilm;rollFilm=function(F){if(F.lk===undefined&&F.shots){const s=F.shots.find(q=>!q.black);F.lk=s&&s.l||(F.shots.some(q=>q.l)?'eve':'')}if(F.lk&&!F.warm)cnRays(F,F.lk);const pr=o(F);cnLook(1);return pr.then(v=>{cnS.plan=null;return v})}}
 const CN_SUN={eve:.8,warm:.35,close:.35};
 /* a rim of light on everybody, so that they stand off the background */
 const cnRim=new THREE.Vector3();
@@ -296,9 +296,12 @@ const cnRim=new THREE.Vector3();
 /* ================= 5. THE STAGE (stage.js) ================= */
 const CN_KIND={two:'full',ots:'mid',face:'close',lead:'mid',side:'mid',low:'mid',wide:'wide',high:'wide',back:'full'};
 /* the same questions raShot always asked: is there a wall, a roof or a head in the way? */
-function cnCost(P,e,O,over){
+function cnCost(P,e,O,over,e2){
   let c=0;const[px,py,pz]=P.p;for(let i=1;i<=12;i++){const u=i/12,x=e[0]+(px-e[0])*u,y=e[1]+(py-e[1])*u,z=e[2]+(pz-e[2])*u;if(Math.hypot(x-e[0],z-e[2])>.3&&y<raTall(x,z)+(i>10?.35:.05))c+=i>9?3:2;if(!room&&y<heightAt(x,z)+.2)c+=2}
   const v=cnSee(P,[e,...O.map(b=>b.w.e)]),me=v[0],tn=Math.tan(P.f*CN_RAD/2);O.forEach((b,i)=>{const q=v[i+1],hb=b.w.hd/(2*Math.max(.1,q.z)*tn),dx=Math.abs(q.x-me.x)*lowW/lowH,ov=over===b.a;if(!ov&&Math.hypot(px-b.w.e[0],pz-b.w.e[2])<(b.a.c?.95:.72))c+=6;if(q.z>0&&q.z<me.z-.12&&dx<hb*.62+.1)c+=ov?2.5:3.2;if(!ov&&q.z>0&&q.z<me.z*.62&&q.x>-.05&&q.x<1.05)c+=.9;if(q.z>.3&&cnStrip(q.y)<-.02&&q.x>0&&q.x<1&&!ov)c+=.35});
+    /* a wall that fills half of the picture is in the way as well, even if it hides nobody */
+  if(c<3){const d=[e[0]-px,e[1]-py,e[2]-pz],l=Math.hypot(d[0],d[2])||1,h=l*Math.tan(P.f*CN_RAD/2)*lowW/lowH*.8;for(const k of[-1,1])for(const u of[.35,.65]){const x=px+d[0]*u+d[2]/l*h*u*k,z=pz+d[2]*u-d[0]/l*h*u*k;if(py+d[1]*u<raTall(x,z)-.1)c+=.55}}
+  if(e2){const b=cnSee(P,[e2])[0];O.forEach((o,i)=>{const q=v[i+1];if(over!==o.a&&q.z>0&&q.z<b.z-.2&&(Math.abs(q.x-b.x)<.07||(q.x-me.x)*(q.x-b.x)<0))c+=2.2})}
   if(room&&(px<1.1||px>room.w+.9||pz<1.4||pz>room.h+7))c+=5;return c}
 const cnShot0=raShot;
 raShot=function(kind,A,B,o={}){try{return cnStage(kind,A,B,o)}catch(e){if(!cnStage.err){cnStage.err=1;console.warn('cinema: the stage kept its old camera',e)}return cnShot0(kind,A,B,o)}};
@@ -315,7 +318,7 @@ function cnStage(kind,A,B,o){
   for(const m of[1,.84,.7])for(const q of[0,.18,-.18,.36,-.36,.6,-.6,.9,-.9,1.3,-1.3,1.9,-1.9,2.6]){for(const e of[0,.12,.3]){const s={...sp,az:sp.az+q,el:sp.el+e,d:sp.d*m};
       /* round to the other cheek: change lines too, so that there is still room in front of the nose */
       if(bk&&!sp.over&&!o.on){const g=Math.sin(face-s.az);if(Math.abs(g)>.12)s.x=g>0?CN_G:1-CN_G}
-      const P=cnPose(s,sw.e);let k=cnCost(P,sw.e,O,over)+Math.abs(q)*(sp.over||sp.two?1.3:.75)+e*2+(1-m)*1.8;if(bk)k+=Math.max(0,.1-Math.cos(s.az-sw.yaw))*3;if(room&&P.p[2]<sw.e[2]+.3)k+=3;if(k<bc-1e-6){bc=k;best=s}}if(bc<.01)break}
+      const P=cnPose(s,sw.e);let k=cnCost(P,sw.e,O,over,sp.two&&bw?bw.e:null)+Math.abs(q)*(sp.over||sp.two?1.3:.75)+e*2+(1-m)*1.8;if(bk)k+=Math.max(0,.1-Math.cos(s.az-sw.yaw))*3;if(room&&P.p[2]<sw.e[2]+.3)k+=3;if(k<bc-1e-6){bc=k;best=s}}if(bc<.01)break}
   /* past the shoulder and nothing but shoulder: then no shoulder */
   if(over&&bc>3)return cnStage(kind==='back'?'wide':'face',A,B,{...o,again:1,size:o.size||(kind==='back'?'wide':'mid')});
   sp=best;cnH.on=sp.x<.5?'L':'R';const s1=mv==='pull'?{...sp,d:sp.d*.86}:{...sp},s2=mv==='pull'?{...sp}:cnMoveTo(sp,mv,1);
@@ -331,7 +334,7 @@ function cnTake(R){const c=R.cam=R.cnNext;R.cnNext=null;cnS.cutAt=1;cnS.rack=0;c
   /* the words come and go: the frame breathes with them, it does not jump */
   const V=n.V||(n.V={tt:cnVw.tt,tb:cnVw.tb}),kv=1-Math.exp(-dt*6);V.tt+=(cnVw.tt-V.tt)*kv;V.tb+=(cnVw.tb-V.tb)*kv;
   /* somebody who walks away walks out of the picture; somebody who only shifts is followed, gently */
-  const go=A.path&&A.path.length&&!c.trk,near=Math.hypot(w.e[0]-E[0],w.e[2]-E[2]);if(n.fr++<4&&near<.6)for(let i=0;i<3;i++)E[i]=w.e[i];else if(!go&&R.act[A.id]===A&&!A.gone)for(let i=0;i<3;i++)E[i]+=(w.e[i]-E[i])*(1-Math.exp(-dt*(near>1?2.4:6)));
+  const go=A.path&&A.path.length&&!c.trk&&(A.leave||R.sp!==A),near=Math.hypot(w.e[0]-E[0],w.e[2]-E[2]),lp=n.lp||w.e,hop=Math.hypot(w.e[0]-lp[0],w.e[2]-lp[2])>.45;n.lp=w.e;if(R.act[A.id]===A&&!A.gone){if(n.fr++<4&&near<.6||hop)for(let i=0;i<3;i++)E[i]=w.e[i];else for(let i=go?1:0;i<(go?2:3);i++)E[i]+=(w.e[i]-E[i])*(1-Math.exp(-dt*(near>1?2.4:6)))}
   const k=still?0:n.mv==='settle'?cnEase.back(Math.min(1,u*2.4)):u*(2-u),sp=cnLerp(n.s1,n.s2,k);if(still)sp.r=n.s2.r;const P=cnKicks(cnPose(sp,E,V)),j=still?0:R.jolt||0;R.jolt=j>.004?j*Math.exp(-dt*7):0;
   cam3.fov=P.f;cam3.updateProjectionMatrix();cam3.position.set(P.p[0]+(Math.random()-.5)*j,P.p[1]+(Math.random()-.5)*j,P.p[2]);cam3.lookAt(...P.q);if(P.r)cam3.rotateZ(P.r*CN_RAD);cam3.updateMatrixWorld();R.dist=sp.d;c.q=P.q;c.p=P.p;
   if(n.rack&&c.t<.75&&!n.rack.gone){cnS.rack=1;cnFocus(Math.max(.4,cnSee(P,[cnWho(n.rack).e])[0].z))}else cnFocus(sp.d)}}

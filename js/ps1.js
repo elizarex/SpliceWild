@@ -23,7 +23,7 @@ void main(){
   vec3 n=normalize(mat3(modelMatrix)*normal+vec3(0.,1e-5,0.));
   float d=max(0.,dot(n,uSun)*.82+.18);                                       /* light wraps a little past the edge */
   vec3 lit=color*(uAmb*mix(vec3(.4,.43,.62),vec3(.84,.92,1.08),n.y*.5+.5)+uSunC*max(0.,dot(n,uSun)*.95+.05)*1.62);      /* lit once per vertex, sky above, bounce below */
-  vC=sway<-1.5?mix(lit,vec3(1.5,1.12,.5)*(1.+uHdr*.4),uNight):sway<-.5?color*(1.+uHdr*.9*smoothstep(.95,1.35,max(color.r,max(color.g,color.b)))):lit;        /* -1 always glows, -2 glows at night. uHdr: a picture that can hold more than white gets real lamps (cinema.js) */
+  vC=sway<-1.5?mix(lit,vec3(1.5,1.12,.5)*(1.+uHdr*1.15),uNight):sway<-.5?color*(1.+uHdr*.9*smoothstep(.95,1.35,max(color.r,max(color.g,color.b)))):lit;        /* -1 always glows, -2 glows at night. uHdr: a picture that can hold more than white gets real lamps (cinema.js) */
   vT=uv+uScroll; vA=clamp(1.-(-sway-1.)/.4,0.,1.);                           /* smoke fades through its sway value */
   float f=clamp((p.w-uFog.x)/(uFog.y-uFog.x),0.,1.); vF=sway<-.5&&sway>-1.5?0.:f*f*(3.-2.*f);
   vN=normalize((viewMatrix*vec4(n,0.)).xyz); vP=vp.xyz; vG=gloss; vD=p.w;
