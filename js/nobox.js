@@ -18,7 +18,7 @@ body.nbcut #hud,body.nbcut #act,body.nbcut #hkteam,body.nbcut #sth{display:none!
 #film:not(.telling) .fcap:not(.loud):not(:empty),#film.warm .fcap:not(.loud):not(:empty){background:none!important;padding:0 11vw!important;bottom:calc(var(--nb,8.6vh) + 2.2vh)!important;font:500 clamp(19px,2.9vh,31px)/1.34 "Barlow","Segoe UI",sans-serif!important;color:#fbf6ea;text-shadow:0 0 2px #000,0 2px 4px #000c,0 0 18px #000a!important}`));
 const nbEl=el('p',{id:'subs'});document.body.append(nbEl);
 window.nbLine=(who,line,opts)=>{const c=nbCut();document.body.classList.toggle('nbcut',c);NB.on=c;NB.line=line||'';NB.opts=opts;NB.t=0;if(!c){nbEl.className='';return}
-  nbEl.replaceChildren(...(who?[el('b',who)]:[]),line||'');nbEl.className='on'+(who?'':' nar')+(opts?' ask':'')};
+  nbEl.textContent=line||'';nbEl.className='on'+(who?'':' nar')+(opts?' ask':'')};
 window.nbDone=()=>{nbEl.className='';NB.on=0;NB.line=''};
 /* how long somebody needs to read it: a little under what a cinema allows */
 const nbTime=s=>Math.max(1.5,.75+s.length*.056);
