@@ -12,3 +12,4 @@
 - Claude: the Underneath built (under*.js, dex6.js): seven rounds, sixteen Firsts, five playable memories, two endings. Level cap 60 once the second round has been seen.
 - Claude: cutscenes have no interface any more (nobox.js). In progress: cinema.js (HDR, framing), acting.js (animation), then thirty directors, one sequence each (docs/CREW.md).
 - Found and fixed: every bathroom in the big cities crashed, because nobody had built the bathtub.
+- Claude: picture (cinema.js) and acting (acting.js) merged; regression 0 failures. First push to GitHub, so that the Codex studio can start. See docs/HANDOFF.md.
