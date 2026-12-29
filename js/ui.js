@@ -131,7 +131,7 @@ const LZ={q:[],on:0,seen:new Map(),io:typeof IntersectionObserver==='undefined'?
 function lazyPic(c,size,sil){if(!LZ.io)return pic(c,size,sil);const v=document.createElement('canvas');v.width=v.height=SNAP;v.setAttribute('role','img');v.setAttribute('aria-label',sil?'Unknown monster':c.nm?c.nm.join(''):'Monster');LZ.seen.set(v,v=>v.getContext('2d').drawImage(monSnap(c,sil),0,0));LZ.io.observe(v);return v}
 function guidePanel(tab='mon',pick){LZ.seen.clear();LZ.q.length=0;
   const own=Object.keys(S.own).length;
-  const tabs=el('div.tabs',[['mon','Monsters'],['type','Types'],['react','Move reactions'],['myth','Mythic traits']].map(([k,n])=>el('button'+(tab===k?'.on':''),{onclick:()=>guidePanel(k)},n)));
+  const tabs=el('div.tabs',[['mon','Monsters'],['type','Types'],['react','Move reactions'],['myth','Mythic traits'],['fight','Fighting']].map(([k,n])=>el('button'+(tab===k?'.on':''),{onclick:()=>guidePanel(k)},n)));
   const body={
     mon:()=>[pick!=null?speciesCard(SP[pick]):el('p.tiny',`${own} of ${SP.length} tamed on ${W.name} island. ${S.made.bred} bred, ${S.made.fused} fused.`),
       el('div.grid',{style:'margin-top:12px'},SP.map(s=>{const seen=S.seen[s.id],o=S.own[s.id];return el('button.pick'+(o?'':'.dim'),{onclick:()=>seen?guidePanel('mon',s.id):toast('You have not met this one yet.')},lazyPic(s,220,seen?null:'#4a5296'),el('span.corner',String(s.id+1)),el('b',seen?s.nm.join(''):'Unknown'),seen?s.types.map(ty):RARITY[s.rar])}))],
