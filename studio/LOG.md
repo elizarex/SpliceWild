@@ -15,3 +15,4 @@
 - Claude: picture (cinema.js) and acting (acting.js) merged; regression 0 failures, with a file added half way (see docs/HANDOFF.md), so it needs one clean run. First push to GitHub, so that the Codex studio can start. See docs/HANDOFF.md.
 - Claude: moved to Claude Code. Added CLAUDE.md, docs/BOSS.md, two how-tos, tests/story_film.py and tests/story_all.py.
 - Claude: wrote docs/PLAN.md, who does what next. Branch claude/plan.
+- 2026-12-29 Codex: claimed pause in turn battles (Classic and Deathblow), branch codex/pause.
