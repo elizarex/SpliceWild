@@ -1,6 +1,6 @@
 // Run from the repository root with node tests/midnight.js
 const fs=require('fs'),assert=require('node:assert/strict');
-const run=new Function('assert',fs.readFileSync('js/quests.js','utf8')+'\n'+fs.readFileSync('js/errands.js','utf8')+'\n'+main.toString()+'\nreturn main()');
+const run=new Function('assert',fs.readFileSync('js/quests.js','utf8')+'\n'+['postscript','errands'].map(f=>fs.readFileSync('js/'+f+'.js','utf8')).join('\n')+'\n'+main.toString()+'\nreturn main()');
 function main(){
   return (async()=>{
     const ids=['painter','court','brew','knight','fuse','shop'];
@@ -24,7 +24,7 @@ function main(){
     console.log('PASS: six residents, both paths, callbacks, cancellation, reload, single rewards');
   })();
 }
-Object.assign(globalThis,{cleanSave:d=>d,LOOKS:[],W:{questWant:{part:{t:"a tail"},brew:["Fire+Water","steam","Cold."],pair:["Fire","Water"]},towns:[0,1,2].map(n=>({n}))},
+Object.assign(globalThis,{cleanSave:d=>d,paBeat(){},pmPlay(){},LOOKS:[],W:{questWant:{part:{t:"a tail"},brew:["Fire+Water","steam","Cold."],pair:["Fire","Water"]},towns:[0,1,2].map(n=>({n}))},
   ITEMS:{tonic:{n:'tonic'},gring:{n:'ring'},revive:{n:'revive'}},
   say:async(w,l,p,o)=>{if(o?.length===3)globalThis.promptLength=l.length;return o?answers.shift():undefined},
   el:(...a)=>a,snd(){},toast(){},hud(){},save(){}});
