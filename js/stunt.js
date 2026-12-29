@@ -127,7 +127,7 @@ SHOT.stunt=()=>{const q=ST.on;if(!q)return SHOT.wide(0,0);const L=q.D.cam||[[0,{
 addEventListener('keydown',e=>{if(ST.on&&[' ','Enter'].includes(e.key)){e.preventDefault();ST.hold=1;if(!BW)e.stopImmediatePropagation()}},true);addEventListener('keyup',e=>{if([' ','Enter'].includes(e.key))ST.hold=0},true);
 /* one frame. returns true when it is over */
 function stTick(dt){
-  const q=ST.on;if(!q)return true;const D=q.D;if(!BW&&arena.stop>0)return false;let r=1;for(const[a,b,k]of D.slow||[])if(q.t>=a&&q.t<b)r=k;if(ST.hold)q.ff=Math.min(1,q.ff+dt*3);else q.ff=Math.max(0,q.ff-dt*4);r*=(1+q.ff*3.5)*(S.fast?1.35:1);q.dt=dt;q.t+=dt*r;q.rate=r;
+  const q=ST.on;if(!q)return true;const D=q.D;if(!BW&&arena.stop>0)return false;let r=1;for(const[a,b,k]of D.slow||[])if(q.t>=a&&q.t<b)r=k;if(ST.hold)q.ff=Math.min(1,q.ff+dt*3);else q.ff=Math.max(0,q.ff-dt*4);r*=(1+q.ff*3.5)*(S.fast?1.35:1)*(q.o.sp||1);q.dt=dt;q.t+=dt*r;q.rate=r;
   for(const w of['A','V']){const L=(D[w]||{}).c||[],s=stWho(q,w);while(q.ci[w]<L.length&&L[q.ci[w]][0]<=q.t){const c=L[q.ci[w]++];stAct(s,c[1],(c[2]||400)/Math.min(1.6,Math.max(.25,r)),c[3]||{})}for(const g of(D[w]||{}).g||[])if(q.t>=g[0]&&q.t<g[1]&&(q['g'+w]=(q['g'+w]||0)-dt)<=0){q['g'+w]=.045;afterImage(s,g[2]?g[2]==='col'?q.col:g[2]:q.col,.3)}}
   stPlace(q);while(q.ei<(D.ev||[]).length&&D.ev[q.ei][0]<=q.t){const e=D.ev[q.ei],f=ST_EV[e[1]];if(f)try{f(q,...e.slice(2))}catch(x){console.error('stunt',q.id,e[1],x)}q.ei++;if(ST.on!==q)return true}
   if(q.t>=(q.o.until??D.d)){stStop0();return true}return false;

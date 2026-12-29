@@ -274,3 +274,4 @@ body:has(#wh) #hkteam,body:has(#talk:not([hidden])) #hkteam,body:has(#talk:not([
 @media (min-width:1700px) and (min-height:900px){#battle .plate,#battle.bwf .plate,#battle #cmd,#hud>*,#toasts,#wh,#whr,#sth{zoom:1.3}#battle #cmd #acts{zoom:1}#battle.bwf .plate{zoom:1.15}#battle.bwf #cmd{zoom:1.15}}
 @media (prefers-reduced-motion:reduce){& *,& *::before,& *::after{animation:none!important;transition:none!important}}
 }
+@media (max-width:900px){#battle.bwf .keys{display:none!important}}
