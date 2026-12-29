@@ -11,10 +11,10 @@ const WHITE=[1,1,1];
 const GLC=document.getElementById('gl');
 let R3=null;try{R3=new THREE.WebGLRenderer({canvas:GLC,antialias:false,alpha:false,powerPreference:'high-performance'});R3.autoClear=false;R3.info.autoReset=false}catch(e){console.warn('WebGL is not available')}
 const GL2=!!(R3&&R3.capabilities.isWebGL2);
-const U={uRes:{value:new THREE.Vector2(320,240)},uTime:{value:0},uSun:{value:new THREE.Vector3(-.45,.85,.6).normalize()},uAmb:{value:new THREE.Vector3(.56,.56,.66)},uSunC:{value:new THREE.Vector3(.62,.58,.48)},uFog:{value:new THREE.Vector2(30,60)},uFogC:{value:new THREE.Color(0x88bbee)},uFocus:{value:new THREE.Vector4(0,0,0,0)},uNight:{value:0},uDim:{value:new THREE.Vector3(1,1,1)},uWarp:{value:0},uSort:{value:1},uPx:{value:1},uRimC:{value:new THREE.Vector3(.5,.6,.8)},uEnv:{value:null}};
+const U={uRes:{value:new THREE.Vector2(320,240)},uTime:{value:0},uSun:{value:new THREE.Vector3(-.45,.85,.6).normalize()},uAmb:{value:new THREE.Vector3(.56,.56,.66)},uSunC:{value:new THREE.Vector3(.62,.58,.48)},uFog:{value:new THREE.Vector2(30,60)},uFogC:{value:new THREE.Color(0x88bbee)},uFocus:{value:new THREE.Vector4(0,0,0,0)},uNight:{value:0},uDim:{value:new THREE.Vector3(1,1,1)},uWarp:{value:0},uSort:{value:1},uPx:{value:1},uRimC:{value:new THREE.Vector3(.5,.6,.8)},uHdr:{value:0},uEnv:{value:null}};
 const VS=`
 attribute vec3 color; attribute float sway,gloss; attribute vec4 cen; uniform float uSort;
-uniform vec2 uFog; uniform float uTime,uNight; uniform vec3 uSun,uAmb,uSunC; uniform vec2 uScroll;
+uniform vec2 uFog; uniform float uTime,uNight,uHdr; uniform vec3 uSun,uAmb,uSunC; uniform vec2 uScroll;
 varying vec3 vC,vN,vP; varying vec2 vT; varying float vF,vD,vA,vG;
 void main(){
   vec4 wp=modelMatrix*vec4(position,1.);
@@ -23,7 +23,7 @@ void main(){
   vec3 n=normalize(mat3(modelMatrix)*normal+vec3(0.,1e-5,0.));
   float d=max(0.,dot(n,uSun)*.82+.18);                                       /* light wraps a little past the edge */
   vec3 lit=color*(uAmb*mix(vec3(.4,.43,.62),vec3(.84,.92,1.08),n.y*.5+.5)+uSunC*max(0.,dot(n,uSun)*.95+.05)*1.62);      /* lit once per vertex, sky above, bounce below */
-  vC=sway<-1.5?mix(lit,vec3(1.5,1.18,.62),uNight):sway<-.5?color:lit;        /* -1 always glows, -2 glows at night */
+  vC=sway<-1.5?mix(lit,vec3(1.5,1.12,.5)*(1.+uHdr*1.15),uNight):sway<-.5?color*(1.+uHdr*.9*smoothstep(.95,1.35,max(color.r,max(color.g,color.b)))):lit;        /* -1 always glows, -2 glows at night. uHdr: a picture that can hold more than white gets real lamps (cinema.js) */
   vT=uv+uScroll; vA=clamp(1.-(-sway-1.)/.4,0.,1.);                           /* smoke fades through its sway value */
   float f=clamp((p.w-uFog.x)/(uFog.y-uFog.x),0.,1.); vF=sway<-.5&&sway>-1.5?0.:f*f*(3.-2.*f);
   vN=normalize((viewMatrix*vec4(n,0.)).xyz); vP=vp.xyz; vG=gloss; vD=p.w;
@@ -51,9 +51,9 @@ void main(){
 const A2C=GL2;   /* soft cut-out edges come from the multisampled buffer */
 function psMat(map,o={}){const m=new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,side:THREE.DoubleSide,extensions:{derivatives:true},uniforms:{...U,map:{value:map},uFade:{value:0},uFlash:{value:0},uDimK:{value:o.dimK??1},uStip:{value:o.stip?1:0},uRim:{value:o.rim??.35},uLum:{value:map===atlas?1.25:1},uFace:{value:new THREE.Vector2()},uScroll:{value:new THREE.Vector2()}}});m.alphaToCoverage=A2C;return m}
 /* glows and shadows: additive or darkening quads */
-const FXF=`precision highp float; uniform sampler2D map; uniform vec3 uFogC; varying vec3 vC; varying vec2 vT; varying float vF,vD,vA;
+const FXF=`precision highp float; uniform sampler2D map; uniform vec3 uFogC; uniform float uHdr; varying vec3 vC; varying vec2 vT; varying float vF,vD,vA;
 void main(){vec4 t=texture2D(map,vT); gl_FragColor=MODE;}`;
-const fxMat=(map,add)=>new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FXF.replace('MODE',add==='soft'?'vec4(vC,t.a*vA)':add==='solid'?'vec4(vC*(.86+.14*t.a),smoothstep(.2,.52,t.a))':add?'vec4(t.rgb*vC*t.a*(1.-vF),1.)':'vec4(.015,.015,.05,1.); if(t.a<.42||mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<.5||vF>.55) discard'),side:THREE.DoubleSide,transparent:true,depthWrite:false,blending:add===true?THREE.AdditiveBlending:THREE.NormalBlending,uniforms:{...U,map:{value:map},uScroll:{value:new THREE.Vector2()}}});
+const fxMat=(map,add)=>new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FXF.replace('MODE',add==='soft'?'vec4(vC,t.a*vA)':add==='solid'?'vec4(vC*(.86+.14*t.a),smoothstep(.2,.52,t.a))':add?'vec4(t.rgb*vC*t.a*(1.-vF)*(1.+uHdr*.45),1.)':'vec4(.015,.015,.05,1.); if(t.a<.42||mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<.5||vF>.55) discard'),side:THREE.DoubleSide,transparent:true,depthWrite:false,blending:add===true?THREE.AdditiveBlending:THREE.NormalBlending,uniforms:{...U,map:{value:map},uScroll:{value:new THREE.Vector2()}}});
 
 /* ---------- textures: small, painted in code with soft brushes ---------- */
 function texture(w,h,paint,repeat,o={}){
@@ -262,9 +262,9 @@ if(window.GFX_LOW)Object.assign(GFX,{lines:200,aa:0,auto:false});
 let lowW=320,lowH=240,PXS=3,GLK=1,glW=0,glH=0,sceneRT=null,bloomRT=null;
 function setGfx(o={}){Object.assign(GFX,o);fitGL(true)}
 function fitGL(force){if(!R3)return;const h=Math.round(Math.min(innerHeight*Math.min(2,devicePixelRatio||1),GFX.lines)),w=Math.round(h*lowW/lowH);if(w===glW&&h===glH&&!force)return;glW=w;glH=h;GLK=h/lowH;R3.setPixelRatio(1);R3.setSize(w,h,false);
-  for(const t of[sceneRT,bloomRT])if(t)t.dispose();const o={minFilter:THREE.LinearFilter,magFilter:THREE.NearestFilter,format:THREE.RGBAFormat,generateMipmaps:false};
-  sceneRT=GL2&&GFX.aa?new THREE.WebGLMultisampleRenderTarget(w,h,o):new THREE.WebGLRenderTarget(w,h,o);if(GL2&&GFX.aa)sceneRT.samples=Math.min(GFX.aa,R3.capabilities.maxSamples||4);
-  bloomRT=new THREE.WebGLRenderTarget(256,128,{...o,minFilter:THREE.LinearMipmapLinearFilter,generateMipmaps:true,depthBuffer:false})}
+  for(const t of[sceneRT,bloomRT])if(t)t.dispose();const o={minFilter:THREE.LinearFilter,magFilter:THREE.NearestFilter,format:THREE.RGBAFormat,generateMipmaps:false};if(GFX.hdr)o.type=THREE.HalfFloatType;   /* more than white: see cinema.js */
+  sceneRT=GL2&&GFX.aa?new THREE.WebGLMultisampleRenderTarget(w,h,o):new THREE.WebGLRenderTarget(w,h,o);if(GL2&&GFX.aa)sceneRT.samples=Math.min(GFX.aa,R3.capabilities.maxSamples||4);if(GFX.depth&&!(GL2&&GFX.aa))sceneRT.depthTexture=new THREE.DepthTexture(w,h,THREE.UnsignedIntType);
+  bloomRT=new THREE.WebGLRenderTarget(256,128,{...o,minFilter:THREE.LinearMipmapLinearFilter,generateMipmaps:true,depthBuffer:false});if(window.cnFit)cnFit(w,h)}
 /* battles: colour dimming on, a slightly stronger glow */
 function sharp(on){POST.uBloom.value=on?1.15:.85;if(!on)U.uDim.value.set(1,1,1)}
 function sizeGL(vw,vh){PXS=Math.max(1.35,Math.min(vw,vh)/248);lowW=Math.round(vw/PXS);lowH=Math.round(vh/PXS);fitGL()}
@@ -287,7 +287,9 @@ c=floor(clamp(c,0.,1.)*31.+b4(fc)*.94)/31.;gl_FragColor=vec4(c,1.);}`,uniforms:P
 let slowT=0,lastDraw=0;
 function pace(){const n=performance.now(),d=n-lastDraw;lastDraw=n;if(!GFX.auto||window.GFX_LOCK||d>400||d<=0)return;if(d>27)slowT+=d;else slowT=Math.max(0,slowT-d*1.5);if(slowT>2600&&GFX.lines>220){slowT=0;setGfx({lines:GFX.lines>260?240:200})}}
 function draw(scene,cam){if(!R3||!glW)return;pace();U.uRes.value.set(glW,glH);U.uPx.value=GLK;R3.info.reset();R3.setScissorTest(false);
-  R3.setRenderTarget(sceneRT);R3.clear();R3.render(scene,cam);
+  R3.setRenderTarget(sceneRT);R3.clear();R3.render(scene,cam);glPost(cam)}
+/* everything after the scene. cinema.js puts its own in the place of this one */
+function glPost(cam){
   POST.map.value=sceneRT.texture;POST.uPix.value.set(1/glW,1/glH);POST.uSoft.value=GFX.blur;
   postMesh.material=brightMat;R3.setRenderTarget(bloomRT);R3.render(postScene,postCam);
   POST.bl.value=bloomRT.texture;postMesh.material=postMat;R3.setRenderTarget(null);R3.setViewport(0,0,glW,glH);R3.render(postScene,postCam)}
