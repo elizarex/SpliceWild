@@ -3,3 +3,5 @@ __pycache__/
 *.png
 *.log
 .DS_Store
+tools/warroom/room.json
+tools/warroom/warroom.config.json
