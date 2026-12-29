@@ -3,8 +3,8 @@ import os
 Sections: opening bonds dread forms ring bad good old.  Prints PASS, FAIL or SKIP (a feature that is not there yet); exit code is the number of FAILs."""
 import sys,time,json
 from playwright.sync_api import sync_playwright
-from base import R
-a=sys.argv[1:];ROOT=a.pop(0) if a and '/' in a[0] else os.path.dirname(os.path.dirname(os.path.abspath(__file__)));ONLY=set(a);T0=time.time();LIMIT=470
+from cbase import R
+a=sys.argv[1:];ROOT=a.pop(0) if a and '/' in a[0] else os.path.dirname(os.path.dirname(os.path.abspath(__file__)));ONLY=set(a);T0=time.time();LIMIT=int(os.environ.get("LIMIT","900"))
 bad=0;cur=['']
 def out(k,name,info=''):
     global bad;bad+=k=='FAIL';print(f'{k} [{time.time()-T0:3.0f}s] {cur[0]}: {name}',str(info)[:600] if info!='' else '',flush=True)

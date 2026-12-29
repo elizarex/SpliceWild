@@ -11,7 +11,7 @@
    Directions:
      ['cam',kind,a,b,{mv,f,d}]  kinds: two ots face low wide high back lead side   mv: push pull arc crane still. Without one the camera follows the talk by itself
      ['put',who,x,z,towards]  ['in',who,[from],[to],{run,go,glide}]  ['walk',who,[x,z] or who,{run,go,glide}]  ['out',who,[x,z],{run,go}]     go: do not wait for it
-     ['turn',who,towards]  ['look',who,at]  ['act',who,clip,ms]  ['face',who,face]  ['lift',who,height]  ['hide',who]
+     ['turn',who,towards: who, [x,z] or an angle]  ['look',who,at]  ['act',who,clip,ms]  ['face',who,face]  ['lift',who,height]  ['hide',who]
      ['hit',a,b,clip,answer]  ['clash',a,b,blows]  ['throw',a,b,item]  ['shake',n]  ['puff',who]  ['heart',who]
      ['prop',name,...arguments]  ['strike']  ['fade',0 or 1]  ['title',words]  ['snd',key]  ['music',key]  ['wait',ms]  ['hold']  ['if',cond,[then],[else]]
    Esc skips to the next choice or fight. */
@@ -19,7 +19,7 @@ let RS=null,raEv=null;
 const raS=()=>{const q=S.ra=S.ra&&typeof S.ra==='object'&&!Array.isArray(S.ra)?S.ra:{};for(const k of['at','tm','c'])if(!q[k]||typeof q[k]!=='object')q[k]={};return q};
 {const o=cleanSave;cleanSave=raw=>{const d=o(raw);if(d.ra!==undefined){const g=d.ra&&typeof d.ra==='object'&&!Array.isArray(d.ra)?d.ra:{},n={at:{},tm:{},c:{},T:gdNum(g.T,0,1e9,0)};for(const k of Object.keys(g.at||{}).slice(0,80))if(typeof g.at[k]==='string')n.at[k.slice(0,24)]=gdText(g.at[k],24);for(const k of Object.keys(g.tm||{}).slice(0,24)){const v=g.tm[k]||{};n.tm[k.slice(0,12)]={m:gdInt(v.m,0,9999,0),w:gdInt(v.w,0,9999,0),ty:gdHas(TYPES,v.ty)?v.ty:''}}for(const k of Object.keys(g.c||{}).slice(0,60))n.c[k.slice(0,24)]=gdNum(g.c[k],-1e9,1e9,0);d.ra=n}return d}}
 /* ---------- conditions ---------- */
-const raVal=k=>{if(k==='vane')return S.vane?1:0;if(k.startsWith('cir.'))return met(k.slice(4)).m;const q=sgS(),[a,b]=k.split('.');if(b&&a==='rel')return q.rel[b]||0;if(b&&(a==='won'||a==='met')){const t=raS().tm[b]||{};return(a==='won'?t.w:t.m)||0}if(k==='rib')return ribN();if(k==='love')return q.flag.ashlove===1?1:0;if(k==='end')return S.end==='hold'?1:0;return q.flag[k]??(q.done[k]?1:0)};
+let raVal=k=>{if(k==='vane')return S.vane?1:0;if(k.startsWith('cir.'))return met(k.slice(4)).m;const q=sgS(),[a,b]=k.split('.');if(b&&a==='rel')return q.rel[b]||0;if(b&&(a==='won'||a==='met')){const t=raS().tm[b]||{};return(a==='won'?t.w:t.m)||0}if(k==='rib')return ribN();if(k==='love')return q.flag.ashlove===1?1:0;if(k==='end')return S.end==='hold'?1:0;return q.flag[k]??(q.done[k]?1:0)};
 const raIf=c=>!c||c.split('&').every(p=>{const m=p.trim().match(/^(!?)([\w.]+)(?:([=<>])(-?\d+))?$/);if(!m)return false;const v=raVal(m[2]),r=m[3]==='='?v===+m[4]:m[3]==='>'?v>+m[4]:m[3]==='<'?v<+m[4]:!!v;return m[1]?!r:r});
 const raLines=l=>[].concat(l||[]).map(t=>{const m=/^\?([^|]+)\|/.exec(t);return m?raIf(m[1])?t.slice(m[0].length):null:t}).filter(t=>t!=null);
 
@@ -44,10 +44,14 @@ const raLook=w=>({ash:'ash',man:'vane',me:'me'})[w]||(LOOKS['rv_'+w]?'rv_'+w:LOO
 /* ---------- finding room ---------- */
 const raOwn=new Set;   /* tiles that people of ours stand on, and that a scene may use */
 const raFree=(x,z)=>{const X=Math.floor(x),Z=Math.floor(z);if(X===S.x&&Z===S.y||raOwn.has(X+','+Z))return room?room.inb(X,Z):W.inb(X,Z);if(solidAt(X,Z)){return false}return room?X>0&&Z>0&&X<=room.w&&Z<=room.h:true};
+const RA_HIGH={stall:2.9,statue:3,clocktower:9,lanterns:2.6};
 /* how high something solid stands at a point, for the camera */
 function raTall(x,z){
   const X=Math.floor(x),Z=Math.floor(z);if(room){if(Z<1)return 2.4;if(!room.inb(X,Z)||X<1||X>room.w||Z>room.h)return 0;return room.tallB&&room.tallB[room.I(X,Z)]?1.7:room.solid[room.I(X,Z)]?.8:0}
-  if(!W.inb(X,Z))return 99;const g=heightAt(x,z),i=W.I(X,Z);if(!W.solid[i])return g;
+  if(!W.inb(X,Z))return 99;const g=heightAt(x,z),i=W.I(X,Z);
+  /* a stall has a roof, and the roof sticks out */
+  for(const d of nearBy().decor){const h=RA_HIGH[d.k];if(h&&x>d.x-.55&&x<d.x+d.w+.55&&z>d.y-.7&&z<d.y+d.h+.7)return g+h}
+  if(!W.solid[i])return g;
   for(const b of nearBy().buildings)if(X>=b.x&&X<b.x+b.w&&Z>=b.y-1&&Z<b.y+b.h)return(b.by??heightAt(b.dx+.5,b.dy+1.5))+(b.H?b.H+2.4:b.k==='league'?14:b.k==='stadium'?5:4);
   const o=W.obj[i];return o>=1&&o<=3?g+3.2:o===7?g:W.npcs.some(n=>n.x===X&&n.y===Z)?g:g+1.5;
 }
@@ -86,7 +90,7 @@ function raActor(w,x,z,yaw){
 }
 const raGY=a=>CT.on&&!room&&a.up?ctY(a.x,a.z,true):heightAt(a.x,a.z),raHY=a=>raGY(a)+(a.lift||0)+a.h*.86;
 const raAt=q=>typeof q==='string'?RS.act[q]:q;
-function raYaw(a,t){if(typeof t==='number')return t+RS.th;const b=raAt(t);return b&&b!==a?Math.atan2(b.x-a.x,b.z-a.z):a.yaw}
+function raYaw(a,t){if(typeof t==='number')return t+RS.th;if(Array.isArray(t)){const p=raPt(t[0],t[1]);return Math.atan2(p.x-a.x,p.z-a.z)}const b=raAt(t);return b&&b!==a?Math.atan2(b.x-a.x,b.z-a.z):a.yaw}
 /* everybody listens to whoever is talking */
 function raMove(dt){
   for(const id in RS.act){const a=RS.act[id];if(a.gone)continue;if(a.path.length){const[x,z]=a.path[0],dx=x-a.x,dz=z-a.z,d=Math.hypot(dx,dz),v=(a.run?4.3:a.glide?2.1:1.9)*dt*(typeof acGo==='function'?acGo(a,dt,d):1)/* acting: wind up, get going, slow down */;a.yaw=a.back?a.yaw:Math.atan2(dx,dz);a.mv=a.glide?0:1;if(d<=v){a.x=x;a.z=z;a.path.shift();if(!a.path.length){a.mv=0;a.gx=a.gz=undefined;if(a.end!=null){a.yaw=raYaw(a,a.end);a.end=null}if(a.leave)a.gone=1}}else{a.x+=dx/d*v;a.z+=dz/d*v}
@@ -191,6 +195,8 @@ const raTx=t=>sgTx(t)[0];
 const raCanStage=()=>S&&S.party.length&&!WV.on&&!film&&!arena.on&&!(room&&(room.hu||room.sth))&&!document.getElementById('vn')&&$('sheet').hidden;
 /* does anybody in these steps have a mouth? */
 const raTalks=st=>(st||[]).some(s=>(s[0]==='say'||s[0]==='ask')&&s[1]&&s[1]!=='lead'&&raIsBody(s[1])||s[0]==='ask'&&s[3].some(c=>raTalks(c[1]))||s[0]==='fight'&&(raTalks(s[2])||raTalks(s[3])));
+/* or does anybody tell us anything at all? Then it is a scene as well (teller.js finds the pictures) */
+const raTells=st=>(st||[]).some(s=>s[0]==='say'||s[0]==='ask'||s[0]==='fight'&&(raTells(s[2])||raTells(s[3])));
 async function raOpen(ev){
   const n=raEv&&raEv.npc===ev?raEv.n:null,box=el('div',{id:'film'},el('u'),el('u'),el('p.fcap'),el('span.fskip','Esc to skip'),el('i.fblack',{style:'opacity:0;transition:opacity .22s'}));box.classList.add('telling','rastage');$('hud').hidden=true;$('act').hidden=true;$('toasts').replaceChildren();document.body.append(box);
   const black=box.querySelector('.fblack');await new Promise(r=>requestAnimationFrame(r));black.style.opacity=1;await wait(isStill.matches?0:230);
@@ -253,13 +259,13 @@ async function raRun(steps,ctx){
     else if(k==='give'){const t=[];for(const i in a){if(i==='coins')S.coins+=a[i];else S.bag[i]=(S.bag[i]||0)+a[i];t.push(i==='coins'?`${a[i]} coins`:`${a[i]} × ${ITEMS[i].n}`)}snd('up');toast(`You get ${t.join(', ')}.`,4200)}
     else if(k==='rel')sgS().rel[a]=clamp((sgS().rel[a]||0)+b,-20,99);else if(k==='flag'){if(a.includes('.'))sgS().done[a]=1;else sgS().flag[a]=b??1;if(a==='ashis')sgLooks()}
     else if(k==='snd')snd(a);else if(k==='music'){music(a);if(typeof acSong==='function')acSong(a)}else if(k==='toast')toast(sgTx(a)[0],5200);else if(k==='heal')healAll();
-    else if(k==='wait'){if(Array.isArray(b)){if(RS){RS.words=0;await raDirs(b)}}else if(b&&b.then){if(!await raRun(raIf(b.if)?b.then:b.else,ctx))return false}if(a)await(RS?raWait(a):wait(a))}}
+    else if((k==='pay'||k==='sword'||k==='mood')&&typeof evStep==='function')await evStep(s);else if(k==='wait'){if(Array.isArray(b)){if(RS){RS.words=0;await raDirs(b)}}else if(b&&b.then){if(!await raRun(raIf(b.if)?b.then:b.else,ctx))return false}if(a)await(RS?raWait(a):wait(a))}}
   return true;
 }
 {const o=sgPlay;sgPlay=async(e,m)=>{if(sgBusy)return o(e,m);const w=raEv;raEv={...(w||{}),ev:e};try{return await o(e,m)}finally{raEv=null}}}
 sgRun=async steps=>{
   if(raDeep)return raRun(steps,{});raDeep++;const ev=raEv&&raEv.ev,ctx={all:raWhoIn(steps),sp:null};let ok=false;
-  try{if((ev&&ev.npc||raTalks(steps))&&raCanStage()&&ev&&ev.stage!==0){if(raEv)raEv.npc=ev;await raOpen(ev)}ok=await raRun(steps,ctx)}finally{try{await raClose()}finally{raDeep=0}}return ok;
+  try{if((ev&&ev.npc||raTells(steps))&&raCanStage()&&ev&&ev.stage!==0){if(raEv)raEv.npc=ev;await raOpen(ev)}ok=await raRun(steps,ctx)}finally{try{await raClose()}finally{raDeep=0}}return ok;
 };
 
 /* ---------- the older pictures get people in them ---------- */
