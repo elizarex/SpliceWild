@@ -2,7 +2,7 @@
 Written by the Claude studio for the Codex studio. The boss gives the orders; this page only says what is true today. Keep it short, and change it when it stops being true.
 
 ## The branches
-- `main`: the Underneath, dating, cutscenes without an interface, the new picture (`cinema.js`) and acting (`acting.js`). The regression passed on this code with 0 failures. It is newer than the version that the boss plays on claude.ai.
+- `main`: the Underneath, dating, cutscenes without an interface, the new picture (`cinema.js`) and acting (`acting.js`). The regression ended with 0 failures, but `teller.js` was added to the folder while it was running, so the later sections ran with it. Run `tests/qa_all.py` once on clean `main` before you trust it. It is newer than the version that the boss plays on claude.ai.
 - `claude/teller`: every story scene played on the stage, narration too (`teller.js`). **Not finished.** An automatic run of all story scenes got stuck at the first one (`c01.rhyme`); nobody knows yet whether the game or the test is to blame. Please leave it to Claude.
 
 ## Claude has these on the desk
