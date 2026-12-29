@@ -62,5 +62,5 @@ function hkStrip(){
 {const o=hud;hud=function(){o();hkStrip()}}
 for(const b of $('menu').children){const k={team:'T',bag:'B',guide:'G',map:'M',snap:'P'}[b.textContent.trim().toLowerCase()];if(k)b.dataset.key=k}
 /* while the list is up the camera comes round behind your own monster's shoulder: yours close and large beside the list, theirs facing you across the field */
-{const o=SHOT.wide;let k=0,last=0;SHOT.wide=(s,t)=>{const q=o(s,t),n=performance.now(),dt=Math.min(.05,(n-last)/1000);last=n;const on=!BW&&B&&!!$('acts').dataset.h&&!$('cmd').classList.contains('bwc')&&innerWidth>innerHeight;k+=((on?1:0)-k)*Math.min(1,dt*(isStill.matches?60:5));if(k<.004)return q;
+{const o=SHOT.wide;let k=0,last=0;SHOT.wide=(s,t)=>{const q=o(s,t),n=bpNow(),dt=Math.min(.05,(n-last)/1000);last=n;const on=!BW&&B&&!!$('acts').dataset.h&&!$('cmd').classList.contains('bwc')&&innerWidth>innerHeight;k+=((on?1:0)-k)*Math.min(1,dt*(isStill.matches?60:5));if(k<.004)return q;
   const h0=Math.max(1.1,topOf(0)),h1=Math.max(1,topOf(1)),e=k*k*(3-2*k),w=isStill.matches?0:Math.sin(t*.35)*.22,r=3.3+h0*1.15,p=[-3.9-r*.72,.95+h0*.5,.35+r*.86+w],l=[-.35,.5+h0*.22+h1*.3,-.75+w*.3],mx=(a,b)=>a.map((v,i)=>v+(b[i]-v)*e);return{p:mx(q.p,p),l:mx(q.l,l),f:q.f+(43-q.f)*e}}}

@@ -2,10 +2,12 @@
 let B=null;   /* {b, resolve, disp, fx...} */
 const arena={on:false,shake:0,pose:[{},{}],txt:[],focus:null,t0:0};
 const isStill=matchMedia('(prefers-reduced-motion:reduce)');
-function startBattle(pTeam,fTeam,opt){if(opt.trainer||opt.stadium)setTimeout(()=>snd('gong'),500);stHint('');
+function startBattle(pTeam,fTeam,opt){stHint('');
   return new Promise(async res=>{
     const bm=bmode(opt),b=new Battle(pTeam,fTeam,{species:SP,odds:captureOdds(),...opt,bm});
-    B={b,opt,res,log:[],mode:bm};dbQ=[];dbAsk=null;arena.dbOn=0;arena.db=null;for(const c of fTeam)if(c.sp>=0)S.seen[c.sp]=1;
+    B={b,opt,res,log:[],mode:bm};
+    if(opt.trainer||opt.stadium)bpTimer(()=>snd('gong'),500);
+    dbQ=[];dbAsk=null;arena.dbOn=0;arena.db=null;for(const c of fTeam)if(c.sp>=0)S.seen[c.sp]=1;
     arena.pose=[0,1].map(()=>({x:0,y:0,z:0,s:1,fade:0,flash:0}));arena.txt=[];arena.focus=null;arena.ring=null;arena.combo=0;arena.hits=0;arena.real=0;arena.vib=null;arena.slow=0;arena.next=null;press=null;
     $('toasts').replaceChildren();snd('alert');if(!isStill.matches){$('flash').classList.remove('go');void $('flash').offsetWidth;$('flash').classList.add('go')}
     await wait(isStill.matches?0:200);
@@ -42,9 +44,9 @@ function menu(){
     el('button',{onclick:()=>swapMenu(false),disabled:b.alive(0).length<2},'Swap'),
     el('button',{onclick:itemMenu},'Bag'),can?el('button',{onclick:()=>go({a:'run'})},'Run'):null,B.opt.trainer?el('button',{onclick:()=>{S.fast=!S.fast;menu()}},S.fast?'Speed: fast':'Speed: normal'):null));
   /* a move picked while the last blow was still landing goes straight in */
-  const n=arena.next;arena.next=null;if(n&&performance.now()-n.t<900){const k=$('acts').querySelectorAll('.moves button')[n.i];if(k&&!k.disabled)k.click()}
+  const n=arena.next;arena.next=null;if(n&&bpNow()-n.t<900){const k=$('acts').querySelectorAll('.moves button')[n.i];if(k&&!k.disabled)k.click()}
 }
-addEventListener('keydown',e=>{if(mode==='battle'&&B&&!B.wait&&!e.repeat&&/^[1-4]$/.test(e.key))arena.next={i:+e.key-1,t:performance.now()}});
+addEventListener('keydown',e=>{if(mode==='battle'&&B&&!B.wait&&!e.repeat&&/^[1-4]$/.test(e.key))arena.next={i:+e.key-1,t:bpNow()}});
 const gripOf=n=>n[2]<1.25?['Calm','#7dff9a']:n[2]<1.75?['Wary','#ffe27a']:n[2]<2.3?['Panicky','#ffab5c']:['Frantic','#ff7a8a'];
 function ringMenu(){
   const b=B.b,ks=['ring','gring'].filter(k=>S.bag[k]);if(!ks.length)return line('You are out of rings. Shops sell them.');
@@ -96,9 +98,9 @@ function pow(side,kind,big){const m=mid(side);{const{n}=axes(side),b=body(side);
 /* ---------- playback ---------- */
 const T=ms=>wait((S.fast?.45:1)*ms);
 /* moves wait while the picture is frozen on a hit, and drag through slow motion. free ones keep real time, because the beat does */
-const tween=(ms,f,free)=>new Promise(r=>{let last=performance.now(),used=0,held=0;const d=(S.fast&&!arena.real?.55:1)*ms;const k=()=>{const n=performance.now(),e=n-last;last=n;if(!free&&arena.stop>0&&held<400)held+=e;else used+=e*(!free&&arena.slow>0?.4:1);const p=Math.min(1,used/d);f(p);p<1?requestAnimationFrame(k):r()};k()});
+const tween=(ms,f,free)=>new Promise(r=>{let last=bpNow(),used=0,held=0;const d=(S.fast&&!arena.real?.55:1)*ms;const k=()=>{const n=bpNow(),e=n-last;last=n;if(!free&&arena.stop>0&&held<400)held+=e;else used+=e*(!free&&arena.slow>0?.4:1);const p=Math.min(1,used/d);f(p);p<1?bpFrame(k):r()};k()});
 /* resolves when the freeze is over */
-const thaw=()=>new Promise(r=>{const t0=performance.now(),k=()=>arena.stop>0&&performance.now()-t0<400?requestAnimationFrame(k):r();k()});
+const thaw=()=>new Promise(r=>{const t0=bpNow(),k=()=>arena.stop>0&&bpNow()-t0<400?bpFrame(k):r();k()});
 /* one frame, everything at once: freeze, both bodies shudder, the picture goes with the blow */
 function jolt(at,to,o){arena.stop=Math.max(arena.stop||0,o.stop);arena.vib={s:to,u:axes(at).u,a:o.vib??.06,d:o.stop};const P=arena.pose[to];P.hf=1;kickCam(axes(at).u,o.kick,o.up||0);arena.punch=Math.max(arena.punch||0,o.punch||0);if(!isStill.matches)arena.shake=Math.max(arena.shake,o.shake||0)}
 /* after a blow the attacker springs back to its own mark */
@@ -135,9 +137,9 @@ async function play(ev){
       case'ap':break;
       case'deathblow':arena.dbOn=0;dbQ=[];arena.short=e.n>1||e.foe;await dbZoom(e.side,e.m,e.foe||e.n>1);break;
       case'chainEnd':arena.short=0;arena.combo=0;arena.real=0;noButtons();{const R=rigOf(e.side);if(R)R.next=R.t+3}if(Math.hypot(P.x||0,P.z||0)>.3){backOff(e.side);await T(200)}break;
-      case'fail':{arena.orb=null;home(e.side);cut('wide',e.side);snd('boing');act(e.side,'stumble',850);crew(e.side,'facepalm',1300);if(!e.sup){await tween(230,u=>slide(e.side,reachOf(e.side)*u));act(1-e.side,'look',500);snd('tap');setTimeout(()=>B&&tween(320,u=>slide(e.side,reachOf(e.side)*(1-u))).then(()=>B&&home(e.side)),160)}await T(240);break}
+      case'fail':{arena.orb=null;home(e.side);cut('wide',e.side);snd('boing');act(e.side,'stumble',850);crew(e.side,'facepalm',1300);if(!e.sup){await tween(230,u=>slide(e.side,reachOf(e.side)*u));act(1-e.side,'look',500);snd('tap');bpTimer(()=>B&&tween(320,u=>slide(e.side,reachOf(e.side)*(1-u))).then(()=>B&&home(e.side)),160)}await T(240);break}
       case'sp':P.sp=e.sp;plate(e.side);break;
-      case'awaken':{const M=arena.mon[e.side];P.aw=e.on;if(e.on){snd('power');{const q=body(e.side);SPK.put('pillar',{x:q.x,y:1.9,z:q.z+.2},2.1,actor(e.side).types?.[0]||typesOf(actor(e.side).c)[0],{len:1.5})}cut('hero',e.side,{dim:.3,tint:[1,.8,.35]});act(e.side,'powerup',1300);crew(1-e.side,'gasp',1500);crew(e.side,'cheer',1300);arena.lines=.6;setTimeout(()=>{if(B){act(e.side,'roar',1000);cry(actor(e.side).c,'angry')}},actMs(1050));for(let r=0;r<3;r++){ring(e.side,[[.6,.5,.15],[.25,.45,.6],[.6,.25,.5]][r],true);await T(200)}burst(mid(e.side),'Magic',20);dustWall(spot(e.side).x,spot(e.side).z,1,e.side);arena.shake=.3;await T(650);dim(1)}plate(e.side);break}
+      case'awaken':{const M=arena.mon[e.side];P.aw=e.on;if(e.on){snd('power');{const q=body(e.side);SPK.put('pillar',{x:q.x,y:1.9,z:q.z+.2},2.1,actor(e.side).types?.[0]||typesOf(actor(e.side).c)[0],{len:1.5})}cut('hero',e.side,{dim:.3,tint:[1,.8,.35]});act(e.side,'powerup',1300);crew(1-e.side,'gasp',1500);crew(e.side,'cheer',1300);arena.lines=.6;bpTimer(()=>{if(B){act(e.side,'roar',1000);cry(actor(e.side).c,'angry')}},actMs(1050));for(let r=0;r<3;r++){ring(e.side,[[.6,.5,.15],[.25,.45,.6],[.6,.25,.5]][r],true);await T(200)}burst(mid(e.side),'Magic',20);dustWall(spot(e.side).x,spot(e.side).z,1,e.side);arena.shake=.3;await T(650);dim(1)}plate(e.side);break}
       case'impact':{
         if(arena.filmed){P.hf=1;arena.air=Promise.resolve();break}
         const at=1-e.side,A=actor(at).c,rest=ev.slice(i+1),far=rest.findIndex(q=>q.k==='impact'||q.k==='attack'),hp=(far<0?rest:rest.slice(0,far)).find(q=>q.k==='hp'&&q.side===e.side),last=!rest.some(q=>q.k==='impact'&&q.side===e.side),multi=ev.slice(0,i).some(q=>q.k==='impact'&&q.side===e.side);
@@ -146,7 +148,7 @@ async function play(ev){
         if(last)arena.fin=0;arena.orb=null;if(stay)dim(.42,mixc([.75,.8,1],tcol(e.t),.25));else cut('hit',e.side,{dim:.42,tint:mixc([.75,.8,1],tcol(e.t),.25)});if(!near)home(at);if(multi&&near)act(at,'headbutt',320,{at:.34});
         /* light blows snap, heavy ones hang in the air: 3 to 7 frames, 12 for the one that ends it */
         jolt(at,e.side,{stop:ko?.2:perf?.115:clamp(.045+frac*.2+(fin||e.crit?.03:0),.045,.125),vib:ko?.13:perf?.03:.04+frac*.12,kick:ko?.34:perf?.2:.08+frac*.3+(fin?.06:0),up:ko?.3:0,punch:ko?1.15:perf?.85:big?.95:.45,shake:ko?.3:big?.2:.1});
-        snd(ko||big?'smash':'punch');if(near&&jawed(at))snd('bite');if(ko)snd('ko');if(big||Math.random()<.5)cry(actor(e.side).c,'hurt',{vol:big?.9:.6});burst.t=performance.now();boom(front(body(e.side),.45),e.t,ko?1.55:guard?.5:big?1.3:.78);burst(body(e.side),e.t,ko?26:big?20:10);if(arena.sig){SPK.finale(arena.sig,front(body(e.side),.2),e.t);snd('boom');arena.sig=0;arena.shake=isStill.matches?0:.4}
+        snd(ko||big?'smash':'punch');if(near&&jawed(at))snd('bite');if(ko)snd('ko');if(big||Math.random()<.5)cry(actor(e.side).c,'hurt',{vol:big?.9:.6});burst.t=bpNow();boom(front(body(e.side),.45),e.t,ko?1.55:guard?.5:big?1.3:.78);burst(body(e.side),e.t,ko?26:big?20:10);if(arena.sig){SPK.finale(arena.sig,front(body(e.side),.2),e.t);snd('boom');arena.sig=0;arena.shake=isStill.matches?0:.4}
         if(ko||big)pow(e.side,'big',true);arena.lines=ko?.34:big?.2:0;crew(at,big?'cheer':'nod',900);crew(e.side,big?'gasp':'startle',900);act(e.side,guard?'guard':big&&last?'knock':'flinch',big&&last?1000:480,{at:.05});
         arena.air=(async()=>{await thaw();if(!B)return;if(ko)arena.slow=isStill.matches?0:.3;if(stay&&big&&!guard&&last)cut('hit',e.side,{move:110});if(last&&near)backOff(at);if(perf&&last)act(at,'stumble',620);await launch(e.side,guard?0:big&&last?ko?1.25:1:.5)})();break}
       case'hp':{
@@ -181,7 +183,7 @@ async function play(ev){
   await arena.air;arena.air=null;if(arena.filmed){arena.filmed=0;if(B)for(const s of[0,1])if(actor(s).c.hp>0&&Math.hypot(arena.pose[s].x||0,arena.pose[s].z||0)>.1)home(s)}
 }
 function pop(side,s,c,k=1){const m=body(side);arena.txt.push({x:m.x+(Math.random()-.5)*.3,y:m.y+.55+topOf(side)*.25,z:m.z,s,c,l:1,k,num:1})}
-function burst(m,t,n){const col=tcol(t),cell=ELFX[t],f=front(m,.35);if(isStill.matches)n=Math.min(n,6);if(performance.now()-(burst.t||0)>90)SPK.put('star',f,.5+n*.022,t);burst.t=performance.now();SPK.grit(f,Math.round(n*.5),t,.8);for(let i=0;i<n*.4;i++){const a=Math.random()*6.3,v=1.4+Math.random()*3.4;arena.glow.add({x:f.x,y:f.y,z:f.z,vx:Math.cos(a)*v,vy:Math.sin(a)*v+.8,vz:Math.cos(a+1.3)*v*.7,g:5,life:.6,size:.2+Math.random()*.25,cell:i%3?cell:'spark',col:i%4?col:WHITE,spin:(Math.random()-.5)*12})}}
+function burst(m,t,n){const col=tcol(t),cell=ELFX[t],f=front(m,.35);if(isStill.matches)n=Math.min(n,6);if(bpNow()-(burst.t||0)>90)SPK.put('star',f,.5+n*.022,t);burst.t=bpNow();SPK.grit(f,Math.round(n*.5),t,.8);for(let i=0;i<n*.4;i++){const a=Math.random()*6.3,v=1.4+Math.random()*3.4;arena.glow.add({x:f.x,y:f.y,z:f.z,vx:Math.cos(a)*v,vy:Math.sin(a)*v+.8,vz:Math.cos(a+1.3)*v*.7,g:5,life:.6,size:.2+Math.random()*.25,cell:i%3?cell:'spark',col:i%4?col:WHITE,spin:(Math.random()-.5)*12})}}
 function ring(side,col,up){const p=body(side);for(let k=0;k<26;k++){const a=k/26*6.283;arena.glow.add({x:p.x+Math.sin(a)*.8,y:up?.05+(k%3)*.12:1.5,z:p.z+Math.cos(a)*.8,vy:up?2.2:-2,life:.6,size:.26,cell:'glow',col})}}
 /* thrown off its feet: k 0 holds its ground, .5 staggers, 1 is sent flying */
 async function launch(s,k){
@@ -226,11 +228,11 @@ async function assault(s,m,ms,o={}){
     const end=reachOf(s),st=Math.max(Math.hypot(P.x,P.z),dirs),near=st>end-.3;cam.blur=ms/1000+.05;
     const clip=wp&&armOf(s)?ARM_END[armOf(s).fam]||'leapSlash':wp?'leapSlash':pickOf(['queen','vixen','badonk'].includes(T0)?['overhead','uppercut','spin']:['anthro','biped','brute'].includes(T0)?['overhead','uppercut','kick']:T0==='quad'?['pounce','headbutt']:['slam','headbutt']),lead=near?.42:.5;
     if(near){act(s,clip,ms/lead,{at:0});await wait(ms);return}
-    setTimeout(()=>B&&act(s,clip,ms*1.35,{at:.12}),ms*.35);if(ms>420)act(s,'hop',ms*.4);
+    bpTimer(()=>B&&act(s,clip,ms*1.35,{at:.12}),ms*.35);if(ms>420)act(s,'hop',ms*.4);
     await tween(S.fast&&!arena.real?ms*1.8:ms,q=>{const e=q<.35?q*.5:.175+(q-.35)/.65*.825;slide(s,st+(end-st)*e,q>.35?Math.sin((q-.35)/.65*3.1416)*.55:0);if(Math.random()<.5&&P.y<.2){const b=body(s);arena.smk.add({x:b.x,y:.1,z:b.z,vy:.3,life:.4,size:.35,grow:.7,cell:'smoke',col:[.94,.94,.86],a:.7})}},1);return}
   act(s,isBD(m)?'backdraft':'release',isBD(m)?1500:620,{at:.1});dustWall(spot(s).x,spot(s).z,.5,s);const a=muzzle(s),z=o.miss?{...mid(1-s),y:mid(1-s).y+1.3}:mid(1-s);
   if(!isBD(m)&&axeOf(s)&&armOf(s))return armVolley(s,m,ms,o);if(!isBD(m)&&axeOf(s)){act(s,'strum',ms+260);snd('riff',1);await tween(S.fast&&!arena.real?ms*1.8:ms,q=>flyNotes(m,a,z,q,7),1);return}
-  if(m.d==='beam'){arena.flow={s,m,t0:performance.now(),ms:ms+(o.hold??330)};await wait(ms);return}
+  if(m.d==='beam'){arena.flow={s,m,t0:bpNow(),ms:ms+(o.hold??330)};await wait(ms);return}
   await tween(S.fast&&!arena.real?ms*1.8:ms,q=>flyShot(m,a,z,q),1);
 }
 /* a finished move: camera on the attacker, then across to the victim just before it lands */
@@ -238,11 +240,11 @@ async function strike(e){
   const s=e.side,m=e.m;arena.rear=isBD(m)?s:null;arena.sig=m.p&&!e.miss?SIG_LOOK[m.n]:0;const P=arena.pose[s],wp=armed(s),ax=isBD(m)?0:axeOf(s),melee=isMelee(s,m),z=mid(1-s);arena.filmed=0;if(await stStrike(e))return;const weak=e.res&&m.p&&e.res.hits<e.res.n;arena.cast=!melee;arena.fin=e.res&&m.p&&e.res.hits===e.res.n&&!e.miss?1:0;crew(s,'point',800);
   if(!m.p){cut('hero',s,{dim:.7,tint:tcol(m.t[0])});act(s,pickOf(['powerup','flexing','joy']),1000);snd('cast');ring(s,tcol(m.t[0]),true);if(m.t[1])ring(s,tcol(m.t[1]),true);await T(420);dim(1);return}
   if(melee){
-    const near=Math.hypot(P.x,P.z)>1;cut('duel',1-s,{dim:.7});await thaw();snd('dash');const go=assault(s,m,near?165:300,{from:near?0:axes(s).l*.42});if(e.miss)setTimeout(()=>B&&(snd('zip'),act(1-s,'dodge',800)),near?40:140);await go;
+    const near=Math.hypot(P.x,P.z)>1;cut('duel',1-s,{dim:.7});await thaw();snd('dash');const go=assault(s,m,near?165:300,{from:near?0:axes(s).l*.42});if(e.miss)bpTimer(()=>B&&(snd('zip'),act(1-s,'dodge',800)),near?40:140);await go;
     if(e.miss){act(s,'stumble',1100);act(1-s,'laugh',900);snd('miss');callOut(1-s,'MISS','#ff7a8a');crew(s,'facepalm',1200);crew(1-s,'laugh',1200);await T(430);home(s);dim(1);arena.orb=null}return}
-  cut('gun',s,{dim:m.d==='beam'?.2:.45,tint:mixc([.8,.12,.1],tcol(m.t[0]),m.d==='beam'?.25:.6)});const orb=arena.orb;if(!orb){arena.orb={s,m,n:2,k:.2};act(s,isBD(m)?'backup':'charge',isBD(m)?900:240);snd(isBD(m)?'inflate':'gain');await T(190)}if(!ax){snd(isBD(m)?'blat':m.d==='beam'?m.p>=95||SIG_LOOK[m.n]?'bigbeam':'beam':'laser');if(STORMY.test(m.n))setTimeout(()=>snd('thunder'),260)}arena.punch=.6;if(isBD(m))setTimeout(()=>{if(B){arena.rear=null;act(1-s,'swoon',1300);crew(1-s,'facepalm',1400);crew(s,'laugh',1400)}},1250);const k=weak?.7:1;
-  if(m.d==='beam'&&!ax){const t=S.fast?230:330,p=assault(s,m,t,{miss:e.miss,hold:e.miss?120:330});if(!e.miss)setTimeout(()=>{if(B)cut('hit',1-s,{dim:.42})},t*.62);await p;arena.orb=null}
-  else{const t=S.fast?260:360,p=assault(s,m,t,{miss:e.miss});setTimeout(()=>{arena.orb=null;if(B)cut('hit',1-s,{dim:.5})},t*.45);if(e.miss)setTimeout(()=>B&&act(1-s,'dodge',800),t*.55);await p}
+  cut('gun',s,{dim:m.d==='beam'?.2:.45,tint:mixc([.8,.12,.1],tcol(m.t[0]),m.d==='beam'?.25:.6)});const orb=arena.orb;if(!orb){arena.orb={s,m,n:2,k:.2};act(s,isBD(m)?'backup':'charge',isBD(m)?900:240);snd(isBD(m)?'inflate':'gain');await T(190)}if(!ax){snd(isBD(m)?'blat':m.d==='beam'?m.p>=95||SIG_LOOK[m.n]?'bigbeam':'beam':'laser');if(STORMY.test(m.n))bpTimer(()=>snd('thunder'),260)}arena.punch=.6;if(isBD(m))bpTimer(()=>{if(B){arena.rear=null;act(1-s,'swoon',1300);crew(1-s,'facepalm',1400);crew(s,'laugh',1400)}},1250);const k=weak?.7:1;
+  if(m.d==='beam'&&!ax){const t=S.fast?230:330,p=assault(s,m,t,{miss:e.miss,hold:e.miss?120:330});if(!e.miss)bpTimer(()=>{if(B)cut('hit',1-s,{dim:.42})},t*.62);await p;arena.orb=null}
+  else{const t=S.fast?260:360,p=assault(s,m,t,{miss:e.miss});bpTimer(()=>{arena.orb=null;if(B)cut('hit',1-s,{dim:.5})},t*.45);if(e.miss)bpTimer(()=>B&&act(1-s,'dodge',800),t*.55);await p}
   if(e.miss){cut('hit',1-s,{dim:.8});if(m.d==='beam'&&!ax)act(1-s,'dodge',800);snd('miss');callOut(1-s,'MISS','#ff7a8a');await T(320);act(1-s,'laugh',900);dim(1);await T(120)}
 }
 /* a comic-book word on a jagged star */
@@ -254,25 +256,25 @@ function comic(q,p,h){
 /* ---------- timed combos ----------
    A big square spins and closes on a small one. Press when they meet. Every hit of the combo is its own square,
    and every move has its own rhythm. A red square is the enemy trying to counter: press the other button. */
-let press=null;const hitKey=(k,ts)=>{if(press){press(k,ts&&Math.abs(ts-performance.now())<200?ts:performance.now());return true}return false};
+let press=null;const hitKey=(k,ts)=>{if(press){press(k,bpStamp(ts));return true}return false};
 const timing=()=>({relaxed:{win:1.75,gap:1.12},auto:{win:1,gap:.62,auto:1}}[S.timing]||{win:1,gap:.82});
 function awaitPress(ringO,win,auto){
   pulseButton(ringO);
-  return new Promise(res=>{let done=false;const end=v=>{if(done)return;done=true;press=null;clearTimeout(late);res(v)},due=ringO.t0+ringO.gap;
-    const late=setTimeout(()=>end({k:null,d:999}),Math.max(0,due+win+24-performance.now()));
+  return new Promise(res=>{let done=false;const end=v=>{if(done)return;done=true;press=null;bpClear(late);res(v)},due=ringO.t0+ringO.gap;
+    const late=bpTimer(()=>end({k:null,d:999}),Math.max(0,due+win+24-bpNow()));
     press=(k,ts)=>{const d=ts-due;if(d<-win*2.6)return;const b=k==='c'?arena.btnC:arena.btnH;if(b&&b.animate&&!isStill.matches)b.animate([{transform:'scale(.93) translateY(5px)',filter:'brightness(1.9)'},{transform:'scale(1.03)',filter:'brightness(1.2)',offset:.55},{transform:'none',filter:'none'}],{duration:150});end({k,d})};
-    if(auto)setTimeout(()=>end(Math.random()<.93?{k:ringO.red?'c':'h',d:Math.random()<.4?10:70}:{k:null,d:999}),Math.max(0,due-performance.now()))});
+    if(auto)bpTimer(()=>end(Math.random()<.93?{k:ringO.red?'c':'h',d:Math.random()<.4?10:70}:{k:null,d:999}),Math.max(0,due-bpNow()))});
 }
 /* the button closes in with the square, so you can read the beat under your thumb */
 function pulseButton(r){
   const on=r.red?arena.btnC:arena.btnH,off=r.red?arena.btnH:arena.btnC;if(off)off.classList.add('off');if(!on)return;on.classList.remove('off');if(!on.animate)return;
-  const f=on.querySelector('u');if(f){f.getAnimations().forEach(a=>a.cancel());f.animate([{inset:'-26px',opacity:0},{inset:'-18px',opacity:1,offset:.25},{inset:'4px',opacity:1,offset:1}],{duration:Math.max(60,r.t0+r.gap-performance.now()),fill:'forwards'})}
+  const f=on.querySelector('u');if(f){f.getAnimations().forEach(a=>a.cancel());f.animate([{inset:'-26px',opacity:0},{inset:'-18px',opacity:1,offset:.25},{inset:'4px',opacity:1,offset:1}],{duration:Math.max(60,r.t0+r.gap-bpNow()),fill:'forwards'})}
 }
 const beatButtons=two=>{const mk=(c,t,k,h)=>el('button.big'+c,{onpointerdown:e=>{e.preventDefault();e.stopPropagation();hitKey(h,e.timeStamp)},onclick:e=>{if(e.detail===0)hitKey(h,e.timeStamp)}},el('u'),t,el('small',k));arena.btnH=mk('.sun',two==='def'?'Block':'Hit','space','h');arena.btnC=two===true?mk('.coral','Counter','C','c'):null;$('acts').replaceChildren(el('div.beat',arena.btnH,arena.btnC));cam.beat=1};
 const noButtons=()=>{$('acts').replaceChildren();arena.btnH=arena.btnC=null;cam.beat=0};
 const callOut=(side,s,c)=>{const m=body(side);arena.txt.push({x:m.x,y:m.y+.8,z:m.z,s,c,l:.7,sm:1,call:1})};
 /* the instant a press lands: the square bursts, the picture kicks */
-function snap_(at,col,great){arena.pops.push({at,col,t0:performance.now(),great});arena.stop=Math.max(arena.stop||0,great?.045:.03);arena.punch=Math.max(arena.punch,great?.5:.28);const f=front(at,.5);SPK.put('star',f,great?1:.7,great?'ice':'gold')}
+function snap_(at,col,great){arena.pops.push({at,col,t0:bpNow(),great});arena.stop=Math.max(arena.stop||0,great?.045:.03);arena.punch=Math.max(arena.punch,great?.5:.28);const f=front(at,.5);SPK.put('star',f,great?1:.7,great?'ice':'gold')}
 async function combo(q){
   const m=q.m,b=B.b,me=b.a(0),foe=b.a(1),tm=timing(),sw=swordOf(me),sup=q.kind==='sup',beats=sup?beatsOf(m):armBeats(sw,m),n=beats.length,ax=!sup&&!isBD(m)&&axeOf(0),close=!sup&&isMelee(0,m),tgt=close?1:0,win=(134*(.68+.32*m.acc/100)+(sw.win||0))*tm.win,great=52*Math.sqrt(tm.win),P=arena.pose[0];
   const canCounter=!sup&&B.opt.trainer&&n>2;arena.real=1;crew(0,'point',800);{const R=rigOf(0);if(R)R.next=R.t+99}beatButtons(canCounter);line(sup?'Keep the beat.':ax&&sw.fam?ARM_SAY[sw.fam]||'Shoot on the beat.':ax?'Play it! Every beat fires a note.':close?'Hit when the squares meet.':'Charge it up on the beat.',0);
@@ -282,7 +284,7 @@ async function combo(q){
   else{cut('hero',0,{dim:.55,tint:tcol(m.t[0])});arena.rear=isBD(m)?0:null;act(0,isBD(m)?'backup':'charge',9000);arena.orb={s:0,m,n:0,k:.05};snd('charge',0)}
   let hits=0,perfect=0,countered=false;arena.hits=0;arena.hitN=n;
   for(let i=0;i<n;i++){
-    const red=canCounter&&i>0&&Math.random()<(B.opt.smart?.17:.09);arena.ring={tgt,orb:!close&&!sup,t0:performance.now(),gap:beats[i]*tm.gap,red};if(red)snd('alert');
+    const red=canCounter&&i>0&&Math.random()<(B.opt.smart?.17:.09);arena.ring={tgt,orb:!close&&!sup,t0:bpNow(),gap:beats[i]*tm.gap,red};if(red)snd('alert');
     const r=await awaitPress(arena.ring,win,tm.auto),ok=r.k===(red?'c':'h')&&Math.abs(r.d)<=win,at=ringAt(arena.ring);arena.ring=null;
     if(!ok){callOut(tgt,r.k===null?'MISS':r.k!==(red?'c':'h')?'WRONG':r.d<0?'EARLY':'LATE','#ff7a8a');snd('miss');arena.shake=isStill.matches?0:.08;if(red){countered=true;crew(1,'laugh',1100);cut('hit',0,{dim:.6});await jab(1,foe.c.mv[0],1,true);act(0,'knock',900)}else if(sup)act(0,'stumble',900);else{act(0,'stumble',900);act(1,Math.random()<.5?'laugh':'dodge',900)}crew(0,'facepalm',1300);if(arena.orb&&!hits)arena.orb=null;await wait(red?300:230);break}
     hits++;arena.hits=hits;const pf=Math.abs(r.d)<=great;if(pf)perfect++;snap_(at,red?'#ff5068':pf?'#8cf4ff':'#ffe27a',pf);callOut(tgt,red?'COUNTER':pf?'PERFECT':'GOOD',red?'#ffd040':pf?'#8cf4ff':'#ffffff');arena.combo=1;
@@ -299,7 +301,7 @@ async function jab(side,m,i,last,hits=1,n=9){
   const M=arena.mon[side],Q=arena.pose[1-side],P=arena.pose[side],z=body(1-side),t=m.t[i%m.t.length],wp=armed(side),{u}=axes(side);if(!M)return;
   const f=M.m.userData.f,grip=wp&&!['wings','fins','none'].includes(f.arms),aw=armOf(side),set=aw?ARM_CLIP[aw.fam]||BLADE:grip?BLADE:STRIKES[f.torso]||STRIKES.biped,cl=arena.clipNext||set[(i+(arena.off||0))%set.length];
   act(side,cl,380,{at:HITP[cl]||.46});act(1-side,last?'knock':pickOf(['flinch','flinch','startle']),last?950:320,{at:.04});const w=hits/n,end=hits===n||last;snd(end?'big':i%2?'hit':'hit2');snd('beat',hits);jolt(side,1-side,{stop:end?.075:.03+w*.025,vib:end?.08:.035+w*.03,kick:end?.17:.05+w*.06,punch:end?.7:.3,shake:end?.14:.05});if(end)arena.lines=.1;
-  const at=front(z,.45);burst.t=performance.now();boom(at,t,last?1:end?.84:.4+w*.25,{sword:!!wp&&(!aw||['waver','scythe','dagger','odd','spear'].includes(aw.fam)),rot:(i%2?2.4:-.7)+(i*.9)%1.4});
+  const at=front(z,.45);burst.t=bpNow();boom(at,t,last?1:end?.84:.4+w*.25,{sword:!!wp&&(!aw||['waver','scythe','dagger','odd','spear'].includes(aw.fam)),rot:(i%2?2.4:-.7)+(i*.9)%1.4});
   if(aw){armTouch(side,at,t,end,i);if(ARM_SND[aw.fam])snd(ARM_SND[aw.fam])}
   const x0=Q.x||0,z0=Q.z||0;await tween(170,q=>{const e=q<.22?1-(1-q/.22)**2:(1-(q-.22)/.78)**2,d=e*(end?.3:.13+w*.08);Q.x=x0+u[0]*d;Q.z=z0+u[1]*d});Q.x=x0;Q.z=z0;
 }
@@ -308,7 +310,7 @@ async function defend(q){
   const m=q.m,tm=timing(),win=118*tm.win,great=48*Math.sqrt(tm.win),melee=isMelee(1,m),gap={slam:640,beam:700,swarm:700,wave:720,burst:760,bolt:660}[m.d]*(tm.gap<.7?.8:tm.gap>1?1.15:1);arena.real=1;
   /* its wind-up first, then straight to yours */
   cut('hero',1,{dim:.7,tint:tcol(m.t[0])});act(1,melee?'roar':'charge',420);cry(B.b.a(1).c,'angry',{vol:.5});if(!melee){arena.orb={s:1,m,n:3,k:.1};snd('charge',.5)}await wait(relaxed_()?300:220);
-  beatButtons('def');line(`${nameOf(B.b.a(1).c)} attacks. Block!`,1);cut('brace',0,{dim:.7});crew(0,'gasp',700);arena.ring={tgt:0,t0:performance.now(),gap,red:false,def:1};
+  beatButtons('def');line(`${nameOf(B.b.a(1).c)} attacks. Block!`,1);cut('brace',0,{dim:.7});crew(0,'gasp',700);arena.ring={tgt:0,t0:bpNow(),gap,red:false,def:1};
   const shot=assault(1,m,gap,{from:axes(1).l*.3,hold:260}),r=await awaitPress(arena.ring,win,tm.auto),at=ringAt(arena.ring);arena.ring=null;const ok=r.k!==null&&Math.abs(r.d)<=win,block=ok?(Math.abs(r.d)<=great?2:1):0;
   if(block){snap_(at,block===2?'#8cf4ff':'#fff',block===2);callOut(0,block===2?'PERFECT':'BLOCK',block===2?'#8cf4ff':'#fff');snd('block');const p=front(body(0),.6);SPK.guard(p,block===2);act(0,block===2?'parry':'guard',block===2?700:560);if(block===2){pow(0,'block',true);snd('lock',2);dustWall(p.x,p.z,.6,0);kickCam(axes(0).u,.12);arena.lines=.1}arena.stop=block===2?.08:.05;crew(0,'cheer',800)}else if(r.k!==null)callOut(0,r.d<0?'EARLY':'LATE','#ff7a8a');
   await shot;arena.orb=null;arena.real=0;noButtons();return{block,shown:1};
@@ -323,9 +325,9 @@ async function seal(q){
   const H=arena.hoop={k:q.id,x:a.x,y:a.y,z:a.z,r:.2,rx:0,ry:0,rz:0,th:1,sh:0};arena.real=1;arena.lock=0;cut('crew',0,{dim:1});crew(0,'point',700);await wait(260);cut('ring',1,{dim:.8});snd('dash');act(1,'look',500);
   await tween(420,u=>{H.x=a.x+(z.x-a.x)*u;H.y=a.y+(z.y+.9-a.y)*u+Math.sin(u*3.14)*1.5;H.z=a.z+(z.z-a.z)*u;H.rx=u*12.566;H.r=.2+u*.25});
   await tween(190,u=>{H.r=.45+(wide+.12-.45)*u;H.y=z.y+.9*(1-u)});snd('block');cry(c,'hurt');act(1,'startle',600);burst(z,'Magic',12);arena.punch=.8;dustWall(z.x,z.z,.7,1);
-  let v=.4,red=0,lv=0,last=performance.now(),t0=last,yank=last+1700,pull=0,lastPush=0,alive=true,rest=false;const rk=q.panic*(tm==='relaxed'?.8:1);
+  let v=.4,red=0,lv=0,last=bpNow(),t0=last,yank=last+1700,pull=0,lastPush=0,alive=true,rest=false;const rk=q.panic*(tm==='relaxed'?.8:1);
   const gems=[0,1,2].map(()=>el('i')),fill=el('u'),bar=el('div.sbar',fill,el('b','LOCK')),heat=el('u'),hot=el('div.sbar.hot',heat,el('b','PANIC'));
-  const push=()=>{const n=performance.now();if(!alive||n-lastPush<38)return;lastPush=n;v+=SEAL.gain[lv];red+=SEAL.panic[lv]*rk;H.th=1.6;snd('push',v+lv*.35);if(!still)arena.shake=Math.max(arena.shake,.03+red*.05);if(btn.animate&&!still)btn.animate([{transform:'scale(.95) translateY(4px)',filter:'brightness(1.6)'},{transform:'none',filter:'none'}],{duration:90})};
+  const push=()=>{const n=bpNow();if(!alive||n-lastPush<38)return;lastPush=n;v+=SEAL.gain[lv];red+=SEAL.panic[lv]*rk;H.th=1.6;snd('push',v+lv*.35);if(!still)arena.shake=Math.max(arena.shake,.03+red*.05);if(btn.animate&&!still)btn.animate([{transform:'scale(.95) translateY(4px)',filter:'brightness(1.6)'},{transform:'none',filter:'none'}],{duration:90})};
   let held=false;const btn=el('button.big.teal',{onpointerdown:e=>{e.preventDefault();e.stopPropagation();held=true;push()},onclick:e=>{if(e.detail===0)push()}},el('span','Push!'),el('small',capSet().on&&tl().lv>1?`space, in bursts · odds ${oddsText()}`:'space, in bursts'));
   const up=()=>held=false;addEventListener('pointerup',up);addEventListener('pointercancel',up);
   $('acts').replaceChildren(el('div.seal',btn,el('div.gems',gems),bar,hot));press=push;const SAY=['First lock. Push, but watch the red bar!','Second lock. It panics faster now.','Last lock! Quick bursts!'];line(SAY[0],0);let said='';const tell=s=>{if(said!==s){said=s;$('line').textContent=s}};
@@ -340,7 +342,7 @@ async function seal(q){
     if(!still&&Math.random()<dt*(6+w*5)){const r=Math.random()*6.283,R=H.r;arena.glow.add({x:z.x+Math.sin(r)*.2,y:z.y+(Math.random()-.3)*.5,z:z.z+Math.cos(r)*.2,vx:Math.sin(r)*R*2.4,vz:Math.cos(r)*R*2.4,vy:.4,life:.4,size:.3,cell:'orb',col:hue})}
     if(hotNow&&!still&&Math.random()<dt*9){const f=front(z,.4);emote(arena.sol,f.x+(Math.random()-.5)*.8,f.y+.5,f.z,'vein',[1,.25,.2],{size:.24,life:.4,vy:1.2})}
     if(v>=1){gems[lv].className='on';lv++;arena.lock=lv;snd('lock',lv);arena.stop=.07;arena.punch=.9;ring(1,hue,true);red*=.4;if(lv<3){pow(1,'lock',false);v=.4;t0=now+200;yank=now+1500;said='';cry(c,lv===1?'hurt':'angry');act(1,'flinch',500);crew(0,'nod',500)}else return res('ok')}
-    if(red>=1)return res('panic');if(v<=0)return res('dry');requestAnimationFrame(step)};requestAnimationFrame(step)});
+    if(red>=1)return res('panic');if(v<=0)return res('dry');bpFrame(step)};bpFrame(step)});
   alive=false;press=null;removeEventListener('pointerup',up);removeEventListener('pointercancel',up);$('acts').replaceChildren();H.sh=0;
   if(how==='ok'){
     pow(1,'seal',true);line('Sealed!',0);dim(.35,hue);arena.lines=.3;crew(0,'cheer',1500);cry(c,'faint',{vol:.6});act(1,'spin',620);const s0=P.s,r0=H.r,y0=H.y;
@@ -359,7 +361,7 @@ const underPlates=()=>($('plate0').offsetHeight+18)/PXS;
 const ringAt=r=>{if(r.orb)return muzzle(0);const b=body(r.tgt);if(r.def){const{u}=axes(0);return{x:b.x+u[0]*.35,y:b.y,z:b.z+u[1]*.35}}return b};
 /* the closing square itself, drawn on the pixel overlay */
 function drawRing(C,dt){
-  const now=performance.now(),sq=(x,y,s,a,col,w)=>{X.save();X.translate(x,y);X.rotate(a);X.strokeStyle=col;X.lineWidth=w;X.strokeRect(-s,-s,s*2,s*2);X.restore()};
+  const now=bpNow(),sq=(x,y,s,a,col,w)=>{X.save();X.translate(x,y);X.rotate(a);X.strokeStyle=col;X.lineWidth=w;X.strokeRect(-s,-s,s*2,s*2);X.restore()};
   const r=arena.ring;if(r){const m=ringAt(r),c=project(C,m.x,m.y,m.z),p=(now-r.t0)/r.gap,x=Math.round(c.x),y=Math.round(c.y),S0=14,close=Math.abs(p-1)*r.gap,near_=close<80,main=r.red?'#ff3048':r.def?'#58d8ff':'#ffd23f',pop=1+.5*Math.pow(1-clamp01((now-r.t0)/110),2);
     X.fillStyle='rgba(8,6,28,.42)';X.fillRect(x-S0,y-S0,S0*2,S0*2);if(near_){X.fillStyle=main;X.globalAlpha=.75;X.fillRect(x-S0+3,y-S0+3,S0*2-6,S0*2-6);X.globalAlpha=1}
     sq(x,y,(S0+1)*pop,0,'#0b0820',5);sq(x,y,(S0+1)*pop,0,near_?'#fff':r.red?'#ff9aa8':'#dfe6ff',2);
@@ -384,7 +386,7 @@ function openStage(biome,stadium,opt={}){
   const cast=(l,sd)=>{const g=new THREE.Group(),m=personModel(l,sd);g.add(m,shadowMesh(.75));stage.scene.add(g);return{g,m}};arena.crew=[cast(opt.myLook||HERO,opt.myLook?hashStr(opt.myName):1),opt.look?cast(opt.look,hashStr(opt.foeName||'x')):null];
   for(const s of[0,1]){if(arena.mon[s])freeModel(arena.mon[s].m);arena.mon[s]=null;setMon(s,B.b.a(s).c);arena.pose[s].idx=B.b.s[s].i}
   if(!stage.bub){const g=new Geo();g.map=fxUv;g.quad([-1,-.1,0],[1,-.1,0],[1,1.9,0],[-1,1.9,0],'orb',[.25,.55,.7],{s:-1});const m=new THREE.Mesh(g.build(),glowMat);m.renderOrder=4;stage.bub=[m,m.clone()]}
-  arena.hoop=null;Object.assign(cam,{k:'wide',s:0,t0:performance.now(),from:null,shift:0,cmd:0,beat:0,blur:0});dim(1,WHITE,1);
+  arena.hoop=null;Object.assign(cam,{k:'wide',s:0,t0:bpNow(),from:null,shift:0,cmd:0,beat:0,blur:0});dim(1,WHITE,1);
 }
 function setMon(s,c){const o=arena.mon[s];if(o){stage.scene.remove(o.g);freeModel(o.m)}const m=monModel(c),g=new THREE.Group(),big=c.sp>=0&&SP[c.sp].rar===3?1.35:1.08;g.add(m,shadowMesh(1.35));{const R=m.userData.rig;R.status=B&&B.b.a(s).status||null}m.scale.setScalar(big);stage.scene.add(g);arena.mon[s]={g,m,id:c.id,big,top:m.userData.top*big}}
 /* daylight for the battlefield: a little cooler in the shade, brighter in the sun than the overworld */

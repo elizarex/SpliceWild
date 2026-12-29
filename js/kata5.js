@@ -11,7 +11,7 @@ Object.assign(ROLES.tripod,{jab:'kick',cross:'kick',palm:'kick',knee:'kick',kick
 /* ---------- Brawl: how the new families handle ---------- */
 Object.assign(BW_ARM,{flail:[1.24,1.36,.95],fan:[.76,.84,.15]});Object.assign(BW_GUN,{sprayer:[.11,.046,.17,3.3]});
 {const o=bwArm;bwArm=(s,id)=>{const r=o(s,id);if(SWORDS[id]&&SWORDS[id].fam==='sprayer'&&BW)BW.f[s].uses=42;return r}}
-{const o=armVolley;armVolley=async(s,m,ms,q)=>{const w=armOf(s);if(w&&w.fam==='sprayer'){for(let i=1;i<4;i++)setTimeout(()=>B&&snd('gas'),i*110)}return o(s,m,ms,q)}}
+{const o=armVolley;armVolley=async(s,m,ms,q)=>{const w=armOf(s);if(w&&w.fam==='sprayer'){for(let i=1;i<4;i++)bpTimer(()=>B&&snd('gas'),i*110)}return o(s,m,ms,q)}}
 /* ---------- the four new effects. The old rules run first; then we look at how it went ---------- */
 {const P=Battle.prototype,oe=P.e,ou=P.useMove,oa=P.ai,OWN=new Set(['bet','share','repo','wipe']);
 P.e=function(k,o={}){if(this.bzw){if(k==='fail')this.bzw.no=1;if(k==='attack'&&(o.miss||o.plant))this.bzw.no=1;if(k==='impact')this.bzw.hit=1;if(k==='msg'&&o.s==='The combo breaks off early.')this.bzw.short=1}return oe.call(this,k,o)};

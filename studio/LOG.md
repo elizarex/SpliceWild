@@ -19,3 +19,4 @@
 - 2026-12-29 Codex: Midnight Post ready for review. Town events released. Node checks passed, browser play pending.
 - Claude: eighteen early and mid game scenes (ch60 to ch63), new cast and props (early.js), keyboard answers in cutscenes, `tests/qa_all.py` runs from a fresh copy now. Branch claude/early, ready for review.
 - 2026-12-29 Codex: claimed pause in turn battles (Classic and Deathblow), branch codex/pause.
+- 2026-12-29 Codex: released turn battle pause for review, codex/pause. Edge tests/pause.cjs passed Classic, Deathblow, defence, stunt, music context and Brawl pause. Seed hashes matched. Story checker reports existing c10 prop errors on main too.
