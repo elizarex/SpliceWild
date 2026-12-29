@@ -135,7 +135,7 @@ function buildRoomScene(R){
   if(!R.out)for(let x=1;x<=w;x++)for(let j=0;j<2;j++)g.quad([x,j*H/2,1],[x+1,j*H/2,1],[x+1,(j+1)*H/2,1],[x,(j+1)*H/2,1],cell,j?col:mulc(col,.9),{n:[0,.35,.9]});
   for(let y=1;y<=h;y++)for(const s of[0,1]){const X=s?w+1:1,o=y===h?.42:1;for(let j=0;j<2;j++)g.quad([X,j*H/2*o,s?y:y+1],[X,j*H/2*o,s?y+1:y],[X,(j+1)*H/2*o,s?y+1:y],[X,(j+1)*H/2*o,s?y:y+1],cell,mulc(col,s?.7:.82),{n:[s?-.8:.8,.4,.3]})}
   if(!R.out)g.box(1,0,1.0,w+1,.14,1.05,'board',DARKW);for(let x=1;x<=w;x++)if(x!==R.ex)g.box(x,0,h+1,x+1,.22,h+1.12,'board',mulc(col,.6));if(!R.out)g.box(.88,H,.88,w+1.12,H+.12,1.02,'board',DARKW,{back:1});}
-  for(const f of R.furn){const cx=f.x+f.w/2,cz=f.y+f.h/2;g.at(cx,0,cz,1,f.ry||0);(FURN[f.k]||FLAT[f.k])(g,f)}g.at(0,0,0);
+  for(const f of R.furn){const cx=f.x+f.w/2,cz=f.y+f.h/2;g.at(cx,0,cz,1,f.ry||0);const F=FURN[f.k]||FLAT[f.k];if(F)F(g,f);else console.warn('no model for',f.k)}g.at(0,0,0);
   const m=new THREE.Mesh(g.build(),worldMat);m.userData.own=1;roomScene.add(m);
   for(const[x,id]of R.wallSwords||[]){const s=new THREE.Mesh(swordGeo(id),plainMat);s.position.set(x,.98,1.1);s.rotation.z=.12;roomScene.add(s)}
   R.goodMesh=[];for(const q of R.goods){if(goodGone(R,q))continue;const n=[];for(const[a,b]of[[.28,.5],[.72,.5],[.5,.94]]){const s=itemMesh(q.it==='chip'?'chip':q.it);s.position.set(q.x+a,b-.02,q.y+.5);s.scale.setScalar(.62);s.rotation.y=a*2;roomScene.add(s);n.push(s)}R.goodMesh[q.i]=n}
