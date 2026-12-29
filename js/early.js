@@ -11,7 +11,7 @@
  L('rind',{nobag:1,shirt:'#e8d06a',hair:'#3a2a20',long:1,apron:'#f8f2dc',p:{...F,age:.55}});W_('rind','Madame Rind');
  L('stile',{shirt:'#8a4a3a',hair:'#6a3a20',long:1,pants:'#3a3a34',bag:'#5a5a3a',p:{...F,age:.46}});W_('stile','Bridget Stile');
  L('loom',{nobag:1,shirt:'#f6f2ea',hair:'#a8582a',long:1,pants:'#f0ebe0',bag:'#e8b8c0',p:{...F,age:.32}});W_('loom','Tabitha Loom');
- L('knott',{nobag:1,shirt:'#28282e',hair:'#4a3020',pants:'#28282e',bag:'#a83a4a',p:{age:.32}});W_('knott','Barnaby Knott');
+ L('knott',{nobag:1,shirt:'#28282e',hair:'#4a3020',pants:'#28282e',bag:'#a83a4a',p:{age:.32}});W_('knott','Alfred Knott');
  L('grizel',{nobag:1,shirt:'#5a2a4a',hair:'#8a8690',long:1,hat:'#5a2a4a',pants:'#3a1a34',bag:'#c8a03a',p:{...F,age:.78}});W_('grizel','Aunt Grizel');
  L('plum',{nobag:1,shirt:'#7a1e2e',hair:'#f2eee6',long:1,pants:'#2a1014',bag:'#7a1e2e',p:{...F,age:.74}});W_('plum','Justice Hortensia Plum');
  L('spoon',{shirt:'#2c3458',hair:'#c8a878',hat:'#c03040',pants:'#2a2c40',bag:'#48a090',p:{age:.36}});W_('spoon','Wilmot Spoon');

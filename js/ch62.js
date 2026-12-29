@@ -11,7 +11,7 @@ CHAPTER({id:'c62',events:[
   ['say','',['You had two rings. You have now got one ring. {lead} is sitting with its mouth very firmly shut, and it is looking at the bride with enormous respect.'],[['cam','two','lead','me'],['do','me','take',1300,{beat:300}]]],
   ['ask','loom',['Dearly beloved, and so on. Rings, please.'],[
     ['Own up',[['flag','ev_wed',1],['say','loom',['It has eaten the... how long does it take?'],[['cam','face','loom','lead'],['do','loom','doubletake',1500]]],['say','knott',['I had a dog that ate a watch. You could hear it. We were never late.'],[['do','knott','shrug',1000]]]]],
-    ['Use a soul ring',[['flag','ev_wed',2],['say','',['You put a soul ring on the end of his finger. There is a small flash. Barnaby Knott makes a noise like a kettle, and then he is quite all right.'],[['snd','chime'],['cam','face','knott','me'],['do','knott','take',1200],['puff','knott']]],['say','knott',['I feel... caught. I feel lovely.'],[['heart','knott']]]]],
+    ['Use a soul ring',[['flag','ev_wed',2],['say','',['You put a soul ring on the end of his finger. There is a small flash. Alfred Knott makes a noise like a kettle, and then he is quite all right.'],[['snd','chime'],['cam','face','knott','me'],['do','knott','take',1200],['puff','knott']]],['say','knott',['I feel... caught. I feel lovely.'],[['heart','knott']]]]],
     ['Hug {lead} round the middle, hard',[['flag','ev_wed',3],['wait',0,[['cam','low','lead'],['do','me','windup',900],['wait',600],['do','lead','take',1100],['snd','clang'],['wait',700]]],['say','',['There is a noise. The ring goes past the bride, past the groom, and into the cake. It is generally agreed to have been a good shot.'],[['cam','wide'],['do','loom','leapjoy',900]]]]]]],
   ['say','loom',['Good. Fine. Go on. If anybody here knows any reason why we should not be married...'],[['cam','two','loom','knott'],['face','loom','']]],
   ['wait',0,[['cam','face','grizel','loom',{mv:'push'}],['wait',900],['do','grizel','brag',1200],['snd','stab']]],
@@ -23,7 +23,7 @@ CHAPTER({id:'c62',events:[
   ['wait',0,[['music','town'],['cam','two','loom','knott',{mv:'arc'}],['walk','knott',[-.12,-.6],{}],['heart','loom'],['heart','knott'],['snd','chime'],['do','me','cheer',1300],['do','lead','leapjoy',1200]]],
   ['say','',['They are married. The best man has come halfway down the tree. Aunt Grizel is crying, and has told everybody that it is an onion.'],[['cam','wide'],['do','grizel','slump',1300]]],
   ['ask','loom',['You have to make a speech. It is the law.'],[
-    ['"Be kind, and keep some food back"',[['say','loom',['That is the best one that I have ever heard. Barnaby, write it down. Put it on the dog.'],[['do','loom','leapjoy',900]]],['give',{ring:4}]]],
+    ['"Be kind, and keep some food back"',[['say','loom',['That is the best one that I have ever heard. Alfred, write it down. Put it on the dog.'],[['do','loom','leapjoy',900]]],['give',{ring:4}]]],
     ['"I met you both nine minutes ago"',[['say','knott',['And look how much has happened!'],[['do','knott','laughfit',1500]]],['give',{ring:4}]]],
     ['Burst into tears',[['say','grizel',['There. There. Have half of my onion.'],[['do','me','slump',1600],['walk','grizel',[-.95,.4],{}],['do','grizel','offer',1300],['cam','two','grizel','me']]],['give',{ring:4}]]]]],
   ['say','loom',['Take some cake. Take the end with the ring in it, if you find it. We have got to go. We are late for the rest of our lives.'],[['cam','ots','loom','me'],['out','loom',[-6,-1],{run:1,go:1}],['out','knott',[-6.4,-.6],{run:1}]]],
