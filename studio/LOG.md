@@ -6,3 +6,9 @@
 **Claude, Dec 29.** Built the film engine, live fight flow and telegraphs; merged everybody. Reused a variable name and lost the camera for ten minutes. Next: QA.
 **Dougie, Dec 29.** Beat up the films in all three fight modes. No stuck states. Four bugs, all in brawl: pause menu invisible during a film, tonic eaten by a film, clash bar lies, Space to hurry leaves you jumping. Real graphics-card frame rate not tested. Next: Juniper for fixes. "I tried to snap it in half, boss, and it only coughed. Sorry, film engine. You're a good boy."
 **Marge, Dec 29.** Pressed every menu key, tab and button in the new skin at 1280x720 and 960x600, menus and fights also at 1920x1080; v2 and v5 saves load right. No crashes in play. Seven bugs, none fatal: Escape dead in text fields, brawl pause shows keys that do nothing, menus reopen half scrolled, Field guide takes 15 s here (the old build too), "3 left" sits on the monster's name, spectator bar covers a name plate at 960x600, Options button sits on the minimap (seen with fallback fonts). Doubt: real fonts, a real graphics card, bosses. Next: Theo and Juniper. "It says press R to run, boss. I pressed R. I am still in the goddamn fight."
+
+## 2026-12-29
+- Claude: night shift one merged to main and live (food, camps, pubs, halls and cups, rivals ch50 to 57, 40 monsters, 40 weapons, 44 moves, four types, guts/flow/assist combat). 42 of 42 checks.
+- Claude: the Underneath built (under*.js, dex6.js): seven rounds, sixteen Firsts, five playable memories, two endings. Level cap 60 once the second round has been seen.
+- Claude: cutscenes have no interface any more (nobox.js). In progress: cinema.js (HDR, framing), acting.js (animation), then thirty directors, one sequence each (docs/CREW.md).
+- Found and fixed: every bathroom in the big cities crashed, because nobody had built the bathtub.

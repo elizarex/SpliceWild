@@ -1,0 +1,1 @@
+const vm=require('vm'),fs=require('fs'),L=process.argv.slice(3),n=+process.argv[2];vm.runInThisContext(L.map(f=>fs.readFileSync(require('path').join(__dirname,'../js',f+'.js'),'utf8')).join('\n')+`;let o='';for(const s of['demo','x1','x2'])o+=hashStr(JSON.stringify(makeSpecies(s).slice(0,${n})))+' ';console.log(o,makeSpecies('demo').length)`);
