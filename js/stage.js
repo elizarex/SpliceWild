@@ -44,10 +44,14 @@ const raLook=w=>({ash:'ash',man:'vane',me:'me'})[w]||(LOOKS['rv_'+w]?'rv_'+w:LOO
 /* ---------- finding room ---------- */
 const raOwn=new Set;   /* tiles that people of ours stand on, and that a scene may use */
 const raFree=(x,z)=>{const X=Math.floor(x),Z=Math.floor(z);if(X===S.x&&Z===S.y||raOwn.has(X+','+Z))return room?room.inb(X,Z):W.inb(X,Z);if(solidAt(X,Z)){return false}return room?X>0&&Z>0&&X<=room.w&&Z<=room.h:true};
+const RA_HIGH={stall:2.9,statue:3,clocktower:9,lanterns:2.6};
 /* how high something solid stands at a point, for the camera */
 function raTall(x,z){
   const X=Math.floor(x),Z=Math.floor(z);if(room){if(Z<1)return 2.4;if(!room.inb(X,Z)||X<1||X>room.w||Z>room.h)return 0;return room.tallB&&room.tallB[room.I(X,Z)]?1.7:room.solid[room.I(X,Z)]?.8:0}
-  if(!W.inb(X,Z))return 99;const g=heightAt(x,z),i=W.I(X,Z);if(!W.solid[i])return g;
+  if(!W.inb(X,Z))return 99;const g=heightAt(x,z),i=W.I(X,Z);
+  /* a stall has a roof, and the roof sticks out */
+  for(const d of nearBy().decor){const h=RA_HIGH[d.k];if(h&&x>d.x-.55&&x<d.x+d.w+.55&&z>d.y-.7&&z<d.y+d.h+.7)return g+h}
+  if(!W.solid[i])return g;
   for(const b of nearBy().buildings)if(X>=b.x&&X<b.x+b.w&&Z>=b.y-1&&Z<b.y+b.h)return(b.by??heightAt(b.dx+.5,b.dy+1.5))+(b.H?b.H+2.4:b.k==='league'?14:b.k==='stadium'?5:4);
   const o=W.obj[i];return o>=1&&o<=3?g+3.2:o===7?g:W.npcs.some(n=>n.x===X&&n.y===Z)?g:g+1.5;
 }

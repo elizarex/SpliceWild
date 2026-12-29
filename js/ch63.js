@@ -92,7 +92,7 @@ CHAPTER({id:'c63',events:[
   ['say','otto',['And case three, which is my favourite. It is your first tooth. It is your first shoe. And a drawing that you did, of a dog, at the age of three. Quite a bad dog.'],[['cam','two','otto','me'],['do','otto','bigpoint',1200]]],
   ['say','',['You remember the dog. It was not a dog. You had drawn what was under your bed.','You had put it in a drawer, in your room, at home. Nobody has ever seen it but you.'],[['mood','dread'],['cam','face','me','otto',{mv:'push'}],['snd','whisper'],['do','me','gulp',1000,{beat:400}]]],
   ['say','otto',['And the shoe goes back twenty years. One did think that was odd. You were nobody, twenty years ago. Who would have been COLLECTING?'],[['cam','face','otto','me'],['do','otto','scratch',1300]]],
-  ['wait',0,[['cam','lead','lead'],['do','lead','look',1500],['wait',900],['walk','lead',[1.0,-.4],{}],['do','lead','sniff',900],['wait',600]]],
+  ['wait',0,[['cam','lead','lead'],['do','lead','look',1500],['wait',900],['cam','wide'],['walk','lead',[.75,-.35],{}],['do','lead','sniff',900],['wait',600]]],
   ['say','',['{lead} has gone up to the glass. It is counting, under its breath. It gets to the end, and it nods, like somebody checking a cupboard.'],[['cam','two','lead','otto'],['do','lead','nod',1000]]],
   ['ask','otto',['You have gone a very interesting colour. Is it the ceiling?'],[
     ['"I want the drawing back"',[['flag','ev_museum',1],['say','otto',['My dear, it is yours. I only paid for it. Take it.','There is something on the back. It is not your writing. It says, "This is a good likeness."'],[['do','otto','offer',1600],['cam','two','otto','me'],['snd','joint']]]]],

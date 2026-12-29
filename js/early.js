@@ -16,9 +16,9 @@
  L('plum',{nobag:1,shirt:'#7a1e2e',hair:'#f2eee6',long:1,pants:'#2a1014',bag:'#7a1e2e',p:{...F,age:.74}});W_('plum','Justice Hortensia Plum');
  L('spoon',{shirt:'#2c3458',hair:'#c8a878',hat:'#c03040',pants:'#2a2c40',bag:'#48a090',p:{age:.36}});W_('spoon','Wilmot Spoon');
  L('peal',{nobag:1,shirt:'#4a5a52',hair:'#5a5650',long:1,pants:'#33403a',bag:'#6a6458',p:{...F,age:.64}});W_('peal','Agnes Peal');}
-const EV_M={},evMon=(k,torso,types,sz,nick)=>{const c=EV_M[k];if(c)return c;const r=makeRng('early '+k),ok=SP.filter(s=>!s.queen&&!s.titan&&s.ph.torso===torso&&s.rar<=2),b=ok.filter(s=>s.types.some(t=>types.includes(t))),q=spawn(r.pick(b.length?b:ok.length?ok:SP.slice(0,40)),12,r);q.nick=nick;q.g.sz=[sz,sz];q.id='ev_'+k;return EV_M[k]=q};
+const EV_M={},evMon=(k,torso,types,sz,nick,o={})=>{const c=EV_M[k];if(c)return c;const r=makeRng('early '+(o.as||k)),ok=SP.filter(s=>!s.queen&&!s.titan&&s.ph.torso===torso&&s.rar<=2),b=ok.filter(s=>s.types.some(t=>types.includes(t))),q=spawn(r.pick(b.length?b:ok.length?ok:SP.slice(0,40)),12,r);q.nick=nick;q.g.sz=[sz,sz];for(const f of['hue','hue2','tone'])if(o[f]!=null)q.g[f]=[o[f],o[f]];q.id='ev_'+k;return EV_M[k]=q};
 {const M=(k,...a)=>SG_WHO[k]=()=>{const c=evMon(k,...a);return[c.nick,c]};
- M('hen','bird',['Normie','Wind'],1.55,'Gertrude');M('proof','blob',['Normie','Water'],.86,'Evidence');M('toll','brute',['Earth','Grass'],1.6,'Toll');M('gilt','quad',['Normie','Earth'],.9,'The Golden Beast');M('dumpling','blob',['Normie','Fire'],.95,'Dumpling');M('picket1','quad',['Grass','Normie'],.95,'A striker');M('picket2','biped',['Earth','Normie'],.95,'Another striker')}
+ M('hen','bird',['Normie','Wind'],1.55,'Gertrude',{hue:24,hue2:8,tone:'earth'});M('proof','blob',['Normie','Water'],.86,'Evidence');M('toll','brute',['Earth','Grass'],1.6,'Toll');M('gilt','quad',['Normie','Earth'],.9,'The Golden Beast',{hue:47,hue2:42,tone:'vivid'});M('gilt2','quad',['Normie','Earth'],.9,'A small brown beast',{as:'gilt',hue:27,hue2:34,tone:'earth'});M('dumpling','blob',['Normie','Fire'],.95,'Dumpling');M('picket1','quad',['Grass','Normie'],.95,'A striker');M('picket2','biped',['Earth','Normie'],.95,'Another striker')}
 
 /* ---------- more steps ---------- */
 {const o=raVal;raVal=k=>k==='coins'?S.coins:o(k)}

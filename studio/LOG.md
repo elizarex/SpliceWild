@@ -17,3 +17,4 @@
 - Claude: wrote docs/PLAN.md, who does what next. Branch claude/plan.
 - 2026-12-29 Codex: claimed optional town events for early and mid game, branch codex/events (js/errands.js and script include).
 - 2026-12-29 Codex: Midnight Post ready for review. Town events released. Node checks passed, browser play pending.
+- Claude: eighteen early and mid game scenes (ch60 to ch63), new cast and props (early.js), keyboard answers in cutscenes, `tests/qa_all.py` runs from a fresh copy now. Branch claude/early, ready for review.

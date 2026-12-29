@@ -17,7 +17,7 @@ with sync_playwright() as p:
         print(ID,s,n,E("()=>CN.hist.slice(0,14)"),flush=True)
         if ID!=IDS[-1]:
             for i in range(90):
-                pg.keyboard.press('Escape')
                 if E("()=>FN"):break
+                pg.keyboard.press('Escape')
                 E("()=>{try{const c=$('choices').children;if(c.length)c[0].click();else if(talkNext)talkNext()}catch(e){}}");pg.wait_for_timeout(150)
     sheet(fr,4,OUT,3);print('errors',pg.bad[:4]);b.close()

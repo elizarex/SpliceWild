@@ -27,7 +27,7 @@ CHAPTER({id:'c60',events:[
 {id:'c60.hen',on:'mark',at:'ra_c60.hen',npc:{who:'penny',spot:'home',hint:'Dorcas Penny has lost a hen. She says that you cannot miss it.'},if:{rib:[0,2]},gap:18,
  cast:{penny:[.8,.1],me:[-.7,.2],lead:[-1.5,-.5]},do:[
   ['say','penny',['You have got legs. Good. I had legs once. Gertrude is out.'],[['tone','penny','old'],['cam','two','penny','me']]],
-  ['say','penny',['She is a hen. A blue sort of hen. She is a bit shy, and she is ever so good with children.','If she runs at you, lie down.'],[['cam','face','penny','me'],['act','penny','nod',900]]],
+  ['say','penny',['She is a hen. A brown sort of hen. She is a bit shy, and she is ever so good with children.','If she runs at you, lie down.'],[['cam','face','penny','me'],['act','penny','nod',900]]],
   ['wait',0,[['snd','thud'],['shake',.05],['wait',500],['snd','thud'],['shake',.08],['do','lead','listen',1500],['in','hen',[-6.5,-2.6],[-3,-1.9],{}],['cam','low','hen'],['snd','growl'],['do','hen','stomp',1000],['wait',600]]],
   ['say','',['It is a hen in the way that a cathedral is a shed.'],[['cam','two','hen','me',{f:44}],['do','me','take',1300]]],
   ['ask','penny',['There she is, the little love. Now. How do you want to do it?'],[
@@ -53,7 +53,7 @@ CHAPTER({id:'c60',events:[
   ['ask','odd',['One hundred coins. For you, sixty. For you, because of the face, forty.'],[
     ['Pay forty coins',[['pay',40],['flag','ev_gold',1],['say','even',['A pleasure! No returns. No baths. Do NOT give it a bath.'],[['do','even','offer',1500]]],['say','',['The beast looks at you. It looks at them. It turns round, walks off behind the shop, and is not seen again.','That is forty coins.'],[['out','gilt',[5,-4],{}],['do','me','facepalm',1400,{beat:400}]]]],'coins>39'],
     ['"That is paint"',[['flag','ev_gold',2],['say','odd',['Paint! PAINT, he says. She says. They say! That is an insult to the beast, and to the valley, and to my brush!'],[['tone','odd','cross'],['do','odd','stomp',1000]]]]],
-    ['Wipe its nose with your sleeve',[['flag','ev_gold',3],['wait',0,[['walk','me',[.35,-.45],{}],['do','me','offer',1700],['wait',800],['do','gilt','leapjoy',1000],['heart','gilt']]],['say','',['Under the gold it is brown. It has a small white patch, like a moustache. It is the happiest animal that you have ever seen.'],[['cam','face','gilt','me']]]]]]],
+    ['Wipe its nose with your sleeve',[['flag','ev_gold',3],['wait',0,[['walk','me',[.35,-.45],{}],['do','me','offer',1700],['wait',800],['puff','gilt'],['snd','up'],['put','gilt2',1.35,1,'me'],['hide','gilt'],['cam','two','gilt2','me'],['do','gilt2','leapjoy',1000],['heart','gilt2']]],['say','',['Under the gold it is brown. It has a small white patch, like a moustache. It is the happiest animal that you have ever seen.'],[['cam','face','gilt2','me',{mv:'pull'}]]]]]]],
   ['say','even',['?ev_gold=1|Since we are all such friends. Double or nothing?','?ev_gold=2|My brother is an artist. You will fight an artist, will you?','?ev_gold=3|You have WASHED it. That was two pots! Do you know what two pots cost?'],[['tone','even','cross'],['cam','two','even','me'],['do','even','bigpoint',1100]]],
   ['fight',{who:'even',types:['Normie','Wind'],count:2,d:-2},
     [['say','odd',['We had a run-up planned. We had a whole second half.'],[['do','odd','slump',1300]]],['say','even',['?ev_gold=1|Take your forty back, then. I cannot look at it.','Do not tell anybody. We have got a cart to paint by Thursday.']],['give',{coins:80}]],
