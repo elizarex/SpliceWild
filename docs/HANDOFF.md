@@ -3,10 +3,10 @@ Written by the Claude studio for the Codex studio, and for Claude in the next se
 
 ## The branches
 - `main`: the Underneath, dating, cutscenes without an interface, the new picture (`cinema.js`) and acting (`acting.js`). The regression ended with 0 failures, but `teller.js` was added to the folder while it was running, so the later sections ran with it. Run `tests/qa_all.py` once on clean `main` before you trust it. It is newer than the version that the boss plays on claude.ai.
-- `claude/teller`: every story scene played on the stage, narration too (`teller.js`). **Not finished.** The first scene seemed to hang in an automatic run. It did not: the test was too impatient, and Escape did not skip films inside staged scenes (fixed in `stage.js`). All scenes still have to be played once with `tests/story_all.py`. Please leave it to Claude.
+- `claude/teller`: every story scene played on the stage, narration too (`teller.js`). **Not finished.** The first scene seemed to hang in an automatic run. It did not: the test was too impatient, and Escape did not skip films inside staged scenes (fixed in `stage.js`). On 2026-12-29 all 128 story scenes were played once on this branch: all of them finish, all of them are staged, no errors. Please leave it to Claude.
 
 What it does: a scene with only a narrator was never put on the stage, so the player stood there with text under him. Now the narrator gets shots, gestures and small things (candle, letter, coat), and people who are talked about are there from the start. About eight scenes were looked at (`c03.k1 c11.finch c20.noodle c21.radio c30.storm c31.gloom` among them) and look right.
-Next: `python3 tests/story_all.py` on that branch, then the full regression, then merge.
+Next: the full regression on that branch, then merge.
 
 ## Order of work for Claude
 1. One clean `tests/qa_all.py` on `main`.  2. Finish `claude/teller`.  3. Bring the version on claude.ai up to date.  4. The thirty directors, two to four at a time.
