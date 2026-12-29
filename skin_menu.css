@@ -240,3 +240,6 @@ body.dark .skhelp p{filter:saturate(.6)}
 #pconly#pconly{font-family:var(--body);background:linear-gradient(180deg,#0d0b14,#2c0f62)}#pconly#pconly h1{font:italic 900 40px/1 var(--slant)}
 @media (max-width:1100px){#sheet#sheet #pbody{padding:14px 18px 18px 24px}#sheet{padding-right:26px;padding-left:46px}.skcoin{padding-left:16px}#sheet#sheet #pbody .cols{gap:16px}#sheet#sheet .tabs button{padding-inline:16px}}
 @media (prefers-reduced-motion:reduce){#talk#talk #choices button:is(:hover,:focus-visible),#skpause button:is(:hover,:focus-visible){transform:none}}
+
+#sheet[data-fam=dine]{--b1:#0d3a20;--b2:#2a7d3e;--m:#8fa648;--hl:#ffe9a8;--cv:#5a1a14;--p1:#0a2a10;--p2:#1c6a2c;--ls:#5a6a3a;--pl:#c2381c;--pd:#5a0c04;--ac:#ffd98a}
+#sheet[data-fam=bar]{--b1:#2a1208;--b2:#6e3a16;--m:#a8743a;--hl:#ffcf7a;--cv:#123a3a;--p1:#1c0a04;--p2:#5a2c10;--ls:#5a3a28;--pl:#0f6a6a;--pd:#023030;--ac:#ffc070}

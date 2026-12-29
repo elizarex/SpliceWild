@@ -10,9 +10,11 @@ const SKM={
     ['cup','Champions',/(Cup|Tournament|Spliceleague|champions)/,'Win, and go through to the next round.'],
     ['opt','System',/^(Options|Lift|Billboards)/,'Changes are saved at once.'],
     ['map','Travel',/(island$|Railway|Tickets)/,'Pick a place to go.'],
-    ['shop','Market',/^(Shop|Your garage)/,'Point at a price to buy.']],
-  hue:{'#7a2440':'shop','#c8402c':'shop','#a8321c':'shop','#5a6a88':'forge','#6a4fc2':'fuse','#c96a14':'forge','#a3402f':'team','#7a4fb0':'map','#a8741a':'cup','var(--teal)':'bag','var(--coral)':'team'},
-  fam(t,c,b){const f=SKM.F.find(f=>f[2].test(t));if(f)return f;const k=b.querySelector('#nick')?'team':b.querySelector('.bracket')?'cup':b.querySelector('#mapbox,.mtmap')?'map':SKM.hue[c]||'cup';return SKM.F.find(f=>f[0]===k)},
+    ['shop','Market',/^(Shop|Your garage)/,'Point at a price to buy.'],
+    ['dine','On the menu',/^(Dinner for|Supper$)/,'Point at a dish. You settle up when the plate is clean.'],
+    ['bar','House measures',/^$a/,'One is plenty. Two is not enough. Three is a story.']],
+  hue:{'#5a4230':'shop','#4a5a78':'shop','#b8405a':'luck','#8a2a3a':'shop','#4a4a8a':'shop','#a84a72':'shop','#8a6a1a':'opt','#7a5230':'shop','#4a5068':'shop','#2a7a74':'shop','#3a4458':'dex','#7a2440':'shop','#c8402c':'shop','#a8321c':'shop','#5a6a88':'forge','#6a4fc2':'fuse','#c96a14':'forge','#a3402f':'team','#7a4fb0':'map','#a8741a':'cup','var(--teal)':'bag','var(--coral)':'team'},
+  fam(t,c,b){if(SKM.next){const n=SKM.next;SKM.next=0;return SKM.F.find(f=>f[0]===n)}const f=SKM.F.find(f=>f[2].test(t));if(f)return f;const k=b.querySelector('#nick')?'team':b.querySelector('.bracket')?'cup':b.querySelector('#mapbox,.mtmap')?'map':SKM.hue[c]||'cup';return SKM.F.find(f=>f[0]===k)},
   lead(){try{const c=S&&S.party[0];return c?pic(c):el('i.spk')}catch(e){return el('i.spk')}}
 };
 {
@@ -40,7 +42,7 @@ const SKM={
   new MutationObserver(dress).observe(body,{childList:true,subtree:true,characterData:true});
   const o=openPanel;openPanel=function(t,c,b,x){
     const r=o(t,c,b,x),f=SKM.fam(String(t),c,body);sheet.dataset.fam=f[0];base=/^Choose your/.test(t)?'One of them goes with you. Point, then click.':/^(Breeding|Pick a parent)/.test(t)?'Two parents, one egg. Neither of them minds.':body.querySelector('.stage>canvas.pop')?'Say hello.':body.querySelector('#nick')?'Click the name to change it.':f[3];word.replaceChildren(el('i',f[1]));
-    coin.hidden=!S||S.coins==null||!/^(shop|bag|luck|forge|fuse|cup)$/.test(f[0]);if(!coin.hidden)coin.replaceChildren(el('small','Coins'),String(S.coins));
+    coin.hidden=!S||S.coins==null||!/^(shop|bag|luck|forge|fuse|cup|dine|bar)$/.test(f[0]);if(!coin.hidden)coin.replaceChildren(el('small','Coins'),String(S.coins));
     $('ptitle').style.fontSize=String(t).length>24?'clamp(15px,2.3vh,21px)':'';$('ptitle').style.whiteSpace=String(t).length>34?'normal':'';
     help.replaceChildren(SKM.lead(),line);dress();return r};
   const over=e=>{if(sheet.hidden||!e.target.closest)return;if(!pg.hidden){const s=e.target.closest(SRC);if(s&&body.contains(s))show_(s)}

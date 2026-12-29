@@ -29,7 +29,7 @@ const dlStock=d=>ARMS.filter(id=>d.fam.includes(SWORDS[id].fam));
 const dlRack=(d,b)=>makeRng(W.seed+b.id+'arms'+S.cup.n+'d'+Math.floor((S.clock||0)/600)).shuffle(dlStock(d).filter(id=>id!==d.best)).slice(0,6);
 function dlShop(d,b){
   const re=()=>dlShop(d,b),n=[...new Set([...S.swords,...everyone().map(c=>c.w)])].filter(id=>ARMS.includes(id)).length;
-  openPanel(d.n,'#7a2440',()=>[el('p',{style:'font-size:24px'},`${S.coins} coins`),el('p.tiny',`${d.fam.map(f=>FAM[f].n).join(', ')}. New rack every morning. You have found ${n} of the hundred.`),el('div.list',{style:'margin-top:12px'},dlRack(d,b).map(id=>el('div.item',swordPic(id,84),swordInfo(id),el('button.sun',{disabled:S.coins<SWORDS[id].p||hasSword(id),onclick:()=>{if(pay(SWORDS[id].p)){S.swords.push(id);snd('up');toast(`${SWORDS[id].n} is in your bag.`);save();re()}}},hasSword(id)?'Owned':String(SWORDS[id].p)))))]);
+  openPanel(d.n,'#7a2440',()=>[el('p',{style:'font-size:24px'},`${S.coins} coins`),el('p.tiny',`${d.fam.map(f=>FAM[f].n).join(', ')}. New rack every morning. You have found ${n} of ${ARMS.length}.`),el('div.list',{style:'margin-top:12px'},dlRack(d,b).map(id=>el('div.item',swordPic(id,84),swordInfo(id),el('button.sun',{disabled:S.coins<SWORDS[id].p||hasSword(id),onclick:()=>{if(pay(SWORDS[id].p)){S.swords.push(id);snd('up');toast(`${SWORDS[id].n} is in your bag.`);save();re()}}},hasSword(id)?'Owned':String(SWORDS[id].p)))))]);
 }
 async function dlTalk(d,b,m){
   const c=m.c,k='dl_'+d.k;m.cue=['preen',1200];mode='talk';

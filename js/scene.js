@@ -161,6 +161,14 @@ function battleFloor(b,stadium){
       const w=(R,o)=>{const a=i/N*6.283,b=(i+1)/N*6.283;return[[Math.sin(a)*R,.012,Math.cos(a)*R*.8],[Math.sin(b)*R,.012,Math.cos(b)*R*.8],[Math.sin(b)*(R-.12),.012,Math.cos(b)*(R-.12)*.8],[Math.sin(a)*(R-.12),.012,Math.cos(a)*(R-.12)*.8]]};g.quad(...w(3.4),'white',[1,1,1],{n:[0,1,0]})}}
   return new THREE.Mesh(g.build(),plainMat);
 }
+/* the painted backdrop keeps the time: gold low down at dusk, then stars, a moon, and the hills gone blue. The alpha says what is sky */
+const DOME_FS=FS.replace('uniform sampler2D map,uEnv;','uniform sampler2D map,uEnv; uniform float uTime,uNight,uGold;').replace('float rim=pow',`float sk=smoothstep(.93,.98,t.a),up=clamp((vT.y-.38)/.6,0.,1.);
+  if(uGold>.01){vec3 g=mix(vec3(1.08,.5,.24),vec3(.62,.34,.52),up); c=mix(c,mix(c*vec3(1.05,.74,.6),g*(.62+t.r*.5),sk),uGold*.72*(1.-uNight*.7));}
+  if(uNight>.01){float w=smoothstep(.62,.95,min(t.r,t.b))*(1.-up*.4); vec3 s=mix(vec3(.10,.15,.33),vec3(.018,.026,.10),up)+vec3(.10,.12,.2)*w*.55;
+    vec2 g=vec2(vT.x*220.,vT.y*62.),id=floor(g),o=fract(g)-.5; float h=fract(sin(dot(id,vec2(41.3,289.1)))*4758.5); s+=step(.955,h)*smoothstep(.22,.04,length(o))*(.55+.45*sin(uTime*2.+h*900.))*(1.-w)*smoothstep(.02,.3,up)*vec3(.95,.97,1.);
+    for(int i=0;i<3;i++){vec2 m=(vT-vec2(.14+float(i)*.36,.80))*vec2(119.,17.); float r=length(m); s+=vec3(.95,.94,.82)*smoothstep(.78,.7,r)*(.82+.18*sin(m.x*5.+m.y*3.))+vec3(.2,.26,.42)*exp(-r*.7)*.8;}
+    c=mix(c,mix(c*vec3(.15,.2,.4),s,sk),uNight);}
+  float rim=pow`).replace('float a=clamp((t.a-.5)/max(fwidth(t.a),.02)+.5,0.,1.);','float a=1.;');
 function dome(b){
   const B=BIOMES[b],lv=turned()/5,rot=(c,d)=>mixc(c,d,Math.min(1,lv*1.1)),s0=rot(hex(B.sky[0]),[.26,.24,.26]),s1=rot(hex(B.sky[1]),lv>.9?[.5,.16,.12]:[.72,.69,.62]),h0=rot(hex(B.hill[0]),[.34,.32,.31]),h1=rot(hex(B.hill[1]),[.1,.09,.09]);
   const TW=1024,TH=256,rr=makeRng('dome'+b),puff=Array.from({length:26},()=>{const c=rr()*TW,y=30+rr()*70;return Array.from({length:4},(_,i)=>[(c+(i-1.5)*26+rr()*12+TW)%TW,y+rr()*9-Math.abs(i-1.5)*-3,16+rr()*22,6+rr()*7])}).flat(),q=TW/(2*PI);
@@ -168,9 +176,9 @@ function dome(b){
       if(b==='gloom'){const m=Math.hypot(x-600,y-56);c=mixc(c,[1,.95,.76],smooth(27,24,m)+.25*smooth(60,26,m));if(y<130&&h2(x>>1,y>>1,3)>.9965)c=[1,1,1]}
       else{let k=0;for(const[X,Y,u,v]of puff){let e=Math.abs(x-X);if(e>TW/2)e=TW-e;if(e<u&&Math.abs(y-Y)<v)k=Math.max(k,1-Math.hypot(e/u,(y-Y)/v))}c=mixc(c,lv?[.6,.57,.52]:[1,1,1],smooth(0,.6,k)*(lv?.4:.85))}
       if(lv>.3){const v=y-70-Math.sin(a*3)*9-Math.sin(a*11)*3,e=Math.abs(v),q=1+lv*lv*7;c=mixc(c,mulc(c,.5),smooth(q+13,q,e));if(e<q)c=lv>.7?[.4,.04,.03]:[.05,.01,.02];if(x%17<2+(e>q?0:1)&&e<q+5)c=[.5,.07,.09]}
-      const f=148+Math.sin(a*3)*18+Math.sin(a*7+1)*10+Math.sin(a*13)*4,n=180+Math.sin(a*4+2)*14+Math.sin(a*9)*7;c=mixc(c,mixc(h0,s1,.28),smooth(f-1.4,f+1.4,y));c=mixc(c,mulc(h1,1.06-.2*(y-n)/80),smooth(n-1.6,n+1.6,y));put(d,W,x,y,c)}},true);
+      const f=148+Math.sin(a*3)*18+Math.sin(a*7+1)*10+Math.sin(a*13)*4,n=180+Math.sin(a*4+2)*14+Math.sin(a*9)*7;c=mixc(c,mixc(h0,s1,.28),smooth(f-1.4,f+1.4,y));c=mixc(c,mulc(h1,1.06-.2*(y-n)/80),smooth(n-1.6,n+1.6,y));put(d,W,x,y,c);d[(y*W+x)*4+3]=y<f-1?255:228}},true);
   const g=new Geo();g.map=(c,u,v)=>[u,v];g.at(0,0,0);const N=24,R=19;for(let i=0;i<N;i++){const p=(j,y)=>[Math.sin(j/N*6.283)*R,y,Math.cos(j/N*6.283)*R];for(let q=0;q<3;q++)g.quad(p(i,-2.4+q*4),p(i+1,-2.4+q*4),p(i+1,1.6+q*4),p(i,1.6+q*4),'x',WHITE,{s:-1,uv:[i/N,1-(q+1)/3,(i+1)/N,1-q/3]});g.quad(p(i,9.6),p(i+1,9.6),[0,17,0],[0,17,0],'x',WHITE,{s:-1,uv:[i/N,.002,(i+1)/N,.008]})}
-  const m=psMat(tex);m.side=THREE.DoubleSide;return new THREE.Mesh(g.build(),m);
+  const m=psMat(tex);m.side=THREE.DoubleSide;m.fragmentShader=DOME_FS;return new THREE.Mesh(g.build(),m);
 }
 let tPick=[];const tSet={lv:-1,o:[]};
 function drawTitle(now,dt){
