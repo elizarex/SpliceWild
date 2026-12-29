@@ -100,17 +100,18 @@ function rlRace(kind,o={}){return new Promise(res=>{
   const T=rlTrack(kind),scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(62,1.7,.1,420),auto=S.timing==='auto',easy=S.timing==='relaxed',chase=kind==='chase',N=74;
   const geo=new THREE.BufferGeometry(),Q=8,pos=new Float32Array(N*Q*18),col=new Float32Array(N*Q*18);for(const[k,a]of[['position',pos],['color',col]]){const b=new THREE.BufferAttribute(a,3);b.usage=THREE.DynamicDrawUsage;geo.setAttribute(k,b)}const road=new THREE.Mesh(geo,rlMat);road.frustumCulled=false;scene.add(road);
   const sky=new THREE.Group(),skies={};for(const b of new Set(T.land))if(b!=='tunnel'){const d=skies[b]=dome(b);d.scale.set(18,14,18);d.renderOrder=-9;d.visible=false;sky.add(d)}scene.add(sky);const glow2=new Glow(420),smoke=new Glow(180,softMat);scene.add(glow2.mesh,smoke.mesh);SPK.attach(scene);arena.glow.list=[];scene.add(arena.glow.mesh);
-  const lead=S.party[0],you=rlRider(scene,'you',HERO,lead),R=[];
+  const lead=S.party[0],you=o.you?rrCar(scene,o.you,o.yc,HERO,5):rlRider(scene,'you',HERO,lead),R=[];
   if(chase){const v=rlRider(scene,'vane',LOOKS.vane,null,3);R.push({...v,s:46,lat:0,v:40,vane:1,next:4,hurt:0})}
+  else if(o.rival)R.push({...rrCar(scene,o.rival,1,LOOKS.rr_gaz,3),s:9,lat:-2.4,v:0,skill:o.skill||.95,ph:1});
   else[['bo','rl_bo',9],['tam','rl_tam',18],['pell','rl_pell',27]].forEach(([k,l,s],i)=>R.push({...rlRider(scene,k,LOOKS[l],spawn(SP[[9,26,41][i]],12,makeRng('rl'+k)),i+1),s,lat:[-2.6,2.4,-.4][i],v:0,skill:[.955,.98,1][i],ph:i*2}));
   const pool=[];for(let i=0;i<46;i++){const m=new THREE.Mesh(rlGeo.arch||rlArch(),plainMat);m.visible=false;scene.add(m);pool.push({m,k:-1})}
   /* things on the road */
   const things=[],r=makeRng('rl'+kind),mesh=k=>{const m=new THREE.Mesh(k==='pad'?rlPad():k==='mine'?rlMine():hurdle(k).geometry,plainMat);if(k==='log')m.rotation.y=PI/2;scene.add(m);return m};
-  for(let s=150;s<T.len-130;s+=r.range(34,58)){const pad=r()<.34;things.push({s,lat:r.range(-3.6,3.6),k:pad?'pad':chase&&r()<.4?'crate':r.pick(['log','crate']),w:pad?1.2:.95})}for(const t of things){t.m=mesh(t.k);t.m.visible=false}
+  for(let s=150;s<T.len-130;s+=r.range(34,58)){const pad=r()<.34;things.push({s,lat:r.range(-3.6,3.6),k:pad?'pad':chase&&r()<.4?'crate':r.pick(['log','crate']),w:pad?1.2:.95})}for(const t of things){if(o.you&&t.k==='crate'){t.m=new THREE.Mesh(whGeo(whOf(r.pick(['pet','zwirn','fiasco','shifty'])),r.int(0,2)),plainMat);t.m.rotation.y=PI;scene.add(t.m);t.mv=15+r()*6;t.w=1.05}else t.m=mesh(t.k);t.m.visible=false}
   const jump=chase?924:0;for(const t of things)if(jump&&t.s>jump-40&&t.s<jump+90){t.gone=1;t.no=1}
   const words=el('div.rwords'),note=el('div.rnote'),pos_=el('b.rpos'),spd=el('b.rspd'),bar=el('i'),prog=el('i'),H={words,note,pos:pos_,spd,bar,prog,box:el('div',{id:'rally'},el('div.rtop',pos_,el('div.rprog',prog)),note,words,el('div.rbot',spd,el('div.rboost',bar,el('small','Boost: Space'))),el('p.rhint',chase?'Left and Right to steer. Hold Space to boost, and hit him.':'Left and Right to steer. Hold Space to boost. Pads and near misses fill the bar.'))};document.body.append(H.box);
   $('hud').hidden=true;$('act').hidden=true;mode='talk';const K={l:0,r:0,b:0,d:0},set=(e,v)=>{const k=e.key;let hit=1;if(k==='ArrowLeft'||k==='a'||k==='A')K.l=v;else if(k==='ArrowRight'||k==='d'||k==='D')K.r=v;else if(k===' '||k==='ArrowUp'||k==='w'||k==='W')K.b=v;else if(k==='ArrowDown'||k==='s'||k==='S')K.d=v;else hit=0;if(hit){e.preventDefault();e.stopImmediatePropagation()}},kd=e=>set(e,1),ku=e=>set(e,0),bl=()=>{K.l=K.r=K.b=K.d=0};addEventListener('keydown',kd,true);addEventListener('keyup',ku,true);addEventListener('blur',bl);
-  rl={T,scene,cam,geo,pos,col,N,Q,sky,skies,glow:glow2,smoke,you,R,pool,things,H,K,kind,chase,auto,easy,jump,s:0,v:0,t:-3,clock:0,boost:.45,hp:3,shake:0,stop:0,slow:1,hits:0,state:'grid',noteAt:-1,cut:null,snd:rlSound(),mood:null,cx:new Float32Array(N+4),cy:new Float32Array(N+4),lead,
+  rl={spk:o.you?rrSpeed(o.you):1,cars:o.you?1:0,T,scene,cam,geo,pos,col,N,Q,sky,skies,glow:glow2,smoke,you,R,pool,things,H,K,kind,chase,auto,easy,jump,s:0,v:0,t:-3,clock:0,boost:.45,hp:3,shake:0,stop:0,slow:1,hits:0,state:'grid',noteAt:-1,cut:null,snd:rlSound(),mood:null,cx:new Float32Array(N+4),cy:new Float32Array(N+4),lead,
     end(v){if(rl.done)return;rl.done=1;removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('blur',bl);if(rl.snd)rl.snd.stop();const L=rl;setTimeout(()=>{L.H.box.remove();for(const a of[you,...R])rlFree(a);geo.dispose();glow2.g.dispose();smoke.g.dispose();for(const b in skies)skies[b].geometry.dispose();rl=null;res(v)},v.wait??900)}};
   music(chase?'chase':'rally');rlSay('3',1);snd('tap');
 })}
@@ -129,17 +130,17 @@ function rlStep(dt){
   const L=rl,T=L.T,Y=L.you,K=L.K;if(L.stop>0){L.stop-=dt;return}dt*=L.slow;L.slow+=(1-L.slow)*Math.min(1,dt*2.2);L.clock+=dt;
   if(L.state==='grid'){const a=Math.ceil(-L.t);L.t+=dt;const b=Math.ceil(-L.t);if(b!==a&&b>0){rlSay(''+b,1);snd('tap')}if(L.t>=0){L.state='run';rlSay('GO!',1);snd('power');L.v=14;for(const q of L.R)q.v=q.vane?42:15}return}
   L.t+=dt;L.inv=Math.max(0,(L.inv||0)-dt);const seg=clamp(Math.floor(L.s/SEG),0,T.n-1),bend=T.bend[seg],run=L.state==='run';let st=K.r-K.l,bo=K.b,br=K.d;
-  if(L.auto&&run){let want=0;const V=L.R[0];if(L.chase&&V.s-L.s<60)want=V.lat;for(const t of L.things)if(!t.gone&&t.s>L.s+2&&t.s<L.s+38&&(t.k!=='pad')&&Math.abs(t.lat-Y.lat)<2){want=t.lat>0?t.lat-2.8:t.lat+2.8;break}else if(t.k==='pad'&&!t.gone&&t.s>L.s&&t.s<L.s+34&&want===0)want=t.lat;st=clamp((want-Y.lat)*1.4+bend*.9,-1,1);bo=L.boost>(L.chase?.35:.5)||L.abo&&L.boost>.04;L.abo=bo}
+  if(L.auto&&run){let want=0;const V=L.R[0];if(L.chase&&V.s-L.s<60)want=V.lat;for(const t of L.things)if(!t.gone&&t.s>L.s+2&&t.s<L.s+38&&(t.k!=='pad')&&Math.abs(t.lat-Y.lat)<(L.cars?3.2:2)){const m=L.cars?3.7:2.8;want=t.lat>0?t.lat-m:t.lat+m;break}else if(t.k==='pad'&&!t.gone&&t.s>L.s&&t.s<L.s+34&&want===0)want=t.lat;st=clamp((want-Y.lat)*1.4+bend*.9,-1,1);bo=L.boost>(L.chase?.35:.5)||L.abo&&L.boost>.04;L.abo=bo}
   const boost=run&&bo&&L.boost>.02;if(boost&&!L.was){snd('jet');L.shake=Math.max(L.shake,.12)}L.was=boost;L.boost=clamp01(L.boost+(boost?-.3:.035)*dt);
-  const off=Math.abs(Y.lat)>ROADW,top=(boost?61:44)*(off?.6:1)*(br?.4:1),acc=L.v<top?(boost?30:15):(L.v-top>12?26:14);L.v+=clamp(top-L.v,-acc*dt,acc*dt);if(L.state==='over')L.v*=Math.pow(.35,dt);
+  const off=Math.abs(Y.lat)>ROADW,top=(boost?61:44)*L.spk*(off?.6:1)*(br?.4:1),acc=L.v<top?(boost?30:15):(L.v-top>12?26:14);L.v+=clamp(top-L.v,-acc*dt,acc*dt);if(L.state==='over')L.v*=Math.pow(.35,dt);
   Y.steer=(Y.steer||0)+(st-(Y.steer||0))*Math.min(1,dt*9);if(!Y.air)Y.lat+=(Y.steer*11.5*Math.min(1,L.v/26)-bend*L.v*L.v*.0031*(L.easy?.6:1))*dt;Y.lat=clamp(Y.lat,-8.4,8.4);if(off&&Math.random()<dt*20){L.shake=Math.max(L.shake,.09)}
-  const s0=L.s;L.s+=L.v*dt;
+  const s0=L.s;L.s+=L.v*dt;if(L.cars)for(const t of L.things)if(t.mv&&run&&!t.gone){t.s+=t.mv*dt;t.mv+=(18-t.mv)*Math.min(1,dt*.6)}
   /* the broken bridge */
   if(L.jump&&s0<L.jump&&L.s>=L.jump){Y.air=1;Y.vy=9.5;L.slow=.28;L.cut={k:'jump',t:0};snd('launch');L.boost=clamp01(L.boost+.4);if(L.lead)cry(L.lead,'hurt',{vol:.8});rlSay('...');for(const q of L.R){q.air=1;q.vy=10.5}}
   for(const a of[Y,...L.R])if(a.air){a.vy-=15*dt;a.y+=a.vy*dt;if(a.y<=0){a.y=0;a.air=0;if(a===Y){snd('thud');L.shake=.45;L.cut=null;rlSay('HA!',1);rlDust(8)}}}
   if(L.cut)L.cut.t+=dt/Math.max(.2,L.slow);
   /* what is on the road */
-  for(const t of L.things){if(t.gone||t.s<s0-1||t.s>L.s+1.4)continue;const d=Math.abs(t.lat-Y.lat);if(t.k==='pad'){if(d<1.7&&!Y.air){t.gone=1;L.v=Math.max(L.v,58);L.boost=clamp01(L.boost+.32);L.shake=.16;snd('zip')}}else if(d<t.w+.35&&!Y.air){t.gone=1;t.m.visible=false;rlHurt(t.k)}else if(d<t.w+1.35&&!t.near){t.near=1;L.boost=clamp01(L.boost+.14);snd('miss');rlSay('CLOSE')}}
+  for(const t of L.things){if(t.gone||t.s<s0-1||t.s>L.s+1.4)continue;const d=Math.abs(t.lat-Y.lat);if(t.k==='pad'){if(d<1.7&&!Y.air){t.gone=1;L.v=Math.max(L.v,58);L.boost=clamp01(L.boost+.32);L.shake=.16;snd('zip')}}else if(d<t.w+.35+(L.cars?.35:0)&&!Y.air){if(t.mv){t.s=L.s+5;t.mv=50;t.near=1;t.lat=clamp(t.lat+(t.lat>=Y.lat?1:-1)*3.4,-6.4,6.4)}else{t.gone=1;t.m.visible=false}rlHurt(t.k)}else if(d<t.w+1.35&&!t.near){t.near=1;L.boost=clamp01(L.boost+.14);snd('miss');rlSay('CLOSE')}}
   /* the others */
   for(const q of L.R){
     if(q.vane){rlVane(q,dt,boost);continue}

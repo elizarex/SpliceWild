@@ -136,7 +136,7 @@ function drawWorld(now,dt){
   dropEnts();lightPools(t,nightness());if(!still){townLife(now,dt);airLife(now,dt,px,pz)}
   if(!still)drift(b,px,pz,dt);glow.update(dt,cam3);emo.update(dt,cam3);
   const f=project(cam3,px,py+.6,pz);_v.set(px,py+.6,pz).applyMatrix4(cam3.matrixWorldInverse);U.uFocus.value.set(f.x,lowH-f.y,snapM?1:52,snapM?-9:-_v.z);
-  if(typeof landFrame==='function')landFrame(px,pz,camY,t,dt);if(snapM&&!snapM.me&&ents.get('me'))ents.get('me').o.visible=false;else ents.get('me').o.visible=true;draw(worldScene,cam3);if(snapAsk)takeSnap();
+  if(typeof landFrame==='function')landFrame(px,pz,camY,t,dt);if(snapM&&!snapM.me&&ents.get('me'))ents.get('me').o.visible=false;else ents.get('me').o.visible=!whHide();draw(worldScene,cam3);if(snapAsk)takeSnap();
   /* labels */
   X.clearRect(0,0,lowW,lowH);if(snapM)return;
   S.clock=(S.clock||0)+dt;
