@@ -124,7 +124,7 @@ SHOT.stunt=()=>{const q=ST.on;if(!q)return SHOT.wide(0,0);const L=q.D.cam||[[0,{
   return{p:[p.x+X_*r+Math.sin(T*2.1)*hs,Math.max(.12,p.y+h*q.H+Math.sin(T*2.9)*hs),p.z+Z_*r+Math.cos(T*1.7)*hs],l:[p.x,p.y,p.z],f:g('fov',42)}};
 {const o=runCam;runCam=(now,dt,C,asp)=>{cam.roll=0;o(now,dt,C,asp);if(cam.roll){C.rotateZ(cam.roll);C.updateMatrixWorld()}const q=['stunt','clash','throw'].includes(cam.k);if(q!==ST.cls){ST.cls=q;$('battle').classList.toggle('cine',q||cam.k==='death'||cam.k==='hold')}}}
 /* hold Space to hurry it along */
-addEventListener('keydown',e=>{if(ST.on&&[' ','Enter'].includes(e.key)){e.preventDefault();ST.hold=1;if(!BW)e.stopImmediatePropagation()}},true);addEventListener('keyup',e=>{if([' ','Enter'].includes(e.key))ST.hold=0},true);
+addEventListener('keydown',e=>{if(ST.on&&!(BW&&BW.pause)&&[' ','Enter'].includes(e.key)){e.preventDefault();ST.hold=1;if(!BW)e.stopImmediatePropagation()}},true);addEventListener('keyup',e=>{if([' ','Enter'].includes(e.key))ST.hold=0},true);
 /* one frame. returns true when it is over */
 function stTick(dt){
   const q=ST.on;if(!q)return true;const D=q.D;if(!BW&&arena.stop>0)return false;let r=1;for(const[a,b,k]of D.slow||[])if(q.t>=a&&q.t<b)r=k;if(ST.hold)q.ff=Math.min(1,q.ff+dt*3);else q.ff=Math.max(0,q.ff-dt*4);r*=(1+q.ff*3.5)*(S.fast?1.35:1)*(q.o.sp||1);q.dt=dt;q.t+=dt*r;q.rate=r;
