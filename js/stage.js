@@ -191,6 +191,8 @@ const raTx=t=>sgTx(t)[0];
 const raCanStage=()=>S&&S.party.length&&!WV.on&&!film&&!arena.on&&!(room&&(room.hu||room.sth))&&!document.getElementById('vn')&&$('sheet').hidden;
 /* does anybody in these steps have a mouth? */
 const raTalks=st=>(st||[]).some(s=>(s[0]==='say'||s[0]==='ask')&&s[1]&&s[1]!=='lead'&&raIsBody(s[1])||s[0]==='ask'&&s[3].some(c=>raTalks(c[1]))||s[0]==='fight'&&(raTalks(s[2])||raTalks(s[3])));
+/* or does anybody tell us anything at all? Then it is a scene as well (teller.js finds the pictures) */
+const raTells=st=>(st||[]).some(s=>s[0]==='say'||s[0]==='ask'||s[0]==='fight'&&(raTells(s[2])||raTells(s[3])));
 async function raOpen(ev){
   const n=raEv&&raEv.npc===ev?raEv.n:null,box=el('div',{id:'film'},el('u'),el('u'),el('p.fcap'),el('span.fskip','Esc to skip'),el('i.fblack',{style:'opacity:0;transition:opacity .22s'}));box.classList.add('telling','rastage');$('hud').hidden=true;$('act').hidden=true;$('toasts').replaceChildren();document.body.append(box);
   const black=box.querySelector('.fblack');await new Promise(r=>requestAnimationFrame(r));black.style.opacity=1;await wait(isStill.matches?0:230);
@@ -259,7 +261,7 @@ async function raRun(steps,ctx){
 {const o=sgPlay;sgPlay=async(e,m)=>{if(sgBusy)return o(e,m);const w=raEv;raEv={...(w||{}),ev:e};try{return await o(e,m)}finally{raEv=null}}}
 sgRun=async steps=>{
   if(raDeep)return raRun(steps,{});raDeep++;const ev=raEv&&raEv.ev,ctx={all:raWhoIn(steps),sp:null};let ok=false;
-  try{if((ev&&ev.npc||raTalks(steps))&&raCanStage()&&ev&&ev.stage!==0){if(raEv)raEv.npc=ev;await raOpen(ev)}ok=await raRun(steps,ctx)}finally{try{await raClose()}finally{raDeep=0}}return ok;
+  try{if((ev&&ev.npc||raTells(steps))&&raCanStage()&&ev&&ev.stage!==0){if(raEv)raEv.npc=ev;await raOpen(ev)}ok=await raRun(steps,ctx)}finally{try{await raClose()}finally{raDeep=0}}return ok;
 };
 
 /* ---------- the older pictures get people in them ---------- */
