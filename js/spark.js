@@ -90,7 +90,7 @@ const SPK=(()=>{
       const huge=k>=1.25,base=(h,o2)=>({x:low.x,y:h,z:low.z});
       if(type==='Fire'||type==='Earth')huge?put('cloud',base(sz*1.0),sz*1.15,type,{wait:.1}):type==='Fire'&&put('flare',base(sz*.95),sz*1.05,type,{wait:.09});
       else if(type==='Water')put('crown',base(sz*.95),sz*1.2,type,{wait:.06});
-      else if(['Magic','Dark','Mental','Cyber'].includes(type))put('pillar',base(sz*1.35),sz*1.45,type,{wait:.07});
+      else if(['Magic','Dark','Mental','Cyber','Electric','Mutant'].includes(type))put('pillar',base(sz*1.35),sz*1.45,type,{wait:.07});
       else put('puff',{x:at.x,y:at.y-.1,z:at.z},sz*.72,type==='Normie'||type==='Melee'?'smoke':type,{wait:.12,len:.8})}
     chips(at,Math.round(4+k*13),type,.7+k*.45);grit(at,Math.round(3+k*5),type,.7+k*.5);
   }
@@ -100,7 +100,7 @@ const SPK=(()=>{
     if(look==='bolt')for(let i=0;i<3;i++)put('bolt',{x:at.x+(i-1)*.5,y:1.1,z:at.z},1.5,type,{wait:i*.08,len:1.5});if(look==='beam'||look==='comet'||look==='orb'){put('blast',at,1.5,type,{wait:.05,len:1.2});put('ring',at,1.9,type,{wait:.12});put('puff',at,1,'smoke',{wait:.3})}
     chips(at,26,type,1.35)}
   const guard=(at,perfect)=>{put('ring',at,perfect?1.9:1.25,perfect?'ice':'gold',{big:perfect});put('star',at,perfect?1.15:.7,perfect?'ice':'gold');chips(at,perfect?16:7,perfect?'ice':'gold',1.1);grit(at,perfect?6:3,perfect?'ice':'gold',1.1)};
-  return{put,finale,hold,cam:null,grit,chips,chip,hit,guard,PAL,pool,
+  return{put,finale,hold,cam:null,grit,chips,chip,hit,guard,PAL,MAIN,pool,
     attach(s){root=s;chip.list.length=0;s.add(chip.mesh);for(const p of pool)if(p.o.parent!==s){p.on=false;if(p.o.parent)p.o.parent.remove(p.o)}},
     tick(dt,C){chipMat.uniforms.uT.value+=dt;if(C){SPK.cam=C;chip.update(dt,C)};for(const s of pool){if(!s.on)continue;s.u.uT.value=(s.u.uT.value+dt)%40;if(s.id){if(--s.live<0){s.on=false;s.id=null;s.o.visible=false}else{s.o.visible=true;s.u.t.value=s.held}continue}s.t+=dt;if(s.t>=s.d){s.on=false;s.o.visible=false;continue}if(s.t<0)continue;s.o.visible=true;s.u.t.value=Math.min(.999,(Math.floor(s.t*30)+.35)/30/s.d)}}};
 })();
