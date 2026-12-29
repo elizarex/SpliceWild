@@ -59,7 +59,7 @@ function bwLand(s,a,o={}){
   /* a guard raised at the last moment catches the arm instead of taking the blow */
   const facing=Math.cos(d.face-Math.atan2(-dx,-dz))>.1;
   if(!o.shot&&facing&&d.gp<bwCatch()&&['idle','guard','run'].includes(d.st)&&d.y<.1&&f.y<.6)return bwHold(1-s,heavy);
-  if(d.guard&&facing&&d.y<.1){const sh=armOf(1-s);bwHurt(1-s,bwUnit(s)*a.k*(sh&&sh.fam==='shield'?.03:.14));d.vx+=u[0]*(heavy?4.6:2);d.vz+=u[1]*(heavy?4.6:2);d.stun=Math.max(d.stun,heavy?.24:.12);bwGain(1-s,3);bwGain(s,1);snd('block');SPK.guard(at,heavy);act(1-s,'guard',380);BW.stop=.04;f.hit=1;return true}
+  if(d.guard&&facing&&d.y<.1){const sh=armOf(1-s);bwHurt(1-s,bwUnit(s)*a.k*(sh&&sh.fam==='shield'?.03:.14));d.vx+=u[0]*(heavy?4.6:2);d.vz+=u[1]*(heavy?4.6:2);d.stun=Math.max(d.stun,heavy?.24:.12);bwGain(1-s,3);bwGain(s,1);bwParried(1-s,s,heavy,at);BW.stop=.03;f.hit=1;return true}
   const sc=Math.max(.32,Math.pow(.93,d.got)),crit=Math.random()<.05+(w&&w.crit||0)*.5,arm=o.shot?1:w&&BW_ARM[w.fam]?BW_ARM[w.fam][1]:1;let dmg=bwUnit(s)*a.k*arm*sc*(crit?1.5:1)*(s?BW.hard:1);
   const real=bwHurt(1-s,dmg);if(w&&w.drain&&real)B.b.heal(s,real*w.drain/100);d.got++;d.gotT=1.1;BW.combo[s]=d.got;bwGain(s,heavy?5:3);bwGain(1-s,heavy?4:2.4);f.hit=1;D.hitT=b.turn;
   if(w&&w.fxs&&Math.random()<.16&&(heavy||o.shot))for(const[k,v]of w.fxs)if(FOE_FX.includes(k)&&Math.random()*100<v){b.setStatus(1-s,k);bwEvents()}
@@ -175,7 +175,7 @@ function bwStep(f,dt){
   if(f.st==='ko'||f.st==='cine')return;
   if(f.stun>0)f.stun-=dt;const ml=Math.hypot(I.mx,I.mz),mx=ml?I.mx/ml:0,mz=ml?I.mz/ml:0;
   if(f.st==='hurt'&&f.stun<=0&&!air){f.st='idle';f.t=0}
-  if(f.st==='down'){f.vx*=Math.pow(.02,dt);f.vz*=Math.pow(.02,dt);if(f.t>.55||f.t>.2&&(ml||f.buf)){f.st='idle';f.t=0;f.inv=.45;act(s,'hop',260);if(ml){f.vx=mx*6;f.vz=mz*6}}}
+  if(f.st==='down'){f.vx*=Math.pow(.02,dt);f.vz*=Math.pow(.02,dt);if(f.t>.36||f.t>.16&&(ml||f.buf)){f.st='idle';f.t=0;f.inv=.45;act(s,'hop',260);if(ml){f.vx=mx*6;f.vz=mz*6}}}
   if(f.st==='roll'){const u=f.t/.34;f.vx=f.rd[0]*(u<.7?13.5:6);f.vz=f.rd[1]*(u<.7?13.5:6);if(Math.random()<dt*34)afterImage(s,[.5,.9,1],.24);if(f.t>.34||f.t>.24&&f.buf){f.st='idle';f.t=0;f.vx*=.3;f.vz*=.3}}
   if(f.st==='grab'){bwGrabStep(f,dt)}if(f.st==='tell')bwTellStep(f,dt);
   if(f.st==='atk'){const a=f.atk,e=a.u+a.a;if(f.t>=a.u&&f.t<e&&!f.hit){const d=Math.hypot(o.x-f.x,o.z-f.z);if(d<a.rc+bwBig(0)+bwBig(1)&&Math.abs(o.y-f.y)<1.1+topOf(1-s)*.45)bwLand(s,a);else bwStrikeProps(f,a)}
@@ -203,7 +203,7 @@ function bwStep(f,dt){
   /* gravity, softer the longer somebody is being juggled is a lie the arcades told; here it gets heavier */
   if(f.y>0||f.vy>0){f.vy-=BW_G*(1+f.juggle*.16)*(f.st==='atk'&&f.hit&&f.atk&&f.atk.air?.35:1)*dt;f.y+=f.vy*dt;if(f.y<=0){const v=f.vy;f.y=0;f.vy=0;f.jumps=0;
     if(f.st==='air'){if(f.spike||v<-9){f.spike=0;f.vy=4.2;f.y=.02;snd('thud');dustWall(f.x,f.z,1.2,s);kickCam([0,0],.14,1);SPK.put('ring',{x:f.x,y:.4,z:f.z+.3},1.3,'gold');f.t=0}else{f.st='down';f.t=0;f.inv=.35;snd(topOf(s)<1?'squeak':'fall');dustWall(f.x,f.z,.9,s)}}else if(f.st==='atk'&&f.atk.air){f.st='idle';f.atk=null}else{snd('step');dustWall(f.x,f.z,.35,s)}}}
-  f.x+=f.vx*dt;f.z+=f.vz*dt;const r=Math.hypot(f.x,f.z);if(r>BWR){f.x*=BWR/r;f.z*=BWR/r;if(f.st==='air'&&Math.hypot(f.vx,f.vz)>4){f.vx*=-.45;f.vz*=-.45;snd('thud');SPK.put('ring',{x:f.x,y:f.y+.8,z:f.z},1.1,'ice');arena.shake=.14}}
+  f.x+=f.vx*dt;f.z+=f.vz*dt;const r=Math.hypot(f.x,f.z);if(r>BWR){f.x*=BWR/r;f.z*=BWR/r;if(f.st==='air'&&Math.hypot(f.vx,f.vz)>4)bwWallHit(f)}
   for(const p of BW.props){if(p.dead||p.y>.6||f.y>.7)continue;const dx=f.x-p.x,dz=f.z-p.z,l=Math.hypot(dx,dz)||.01,m=.55+bwBig(s)*.8;if(l<m){f.x=p.x+dx/l*m;f.z=p.z+dz/l*m;if(f.st==='air'&&Math.hypot(f.vx,f.vz)>3)p.hp=0}}
 }
 function bwPick(f,it){
@@ -230,6 +230,8 @@ function bwThink(f,dt){
   /* sees it coming, sometimes */
   if(o.st==='atk'&&o.t<.05&&d<2.3&&bwCan(f)&&!a.seen){a.seen=1;const r=Math.random();if(r<sk*.1){a.late=Math.max(0,o.atk.u-.09);}else if(r<sk*.62){a.gt=.3+Math.random()*.35;a.plan.length=0}else if(r<sk*.95){I.mx=f.x-o.x;I.mz=f.z-o.z;bwPress(f,Math.random()<.5?'roll':'dash')}}if(o.st!=='atk')a.seen=0;if(a.late!=null&&(a.late-=dt)<=0){a.late=null;a.gt=.3}
   if(BW.shots.some(q=>q.s!==f.s&&q.t<.05)&&Math.random()<sk*.4)a.gt=.35;
+  /* caught two or three of yours on its arms: now it is its turn */
+  if(f.blk>=2+(a.pat??1)&&bwCan(f)&&o.st==='atk'&&d<2.4){f.blk=0;a.pat=Math.floor(Math.random()*2);a.gt=0;I.v=false;a.plan=Math.random()<.35?['grab']:['z','z','x'];a.pt=.02;a.t=.3;return}
   if(a.t>0||a.gt>0){if(a.gt>0){I.mx=I.mz=0}return}a.t=.06+Math.random()*(.27-sk*.2);const go=(x,z)=>{I.mx=x-f.x;I.mz=z-f.z};
   const it=!f.uses&&BW.items.filter(q=>!q.dead).sort((p,q)=>Math.hypot(p.x-f.x,p.z-f.z)-Math.hypot(q.x-f.x,q.z-f.z))[0],g=bwGun(f.s);
   if(it&&Math.hypot(it.x-f.x,it.z-f.z)<d*1.1&&Math.random()<.8)return go(it.x,it.z);
@@ -238,7 +240,7 @@ function bwThink(f,dt){
   if((o.guard?d<2.4&&Math.random()<.2+sk*.5:d<1.9&&bwCan(o)&&o.y<.1&&Math.random()<.05+sk*.13)&&bwCan(f)){I.mx=o.x-f.x;I.mz=o.z-f.z;bwPress(f,'grab');return}
   if(g){if(d<g[3]&&Math.random()<.75){a.plan=['z','z'];a.pt=0}if(d<2.4)go(2*f.x-o.x,2*f.z-o.z);else if(d>g[3]*.8)go(o.x,o.z);else{const s=a.side=a.side||(Math.random()<.5?1:-1);go(f.x+(f.z-o.z)*s,f.z-(f.x-o.x)*s);if(Math.random()<.1)a.side=-s}return}
   const rc=1.0+bwBig(0)+bwBig(1);if(d<rc+.15){I.mx=I.mz=0;if(!a.plan.length&&Math.random()<.45+sk*.5){const r=Math.random();a.plan=r<.3+sk*.35?['z','z','z','x','jump','z','z','x']:r<.75?['z','z','x']:['x'];a.pt=0}}
-  else{go(o.x,o.z);const r=Math.random();if(d>3.4&&r<.12+sk*.12)bwPress(f,'dash');else if(d<3&&r<.05)bwPress(f,'jump');else if(r<.1){const s=Math.random()<.5?1:-1;go(f.x+(o.x-f.x)*.3+(f.z-o.z)*s,f.z+(o.z-f.z)*.3-(f.x-o.x)*s)}}
+  else{go(o.x,o.z);const r=Math.random();if(d>2.7&&r<.3+sk*.3)bwPress(f,'dash');else if(d<3&&r<.05)bwPress(f,'jump');else if(r<.1){const s=Math.random()<.5?1:-1;go(f.x+(o.x-f.x)*.3+(f.z-o.z)*s,f.z+(o.z-f.z)*.3-(f.x-o.x)*s)}}
 }
 /* ---------- keys ---------- */
 const BWK={down:new Set(),last:{}};
@@ -269,14 +271,14 @@ function bwPause(){if(!BW||BW.over||BW.busy||BW.ko)return;BW.pause=1;BWK.down.cl
     el('div.cmds',el('button.sun',{onclick:bwResume},'Resume'),free?el('button.teal',{onclick:()=>{bwResume();bwRing()}},'Throw ring'):null,free?el('button',{onclick:()=>{bwResume();if(Math.random()<.85){b.over='run';line('You got away.');bwEnd('run')}else{bwSay('No way out!');BW.f[0].stun=.4}}},'Run'):null))}
 function bwResume(){if(!BW)return;BW.pause=0;bwHud()}
 /* the four specials and what they cost, along the bottom */
-function bwHud(){if(!BW)return;const A=B.b.a(0);line('');$('cmd').classList.add('bwc');$('acts').replaceChildren(el('div.bwh',['C','toward + C','away + C','side + C'].map((t,i)=>{const m=A.c.mv[i];return m?el('div.dbr',{style:`--a:${TYPES[m.t[0]].c}`,'data-cost':bwCost(m)},el('i.kk',t),el('b',m.n),el('small',bwCost(m)+'%')):null}),el('span.keys',el('b.supn',''),`Z light · X heavy · V guard (+ away roll, + toward throw) · Space jump · Shift dash${B.b.s[0].team.length>1?' · Tab change':''}${B.opt.trainer||B.opt.story?'':' · R ring'} · Esc pause`)))}
+function bwHud(){if(!BW)return;const A=B.b.a(0);line('');$('cmd').classList.add('bwc');$('battle').classList.add('bwf');$('acts').replaceChildren(el('div.bwh',['C','toward + C','away + C','side + C'].map((t,i)=>{const m=A.c.mv[i];return m?el('div.dbr',{style:`--a:${TYPES[m.t[0]].c}`,'data-cost':bwCost(m)},el('i.kk',t),el('b',m.n),el('small',bwCost(m)+'%')):null}),el('span.keys',el('b.supn',''),`Z light · X heavy · V guard (+ away roll, + toward throw) · Space jump · Shift dash${B.b.s[0].team.length>1?' · Tab change':''}${B.opt.trainer||B.opt.story?'':' · R ring'} · Esc pause`)))}
 /* ---------- start, end ---------- */
 function brawl(){
   const o=B.opt,lv=B.b.a(1).c.lv;arena.real=1;arena.combo=0;noButtons();BW={f:[bwFighter(0,-2.2,.3),bwFighter(1,2.2,.3)],props:[],items:[],shots:[],cine:null,stop:0,ca:0,cx:0,cz:0,cd:7,t:0,drop:9,combo:[0,0],pop:[0,0],popT:[0,0],swaps:[],say:'',sayT:0,nshot:0,skill:clamp((o.queen?.5:o.boss?.72:o.duel?.44:o.smart?.58:o.trainer?.45:.28)+lv*.004,.25,.93),hard:o.queen?.86:o.boss?1:o.duel?.78:o.trainer?.96:.84,ko:0};
-  if(S.timing==='relaxed'){BW.skill*=.6;BW.hard*=.75}for(const s of[0,1]){home(s);BW.f[s].c=B.b.a(s).c;B.b.a(s).sp=Math.max(B.b.a(s).sp,s?20:35);arena.pose[s].fade=0;arena.pose[s].sp=B.b.a(s).sp}bwScatter(8);BWK.down.clear();bwHud();plates();snd('ding');callOut(0,'FIGHT!','#fff04a');BW.f[1].ai.t=.7;BW.wait=.5;
+  if(S.timing==='relaxed'){BW.skill*=.6;BW.hard*=.75}for(const s of[0,1]){home(s);BW.f[s].c=B.b.a(s).c;B.b.a(s).sp=Math.max(B.b.a(s).sp,s?20:35);arena.pose[s].fade=0;arena.pose[s].sp=B.b.a(s).sp}bwScatter(6);BWK.down.clear();bwHud();plates();snd('ding');callOut(0,'FIGHT!','#fff04a');BW.f[1].ai.t=.7;BW.wait=.5;
 }
 function bwEnd(how,W_){
-  const w=W_||BW;if(!w)return;w.over=1;for(const s of[0,1]){const f=w.f[s];if(f&&f.own!==undefined){(f.c||B.b.a(s).c).w=f.own||undefined;f.own=undefined}}for(const p of w.props)bwDrop(p.o);for(const i of w.items)bwDrop(i.o);for(const q of w.shots)if(q.prop)bwDrop(q.prop.o);BW=null;arena.db=null;arena.flow=null;arena.combo=0;arena.real=0;arena.stop=0;arena.slow=0;dim(1);$('cmd').classList.remove('bwc');for(const s of[0,1]){home(s);const c=B.b.a(s).c;c.hp=Math.max(0,Math.round(c.hp));B.b.a(s).guard=false;setMon(s,c)}if(how==='win')arena.pose[1].fade=1.1;if(how==='lose')arena.pose[0].fade=1.1;B.b.over=how;$('acts').replaceChildren();finish();
+  const w=W_||BW;if(!w)return;w.over=1;for(const s of[0,1]){const f=w.f[s];if(f&&f.own!==undefined){(f.c||B.b.a(s).c).w=f.own||undefined;f.own=undefined}}for(const p of w.props)bwDrop(p.o);for(const i of w.items)bwDrop(i.o);for(const q of w.shots)if(q.prop)bwDrop(q.prop.o);BW=null;arena.db=null;arena.flow=null;arena.combo=0;arena.real=0;arena.stop=0;arena.slow=0;dim(1);$('cmd').classList.remove('bwc');$('battle').classList.remove('bwf');for(const s of[0,1]){home(s);const c=B.b.a(s).c;c.hp=Math.max(0,Math.round(c.hp));B.b.a(s).guard=false;setMon(s,c)}if(how==='win')arena.pose[1].fade=1.1;if(how==='lose')arena.pose[0].fade=1.1;B.b.over=how;$('acts').replaceChildren();finish();
 }
 /* somebody is down for good */
 function bwKO(s){
@@ -312,7 +314,7 @@ SHOT.hold=()=>{const c=BW.cine,s=c.s,h=Math.max(topOf(0),topOf(1)),u=c.t/c.d,a=c
 function drawBrawl(now,dt){
   const w=BW,asp=lowW/lowH,still=isStill.matches,t=now/1000;dt=Math.min(.05,dt);arenaLight();U.uTime.value=t;{let q=dt*bwRate(dt);for(;q>.0001&&BW;q-=.0167)bwTick(Math.min(q,.0167))}if(!BW)return;
   arena.clock+=w.pause?0:w.stop>0||w.ko>.9?dt*.12:dt*(ST.on?Math.max(.25,ST.on.rate||1):w.rate||1);arena.punch=Math.max(0,(arena.punch||0)-dt*4.4);
-  const[p,q]=w.f,mx=(p.x+q.x)/2,mz=(p.z+q.z)/2,sep=Math.hypot(q.x-p.x,q.z-p.z),k=Math.min(1,dt*7);w.cx+=(mx-w.cx)*k;w.cz+=(mz-w.cz)*k;const G=Math.max(topOf(0),topOf(1)),want=clamp(4.4+sep*.62/Math.min(1.5,asp)*1.35+Math.max(p.y,q.y)*.5+Math.max(0,G-1.3)*1.6,5.4,13);w.cd+=(want-w.cd)*Math.min(1,dt*4.2);
+  const[p,q]=w.f,mx=(p.x+q.x)/2,mz=(p.z+q.z)/2,sep=Math.hypot(q.x-p.x,q.z-p.z),k=Math.min(1,dt*7);w.cx+=(mx-w.cx)*k;w.cz+=(mz-w.cz)*k;const G=Math.max(topOf(0),topOf(1)),want=clamp(4.4+sep*.62/Math.min(1.5,asp)*1.35+Math.max(p.y,q.y)*.5+Math.max(0,G-1.3)*1.5-.9,4.1,12.5);w.cd+=(want-w.cd)*Math.min(1,dt*4.2);
   if(sep>1.2&&!w.cine){const a=Math.atan2(q.x-p.x,q.z-p.z);let b1=a-PI/2,b2=a+PI/2;const df=b=>((b-w.ca+PI)%(2*PI)+2*PI)%(2*PI)-PI,d1=df(b1),d2=df(b2),d=Math.abs(d1)<Math.abs(d2)?d1:d2;if(Math.abs(d)>.5)w.turn=1;if(Math.abs(d)<.12)w.turn=0;if(w.turn)w.ca+=clamp(d,-1,1)*Math.min(1,dt*1.7)}
   if(w.cine&&['film','clash'].includes(w.cine.k)){cam.k='stunt'}else if(w.cine&&(w.cine.k==='hold'||w.cine.k==='throw')){cam.k=w.cine.k}else if(w.cine&&w.cine.k==='sup'&&!w.cine.go){cam.k='death';cam.s=w.cine.s}else{cam.k='brawl'}cam.from=null;
   for(const s of[0,1]){const M=arena.mon[s],P=arena.pose[s],f=w.f[s],c=B.b.a(s).c;if(!M)continue;P.x=P.z=0;P.y=f.y;const j=w.stop>0&&!still&&f.stun>0?Math.sin(now*.17)*.06:0;M.g.position.set(f.x+j,0,f.z);M.m.position.y=f.y;M.m.rotation.y=f.face;if(P.hf>0)P.hf=Math.max(0,P.hf-dt*9);const R=M.m.userData.rig;R.low=c.hp>0&&c.hp<maxHp(c)*.2;bwPose(s,R);M.m.userData.tick(arena.clock,f.st==='run'&&!(R.clip&&R.clip.st==='run')?1:0);M.m.scale.setScalar(M.big*(P.aw?1.1:1));if(P.aw&&!still&&Math.random()<dt*26){const a=Math.random()*6.3;arena.glow.add({x:f.x+Math.sin(a)*.6,y:.1+Math.random()*M.top,z:f.z+Math.cos(a)*.6,vy:1.5,life:.5,size:.3,cell:'glow',col:s?[.5,.2,.3]:[.5,.4,.1]})}

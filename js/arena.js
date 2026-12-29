@@ -133,12 +133,13 @@ async function play(ev){
       case'arm':await armExtra(e);break;
       case'blow':await dbBlow(e);break;
       case'ap':break;
-      case'deathblow':arena.dbOn=0;dbQ=[];await dbZoom(e.side,e.m,e.foe||e.n>1);break;
-      case'chainEnd':arena.combo=0;arena.real=0;noButtons();{const R=rigOf(e.side);if(R)R.next=R.t+3}if(Math.hypot(P.x||0,P.z||0)>.3){backOff(e.side);await T(200)}break;
+      case'deathblow':arena.dbOn=0;dbQ=[];arena.short=e.n>1||e.foe;await dbZoom(e.side,e.m,e.foe||e.n>1);break;
+      case'chainEnd':arena.short=0;arena.combo=0;arena.real=0;noButtons();{const R=rigOf(e.side);if(R)R.next=R.t+3}if(Math.hypot(P.x||0,P.z||0)>.3){backOff(e.side);await T(200)}break;
       case'fail':{arena.orb=null;home(e.side);cut('wide',e.side);snd('boing');act(e.side,'stumble',850);crew(e.side,'facepalm',1300);if(!e.sup){await tween(230,u=>slide(e.side,reachOf(e.side)*u));act(1-e.side,'look',500);snd('tap');setTimeout(()=>B&&tween(320,u=>slide(e.side,reachOf(e.side)*(1-u))).then(()=>B&&home(e.side)),160)}await T(240);break}
       case'sp':P.sp=e.sp;plate(e.side);break;
       case'awaken':{const M=arena.mon[e.side];P.aw=e.on;if(e.on){snd('power');{const q=body(e.side);SPK.put('pillar',{x:q.x,y:1.9,z:q.z+.2},2.1,actor(e.side).types?.[0]||typesOf(actor(e.side).c)[0],{len:1.5})}cut('hero',e.side,{dim:.3,tint:[1,.8,.35]});act(e.side,'powerup',1300);crew(1-e.side,'gasp',1500);crew(e.side,'cheer',1300);arena.lines=.6;setTimeout(()=>{if(B){act(e.side,'roar',1000);cry(actor(e.side).c,'angry')}},actMs(1050));for(let r=0;r<3;r++){ring(e.side,[[.6,.5,.15],[.25,.45,.6],[.6,.25,.5]][r],true);await T(200)}burst(mid(e.side),'Magic',20);dustWall(spot(e.side).x,spot(e.side).z,1,e.side);arena.shake=.3;await T(650);dim(1)}plate(e.side);break}
       case'impact':{
+        if(arena.filmed){P.hf=1;arena.air=Promise.resolve();break}
         const at=1-e.side,A=actor(at).c,rest=ev.slice(i+1),far=rest.findIndex(q=>q.k==='impact'||q.k==='attack'),hp=(far<0?rest:rest.slice(0,far)).find(q=>q.k==='hp'&&q.side===e.side),last=!rest.some(q=>q.k==='impact'&&q.side===e.side),multi=ev.slice(0,i).some(q=>q.k==='impact'&&q.side===e.side);
         const frac=hp?Math.min(1,-hp.amt/maxHp(actor(e.side).c)):0,ko=!!hp&&hp.hp<=0,perf=e.b===2,guard=e.b||actor(e.side).guard,fin=arena.fin&&last,big=ko||e.crit||e.x>1.2||fin;if(multi)await arena.air;
         const near=Math.hypot(arena.pose[at].x||0,arena.pose[at].z||0)>1,stay=near&&['duel','brace','read'].includes(cam.k);
@@ -177,7 +178,7 @@ async function play(ev){
       case'level':{const c=B.b.s[0].team[e.i].c;snd('up');if(e.i===B.b.s[0].i){cut('hero',0,{dim:1});act(0,'powerup',1100);crew(0,'cheer',1200);arena.pose[0].hpv=undefined;ring(0,[1,.88,.3],true)}plate(0);line(`${nameOf(c)} reached level ${e.lv}!`);await T(620);for(const n of e.got){line(`${nameOf(c)} learned ${n}!`);await T(620)}for(const m of e.chip){S.chips.push(chipOf(m));line(`${nameOf(c)} worked out ${m.n}. It goes in your bag as a chip.`);await T(800)}break}
     }
   }
-  await arena.air;arena.air=null;
+  await arena.air;arena.air=null;if(arena.filmed){arena.filmed=0;if(B)for(const s of[0,1])if(actor(s).c.hp>0&&Math.hypot(arena.pose[s].x||0,arena.pose[s].z||0)>.1)home(s)}
 }
 function pop(side,s,c,k=1){const m=body(side);arena.txt.push({x:m.x+(Math.random()-.5)*.3,y:m.y+.55+topOf(side)*.25,z:m.z,s,c,l:1,k,num:1})}
 function burst(m,t,n){const col=tcol(t),cell=ELFX[t],f=front(m,.35);if(isStill.matches)n=Math.min(n,6);if(performance.now()-(burst.t||0)>90)SPK.put('star',f,.5+n*.022,t);burst.t=performance.now();SPK.grit(f,Math.round(n*.5),t,.8);for(let i=0;i<n*.4;i++){const a=Math.random()*6.3,v=1.4+Math.random()*3.4;arena.glow.add({x:f.x,y:f.y,z:f.z,vx:Math.cos(a)*v,vy:Math.sin(a)*v+.8,vz:Math.cos(a+1.3)*v*.7,g:5,life:.6,size:.2+Math.random()*.25,cell:i%3?cell:'spark',col:i%4?col:WHITE,spin:(Math.random()-.5)*12})}}
@@ -234,7 +235,7 @@ async function assault(s,m,ms,o={}){
 }
 /* a finished move: camera on the attacker, then across to the victim just before it lands */
 async function strike(e){
-  const s=e.side,m=e.m;arena.rear=isBD(m)?s:null;arena.sig=m.p&&!e.miss?SIG_LOOK[m.n]:0;const P=arena.pose[s],wp=armed(s),ax=isBD(m)?0:axeOf(s),melee=isMelee(s,m),z=mid(1-s),weak=e.res&&m.p&&e.res.hits<e.res.n;arena.cast=!melee;arena.fin=e.res&&m.p&&e.res.hits===e.res.n&&!e.miss?1:0;crew(s,'point',800);
+  const s=e.side,m=e.m;arena.rear=isBD(m)?s:null;arena.sig=m.p&&!e.miss?SIG_LOOK[m.n]:0;const P=arena.pose[s],wp=armed(s),ax=isBD(m)?0:axeOf(s),melee=isMelee(s,m),z=mid(1-s);arena.filmed=0;if(await stStrike(e))return;const weak=e.res&&m.p&&e.res.hits<e.res.n;arena.cast=!melee;arena.fin=e.res&&m.p&&e.res.hits===e.res.n&&!e.miss?1:0;crew(s,'point',800);
   if(!m.p){cut('hero',s,{dim:.7,tint:tcol(m.t[0])});act(s,pickOf(['powerup','flexing','joy']),1000);snd('cast');ring(s,tcol(m.t[0]),true);if(m.t[1])ring(s,tcol(m.t[1]),true);await T(420);dim(1);return}
   if(melee){
     const near=Math.hypot(P.x,P.z)>1;cut('duel',1-s,{dim:.7});await thaw();snd('dash');const go=assault(s,m,near?165:300,{from:near?0:axes(s).l*.42});if(e.miss)setTimeout(()=>B&&(snd('zip'),act(1-s,'dodge',800)),near?40:140);await go;
