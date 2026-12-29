@@ -20,3 +20,4 @@
 - Claude: eighteen early and mid game scenes (ch60 to ch63), new cast and props (early.js), keyboard answers in cutscenes, `tests/qa_all.py` runs from a fresh copy now. Branch claude/early, ready for review.
 - 2026-12-29 Codex: claimed pause in turn battles (Classic and Deathblow), branch codex/pause.
 - 2026-12-29 Codex: released turn battle pause for review, codex/pause. Edge tests/pause.cjs passed Classic, Deathblow, defence, stunt, music context and Brawl pause. Seed hashes matched. Story checker reports existing c10 prop errors on main too.
+- Codex: issue #8 turn battle menu on codex/pause. Used the live Subframe design. Edge tests/pause.cjs and tests/menu.cjs passed, including a move film, turn controls, run locks, a chase and 960/1280/1920 layouts. Walking pause unchanged.

@@ -23,12 +23,15 @@ await wait(()=>B?.wait||BW);console.log(bm,await E(()=>[$('acts').innerText.slic
 if(bm==='brawl'){await key('Escape');assert(await E(()=>!!BW.pause&&!bpPaused()));await key('Escape');assert(await E(()=>!BW.pause));console.log('Brawl OK');break}
 const pause=async(click=false)=>{
  await key('Escape');await wait(()=>bpPaused(),3000);
+ assert(await E(()=>document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest('dialog')===bpHold.box));
+ if(await E(()=>!!ST.on))assert(await E(()=>bpHold.buttons[3].disabled));
+ assert(await E(()=>bpHold.status.querySelectorAll('canvas').length===B.b.s[0].team.length));
  const read=()=>E(()=>[bpNow(),arena.clock,arena.ring?.t0,cam.t0,ST.on?.t,arena.pose[0].x,B.b.a(1).c.hp,!!press,!!dbAsk,!!defAsk,$('acts').innerText]);
  await E(()=>{window.probe=0;bpTimer(()=>window.probe++,300)});
  const before=await read();await key('1');await key('Space');await key('x');await sleep(1200);
  assert.deepEqual(await read(),before);assert.equal(await E(()=>window.probe),0);assert.equal(await E(()=>AC?.state),'suspended');
 
- if(click)await page.click('dialog button');else await key('Escape');
+ if(click)await page.click('dialog button.chosen');else await key('Escape');
  await wait(()=>!bpPaused()&&AC.state==='running',3000);
  await wait(()=>window.probe===1,3000);console.log('resumed',before.slice(7,10));
 };

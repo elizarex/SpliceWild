@@ -66,7 +66,7 @@ function itemMenu(){
   $('acts').replaceChildren(el('div.moves',out.map(([k,i])=>el('button',{onclick:()=>{S.bag[k]--;if(k==='revive')b.s[0].team[i].down=false;go({a:'item',id:k,on:i})}},`${ITEMS[k].n} (${S.bag[k]})`,el('small',{style:'display:block;font-size:14px'},'on '+nameOf(b.s[0].team[i].c))))),el('div.cmds',el('button',{onclick:menuBack},'Back')));
 }
 async function go(x){
-  if(!B||!B.wait)return;B.wait=false;$('acts').replaceChildren();const b=B.b;arena.dbOn=x.a==='chain'?1:0;
+  if(!B||!B.wait)return;B.wait=false;B.bpSide=0;$('acts').replaceChildren();const b=B.b;arena.dbOn=x.a==='chain'?1:0;
   if(x.forced){b.flush();b.swap(0,x.i,true);b.needSwap=false;await play(b.flush());return menuBack()}
   const g=b.turnOf(x);let n=g.next();while(!n.done){await play(b.flush());n=g.next(b.opt.spectate?specAct(n.value,b.opt.skill):await({def:defend,seal,chase:runAway,chain:dbInput}[n.value.kind]||combo)(n.value))}arena.dbOn=0;
   await play(b.flush());
@@ -124,6 +124,7 @@ async function play(ev){
   if(B&&B.skip)return;
   for(let i=0;i<ev.length;i++){
     const e=ev[i],P=arena.pose[e.side],on=(k,o)=>{if(cam.s!==e.side||!['hero','hit','drop'].includes(cam.k))cut(k,e.side,o)};
+    if(B&&(e.k==='attack'||e.k==='msg'&&e.by!=null))B.bpSide=e.by??e.side;
     switch(e.k){
       case'msg':{const next=ev[i+1],who=e.by??(next&&next.k==='attack'?next.side:undefined);line(e.s,who);if(e.by!==undefined){home(0);home(1);dim(1);cut('hero',e.by,{move:cam.k==='wide'?430:0});act(e.by,'look',420);await T(relaxed_()?(e.by?430:300):e.by?270:130)}
         else if(relaxed_())await T(next&&next.k!=='msg'?260:520);
