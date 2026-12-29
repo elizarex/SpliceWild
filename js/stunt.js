@@ -92,7 +92,7 @@ function stStart(id,s,o={}){
   let cx_=(A.x+V.x)/2,cz_=(A.z+V.z)/2;if(BW){const L_=Math.hypot(cx_,cz_);if(L_>1.6){cx_*=1.6/L_;cz_*=1.6/L_}}const mx=cx_-u[0]*R/2,mz=cz_-u[1]*R/2,m=o.m||{n:'',t:[typesOf(actor(s).c)[0]],p:50},hw=(D.ev||[]).filter(e=>e[1]==='hit').reduce((q,e)=>q+(e[3]&&e[3].w||[0,1,1.6,3,6][e[2]||2]),0)||1;
   ST.on={D,id,s,v,o,t:0,R,H:clamp(Math.max(topOf(0),topOf(1))/1.45,.85,2.2),u,n,x:mx,z:mz,m,ei:0,ci:{A:0,V:0},hw,col:tcol(m.t[0]),col2:tcol(m.t[1]||m.t[0]),from:{A:stLoc(s,mx,mz,u,n,R),V:stLoc(v,mx,mz,u,n,R)},ff:0,k0:cam.k,seed:Math.random()*99,done:0};
   if(o.from){const q=ST.on;q.t=o.from;q.t0=o.from;q.ei=(D.ev||[]).filter(e=>e[0]<o.from).length;for(const w of['A','V'])q.ci[w]=((D[w]||{}).c||[]).filter(e=>e[0]<o.from).length}
-  for(const w of['A','V']){for(const L of['p','r','c','g'])if(D[w]&&D[w][L])D[w][L].sort((a,b)=>a[0]-b[0])}(D.ev||[]).sort((a,b)=>a[0]-b[0]);ST.barsTo=D.bars===0?0:1;cam.k='stunt';cam.s=s;cam.t0=performance.now();cam.from=null;arena.rear=null;ST.hold=0;return ST.on;
+  for(const w of['A','V']){for(const L of['p','r','c','g'])if(D[w]&&D[w][L])D[w][L].sort((a,b)=>a[0]-b[0])}(D.ev||[]).sort((a,b)=>a[0]-b[0]);ST.barsTo=D.bars===0?0:1;cam.k='stunt';cam.s=s;cam.t0=performance.now();cam.from=null;arena.rear=null;ST.hold=0;stPlace(ST.on);return ST.on;
 }
 const stLoc=(s,x,z,u,n,R)=>{const p=stBody(s),dx=p.x-x,dz=p.z-z;return[(dx*u[0]+dz*u[1])/R,dx*n[0]+dz*n[1],p.y-topOf(s)*.55]};
 const stWorld=(q,a,n,y=0)=>({x:q.x+q.u[0]*a*q.R+q.n[0]*n*q.H,y:y*q.H,z:q.z+q.u[1]*a*q.R+q.n[1]*n*q.H});

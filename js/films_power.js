@@ -113,11 +113,11 @@ FILM('hrStandGround',{d:10,tag:['super'],tier:3,dl:['beam','bolt'],hook:.8,name:
   f.at('V',5.12,2.82).at('V',5.9,2.9).ev(5.3,'dark',.08,'col').ev(5.3,'cry','A').ev(5.32,'fx',q=>hrAura(q,'A',5.88,1.35)).ev(5.35,'crater','A',.9).ev(5.6,'glint','A',1.1,{y:.5});
   f.shot(5.36,{at:'A',yaw:-26,r:3.3,h:-.5,ly:.2,fov:50,to:{r:2.3,roll:6}});
   f.ev(5.88,'flash',1,160).ev(5.9,'world',{a:'col',b:'col',sp:3,cut:1}).ev(5.9,'light').ev(5.9,'snd','bigbeam').ev(5.92,'lines',1.6,3,22).ev(5.9,'fx',q=>fxRing(stP(q,'A'),4*q.H,WHITE,{dir:q.u,life:.5}));
-  f.act('A',5.88,'fire',1900).at('V',6.06,3.0).at('V',7.5,7.0,0,.7,'l').act('V',6.05,'hurtB',160).act('V',6.2,'launched',1400).ev(6.04,'snd','smash');for(let i=0;i<8;i++)f.ev(6.08+i*.17,'hit',i%3?1:2,{r:0,stop:0,snd:i%2?'hit2':'hit'});
+  f.act('A',5.88,'fire',1900).at('V',6.06,3.0).at('V',7.5,6.0,0,.7,'l').act('V',6.05,'hurtB',160).act('V',6.2,'launched',1400).ev(6.04,'snd','smash');for(let i=0;i<8;i++)f.ev(6.08+i*.17,'hit',i%3?1:2,{r:0,stop:0,snd:i%2?'hit2':'hit'});
   f.shot(5.92,{at:'A',yaw:-146,r:3.3,h:.6,fov:58,to:{r:3.9}}).shot(6.36,{at:[2.6,0,.8],yaw:-6,r:6.8,h:-.35,fov:54,roll:7,to:{yaw:5,roll:11,at:[3.4,0,.8]}}).shot(6.94,{at:'V',yaw:38,r:3.8,h:-.35,fov:56,roll:-9,to:{r:3.2}});
-  f.ev(7.5,'hit',4,{r:'tumble',ms:900}).ev(7.5,'world',0).ev(7.5,'fx',q=>hrDome(q,[7.0,0,0],3.7,8.42)).ev(7.52,'crater',[7,0,0],1.7).ev(7.7,'snd','thunder');
-  f.at('V',7.52,7.0,0,.7).at('V',7.95,7.4,0,3.0,'o').at('V',8.5,7.7,0,0,'i');hrFall(f,8.5,7.7);
-  f.shot(7.52,{at:[4.6,0,1.1],yaw:-30,r:10.5,h:.5,fov:50,to:{r:11.5,yaw:-22}}).shot(8.34,{at:'V',yaw:-60,r:3.6,h:.25,ly:-.1,fov:46,to:{r:3.1}}).shot(8.98,{at:'A',yaw:154,r:2.4,h:-.3,ly:.2,fov:44,to:{r:3.1}});
+  f.ev(7.5,'hit',4,{r:'tumble',ms:900}).ev(7.5,'world',0).ev(7.5,'fx',q=>hrDome(q,[6.0,0,0],3.7,8.42)).ev(7.52,'crater',[6,0,0],1.7).ev(7.7,'snd','thunder');
+  f.at('V',7.52,6.0,0,.7).at('V',7.95,6.3,0,3.0,'o').at('V',8.5,6.6,0,0,'i');hrFall(f,8.5,6.6);
+  f.shot(7.52,{at:[4,0,1.1],yaw:-30,r:10.5,h:.5,fov:50,to:{r:11.5,yaw:-22}}).shot(8.34,{at:'V',yaw:-60,r:3.6,h:.25,ly:-.1,fov:46,to:{r:3.1}}).shot(8.98,{at:'A',yaw:154,r:2.4,h:-.3,ly:.2,fov:44,to:{r:3.1}});
   f.act('A',7.8,'stance',1100).act('A',8.95,'cool',1100);
   f.slow(1.5,1.58,.5).slow(5.62,5.88,.5).slow(7.52,7.8,.5);
 });
