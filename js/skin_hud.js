@@ -61,7 +61,6 @@ function hkStrip(){
   hkTeam.replaceChildren(el('span.hkbench',S.party.slice(1).map(c=>{const m=hkMini(c);setTimeout(()=>hkFace(m,c),0);return m})),el('span.hkn',el('b',nameOf(L)),el('i','Lv '+L.lv)),big);hkFace(big,L)}
 {const o=hud;hud=function(){o();hkStrip()}}
 for(const b of $('menu').children){const k={team:'T',bag:'B',guide:'G',map:'M',snap:'P'}[b.textContent.trim().toLowerCase()];if(k)b.dataset.key=k}
-/* while the list is up the picture draws back a little and slides right, so your own monster is not standing behind it */
-{const o=runCam;let k=0;runCam=function(now,dt,C,asp){
-  o(now,dt,C,asp);const on=cam.k==='wide'&&!BW&&!!$('acts').dataset.h&&!$('cmd').classList.contains('bwc')&&innerWidth>innerHeight;k=on||k>.004?k+((on?1:0)-k)*Math.min(1,dt*(isStill.matches?60:7)):0;if(cam.k!=='wide')k=0;if(!k)return;
-  const E=C.projectionMatrix.elements,n=clamp((innerWidth<=1120||innerHeight<=660?292:330)/innerWidth-.258,-.06,.08),z=1-(.3+n*1.2)*k;E[0]*=z;E[5]*=z;E[8]=-(.15+n*1.6)*k;C.projectionMatrixInverse.copy(C.projectionMatrix).invert()}}
+/* while the list is up the camera comes round behind your own monster's shoulder: yours close and large beside the list, theirs facing you across the field */
+{const o=SHOT.wide;let k=0,last=0;SHOT.wide=(s,t)=>{const q=o(s,t),n=performance.now(),dt=Math.min(.05,(n-last)/1000);last=n;const on=!BW&&B&&!!$('acts').dataset.h&&!$('cmd').classList.contains('bwc')&&innerWidth>innerHeight;k+=((on?1:0)-k)*Math.min(1,dt*(isStill.matches?60:5));if(k<.004)return q;
+  const h0=Math.max(1.1,topOf(0)),h1=Math.max(1,topOf(1)),e=k*k*(3-2*k),w=isStill.matches?0:Math.sin(t*.35)*.22,r=3.3+h0*1.15,p=[-3.9-r*.72,.95+h0*.5,.35+r*.86+w],l=[-.35,.5+h0*.22+h1*.3,-.75+w*.3],mx=(a,b)=>a.map((v,i)=>v+(b[i]-v)*e);return{p:mx(q.p,p),l:mx(q.l,l),f:q.f+(43-q.f)*e}}}
