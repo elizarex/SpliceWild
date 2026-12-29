@@ -249,7 +249,7 @@ const bwDirs=()=>{let x=0,y=0;for(const k of BWK.down){const d=BW_DIR[k];if(d===
 /* neutral, toward, away, or to the side, always as seen from your own fighter */
 function bwSlot(){const f=BW.f[0],o=BW.f[1],{mx,mz}=f.in,l=Math.hypot(mx,mz);if(!l)return 0;const d=Math.hypot(o.x-f.x,o.z-f.z)||1,q=(mx*(o.x-f.x)+mz*(o.z-f.z))/l/d;return q>.6?1:q<-.6?2:3}
 addEventListener('keydown',e=>{
-  if(!BW||mode!=='battle'||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase(),mine=k in BW_DIR||['z','x','c','v',' ','shift','tab','escape','p','r','enter'].includes(k);if(!mine||BW.pause&&!['escape','p'].includes(k))return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
+  if(!BW||mode!=='battle'||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase(),mine=k in BW_DIR||['z','x','c','v',' ','shift','tab','escape','p','r','enter'].includes(k);if(BW.pause&&!['escape','p'].includes(k)){const b=[...document.querySelectorAll('#acts [data-key]')].find(b=>b.dataset.key.toLowerCase()===k);if(b&&!b.disabled&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();b.click()}return}if(!mine)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
   if(k==='escape'||k==='p'){return BW.pause?bwResume():bwPause()}if(BW.pause)return;BWK.down.add(k);const f=BW.f[0];
   if(k in BW_DIR&&BWK.down.has('v')){bwInput();const q=bwSlot();bwPress(f,q===1?'grab':'roll');BWK.last[k]=0}else if(k in BW_DIR){const n=performance.now();if(n-(BWK.last[k]||0)<240){bwInput();bwPress(f,'dash')}BWK.last[k]=n}
   bwInput();if(k==='z'||k==='x')bwPress(f,k);if(k==='c')bwPress(f,'c'+bwSlot());if(k===' ')bwPress(f,'jump');if(k==='shift')bwPress(f,'dash');if(k==='tab')bwTag();if(k==='r')bwRing();

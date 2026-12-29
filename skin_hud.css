@@ -43,7 +43,7 @@
 #battle .plate .n{font:700 20px/1.1 var(--body);text-shadow:var(--hard),0 0 6px #000;align-items:baseline;justify-content:flex-end;gap:10px;letter-spacing:.01em}
 #battle .plate .n span+span{font:italic 700 15px/1 var(--body);color:#ffd35a}
 #battle .plate.me .n{order:2;padding-right:14px}
-#battle .plate.me .sub{order:1;margin:0;padding-right:14px;justify-content:flex-end;gap:5px}
+#battle .plate.me .sub{flex-wrap:nowrap;white-space:nowrap;order:1;margin:0;padding-right:14px;justify-content:flex-end;gap:5px}
 #battle .plate.me .bar{display:none}
 #battle .plate.me .hpn{right:0;left:auto;bottom:-10px;margin:0;width:var(--pf);text-align:center;font:700 15px/20px var(--body);text-shadow:none;z-index:2;order:9;color:#fff}
 #battle .plate.me .hpn{background:linear-gradient(90deg,transparent 14%,#050408 24%,#050408 76%,transparent 86%)}
@@ -219,7 +219,7 @@ body:has(#hud:not([hidden])) #toasts{top:222px}
 #tlv{margin:5px 18px 2px;gap:9px}#tlv b{display:inline;padding:0;background:none;font:italic 900 13px/1 var(--slant);color:#7fe6ff;text-shadow:var(--hard)}
 #tlv i{height:10px;border:0;border-radius:5px!important;background:linear-gradient(180deg,#000,#1d1a28);box-shadow:inset 0 2px 3px #000,0 0 0 1px #8b90a3}#tlv u{border-radius:5px!important;background:linear-gradient(180deg,#d8fbff,#26c8f0 40%,#0a5f9c)}
 /* the row of buttons: each its own enamel, with its keycap */
-#menu{right:18px;top:16px;gap:9px;max-width:54vw}
+#menu{right:18px;top:16px;gap:9px;max-width:62vw}
 #menu button,#menu button.ico{--c:#2a45e0;--d:#0b1466;position:relative;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:3px 34px 4px 12px;border:0;border-radius:9px 19px 19px 9px;font:700 15px/1 var(--body);color:#fff;text-shadow:var(--hard);background:linear-gradient(180deg,rgba(255,255,255,.5) 0,rgba(255,255,255,.08) 45%,transparent 47%),linear-gradient(180deg,var(--c),var(--d));box-shadow:var(--rim)}
 #menu button:not([data-key]){padding-right:14px}
 #menu button:nth-child(1){--c:#d5302b;--d:#5a0705}#menu button:nth-child(2){--c:#1c9c3c;--d:#063d16}#menu button:nth-child(3){--c:#7d44d8;--d:#2c0f62}#menu button:nth-child(5){--c:#d2801a;--d:#5a2c04}#menu button:nth-child(6){--c:#5b6078;--d:#1a1c28}
@@ -275,3 +275,4 @@ body:has(#wh) #hkteam,body:has(#talk:not([hidden])) #hkteam,body:has(#talk:not([
 @media (prefers-reduced-motion:reduce){& *,& *::before,& *::after{animation:none!important;transition:none!important}}
 }
 @media (max-width:900px){#battle.bwf .keys{display:none!important}}
+@media (max-width:1100px){#spec{bottom:150px}}
