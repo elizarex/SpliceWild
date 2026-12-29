@@ -9,9 +9,9 @@ document.head.append(el('style',`
 body.nbcut #talk#talk{all:unset;position:fixed;left:50%;bottom:calc(var(--nb,8.6vh) + 1vh);transform:translateX(-50%);z-index:65;width:min(1080px,86vw);cursor:default}
 body.nbcut #talk[hidden]{display:none!important}body.nbcut #talk>canvas,body.nbcut #talk #who,body.nbcut #talk #said{position:absolute!important;opacity:0!important;pointer-events:none;height:0;overflow:hidden}
 body.nbcut #talk>div{all:unset;display:block}body.nbcut #talk #choices{all:unset;display:flex;flex-wrap:wrap;justify-content:center;gap:.5em 2.4em}
-body.nbcut #talk #choices button{all:unset;cursor:pointer;font:600 clamp(18px,2.7vh,28px)/1.3 "Barlow","Segoe UI",sans-serif;color:#cfc7b8;text-shadow:0 0 2px #000,0 2px 4px #000;padding:.15em .3em;border-bottom:2px solid #0000;transition:color .12s}
-body.nbcut #talk #choices button::before,body.nbcut #talk #choices button::after{content:none!important}
-body.nbcut #talk #choices button:hover,body.nbcut #talk #choices button:focus,body.nbcut #talk #choices button.pick,body.nbcut #talk #choices button:focus-visible{color:#fff;border-bottom-color:#ffd98a;outline:0}
+body.nbcut #talk#talk#talk #choices#choices button{all:unset!important;cursor:pointer!important;font:600 clamp(18px,2.7vh,28px)/1.3 "Barlow","Segoe UI",sans-serif!important;color:#d9d2c4!important;text-shadow:0 0 3px #000,0 2px 4px #000,0 0 14px #000!important;padding:.15em .3em!important;border-bottom:2px solid #0000!important;pointer-events:auto!important}
+body.nbcut #talk#talk#talk #choices#choices button::before,body.nbcut #talk#talk#talk #choices#choices button::after{content:none!important}
+body.nbcut #talk#talk#talk #choices#choices button:hover,body.nbcut #talk#talk#talk #choices#choices button:focus{color:#fff!important;border-bottom-color:#ffd98a!important}body.nbcut #talk#talk#talk #choices#choices button.known{color:#ffe9a8!important;text-shadow:0 0 16px #ffce60,0 0 3px #000,0 2px 4px #000!important}
 body.nbcut #subs.ask{bottom:calc(var(--nb,8.6vh) + 7.4vh)}
 body.nbcut #hud,body.nbcut #act,body.nbcut #hkteam,body.nbcut #sth{display:none!important}
 #film u,#film.telling u{height:var(--nb,8.6vh)!important}#film .fskip{opacity:.7;animation:nbk 3.4s 1.2s forwards}@keyframes nbk{to{opacity:0}}
