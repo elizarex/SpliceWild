@@ -141,7 +141,7 @@ async function play(ev){
       case'impact':{
         const at=1-e.side,A=actor(at).c,rest=ev.slice(i+1),far=rest.findIndex(q=>q.k==='impact'||q.k==='attack'),hp=(far<0?rest:rest.slice(0,far)).find(q=>q.k==='hp'&&q.side===e.side),last=!rest.some(q=>q.k==='impact'&&q.side===e.side),multi=ev.slice(0,i).some(q=>q.k==='impact'&&q.side===e.side);
         const frac=hp?Math.min(1,-hp.amt/maxHp(actor(e.side).c)):0,ko=!!hp&&hp.hp<=0,perf=e.b===2,guard=e.b||actor(e.side).guard,fin=arena.fin&&last,big=ko||e.crit||e.x>1.2||fin;if(multi)await arena.air;
-        const near=Math.hypot(arena.pose[at].x||0,arena.pose[at].z||0)>1,stay=near&&['duel','brace'].includes(cam.k);
+        const near=Math.hypot(arena.pose[at].x||0,arena.pose[at].z||0)>1,stay=near&&['duel','brace','read'].includes(cam.k);
         if(last)arena.fin=0;arena.orb=null;if(stay)dim(.42,mixc([.75,.8,1],tcol(e.t),.25));else cut('hit',e.side,{dim:.42,tint:mixc([.75,.8,1],tcol(e.t),.25)});if(!near)home(at);if(multi&&near)act(at,'headbutt',320,{at:.34});
         /* light blows snap, heavy ones hang in the air: 3 to 7 frames, 12 for the one that ends it */
         jolt(at,e.side,{stop:ko?.2:perf?.115:clamp(.045+frac*.2+(fin||e.crit?.03:0),.045,.125),vib:ko?.13:perf?.03:.04+frac*.12,kick:ko?.34:perf?.2:.08+frac*.3+(fin?.06:0),up:ko?.3:0,punch:ko?1.15:perf?.85:big?.95:.45,shake:ko?.3:big?.2:.1});
