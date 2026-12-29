@@ -1,7 +1,7 @@
 /* Cartoon acting for monsters and people.
    A pose is a bag of numbers. Idles and walks fill it in according to temperament, clips push it around with
    anticipation, squash and stretch, and overshoot, and loose parts (ears, tail, jaw, head) trail behind on springs. */
-const zeroPose=()=>({x:0,y:0,z:0,rx:0,ry:0,rz:0,s:0,long:0,hx:0,hy:0,hz:0,aR:0,aL:0,oR:0,oL:0,lA:0,lB:0,tail:0,jaw:0,wing:0,hip:0,face:''});
+const zeroPose=()=>({x:0,y:0,z:0,rx:0,ry:0,rz:0,s:0,long:0,hx:0,hy:0,hz:0,aR:0,aL:0,oR:0,oL:0,lA:0,lB:0,tail:0,jaw:0,wing:0,hip:0,eR:0,eL:0,eW:0,kA:0,kB:0,kW:0,oA:0,oB:0,face:''});
 /* keyframes: K(p, t0,v0, t1,v1, ...) eases between them */
 const K=(p,...a)=>{if(p<=a[0])return a[1];for(let i=2;i<a.length;i+=2)if(p<=a[i]){const u=(p-a[i-2])/(a[i]-a[i-2]),e=u*u*(3-2*u);return a[i-1]+(a[i+1]-a[i-1])*e}return a[a.length-1]};
 /* a bounce that overshoots and settles */
