@@ -23,7 +23,7 @@ FILM('clashA',{d:1.95,tag:['clash'],bars:1},f=>{
 });
 
 /* the long one: hands, a launch, a chase, a slam, and then the light */
-FILM('novaRoad',{d:8.2,tag:['super'],tier:2,dl:['beam','bolt'],name:''},f=>{
+FILM('novaRoad',{d:8.2,hook:.84,tag:['super'],tier:2,dl:['beam','bolt'],name:''},f=>{
   /* 1. the promise */
   f.at('A',0,0).at('V',0,1.6).act('A',0,'power',900).act('V',0,'guard',500);
   f.ev(0,'dark',.16,'col').ev(.05,'cry','A').ev(0,'title').ev(.36,'snd','power').ev(.36,'ring','A',2.6,{flat:1,c:'col'}).ev(.36,'shake',.2).ev(.36,'dust','A',1.3).ev(.4,'ghost','A').ev(.55,'ghost','A').ev(.84,'untitle').ev(.7,'glint','A',1.2,{y:.8});

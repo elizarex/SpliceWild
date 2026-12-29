@@ -140,7 +140,7 @@ function stPlay(id,s,o={}){return new Promise(res=>{if(!stStart(id,s,{...o,end:q
 /* the turn-based fights: every deathblow is a film, and so is a really big move on its own */
 async function stStrike(e){
   const s=e.side,m=e.m,dead=isDeath();if(!m.p||e.miss||isBD(m)||axeOf(s)||isStill.matches||B&&B.skip)return false;if(!dead&&(m.p<80||S.fast))return false;
-  const id=stPick('super',s,m,arena.short?4.8:0);if(!id)return false;arena.orb=null;arena.flow=null;arena.rear=null;while(dbGhosts.length)dbDrop(0);$('acts').replaceChildren();home(s);if(!dead)home(1-s);
+  const id=stPick('super',s,m,arena.short?4.8:0);if(!id)return false;arena.combo=0;arena.orb=null;arena.flow=null;arena.rear=null;while(dbGhosts.length)dbDrop(0);$('acts').replaceChildren();home(s);if(!dead)home(1-s);
   await stPlay(id,s,{m,from:dead?STUNTS[id].hook||0:0});if(!B)return true;arena.filmed=1;arena.stop=0;const v=1-s;home(s);const ko=e.res&&actor(v).c.hp<=0;act(v,roleOf(v,'floored'),900,{keep:1});cut('hit',v,{dim:1,again:1});home(v);await T(240);if(B&&!ko){act(v,roleOf(v,'getup'),620);await T(180)}return true}
 /* ---------- choosing one ---------- */
 /* what suits this move and this body. want: 'super' 'throw' 'counter' 'clash' */
