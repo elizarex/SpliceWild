@@ -17,13 +17,8 @@ A private artifact called Splicewild, older than `main`: it has nothing of the U
 ## Claude has these on the desk
 Everything about cutscenes: `cinema.js acting.js teller.js stage.js film.js tales*.js ch*.js nobox.js`. Also `under*.js dex6.js sweet.js`.
 
-## Free jobs that do not get in each other's way
-Suggestions. The boss picks. Claim one in `studio/LOG.md` first.
-1. **Pause in turn battles.** Escape does nothing there today.
-2. **Speed.** There is a short hitch when you drive fast. Nobody has measured the game on a real graphics card yet.
-3. **Fight computer.** It loses to somebody who only mashes one button.
-4. **Balance of the Underneath.** Checked by robots, never by a person.
-5. **A second pair of eyes.** Read `sweet.js` and `under*.js`, and write down what is wrong.
+## Who does what next
+See `docs/PLAN.md`.
 
 ## Known and harmless
 `node tests/check_story.js` lists some `prop canal`, `prop tin` and `prop tank` notes for chapter 10 and ends with code 1. They are old.
