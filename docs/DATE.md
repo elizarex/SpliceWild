@@ -1,0 +1,8 @@
+# SWEETHEARTS: dating the vixens. Lead's plan
+The vixen-type species (dex3.js, and the new ones in dex5.js) each have ONE named individual who lives in town as a grown woman with a job, a home and opinions. They are adults and it is said (ages 24 to 41). They are people who happen to have ears. They are not caught, bought or owned; the ones you caught in the wild stay ordinary team monsters and are never dated. They can say no, change their mind, and like some people more than you.
+- Meet them doing something at a place and time (see sched.js style); a first real talk; numbers swapped (a card in the Bag: "Little Black Book").
+- Dates: pick somebody, place (restaurants and pubs of nightlife.js, cooking for her with kitchen.js, picnic under the stars with camp.js, arcade, a cup, a walk, a film at the Regent, sparring in Brawl) and time. She turns up or, sometimes, does not. 3 to 5 beats of talk where how you listen matters more than flattery; a small thing to play together; an ending from "handshake" to "kiss at the door, door closes".
+- Hearts 0 to 10, moods, likes, hates, one real secret each, one crisis where you can be decent or not, jealousy handled like adults, breaking up kindly or badly, staying friends. One of them only wants a friend, and that is a good ending.
+- Rewards: a move chip, a weapon, she joins as a guest in one fight a day (Assist), her story closes at 10 with a proper scene.
+- Ash Calder is there too, if the story allows; the game never punishes choosing nobody.
+T-rated: flirty, funny, warm, clothed, fade out at the door. No minors anywhere near it, no talk of "owning", no drinks used to get a yes: if either is drunk, she goes home in a taxi and texts tomorrow.

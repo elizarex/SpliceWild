@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'">
+<title>Splicewild</title>
+<meta name="claude:search" content="Splicewild is a monster taming role-playing game in the browser. Each new island is procedurally generated, with its own map, ten towns, two cities and fifty creatures drawn from genes. The player tames, breeds and fuses monsters, forges new battle moves in a Move Factory arms them with swords, wins fights with timed button combos, explores furnished buildings and enters a tournament. It looks like a 32-bit PlayStation 1 game: low-poly 3D models, wobbling textures, dithered color and pixel-font menus. A creature collector and turn-based RPG.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Baloo+2:wght@500;600;700;800&family=Chakra+Petch:wght@600;700&family=Barlow:wght@500;600;700&family=Orbitron:wght@700;900&display=swap">
+<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="skin.css">
+<link rel="stylesheet" href="skin_hud.css">
+<link rel="stylesheet" href="skin_menu.css">
+</head>
+<body>
+<canvas id="gl" aria-label="Game view"></canvas>
+<canvas id="view" aria-hidden="true"></canvas>
+
+<section id="title">
+  <h1>Splicewild</h1>
+  <p>Tame them. Breed them. Fuse them. Forge the moves nobody has names for.</p>
+  <div class="row" id="titleBtns">
+    <button class="big sun" id="btnContinue" hidden>Continue</button>
+    <button class="big coral" id="btnNew">New island</button>
+  </div>
+  <label class="seed">Island seed <input id="seed" maxlength="24" autocomplete="off" spellcheck="false"><button id="btnDice" type="button">Shuffle</button></label>
+  <p class="tiny" id="titleNote">Every seed grows a different island. They are all lovely this time of year.</p>
+</section>
+
+<div id="hud" hidden>
+  <canvas id="mini" width="132" height="132" aria-hidden="true"></canvas>
+  <div id="where"><b id="place"></b><span id="coins"></span><div id="tlv"><b></b><i><u></u></i></div></div>
+  <nav id="menu"></nav>
+  <button id="goal"></button>
+  <button id="act" hidden>Talk</button>
+  <button id="sneak" hidden>Sneak</button>
+</div>
+
+<div id="battle" hidden>
+  <div class="plate foe" id="plate1"></div>
+  <div class="plate me" id="plate0"></div>
+  <div id="cmd"><p id="line" aria-live="polite"></p><div id="acts"></div></div>
+</div>
+
+<div id="sheet" hidden><div id="panel" role="dialog" aria-modal="true"><header><h2 id="ptitle"></h2><button id="pclose" aria-label="Close">Close</button></header><div id="pbody"></div></div></div>
+<div id="talk" hidden><canvas id="face" width="192" height="192"></canvas><div><b id="who"></b><p id="said"></p><div id="choices"></div></div></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="flash"></div>
+<div id="wipe"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/lines.js"></script>
+<script src="js/creature.js"></script>
+<script src="js/dex.js"></script>
+<script src="js/voidex.js"></script>
+<script src="js/dex3.js"></script>
+<script src="js/dex4.js"></script>
+<script src="js/arsenal.js"></script>
+<script src="js/world.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/ps1.js"></script>
+<script src="js/act.js"></script>
+<script src="js/models.js"></script>
+<script src="js/beasts.js"></script>
+<script src="js/wildlands.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/throats.js"></script>
+<script src="js/throats2.js"></script>
+<script src="js/guard.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/music.js"></script>
+<script src="js/saturn.js"></script>
+<script src="js/bodies3.js"></script>
+<script src="js/bodies4.js"></script>
+<script src="js/bodies5.js"></script>
+<script src="js/clips.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/spark.js"></script>
+<script src="js/arena.js"></script>
+<script src="js/director.js"></script>
+<script src="js/land.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/view.js"></script>
+<script src="js/dress.js"></script>
+<script src="js/rooms.js"></script>
+<script src="js/places.js"></script>
+<script src="js/quests.js"></script>
+<script src="js/wilds.js"></script>
+<script src="js/journey.js"></script>
+<script src="js/heart.js"></script>
+<script src="js/foods.js"></script>
+<script src="js/types5.js"></script>
+<script src="js/moves5.js"></script>
+<script src="js/dex5.js"></script>
+<script src="js/lore.js"></script>
+<script src="js/story.js"></script>
+<script src="js/chase.js"></script>
+<script src="js/arcade.js"></script>
+<script src="js/casino.js"></script>
+<script src="js/league.js"></script>
+<script src="js/circuit.js"></script>
+<script src="js/dread.js"></script>
+<script src="js/film.js"></script>
+<script src="js/bonds.js"></script>
+<script src="js/redline.js"></script>
+<script src="js/portrait.js"></script>
+<script src="js/folk.js"></script>
+<script src="js/metro.js"></script>
+<script src="js/city.js"></script>
+<script src="js/riders.js"></script>
+<script src="js/tales.js"></script>
+<script src="js/tales2.js"></script>
+<script src="js/band.js"></script>
+<script src="js/strings.js"></script>
+<script src="js/arms.js"></script>
+<script src="js/dealers.js"></script>
+<script src="js/arms5.js"></script>
+<script src="js/saga.js"></script>
+<script src="js/ch01.js"></script>
+<script src="js/ch02.js"></script>
+<script src="js/ch03.js"></script>
+<script src="js/ch04.js"></script>
+<script src="js/megacity.js"></script>
+<script src="js/skyway.js"></script>
+<script src="js/cityplans.js"></script>
+<script src="js/cityrooms.js"></script>
+<script src="js/hometown.js"></script>
+<script src="js/cast.js"></script>
+<script src="js/castb.js"></script>
+<script src="js/castc.js"></script>
+<script src="js/caste.js"></script>
+<script src="js/castf.js"></script>
+<script src="js/casth.js"></script>
+<script src="js/casti.js"></script>
+<script src="js/castk.js"></script>
+<script src="js/castn.js"></script>
+<script src="js/castties.js"></script>
+<script src="js/castjobs.js"></script>
+<script src="js/czprops.js"></script>
+<script src="js/ch10.js"></script>
+<script src="js/ch11.js"></script>
+<script src="js/ch12.js"></script>
+<script src="js/sched.js"></script>
+<script src="js/vnplay.js"></script>
+<script src="js/vngames1.js"></script>
+<script src="js/vngames2.js"></script>
+<script src="js/venues.js"></script>
+<script src="js/ch20.js"></script>
+<script src="js/ch21.js"></script>
+<script src="js/ch22.js"></script>
+<script src="js/ch23.js"></script>
+<script src="js/vnrooms.js"></script>
+<script src="js/biolook.js"></script>
+<script src="js/biosound.js"></script>
+<script src="js/bionotes.js"></script>
+<script src="js/bioplay.js"></script>
+<script src="js/biolife.js"></script>
+<script src="js/ch30.js"></script>
+<script src="js/ch31.js"></script>
+<script src="js/ch32.js"></script>
+<script src="js/wheels.js"></script>
+<script src="js/anvildell.js"></script>
+<script src="js/ch40.js"></script>
+<script src="js/roadrace.js"></script>
+<script src="js/kitchen.js"></script>
+<script src="js/cookgames.js"></script>
+<script src="js/camp.js"></script>
+<script src="js/nltext.js"></script>
+<script src="js/nlrooms.js"></script>
+<script src="js/halls.js"></script>
+<script src="js/hlshops.js"></script>
+<script src="js/hlcups.js"></script>
+<script src="js/hlfill.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/cinema.js"></script>
+<script src="js/rivalarc.js"></script>
+<script src="js/ch50.js"></script>
+<script src="js/ch51.js"></script>
+<script src="js/ch52.js"></script>
+<script src="js/ch53.js"></script>
+<script src="js/ch54.js"></script>
+<script src="js/ch55.js"></script>
+<script src="js/ch56.js"></script>
+<script src="js/ch57.js"></script>
+<script src="js/deathblow.js"></script>
+<script src="js/brawl.js"></script>
+<script src="js/dodge.js"></script>
+<script src="js/stunt.js"></script>
+<script src="js/kata.js"></script>
+<script src="js/films.js"></script>
+<script src="js/films_throws.js"></script>
+<script src="js/films_fists.js"></script>
+<script src="js/films_power.js"></script>
+<script src="js/brawlfu.js"></script>
+<script src="js/kata5.js"></script>
+<script src="js/dex6.js"></script>
+<script src="js/nightlife.js"></script>
+<script src="js/combatx.js"></script>
+<script src="js/combatx_brawl.js"></script>
+<script src="js/combatx_ui.js"></script>
+<script src="js/acting.js"></script>
+<script src="js/game.js"></script>
+<script src="js/skin_hud.js"></script>
+<script src="js/skin_menu.js"></script>
+<script src="js/late.js"></script>
+<script src="js/sweet.js"></script>
+<script src="js/nobox.js"></script>
+<script src="js/under.js"></script>
+<script src="js/undertext.js"></script>
+<script src="js/undermem.js"></script>
+<script src="js/underend.js"></script>
+</body>
+</html>
