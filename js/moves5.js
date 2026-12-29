@@ -1,5 +1,5 @@
-/* Priya and Marisol, night shift: thirty-six moves with worse manners, and four small new effects.
-   They sit at the end of BASE_MOVES with nu:2. bzOld() hides them while anything seeded is being rolled, so no island and no old species notices. */
+/* Priya and Marisol, night shift: forty-four moves with worse manners, and four small new effects.
+   They sit at the end of BASE_MOVES with nu:2, after types5.js. bzOld() hides them while anything seeded is being rolled, so no island and no old species notices. */
 Object.assign(FX,{
   bet:{w:1.2,t:()=>'a coin toss: a much stronger attack, or a slap for 12% of your health'},
   share:{w:.035,t:v=>`if you are the worse off, ${v}% of the gap in health is split between you`},
@@ -19,15 +19,17 @@ const BZ_MOVES=[
   mk('Reply All','Cyber',62,100,'swarm',[['atkDn',22]],2),mk('Terms and Conditions','Cyber',106,80,'burst',[['tire',2]],3),mk('Repossession','Cyber',0,100,'aura',[['repo',1],['energize',2]]),
   mk('Abraca-Slap','Magic',46,100,'slam',[['crit',1]]),mk('Sawn In Half','Magic',74,95,'beam',[['defDn',25]],2),mk('Equal Misery','Magic',0,100,'aura',[['share',80],['shield',10]]),
   mk('Under the Bed','Dark',42,100,'wave',[['chill',20]]),mk('Midnight Snack','Dark',70,95,'burst',[['drain',35]],2),mk('Bastard Moon','Dark',116,76,'beam',[['atkDn',20]],3),
-  mk('Loose Change','Normie',44,100,'swarm',[['multi',3]]),mk('Bollocking','Normie',64,100,'wave',[['defDn',25]],2),mk('Sofa, Thrown','Normie',102,85,'bolt',[],3)
+  mk('Loose Change','Normie',44,100,'swarm',[['multi',3]]),mk('Bollocking','Normie',64,100,'wave',[['defDn',25]],2),mk('Sofa, Thrown','Normie',102,85,'bolt',[],3),
+  mk('Plug and Pray','Electric',72,95,'slam',[['shock',22]],2),mk('Dodgy Wiring','Electric',98,85,'bolt',[['multi',3]],3),mk('Nit Comb','Bug',44,100,'swarm',[['multi',2]]),mk('Queen and Country','Bug',100,85,'swarm',[['drain',20]],3),
+  mk('Second Opinion','Mutant',62,100,'bolt',[['echo',1]],2),mk('Do Not Look At It','Mutant',104,82,'burst',[['atkDn',30]],3),mk('Frozen Assets','Ice',66,100,'slam',[['tire',1]],2),mk('Cold Feet','Ice',0,100,'aura',[['spdDn',100],['shield',15]])
 ];
 for(const m of BZ_MOVES){if(BASE_MOVES.some(q=>q.n===m.n))throw Error('move '+m.n);m.nu=2;BASE_MOVES.push(m)}
 /* what the sky does about it. The bz_ ones are drawn in kata5.js */
-Object.assign(SIG_LOOK,{'Fire Exit':'pillar','Stinking Rose':'bz_stink','Broken Wind':'bz_stink','Arse Over Boulder':'crown','Door Slam':'tornado','Iron Hug':'pillar','Bar Stool Ballet':'bz_stool','Midlife Crisis':'pillar','Terms and Conditions':'bz_paper','Bastard Moon':'orb','Sofa, Thrown':'bz_sofa','Sawn In Half':'beam'});
+Object.assign(SIG_LOOK,{'Fire Exit':'pillar','Stinking Rose':'bz_stink','Broken Wind':'bz_stink','Arse Over Boulder':'crown','Door Slam':'tornado','Iron Hug':'pillar','Bar Stool Ballet':'bz_stool','Midlife Crisis':'pillar','Terms and Conditions':'bz_paper','Bastard Moon':'orb','Sofa, Thrown':'bz_sofa','Sawn In Half':'beam','Dodgy Wiring':'bolt','Do Not Look At It':'pillar','Queen and Country':'tornado'});
 /* run something as if tonight had never happened */
 const BZ_PARTS={torso:['boxaroo','angler','stagbones','bagpipe','accordion','tripod','bombshell','empress','amazon'],legs:['bounders','bonelegs','trilegs'],tail:['prop']};
 function bzOld(f){
-  const mv=BASE_MOVES.splice(0),pk={};BASE_MOVES.push(...mv.filter(m=>m.nu!==2));for(const k in BZ_PARTS){pk[k]=PARTS[k].splice(0);PARTS[k].push(...pk[k].filter(v=>!BZ_PARTS[k].includes(v)))}
+  const mv=BASE_MOVES.splice(0),pk={};BASE_MOVES.push(...mv.filter(m=>m.nu!==2&&!TYPE_NEW.includes(m.t[0])));for(const k in BZ_PARTS){pk[k]=PARTS[k].splice(0);PARTS[k].push(...pk[k].filter(v=>!BZ_PARTS[k].includes(v)))}
   try{return f()}finally{BASE_MOVES.splice(0);BASE_MOVES.push(...mv);for(const k in pk){PARTS[k].splice(0);PARTS[k].push(...pk[k])}}
 }
 /* old friends learn new tricks too: two of them, by type, on the way up. Kept on the monster itself, so the species lists stay what they were */
