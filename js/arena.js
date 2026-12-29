@@ -273,7 +273,7 @@ const callOut=(side,s,c)=>{const m=body(side);arena.txt.push({x:m.x,y:m.y+.8,z:m
 /* the instant a press lands: the square bursts, the picture kicks */
 function snap_(at,col,great){arena.pops.push({at,col,t0:performance.now(),great});arena.stop=Math.max(arena.stop||0,great?.045:.03);arena.punch=Math.max(arena.punch,great?.5:.28);const f=front(at,.5);SPK.put('star',f,great?1:.7,great?'ice':'gold')}
 async function combo(q){
-  const m=q.m,b=B.b,me=b.a(0),foe=b.a(1),tm=timing(),sw=swordOf(me),sup=q.kind==='sup',beats=sup?beatsOf(m):armBeats(sw,m),n=beats.length,ax=!sup&&!isBD(m)&&axeOf(0),close=!sup&&isMelee(0,m),tgt=close?1:0,win=(112*(.62+.38*m.acc/100)+(sw.win||0))*tm.win,great=46*Math.sqrt(tm.win),P=arena.pose[0];
+  const m=q.m,b=B.b,me=b.a(0),foe=b.a(1),tm=timing(),sw=swordOf(me),sup=q.kind==='sup',beats=sup?beatsOf(m):armBeats(sw,m),n=beats.length,ax=!sup&&!isBD(m)&&axeOf(0),close=!sup&&isMelee(0,m),tgt=close?1:0,win=(134*(.68+.32*m.acc/100)+(sw.win||0))*tm.win,great=52*Math.sqrt(tm.win),P=arena.pose[0];
   const canCounter=!sup&&B.opt.trainer&&n>2;arena.real=1;crew(0,'point',800);{const R=rigOf(0);if(R)R.next=R.t+99}beatButtons(canCounter);line(sup?'Keep the beat.':ax&&sw.fam?ARM_SAY[sw.fam]||'Shoot on the beat.':ax?'Play it! Every beat fires a note.':close?'Hit when the squares meet.':'Charge it up on the beat.',0);
   if(close){const end=reachOf(0),st=axes(0).l*.4;cut('duel',1,{dim:.78});cam.blur=.32;act(0,'pounce',440);snd('dash');slide(0,st);tween(250,u=>{const e=1-(1-u)**2;slide(0,st+(end-st)*e,Math.sin(u*3.14)*.3)},1).then(()=>{const p=body(0);dustWall(p.x,p.z,.5,0)})}
   else if(sup){cut('hero',0,{dim:.85});act(0,'dance',beats.reduce((x,y)=>x+y,0)*tm.gap)}

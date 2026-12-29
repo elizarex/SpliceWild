@@ -19,20 +19,22 @@ function dbList(c){
 /* the longest string the inputs end with */
 const dbMatch=(c,seq)=>dbList(c).filter(d=>seq.endsWith(d.s)).sort((a,b)=>b.s.length-a.s.length)[0]||null;
 Object.assign(Battle.prototype,{
-  dbReset(side){const A=this.a(side);A.ap=apBase(A.c)},
+  dbReset(side){const A=this.a(side);A.ap=apBase(A.c)+this.dbEdge(side)},
+  /* quicker on its feet: one more AP, two if it is much quicker */
+  dbEdge(side){const q=eff(this.a(side),'spd')/Math.max(1,eff(this.a(1-side),'spd'));return q>1.5?2:q>1.08?1:0},
   dbSave(side,n){const A=this.a(side);A.rs=Math.min(DB_BANK,(A.rs||0)+n);this.e('ap',{side,ap:A.ap||0,rs:A.rs})},
   /* one string of inputs, one key at a time */
   *dbChain(side){
     const A=this.a(side),r=this.rng;if(A.status==='shock'&&r.chance(.25)){this.e('status',{side,s:'shock'});this.msg(`${nameOf(A.c)} is locked up by the shock!`);return}
     if(A.status==='chill'&&r.chance(.15)){this.e('status',{side,s:'chill'});this.msg(`${nameOf(A.c)} is too cold to move!`);return}
-    this.dbReset(side);let seq='',hit=null,first=true;const D=this.a(1-side),unit=[typesOf(A.c)[0]];
+    this.dbReset(side);let seq='',hit=null,first=true,link=0;const D=this.a(1-side),unit=[typesOf(A.c)[0]];
     while(seq.length<DB_MAX&&A.ap>0&&A.c.hp>0&&D.c.hp>0){
-      const q=yield{kind:'chain',side,ap:A.ap,rs:A.rs||0,seq,first};first=false;if(!q||q.k==='end')break;const cost=DB_COST[q.k];if(!cost||cost>A.ap)continue;
-      A.ap-=cost;seq+=q.k;const m={n:'Strike',p:50,t:unit,fx:[],d:'slam',acc:100,c:0};let d=this.raw(A,D,m).d*DB_K[q.k]*r.range(.92,1.08);if(D.guard)d*=.45;const crit=r.chance(.05+(swordOf(A).crit||0));if(crit)d*=1.5;
-      this.e('blow',{side,key:q.k,n:seq.length,seq,crit,ap:A.ap});this.hurt(1-side,d,'chain');D.hitT=this.turn;A.sp=Math.min(100,A.sp+2+cost*2);this.e('sp',{side,sp:A.sp});if(D.c.hp<=0)break;
+      const q=yield{kind:'chain',side,ap:A.ap,rs:A.rs||0,seq,first};first=false;if(!q||q.k==='end')break;const cost=DB_COST[q.k];if(!cost||cost>A.ap)continue;/* keep the rhythm and every blow lands harder than the last */link=q.link?Math.min(5,link+1):0;
+      A.ap-=cost;seq+=q.k;const m={n:'Strike',p:50,t:unit,fx:[],d:'slam',acc:100,c:0};let d=this.raw(A,D,m).d*DB_K[q.k]*r.range(.92,1.08)*(1+.07*link);if(D.guard)d*=.45;const crit=r.chance(.05+(swordOf(A).crit||0));if(crit)d*=1.5;
+      this.e('blow',{side,key:q.k,link,n:seq.length,seq,crit,ap:A.ap});this.hurt(1-side,d,'chain');D.hitT=this.turn;A.sp=Math.min(100,A.sp+2+cost*2);this.e('sp',{side,sp:A.sp});if(D.c.hp<=0)break;
       hit=dbMatch(A.c,seq);if(hit)break}
     if(!seq){this.dbSave(side,A.ap);this.e('chainEnd',{side});return}
-    if(hit&&D.c.hp>0){A.sp=Math.min(100,A.sp+14);hit.m.x=(hit.m.x||0)+2;this.e('deathblow',{side,m:hit.m,seq});yield*this.useMove(side,hit.m,{free:1,death:1,k:.88*(1+.05*(mastery(hit.m)-1))})}
+    if(hit&&D.c.hp>0){A.sp=Math.min(100,A.sp+14);hit.m.x=(hit.m.x||0)+2;this.e('deathblow',{side,m:hit.m,seq});yield*this.useMove(side,hit.m,{free:1,death:1,k:.88*(1+.04*link)*(1+.05*(mastery(hit.m)-1))})}
     const left=A.ap;A.ap=0;if(left>0&&A.c.hp>0)this.dbSave(side,left);this.e('chainEnd',{side});
   },
   /* cash in the reserve */
@@ -52,13 +54,13 @@ let dbAsk=null,dbQ=[];
 /* how far along each deathblow the inputs so far are */
 const dbProg=(s,seq)=>{for(let n=Math.min(s.length,seq.length);n>0;n--)if(seq.endsWith(s.slice(0,n)))return n;return 0};
 function dbPanel(seq,ap,live){
-  const A=B.b.a(0),L=dbList(A.c),cap=apBase(A.c),sup=A.c.mv.map((m,i)=>[m,i]).filter(q=>!q[0].p);
+  const A=B.b.a(0),L=dbList(A.c),cap=Math.max(ap,apBase(A.c)+B.b.dbEdge(0)),sup=A.c.mv.map((m,i)=>[m,i]).filter(q=>!q[0].p);
   const pips=el('div.apb',el('b','AP'),[...Array(cap)].map((_,i)=>el('i'+(i<ap?'.on':''))),el('span.res',{title:'Saved AP. Spend it on a combo.'},`Reserve ${A.rs||0}/${DB_BANK}`),el('span.typed',seq?dbSeqEl(seq,seq.length):live?'Z  X  C':''));
   const rows=el('div.dbl',L.map(d=>{const n=live?dbProg(d.s,seq):0,off=live&&d.cost-dbCost(d.s.slice(0,n))>ap;return el('div.dbr'+(n?'.go':'')+(off?'.off':''),{style:`--a:${TYPES[d.m.t[0]].c}`},dbSeqEl(d.s,n),el('b',d.m.n),el('small',`${d.m.t.join(' + ')} · power ${d.m.p} · ${d.cost} AP`))}));
   return{pips,rows,sup,L,A};
 }
 function dbMenu(){
-  const b=B.b,{pips,rows,sup,L,A}=dbPanel('',apBase(b.a(0).c),0);const can=!B.opt.trainer&&!B.opt.story,court=B.opt.queen&&b.s[1].i<b.s[1].team.length-1,low=Math.min(...L.map(d=>d.cost)),start=k=>{dbQ=k?[k]:[];go({a:'chain'})};
+  const b=B.b,{pips,rows,sup,L,A}=dbPanel('',apBase(b.a(0).c)+b.dbEdge(0),0);const can=!B.opt.trainer&&!B.opt.story,court=B.opt.queen&&b.s[1].i<b.s[1].team.length-1,low=Math.min(...L.map(d=>d.cost)),start=k=>{dbQ=k?[k]:[];go({a:'chain'})};
   $('acts').replaceChildren(pips,rows,sup.length?el('div.moves.sup',sup.map(([m,i])=>moveCard(m,{off:A.en<costOf(A,m),cost:costOf(A,m),on:()=>go({a:'move',i})}))):'',
     el('div.cmds',[['z','Light Z'],['x','Medium X'],['c','Heavy C']].map(([k,t])=>el('button.sun.db'+k,{onclick:()=>start(k)},t)),(A.rs||0)>=low?el('button.coral',{onclick:dbComboMenu},`Combo (${A.rs})`):null,A.sp>=100&&!A.aw?el('button.coral',{onclick:doAwaken},'Awaken'):null,
       el('button',{onclick:()=>go({a:'guard'}),title:'Halves the next hit, restores 4 energy and saves 3 AP'},'Guard'),can?el('button.teal',{onclick:ringMenu,disabled:!!court},'Throw ring'):null,el('button',{onclick:()=>swapMenu(false),disabled:b.alive(0).length<2},'Change'),el('button',{onclick:itemMenu},'Bag'),can?el('button',{onclick:()=>go({a:'run'})},'Run'):null));
@@ -72,17 +74,17 @@ function dbComboMenu(){
 async function dbInput(q){
   const A=B.b.a(0),far=axeOf(0);
   if(q.first){arena.real=1;arena.dbn=0;const R=rigOf(0);if(R)R.next=R.t+99;crew(0,'point',800);
-    cut('blows',1,{dim:.85});if(far){;act(0,swordOf(A).fam?'aim':'strum',1200)}else{const end=reachOf(0),st=axes(0).l*.4;cam.blur=.3;act(0,'pounce',420);snd('dash');slide(0,st);tween(220,u=>{const e=1-(1-u)**2;slide(0,st+(end-st)*e,Math.sin(u*3.14)*.3)},1)}}
-  const{pips,rows}=dbPanel(q.seq,q.ap,1);line(q.first?'Light, medium, heavy. Find the string.':q.ap?`${q.ap} AP left.`:'');
+    cut('blows',1,{dim:.85});if(far){;act(0,swordOf(A).fam?'aim':'strum',1200)}else{const end=reachOf(0),st=axes(0).l*.4;cam.blur=.3;act(0,'pounce',420);snd('dash');slide(0,st);tween(170,u=>{const e=1-(1-u)**2;slide(0,st+(end-st)*e,Math.sin(u*3.14)*.3)},1)}}
+  const{pips,rows}=dbPanel(q.seq,q.ap,1);line(q.first?'Light, medium, heavy. Keep the rhythm to link them.':q.ap?`${q.ap} AP left.`:'');
   const give=k=>{if(dbAsk)dbAsk(k)};
   $('acts').replaceChildren(pips,rows,el('div.cmds.dbk',[['z','Light Z'],['x','Medium X'],['c','Heavy C']].map(([k,t])=>el('button.sun.db'+k,{disabled:DB_COST[k]>q.ap,onclick:()=>give(k)},t)),el('button',{onclick:()=>give('end')},'Finish')));cam.beat=1;
-  if(S.timing==='auto'&&!dbQ.length){const cap=q.ap+dbCost(q.seq),T=dbList(A.c).filter(d=>d.cost-dbCost(d.s.slice(0,dbProg(d.s,q.seq)))<=q.ap).sort((a,b)=>b.cost-a.cost)[0];if(T)dbQ.push(T.s[dbProg(T.s,q.seq)]);else dbQ.push('end');await wait(140)}
-  while(dbQ.length){const k=dbQ.shift();if(k==='end'||DB_COST[k]<=q.ap)return{k};snd('miss')}
-  return new Promise(res=>{dbAsk=k=>{if(k!=='end'&&!(DB_COST[k]<=q.ap)){snd('miss');line('Not enough AP for that.');return}dbAsk=null;res({k})}});
+  if(S.timing==='auto'&&!dbQ.length){const cap=q.ap+dbCost(q.seq),T=dbList(A.c).filter(d=>d.cost-dbCost(d.s.slice(0,dbProg(d.s,q.seq)))<=q.ap).sort((a,b)=>b.cost-a.cost)[0];if(T)dbQ.push(T.s[dbProg(T.s,q.seq)]);else dbQ.push('end');await wait(110)}
+  const link=t=>!q.first&&(S.timing==='auto'||t-(arena.dbHit||0)<(relaxed_()?620:400));while(dbQ.length){const k=dbQ.shift();if(k==='end'||DB_COST[k]<=q.ap)return{k,link:link(performance.now())};snd('miss')}
+  return new Promise(res=>{dbAsk=k=>{if(k!=='end'&&!(DB_COST[k]<=q.ap)){snd('miss');line('Not enough AP for that.');return}dbAsk=null;res({k,link:link(performance.now())})}});
 }
 /* Z X C belong to this system while it is on, and nothing else may have them */
 addEventListener('keydown',e=>{
-  if(!isDeath()||mode!=='battle'||!$('sheet').hidden||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase(),A=$('acts');
+  if(defAsk||!isDeath()||mode!=='battle'||!$('sheet').hidden||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase(),A=$('acts');
   if(dbAsk||arena.dbOn){if(k in DB_COST){e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(dbAsk)dbAsk(k);else if(dbQ.length<3)dbQ.push(k)}else if(k==='enter'||k===' '){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&dbAsk)dbAsk('end')}return}
   if(B.wait&&k in DB_COST){const b=A.querySelector('.db'+k);e.stopImmediatePropagation();if(b&&!e.repeat){e.preventDefault();b.click()}}
 },true);
@@ -92,7 +94,7 @@ async function dbBlow(e){
   if(axeOf(s)&&swordOf(B.b.a(s)).fam){await armBeat(m,1,heavy?3:e.n,heavy?3:99,heavy)}
   else if(axeOf(s))await noteShot(m,e.n,heavy?3:e.n,heavy?3:99,heavy);
   else{const set=(STRIKES[f]||STRIKES.biped),want=[['jab','cross','bite','pounce'],['kick','uppercut','headbutt','tailwhip'],['overhead','slam','spin','coil']][w];if(!armed(s))arena.clipNext=want.filter(k=>set.includes(k))[e.n%2]||want.find(k=>set.includes(k))||set[w%set.length];await jab(s,m,e.n,false,heavy?3:w+1,heavy?3:5);arena.clipNext=null}
-  if(e.crit)callOut(1-s,'CRITICAL','#fff04a');
+  arena.dbHit=performance.now();if(e.crit)callOut(1-s,'CRITICAL','#fff04a');else if(e.link>1)callOut(s,'LINK ×'+e.link,'#8cf4ff');
 }
 /* ---------- one second of silence, more or less ---------- */
 const dbGhosts=[];
@@ -108,7 +110,7 @@ SHOT.death=(s,t)=>{const{a,u,n}=axes(s),h=topOf(s),P=arena.pose[s],x=a.x+(P.x||0
 SHOT.blows=(s,t)=>{const q=SHOT.duel(s,t),G=Math.max(topOf(0),topOf(1));const k=1.3*Math.max(1,G/1.5);q.p=[q.l[0]+(q.p[0]-q.l[0])*k,q.p[1]+.1,q.l[2]+(q.p[2]-q.l[2])*k];q.l=[q.l[0],G*.5+.5,q.l[2]];return q};
 async function dbZoom(s,m,short){
   const c1=tcol(m.t[0]),c2=tcol(m.t[1]||m.t[0]),{u}=axes(s);arena.stop=0;$('acts').replaceChildren();line(short&&s?`${nameOf(actor(s).c)} winds up!`:`${nameOf(actor(s).c)} finds the opening!`);cam.beat=0;cut('death',s,{again:1,dim:.22,tint:mixc([.7,.6,1],c1,.6)});snd('timp');snd(isBD(m)?'inflate':m.d==='beam'?'gain':'charge',0);cry(actor(s).c,'angry');arena.rear=isBD(m)?s:null;act(s,isBD(m)?'backup':'powerup',isBD(m)?3000:1050);arena.lines=.9;arena.db={s,n:m.n,t0:performance.now(),c:c1};const M=arena.mon[s];ring(s,c1,true);
-  let k=0;await tween(short?700:1000,q=>{if(q*7>k){k++;const d=(k%2?1:-1)*(.28+k*.13);afterImage(s,k%2?c1:c2,.5,[u[0]*d,0,u[1]*d]);if(k===5)snd('snap')}const P=arena.pose[s];P.flash=.12+.2*Math.max(0,Math.sin(q*22))},1);
+  let k=0;await tween(short?480:760,q=>{if(q*7>k){k++;const d=(k%2?1:-1)*(.28+k*.13);afterImage(s,k%2?c1:c2,.5,[u[0]*d,0,u[1]*d]);if(k===5)snd('snap')}const P=arena.pose[s];P.flash=.12+.2*Math.max(0,Math.sin(q*22))},1);
   arena.pose[s].flash=0;/* a shot is fired from its own mark, where the next camera is looking */if(!isMelee(s,m))home(s);arena.punch=1.1;snd('power');arena.db=null;while(dbGhosts.length)dbDrop(0);dim(1);
 }
 /* the name, set large, under the zoom */

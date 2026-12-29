@@ -63,8 +63,10 @@ class Battle{
         /* not one beat landed: there is no combo. A support move does nothing, an attack is a clumsy bump with none of its extras */
         if(!res.hits){this.e('fail',{side,sup:!m.p});this.msg(m.p?'Combo failed!':`Combo failed! ${m.n} fizzles out.`);if(!m.p||(has(D,'phase')&&r.chance(.15)))return;this.hurt(1-side,Math.max(1,this.raw(A,D,m).d*k0*(D.guard?.45:1)),'flop');D.hitT=this.turn;this.msg('Barely a scratch.');return}
         short=res.hits<res.n}
-      else if(m.p>0){if(this.opt.bm==='death'&&m.p>=70)this.e('deathblow',{side,m,foe:1});res=yield{kind:'def',side,m};blocked=res.block;k0*=(this.opt.bm==='death'?1.2:1.06)*[1,.72,.5][blocked];if(blocked){D.sp=Math.min(100,D.sp+blocked*5);this.e('sp',{side:0,sp:D.sp})}}
+      else if(m.p>0){if(this.opt.bm==='death'&&m.p>=70)this.e('deathblow',{side,m,foe:1});res=yield{kind:'def',side,m};blocked=res.block;k0*=(this.opt.bm==='death'?1.27:1.14)*(res.k??[1,.72,.5][blocked]);if(blocked){D.sp=Math.min(100,D.sp+blocked*5);this.e('sp',{side:0,sp:D.sp})}}
     }
+    /* it was not there. If it hit back on the way out, that counts */
+    if(side===1&&res&&res.k===0){this.e('attack',{side,m,res});if(res.counter>0){const u={n:'Strike',p:54,t:[typesOf(D.c)[0]],fx:[],d:'slam',acc:100,c:0};this.hurt(1,Math.max(2,this.raw(D,A,u).d*.62*res.counter*(1+(dsw.riposte||0)*2)),'riposte');this.msg(`${nameOf(D.c)} turns it around!`)}else this.msg(`Nothing touches ${nameOf(D.c)}.`);D.sp=Math.min(100,D.sp+4);this.e('sp',{side:0,sp:D.sp});return}
     /* a delayed blow: set the clock and walk away */
     if(q('bomb')&&m.p>0&&!opt.boom&&!opt.echo){const t=q('bomb')[1];this.bombs.push({side,m,t:t+1,k:k0*(1+(A.focus||0)/100)});A.focus=0;this.e('attack',{side,m,res,plant:1});this.e('bomb',{side:1-side,t,m});this.msg(`${m.n} will land in ${t} turns.`);return}
     this.e('attack',{side,m,res,boom:opt.boom});
@@ -78,7 +80,7 @@ class Battle{
         const crit=r.chance((q('crit')?.28:.06)*(has(A,'lucky')?3:1)+(sw.crit||0)+(A.c.love>=100?Math.min(5,Math.floor(A.c.love/100))*.012:0));if(crit)d*=1.5;
         if(D.guard&&!q('pierce')&&!sw.pierce&&!opt.boom)d*=sw.crack?.72:.45;if((q('pierce')||sw.pierce)&&D.shield){D.shield=0;this.e('shield',{side:1-side,left:0})}
         this.e('impact',{side:1-side,x:base.x,crit,t:m.t[0],b:blocked});const n=this.hurt(1-side,d,'hit');dealt+=n;
-        if(h===0&&blocked===2)this.msg('Perfect block!');else if(h===0&&blocked)this.msg('Blocked.');
+        if(h===0&&blocked===2)this.msg('It only just catches you.');else if(h===0&&blocked)this.msg('A glancing blow.');
         if(h===0&&base.x>1.2)this.msg('It hits hard!');if(h===0&&base.x<.8)this.msg('It barely stings.');if(crit&&(!RH||h===hits-1))this.msg('A critical hit!');
         if(this.sturdyNote){this.sturdyNote=false;this.msg(`${nameOf(D.c)} hangs on!`)}
         if(this.clungNote){this.msg(`${this.clungNote} hangs on. It does not want you to worry.`);this.clungNote=null}
@@ -150,7 +152,7 @@ sealCalm(item){const b=this.a(1),rar=b.c.sp>=0?this.opt.species[b.c.sp].rar:2;re
     if(p.a==='swap')this.swap(0,p.i);
     if(p.a==='item'){const b=this.s[0].team[p.on??this.s[0].i];if(p.id==='tonic'){if(b===this.a(0))this.heal(0,maxHp(b.c)*.6);else b.c.hp=Math.min(maxHp(b.c),b.c.hp+Math.round(maxHp(b.c)*.6));this.msg(`${nameOf(b.c)} drinks a Tonic.`)}if(p.id==='revive'){b.c.hp=Math.round(maxHp(b.c)/2);this.msg(`${nameOf(b.c)} is back on its feet.`)}}
     if(p.a==='ring'){const b=this.a(1);this.msg(`You throw a ${ITEMS[p.id].n}!`);const q=yield{kind:'seal',side:0,id:p.id,need:this.sealNeed(p.id),panic:.82+.5*this.sealCalm(p.id)};if(q.ok){this.over='tame';this.msg(`${nameOf(b.c)}'s soul is sealed in the ring!`);return}b.crumbs+=1+q.lv;if(q.panic){b.brk=(b.brk||0)+1;if(b.brk>1&&!this.opt.mates){this.msg(`${nameOf(b.c)} tears out of the ring and bolts!`);this.e('flee',{side:1});this.over='fled';return}this.msg(this.opt.mates?`${nameOf(b.c)} panics and tears out of the ring!`:`${nameOf(b.c)} panics and tears out! Once more and it will run.`)}else this.msg(['The ring slips right off.','One lock held. Then the ring snapped.','Two locks held! It broke free on the third.'][q.lv]);const w=r.chance(.4)&&this.words('ringTaunt');if(w)this.msg(w)}
-    const pr=(s,x)=>{if(x.a==='guard')return 90;if(!['move','chain','combo'].includes(x.a))return 99;const b=this.a(s),m=x.a==='move'?b.c.mv[x.i]:null;return(m&&m.fx.some(q=>q[0]==='first')?10:0)+(has(b,'warp')&&r.chance(.3)?20:0)+eff(b,'spd')/1e4+r()/1e6};
+    const pr=(s,x)=>{if(x.a==='guard')return 90;/* a string of blows is one breath: nobody cuts into it. Being faster is worth AP instead, see dbReset */if(x.a==='chain'||x.a==='combo')return 95;if(!['move','chain','combo'].includes(x.a))return 99;const b=this.a(s),m=x.a==='move'?b.c.mv[x.i]:null;return(m&&m.fx.some(q=>q[0]==='first')?10:0)+(has(b,'warp')&&r.chance(.3)?20:0)+eff(b,'spd')/1e4+r()/1e6};
     const order=[[0,p],[1,f]].map(([s,x])=>[pr(s,x),s,x]).sort((a,b)=>b[0]-a[0]);
     for(const[,s,x]of order){
       const was=this.a(s);
