@@ -18,3 +18,4 @@
 - 2026-12-29 Codex: claimed optional town events for early and mid game, branch codex/events (js/errands.js and script include).
 - 2026-12-29 Codex: Midnight Post ready for review. Town events released. Node checks passed, browser play pending.
 - 2026-12-29 Codex: claimed Midnight Post animation and return visits on codex/post-animation.
+- 2026-12-29 Codex: Midnight Post animation and return visits released for review. Node tests passed. Visual play pending.
