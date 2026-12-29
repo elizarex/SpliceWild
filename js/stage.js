@@ -11,7 +11,7 @@
    Directions:
      ['cam',kind,a,b,{mv,f,d}]  kinds: two ots face low wide high back lead side   mv: push pull arc crane still. Without one the camera follows the talk by itself
      ['put',who,x,z,towards]  ['in',who,[from],[to],{run,go,glide}]  ['walk',who,[x,z] or who,{run,go,glide}]  ['out',who,[x,z],{run,go}]     go: do not wait for it
-     ['turn',who,towards]  ['look',who,at]  ['act',who,clip,ms]  ['face',who,face]  ['lift',who,height]  ['hide',who]
+     ['turn',who,towards: who, [x,z] or an angle]  ['look',who,at]  ['act',who,clip,ms]  ['face',who,face]  ['lift',who,height]  ['hide',who]
      ['hit',a,b,clip,answer]  ['clash',a,b,blows]  ['throw',a,b,item]  ['shake',n]  ['puff',who]  ['heart',who]
      ['prop',name,...arguments]  ['strike']  ['fade',0 or 1]  ['title',words]  ['snd',key]  ['music',key]  ['wait',ms]  ['hold']  ['if',cond,[then],[else]]
    Esc skips to the next choice or fight. */
@@ -19,7 +19,7 @@ let RS=null,raEv=null;
 const raS=()=>{const q=S.ra=S.ra&&typeof S.ra==='object'&&!Array.isArray(S.ra)?S.ra:{};for(const k of['at','tm','c'])if(!q[k]||typeof q[k]!=='object')q[k]={};return q};
 {const o=cleanSave;cleanSave=raw=>{const d=o(raw);if(d.ra!==undefined){const g=d.ra&&typeof d.ra==='object'&&!Array.isArray(d.ra)?d.ra:{},n={at:{},tm:{},c:{},T:gdNum(g.T,0,1e9,0)};for(const k of Object.keys(g.at||{}).slice(0,80))if(typeof g.at[k]==='string')n.at[k.slice(0,24)]=gdText(g.at[k],24);for(const k of Object.keys(g.tm||{}).slice(0,24)){const v=g.tm[k]||{};n.tm[k.slice(0,12)]={m:gdInt(v.m,0,9999,0),w:gdInt(v.w,0,9999,0),ty:gdHas(TYPES,v.ty)?v.ty:''}}for(const k of Object.keys(g.c||{}).slice(0,60))n.c[k.slice(0,24)]=gdNum(g.c[k],-1e9,1e9,0);d.ra=n}return d}}
 /* ---------- conditions ---------- */
-const raVal=k=>{if(k==='vane')return S.vane?1:0;if(k.startsWith('cir.'))return met(k.slice(4)).m;const q=sgS(),[a,b]=k.split('.');if(b&&a==='rel')return q.rel[b]||0;if(b&&(a==='won'||a==='met')){const t=raS().tm[b]||{};return(a==='won'?t.w:t.m)||0}if(k==='rib')return ribN();if(k==='love')return q.flag.ashlove===1?1:0;if(k==='end')return S.end==='hold'?1:0;return q.flag[k]??(q.done[k]?1:0)};
+let raVal=k=>{if(k==='vane')return S.vane?1:0;if(k.startsWith('cir.'))return met(k.slice(4)).m;const q=sgS(),[a,b]=k.split('.');if(b&&a==='rel')return q.rel[b]||0;if(b&&(a==='won'||a==='met')){const t=raS().tm[b]||{};return(a==='won'?t.w:t.m)||0}if(k==='rib')return ribN();if(k==='love')return q.flag.ashlove===1?1:0;if(k==='end')return S.end==='hold'?1:0;return q.flag[k]??(q.done[k]?1:0)};
 const raIf=c=>!c||c.split('&').every(p=>{const m=p.trim().match(/^(!?)([\w.]+)(?:([=<>])(-?\d+))?$/);if(!m)return false;const v=raVal(m[2]),r=m[3]==='='?v===+m[4]:m[3]==='>'?v>+m[4]:m[3]==='<'?v<+m[4]:!!v;return m[1]?!r:r});
 const raLines=l=>[].concat(l||[]).map(t=>{const m=/^\?([^|]+)\|/.exec(t);return m?raIf(m[1])?t.slice(m[0].length):null:t}).filter(t=>t!=null);
 
@@ -86,7 +86,7 @@ function raActor(w,x,z,yaw){
 }
 const raGY=a=>CT.on&&!room&&a.up?ctY(a.x,a.z,true):heightAt(a.x,a.z),raHY=a=>raGY(a)+(a.lift||0)+a.h*.86;
 const raAt=q=>typeof q==='string'?RS.act[q]:q;
-function raYaw(a,t){if(typeof t==='number')return t+RS.th;const b=raAt(t);return b&&b!==a?Math.atan2(b.x-a.x,b.z-a.z):a.yaw}
+function raYaw(a,t){if(typeof t==='number')return t+RS.th;if(Array.isArray(t)){const p=raPt(t[0],t[1]);return Math.atan2(p.x-a.x,p.z-a.z)}const b=raAt(t);return b&&b!==a?Math.atan2(b.x-a.x,b.z-a.z):a.yaw}
 /* everybody listens to whoever is talking */
 function raMove(dt){
   for(const id in RS.act){const a=RS.act[id];if(a.gone)continue;if(a.path.length){const[x,z]=a.path[0],dx=x-a.x,dz=z-a.z,d=Math.hypot(dx,dz),v=(a.run?4.3:a.glide?2.1:1.9)*dt*(typeof acGo==='function'?acGo(a,dt,d):1)/* acting: wind up, get going, slow down */;a.yaw=a.back?a.yaw:Math.atan2(dx,dz);a.mv=a.glide?0:1;if(d<=v){a.x=x;a.z=z;a.path.shift();if(!a.path.length){a.mv=0;a.gx=a.gz=undefined;if(a.end!=null){a.yaw=raYaw(a,a.end);a.end=null}if(a.leave)a.gone=1}}else{a.x+=dx/d*v;a.z+=dz/d*v}
@@ -255,7 +255,7 @@ async function raRun(steps,ctx){
     else if(k==='give'){const t=[];for(const i in a){if(i==='coins')S.coins+=a[i];else S.bag[i]=(S.bag[i]||0)+a[i];t.push(i==='coins'?`${a[i]} coins`:`${a[i]} × ${ITEMS[i].n}`)}snd('up');toast(`You get ${t.join(', ')}.`,4200)}
     else if(k==='rel')sgS().rel[a]=clamp((sgS().rel[a]||0)+b,-20,99);else if(k==='flag'){if(a.includes('.'))sgS().done[a]=1;else sgS().flag[a]=b??1;if(a==='ashis')sgLooks()}
     else if(k==='snd')snd(a);else if(k==='music'){music(a);if(typeof acSong==='function')acSong(a)}else if(k==='toast')toast(sgTx(a)[0],5200);else if(k==='heal')healAll();
-    else if(k==='wait'){if(Array.isArray(b)){if(RS){RS.words=0;await raDirs(b)}}else if(b&&b.then){if(!await raRun(raIf(b.if)?b.then:b.else,ctx))return false}if(a)await(RS?raWait(a):wait(a))}}
+    else if((k==='pay'||k==='sword'||k==='mood')&&typeof evStep==='function')await evStep(s);else if(k==='wait'){if(Array.isArray(b)){if(RS){RS.words=0;await raDirs(b)}}else if(b&&b.then){if(!await raRun(raIf(b.if)?b.then:b.else,ctx))return false}if(a)await(RS?raWait(a):wait(a))}}
   return true;
 }
 {const o=sgPlay;sgPlay=async(e,m)=>{if(sgBusy)return o(e,m);const w=raEv;raEv={...(w||{}),ev:e};try{return await o(e,m)}finally{raEv=null}}}
