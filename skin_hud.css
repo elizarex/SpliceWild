@@ -276,3 +276,6 @@ body:has(#wh) #hkteam,body:has(#talk:not([hidden])) #hkteam,body:has(#talk:not([
 }
 @media (max-width:900px){#battle.bwf .keys{display:none!important}}
 @media (max-width:1100px){#spec{bottom:150px}}
+
+#battle .plate.me .sub:has(>:nth-child(3)) .ty{font-size:0!important;gap:0;padding:0 5px!important;min-width:0;overflow:visible!important}
+#battle .plate.me .sub:has(>:nth-child(3)) .ty svg,#battle .plate.me .sub:has(>:nth-child(3)) .ty i{font-size:13px}
