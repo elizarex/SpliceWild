@@ -33,7 +33,7 @@ kClip('kCart',.5,[[0,KS],[.15,{rz:.5,ry:1.2,aR:-3,oR:.5,aL:-3,oL:.5,lA:-.2,lB:.3
 kClip('kBack',.5,[[0,ks({ry:0,s:-.36})],[.14,{s:.24,aR:-3,aL:-3,rx:-.3}],[.5,{rx:-3.3,lA:-1.6,kA:1.8,lB:-1.6,kB:1.8,aR:-1,eR:.6,aL:-1,eL:.6},'l'],[.86,{rx:-6,lA:-.5,kA:.4,lB:-.4,kB:.4,aR:-1.8,aL:-1.8,oR:.7,oL:.7},'l'],[1,{rx:-6.283,s:-.3,lA:-.5,kA:1.1,lB:.4,kB:.9}]]);
 kClip('kFlip',.5,[[0,ks({ry:0,s:-.36})],[.14,{s:.2,rx:.5,aR:-2.6,aL:-2.6}],[.8,{rx:5.6,lA:-1.8,kA:2.1,lB:-1.8,kB:2.1,aR:-1.2,eR:1.6,aL:-1.2,eL:1.6},'l'],[1,{rx:6.283,s:-.34,lA:-.6,kA:1.3,lB:.4,kB:1.1,aR:.5,aL:.5,oR:.8,oL:.8}]]);
 kClip('kSlide',.4,[[0,KS],[.25,{rx:-.9,s:-.3,lA:-1.5,kA:0,lB:-.8,kB:1.8,aR:.8,eR:.3,oR:.5,aL:-.6,eL:1.2}],[.8,{rx:-.95,s:-.34,lA:-1.55,kA:0,lB:-.8,kB:1.9,aR:.8,eR:.3,oR:.5,aL:-.6,eL:1.2}],[1,KS]]);
-CLIPS.kRun=(p,o)=>{const b=p*22,a=Math.sin(b);Object.assign(o,{rx:.62,hx:-.4,eW:1,kW:1,face:'angry',long:.12});o.aR=1.5;o.aL=1.4;o.eR=.15;o.eL=.2;o.oR=.3;o.oL=.3;o.lA=a*1.25-.2;o.kA=.4+Math.max(0,a)*1.4;o.lB=-a*1.25-.2;o.kB=.4+Math.max(0,-a)*1.4;o.y+=Math.abs(Math.cos(b))*.08};
+CLIPS.kRun=(p,o,r)=>{const b=r.t*17,a=Math.sin(b);Object.assign(o,{rx:.62,hx:-.4,eW:1,kW:1,face:'angry',long:.12});o.aR=1.5;o.aL=1.4;o.eR=.15;o.eL=.2;o.oR=.3;o.oL=.3;o.lA=a*1.25-.2;o.kA=.4+Math.max(0,a)*1.4;o.lB=-a*1.25-.2;o.kB=.4+Math.max(0,-a)*1.4;o.y+=Math.abs(Math.cos(b))*.08};
 kClip('kWarp',.5,[[0,KS],[.3,{s:-.4,rx:.3,aR:.9,eR:.5,aL:.9,eL:.5,lA:-.7,kA:1.6,lB:.4,kB:1.4}],[1,{s:.3,long:.5,rx:.5,aR:1.3,aL:1.3}]]);
 kClip('kDive',.6,[[0,{rx:1.2,aR:-3,aL:-3}],[.6,{rx:1.9,aR:-2.9,eR:0,aL:-1.2,eL:1.8,long:.3,lA:.3,kA:.2,lB:.5,kB:.6}],[1,{rx:1.9,aR:-2.9,aL:-1.2,eL:1.8,long:.2,lA:.3,lB:.5}]]);
 /* defending */
@@ -98,5 +98,3 @@ class Film{constructor(D){this.D=D;D.A={p:[],r:[],c:[],g:[],v:[]};D.V={p:[],r:[]
   storm(t0,t1,n,lv=1,o={}){this.act('A',t0-.05,o.role||'flurry',(t1-t0+.1)*1000);for(let i=0;i<n;i++){const t=t0+(t1-t0)*i/Math.max(1,n-1);this.ev(t,'hit',lv,{r:['hurtH','hurtB','hurtH2'][i%3],ms:150,dy:[.3,-.15,.12][i%3],stop:.012,...o});if(i%2===0)this.ev(t,'arc','A',{r:1,tilt:i%4?.7:-.7,ccw:i%4>0,life:.13})}return this}
   shot(t,o={}){this.D.cam.push([t,o]);return this}ev(t,...e){this.D.ev.push([t,...e]);return this}slow(a,b,r){this.D.slow.push([a,b,r]);return this}}
 const FILM=(id,o,f)=>{const D={...o};f(new Film(D));STUNT(id,D)};
-/* blows are written for the moment of contact; every clip has its own, so it starts late or early to meet it */
-{const o=stAct;}
