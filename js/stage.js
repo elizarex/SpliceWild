@@ -89,7 +89,7 @@ const raAt=q=>typeof q==='string'?RS.act[q]:q;
 function raYaw(a,t){if(typeof t==='number')return t+RS.th;const b=raAt(t);return b&&b!==a?Math.atan2(b.x-a.x,b.z-a.z):a.yaw}
 /* everybody listens to whoever is talking */
 function raMove(dt){
-  for(const id in RS.act){const a=RS.act[id];if(a.gone)continue;if(a.path.length){const[x,z]=a.path[0],dx=x-a.x,dz=z-a.z,d=Math.hypot(dx,dz),v=(a.run?4.3:a.glide?2.1:1.9)*dt;a.yaw=a.back?a.yaw:Math.atan2(dx,dz);a.mv=a.glide?0:1;if(d<=v){a.x=x;a.z=z;a.path.shift();if(!a.path.length){a.mv=0;a.gx=a.gz=undefined;if(a.end!=null){a.yaw=raYaw(a,a.end);a.end=null}if(a.leave)a.gone=1}}else{a.x+=dx/d*v;a.z+=dz/d*v}
+  for(const id in RS.act){const a=RS.act[id];if(a.gone)continue;if(a.path.length){const[x,z]=a.path[0],dx=x-a.x,dz=z-a.z,d=Math.hypot(dx,dz),v=(a.run?4.3:a.glide?2.1:1.9)*dt*(typeof acGo==='function'?acGo(a,dt,d):1)/* acting: wind up, get going, slow down */;a.yaw=a.back?a.yaw:Math.atan2(dx,dz);a.mv=a.glide?0:1;if(d<=v){a.x=x;a.z=z;a.path.shift();if(!a.path.length){a.mv=0;a.gx=a.gz=undefined;if(a.end!=null){a.yaw=raYaw(a,a.end);a.end=null}if(a.leave)a.gone=1}}else{a.x+=dx/d*v;a.z+=dz/d*v}
       if(!a.glide&&!a.c&&(a.ft=(a.ft||0)-dt)<0){a.ft=a.run?.2:.36;snd('step')}}
     if(a.kz){a.kz*=Math.exp(-dt*7);if(Math.abs(a.kz)<.02)a.kz=0}}
 }
@@ -99,7 +99,7 @@ function raDraw(t,dt){
   const L=Object.values(R.act).filter(a=>!a.gone),nm=new Set(Object.values(R.act).map(a=>a.n));
   for(const n of(room||nearBy()).npcs){const x=(n.fx??n.x)+.5,z=(n.fy??n.y)+.6;if(R.hid.has(n.id)||nm.has(n.n)||Math.hypot(x-c.x,z-c.z)<2.8||L.some(a=>Math.hypot(a.x-x,a.z-z)<.8))hide('n'+n.id)}
   if(room)room.mons.forEach((m,i)=>{const x=m.fx+.5,z=m.fy+.55;if(Math.hypot(x-c.x,z-c.z)<3.2||L.some(a=>Math.hypot(a.x-x,a.z-z)<.8))hide('m'+i)});
-  for(const a of L){const lk=a.look&&R.act[a.look]||(R.sp&&R.sp!==a?R.sp:R.ls);a.e=ent(a.key,a.make,a.x-(a.kz?Math.sin(a.yaw)*a.kz:0),a.z-(a.kz?Math.cos(a.yaw)*a.kz:0),a.yaw+(a===R.sp&&!a.mv&&!a.cue&&R.cam&&R.cam.k!=='back'?clamp(turnTo(a.yaw,Math.atan2(c.x-a.x,c.z-a.z)),-.42,.42):0),t,a.mv?1:0,{scale:a.sc||1,shadow:a.c?.95:.62,actor:a});const g=a.e.m.userData.rig;
+  for(const a of L){const lk=a.look&&R.act[a.look]||(R.sp&&R.sp!==a?R.sp:R.ls);a.e=ent(a.key,a.make,a.x-(a.kz?Math.sin(a.yaw)*a.kz:0),a.z-(a.kz?Math.cos(a.yaw)*a.kz:0),(typeof acYaw==='function'?acYaw:(q,y)=>y)(a,a.yaw+(a===R.sp&&!a.mv&&!a.cue&&R.cam&&R.cam.k!=='back'?clamp(turnTo(a.yaw,Math.atan2(c.x-a.x,c.z-a.z)),-.42,.42):0),dt),t,a.mv&&!(a.acW>0)?1:0,{scale:a.sc||1,shadow:a.c?.95:.62,actor:a});const g=a.e.m.userData.rig;
     if(a.c&&!a.sc){const tp=a.e.m.userData.top||1.2,sz=a.c.g.sz?a.c.g.sz[0]:1;a.sc=clamp(1.12/tp,.55,1.25)*clamp(sz,.85,1.7);a.h=Math.min(2.6,tp*a.sc)}
     if(a.lift){a.e.o.position.y+=a.lift+Math.sin(t*1.7)*.03;if(a.e.o.children[1])a.e.o.children[1].visible=a.lift<.7}
     if(g){if(a.wear!==undefined&&a.wore!==a.wear+a.key){g.wear(a.wear);a.wore=a.wear+a.key}if(lk&&lk!==a&&!lk.gone&&!a.mv){let d=Math.atan2(lk.x-a.x,lk.z-a.z)-a.e.yaw;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;g.look=Math.abs(d)<2.2?clamp(d,-1,1):null}else g.look=null}}
@@ -182,8 +182,8 @@ async function raDirs(D){
     else if(k==='prop')raProp(...s.slice(1));else if(k==='strike')raStrike();
     else if(k==='fade'){R.black.style.transition='opacity .35s';R.black.style.opacity=a?1:0;await raWait(380)}
     else if(k==='title'){R.cap.textContent=raTx(a);snd('gong');await raWait(2600);R.cap&&(R.cap.textContent='')}
-    else if(k==='snd')snd(a);else if(k==='music')music(a);else if(k==='wait')await raWait(a);else if(k==='hold')await raStill();
-    else if(k==='if')await raDirs(raIf(a)?b:c)}
+    else if(k==='snd')snd(a);else if(k==='music'){music(a);if(typeof acSong==='function')acSong(a)}else if(k==='wait')await raWait(a);else if(k==='hold')await raStill();
+    else if(k==='if')await raDirs(raIf(a)?b:c);else if(typeof acDir==='function')await acDir(s,A)}
 }
 const raTx=t=>sgTx(t)[0];
 
@@ -252,7 +252,7 @@ async function raRun(steps,ctx){
     else if(k==='fight'){raPause(1);const won=await sgFight(a);if(won===null){raPause(0);return false}if(RS){raPause(0);mode='talk';RS.keep=0;raShot(a.who&&RS.act[a.who]?'two':'wide',a.who&&RS.act[a.who]||RS.act.me)}if(!await raRun(won?b:c,ctx))return false}
     else if(k==='give'){const t=[];for(const i in a){if(i==='coins')S.coins+=a[i];else S.bag[i]=(S.bag[i]||0)+a[i];t.push(i==='coins'?`${a[i]} coins`:`${a[i]} × ${ITEMS[i].n}`)}snd('up');toast(`You get ${t.join(', ')}.`,4200)}
     else if(k==='rel')sgS().rel[a]=clamp((sgS().rel[a]||0)+b,-20,99);else if(k==='flag'){if(a.includes('.'))sgS().done[a]=1;else sgS().flag[a]=b??1;if(a==='ashis')sgLooks()}
-    else if(k==='snd')snd(a);else if(k==='music')music(a);else if(k==='toast')toast(sgTx(a)[0],5200);else if(k==='heal')healAll();
+    else if(k==='snd')snd(a);else if(k==='music'){music(a);if(typeof acSong==='function')acSong(a)}else if(k==='toast')toast(sgTx(a)[0],5200);else if(k==='heal')healAll();
     else if(k==='wait'){if(Array.isArray(b)){if(RS){RS.words=0;await raDirs(b)}}else if(b&&b.then){if(!await raRun(raIf(b.if)?b.then:b.else,ctx))return false}if(a)await(RS?raWait(a):wait(a))}}
   return true;
 }
