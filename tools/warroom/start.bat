@@ -1,5 +1,5 @@
 @echo off
-title Slopcom war room
+title Slopcom boardroom
 cd /d "%~dp0"
 node server.js
 pause

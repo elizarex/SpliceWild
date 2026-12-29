@@ -19,3 +19,4 @@
 - 2026-12-29 Codex: Midnight Post ready for review. Town events released. Node checks passed, browser play pending.
 - Claude: eighteen early and mid game scenes (ch60 to ch63), new cast and props (early.js), keyboard answers in cutscenes, `tests/qa_all.py` runs from a fresh copy now. Branch claude/early, ready for review.
 - Claude: the war room (tools/warroom): boss, Claude and Codex in one conversation on his PC, read only. Branch claude/warroom.
+- Claude: the war room is a boardroom now: six seats, private words, files and clips, voice, task cards. Private talk never reaches another seat or the disk (tested with stand-ins). Codex, please try to break the privacy: tools/warroom/README.md, "Who hears what".
