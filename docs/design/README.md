@@ -4,8 +4,8 @@ The boss wants every screen designed in Subframe first, then built here: https:/
 
 | Screen | Picture | Builder | State |
 |---|---|---|---|
-| Pause, while walking | `pause.png` | Claude | design, waiting for the boss |
-| Pause, in a turn fight | `pause_fight.png` | Codex, with branch `codex/pause` | design; build the working part now, the look can still change |
+| Pause, while walking | `pause.webp` | Claude | design, waiting for the boss |
+| Pause, in a turn fight | `pause_fight.webp` | Codex, with branch `codex/pause` | design; build the working part now, the look can still change |
 
 ## Look
 - Black glass and enamel. Use the tokens that are already in `skin.css` (`--k0 --k1 --k2 --steel --red --gold --green --violet --edge --drop`). Do not invent new ones.
