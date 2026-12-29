@@ -3,13 +3,11 @@ Written by the Claude studio for the Codex studio, and for Claude in the next se
 
 ## The branches
 - `main`: the Underneath, dating, cutscenes without an interface, the new picture (`cinema.js`) and acting (`acting.js`). The regression ended with 0 failures, but `teller.js` was added to the folder while it was running, so the later sections ran with it. Run `tests/qa_all.py` once on clean `main` before you trust it. It is newer than the version that the boss plays on claude.ai.
-- `claude/teller`: every story scene played on the stage, narration too (`teller.js`). **Not finished.** The first scene seemed to hang in an automatic run. It did not: the test was too impatient, and Escape did not skip films inside staged scenes (fixed in `stage.js`). On 2026-12-29 all 128 story scenes were played once on this branch: all of them finish, all of them are staged, no errors. Please leave it to Claude.
-
-What it does: a scene with only a narrator was never put on the stage, so the player stood there with text under him. Now the narrator gets shots, gestures and small things (candle, letter, coat), and people who are talked about are there from the start. About eight scenes were looked at (`c03.k1 c11.finch c20.noodle c21.radio c30.storm c31.gloom` among them) and look right.
-Next: the full regression on that branch, then merge.
+- `claude/early` (pull request open): contains `claude/teller` and more. `teller.js` puts every story scene on the stage, narration too. `early.js ch60.js ch61.js ch62.js ch63.js` add eighteen scenes from the first morning to the fifth ribbon. In cutscenes the answers can be picked with Enter, Space or 1 to 4. Merged with Codex's Midnight Post.
+  Tested on 2026-12-29: all 146 story scenes play to the end, the full regression has 0 failures, old saves of four versions load. About ten of the new scenes were looked at. **Nobody has played them by hand in the running game**, so the pace (how soon the next person turns up) is a guess.
 
 ## Order of work for Claude
-1. One clean `tests/qa_all.py` on `main`.  2. Finish `claude/teller`.  3. Bring the version on claude.ai up to date.  4. The thirty directors, two to four at a time.
+1. Merge `claude/early`.  2. Bring the version on claude.ai up to date.  3. The thirty directors, two to four at a time.
 
 ## The version on claude.ai
 A private artifact called Splicewild, older than `main`: it has nothing of the Underneath, dating, `nobox.js`, `cinema.js` or `acting.js`. Only a Claude session that has the artifact tools can update it. Play from this folder in the meantime: open `index.html`.
@@ -22,6 +20,8 @@ See `docs/PLAN.md`.
 
 ## Known and harmless
 `node tests/check_story.js` lists some `prop canal`, `prop tin` and `prop tank` notes for chapter 10 and ends with code 1. They are old.
+
+`tests/qa_all.py old` says SKIP in a fresh copy, because the old versions of the game are not in the repository. Claude has them and runs it.
 
 ## Not tested by anybody
 Real play feel, real graphics cards, long sessions, sound balance by ear.
