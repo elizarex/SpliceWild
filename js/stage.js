@@ -203,7 +203,7 @@ async function raOpen(ev){
   /* the person who was waiting for you is the first one on */
   if(ev&&ev.npc&&!R.act[ev.npc.who]){const p=raPt(...RA_SLOT[R.slot++]);raActor(ev.npc.who,p.x,p.z)}else if(n&&!room&&!R.act[R0(n,ev)]){const p=raPt(...RA_SLOT[R.slot++]);raActor(R0(n,ev),p.x,p.z)}
   const first=ev&&ev.npc&&R.act[ev.npc.who]||Object.values(R.act).find(a=>a.id!=='me'&&a.id!=='lead')||null;for(const id in R.act){const a=R.act[id],y=C[id]&&C[id][2];a.yaw=y!=null?raYaw(a,y):raYaw(a,id==='me'||id==='lead'?first?first.id:id==='me'?PI/2:'me':'me')}
-  R.key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!RS||RS.paused)return;RS.skip=1;raPushOn()}};addEventListener('keydown',R.key,true);
+  R.key=e=>{if(e.key==='Escape'){if(!RS||RS.paused)return;/* a film inside the scene has its own Escape */e.preventDefault();e.stopImmediatePropagation();RS.skip=1;raPushOn()}};addEventListener('keydown',R.key,true);
   raShot(first?'two':'side',first||R.act.me,R.act.me);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));black.style.opacity=0;return R;
 }
 const R0=(n,ev)=>n.raw||ev&&ev.npc&&ev.npc.who||'';

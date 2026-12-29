@@ -13,3 +13,4 @@
 - Claude: cutscenes have no interface any more (nobox.js). In progress: cinema.js (HDR, framing), acting.js (animation), then thirty directors, one sequence each (docs/CREW.md).
 - Found and fixed: every bathroom in the big cities crashed, because nobody had built the bathtub.
 - Claude: picture (cinema.js) and acting (acting.js) merged; regression 0 failures, with a file added half way (see docs/HANDOFF.md), so it needs one clean run. First push to GitHub, so that the Codex studio can start. See docs/HANDOFF.md.
+- Claude: moved to Claude Code. Added CLAUDE.md, docs/BOSS.md, two how-tos, tests/story_film.py and tests/story_all.py.

@@ -44,4 +44,7 @@ node tests/check_story.js                                                       
 cd tests && npm i && pip install playwright pillow && playwright install chromium
 python3 tests/qa_all.py                                                                   # about 8 minutes, 42 PASS expected
 ```
+On Windows run these in Git Bash. `python3` may be called `python` there.
+`python3 tests/story_film.py c03.k1 out.png` makes a sheet of pictures of a story scene. Look at it before you say that a scene is good.
+
 Then play the part that you changed, with your own eyes. Report honestly what you did not test.
