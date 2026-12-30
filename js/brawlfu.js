@@ -14,7 +14,7 @@ function bwReact(v,s,a,heavy,ko){const f=BW.f[v],d=BW.f[s];f.rx=(f.rx||0)+1;if(k
 function bwBoom(s,a,at,type,heavy,ko,u,w,crit){
   const n=BW.f[1-s].got,k=Math.max(.85,topOf(1-s)/1.6),col=tcol(type),lv=ko?4:heavy?3:2;
   if(heavy||ko)SPK.hit(at,type,ko?1.2:.7,{sword:!!w&&['waver','scythe','dagger'].includes(w.fam)});
-  fxBurst(at,(ko?1.7:heavy?.85:.52+Math.min(.3,n*.03))*k,heavy||ko?col:n%3===2?col:null,ko?.34:heavy?.22:.14);fxShards(at,u,ko?34:heavy?20:8,{col});
+  fxBurst(at,(ko?1.7:heavy?.68:.3+Math.min(.1,n*.014))*k,heavy||ko?col:n%3===2?col:null,ko?.34:heavy?.22:.14);fxShards(at,u,ko?34:heavy?20:8,{col});
   if(!w){const f=BW.f[s];fxArc({x:f.x,y:f.y+topOf(s)*.55,z:f.z},{r:(heavy?1.3:1)*Math.max(1,topOf(s)/1.5),yaw:f.face,tilt:a.la?1.45:a.n==='spike'?-1.45:(n%2?1:-1)*(.2+Math.random()*.5),ccw:n%2>0,w:heavy?.42:.26,col:mixc(col,[1,.4,.5],.3),life:heavy?.26:.18})}
   if(heavy){fxRing(at,2.1*k,mixc(col,WHITE,.6),{dir:[u[0],u[1],a.la?1.5:a.up<0?-1.5:0]});ST.lines={l:.1,a:a.la||a.up<0?1.45:.1,n:14};stFlash(.35,45);dustWall(BW.f[s].x,BW.f[s].z,.7,s)}
   if(heavy||n>=4)for(let i=0;i<2;i++)afterImage(1-s,i?col:[1,.5,.5],.24,[u[0]*(.1+i*.14),0,u[1]*(.1+i*.14)]);

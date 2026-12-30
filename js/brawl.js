@@ -68,7 +68,7 @@ function bwLand(s,a,o={}){
   /* twenty in a row, nine when it is you, and it is thrown clear, whoever is counting */
   if(d.got>=(s?S.timing==='relaxed'?6:9:BW_MOST)&&!ko){d.st='air';d.y=Math.max(d.y,.05);d.vy=5;d.vx=u[0]*6;d.vz=u[1]*6;d.stun=.3;d.inv=.9;d.got=0;callOut(1-s,'BREAK','#8cf4ff')}
   bwReact(1-s,s,a,heavy,ko);snd(ko?'ko':heavy?a.la?'smash':'big':o.shot?'hit2':BW.t%2<1?'hit':'hit2');if(w&&!o.shot&&ARM_SND[w.fam]){snd(ARM_SND[w.fam]);armTouch(s,at,type,heavy,d.got)}
-  BW.stop=ko?.16:heavy?.09:.045;arena.punch=ko?1.1:heavy?.7:.25;if(!isStill.matches)arena.shake=ko?.3:heavy?.16:.05;arena.pose[1-s].hf=1;bwBoom(s,a,at,type,heavy,ko,u,w,crit);if(crit)callOut(1-s,'CRITICAL','#fff04a');if(a.la&&!ko)callOut(1-s,'LAUNCH','#8cf4ff');if(heavy)kickCam(u,.12);
+  BW.stop=ko?.16:heavy?.09:.045;arena.punch=ko?1.1:heavy?.7:.25;if(!isStill.matches)arena.shake=ko?.3:heavy?.16:.05;arena.pose[1-s].hf=ko||heavy?.85:.32;bwBoom(s,a,at,type,heavy,ko,u,w,crit);if(crit)callOut(1-s,'CRITICAL','#fff04a');if(a.la&&!ko)callOut(1-s,'LAUNCH','#8cf4ff');if(heavy)kickCam(u,.12);
   if(f.uses&&!o.shot&&--f.uses<=0){bwSay('The weapon breaks!');bwDisarm(s)}return true;
 }
 /* ---------- the hold: caught, turned, thrown. A second and a half nobody else gets to move in ---------- */

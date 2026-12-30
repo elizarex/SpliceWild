@@ -8,9 +8,9 @@ const bfGap=(f,o)=>Math.hypot(o.x-f.x,o.z-f.z),bfReach=()=>.78+bwBig(0)+bwBig(1)
 {const o=bwAttack;bwAttack=function(f,n,shown){
   if(n==='rush'&&BW&&BW.t<(f.bfC||0))n='l1';
   o(f,n,shown);if(!BW||f.st!=='atk'||!f.atk||window.BF_OFF)return;const e=BW.f[1-f.s],a=f.atk,d=bfGap(f,e),k=f.s?.45+BW.skill*.3:1;if(e.st==='ko'||e.inv>0)return;
-  const T=Math.max(.05,a.u+a.a*.35),u=[(e.x-f.x)/(d||1),(e.z-f.z)/(d||1)],L=Math.max(0,d-bfReach());
-  if(a.air&&f.y>.05&&e.y>.12&&d<3.6*k+.4&&Math.abs(e.y-f.y)<2.6){const v=Math.min(15*k,L/T);f.vx=u[0]*v+e.vx*.7*k;f.vz=u[1]*v+e.vz*.7*k;const up=clamp((e.y+(a.n==='spike'?.25:0)-f.y)/T+e.vy*.55,-7,7.5);f.vy=f.vy+(up-f.vy)*k;f.face=bwFace(f,e)}
-  else if(!a.air&&!f.s&&n!=='rush'&&n!=='charge'&&e.y<1.2&&d>1&&d<2.5){const I=f.in,back=I.mx*u[0]+I.mz*u[1]<-.3;if(!back){const v=Math.min(9.5,L/T);if(v>Math.hypot(f.vx,f.vz)){f.vx=u[0]*v;f.vz=u[1]*v}}}}}
+  const T=Math.max(.05,a.u+a.a*.35),u=[(e.x-f.x)/(d||1),(e.z-f.z)/(d||1)],L=Math.max(0,d-bfReach()),go=6/(1-Math.exp(-6*T));/* a blow slides to a stop: start faster to arrive */
+  if(a.air&&f.y>.05&&e.y>.12&&d<3.6*k+.4&&Math.abs(e.y-f.y)<2.6){const v=Math.min(15*k,L*go);f.vx=u[0]*v+e.vx*.7*k;f.vz=u[1]*v+e.vz*.7*k;const up=clamp((e.y+(a.n==='spike'?.25:0)-f.y)/T+e.vy*.55,-7,7.5);f.vy=f.vy+(up-f.vy)*k;f.face=bwFace(f,e)}
+  else if(!a.air&&!f.s&&n!=='rush'&&n!=='charge'&&e.y<1.2&&d>1&&d<2.5){const I=f.in,back=I.mx*u[0]+I.mz*u[1]<-.3;if(!back){const v=Math.min(13,L*go);if(v>Math.hypot(f.vx,f.vz)){f.vx=u[0]*v;f.vz=u[1]*v}}}}}
 /* ---------- the chase ---------- */
 function bfChase(f){
   const o=BW.f[1-f.s],s=f.s,T=clamp(bfGap(f,o)/26,.09,.2),px=o.x+o.vx*T*.8,pz=o.z+o.vz*T*.8,dx=px-f.x,dz=pz-f.z,d=Math.hypot(dx,dz)||1,L=Math.max(0,d-bfReach()),up=o.y>.35||o.vy>2;
@@ -32,7 +32,7 @@ function bfChase(f){
   if(f.bfUp>0){f.bfUp-=dt;if(f.bfUp<=0&&f.y>.1)f.vy=Math.max(f.vy,1.6)}}}
 {const o=bwPress;bwPress=function(f,k){o(f,k);if(BW&&f.buf===k)f.bufT=Math.max(f.bufT,.3)}}
 /* ---------- the close-up is for now and then, not in the middle of every string ---------- */
-{const o=bwLand;bwLand=function(s,a,q={}){const was=BW.hc,r=o(s,a,q);if(BW&&BW.hc&&BW.hc!==was&&!BW.ko&&!window.BF_OFF){if(BW.t-(BW.bfHc??-9)<9||BW.combo[s]>2)BW.hc=null;else BW.bfHc=BW.t}return r}}
+{const o=bwLand;bwLand=function(s,a,q={}){const was=BW.hc,slow=BW.slow,r=o(s,a,q);if(BW&&BW.hc&&BW.hc!==was&&!BW.ko&&!window.BF_OFF){if(BW.t-(BW.bfHc??-9)<9||BW.combo[s]>2){BW.hc=null;BW.slow=slow}else BW.bfHc=BW.t}return r}}
 /* ---------- one pose melts into the next ---------- */
 {const keys=Object.keys(zeroPose()).filter(k=>k!=='face'),turn=new Set(['rx','ry','rz','aR','aL','lA','lB','hy']),mem=new WeakMap(),o=Rig.prototype.apply,T2=Math.PI*2;
 Rig.prototype.apply=function(p,t,L){
