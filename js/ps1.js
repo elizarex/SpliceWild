@@ -292,7 +292,7 @@ c=mix(c,c*c*(3.-2.*c),.55);
 c=floor(clamp(c,0.,1.)*31.+b4(fc)*.94)/31.;gl_FragColor=vec4(c,1.);}`,uniforms:POST,depthTest:false,depthWrite:false});
 /* a slow computer gets a smaller picture. window.GFX_LOCK keeps the size */
 let slowT=0,lastDraw=0;
-function pace(){const n=performance.now(),d=n-lastDraw;lastDraw=n;if(!GFX.auto||window.GFX_LOCK||d>400||d<=0)return;if(d>27)slowT+=d;else slowT=Math.max(0,slowT-d*1.5);if(slowT>2600&&GFX.lines>220){slowT=0;setGfx({lines:GFX.lines>260?240:200})}}
+function pace(){const n=performance.now(),d=n-lastDraw;lastDraw=n;if(!GFX.auto||window.GFX_LOCK||d>400||d<=0)return;if(d>27)slowT+=d;else slowT=Math.max(0,slowT-d*1.5);if(slowT>(GFX.lines>300?1300:2600)&&GFX.lines>220){slowT=0;const L=GFX.lines;setGfx({lines:L>900?900:L>720?720:L>540?540:L>400?400:L>300?300:L>260?240:200})}}
 function draw(scene,cam){if(!R3||!glW)return;pace();U.uRes.value.set(glW,glH);U.uPx.value=GLK;R3.info.reset();R3.setScissorTest(false);
   R3.setRenderTarget(sceneRT);R3.clear();R3.render(scene,cam);glPost(cam)}
 /* everything after the scene. cinema.js puts its own in the place of this one */

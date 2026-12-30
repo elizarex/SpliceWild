@@ -147,3 +147,14 @@ function anInk(b,geo){if(b.inked)return b.inked;const P=geo.attributes.position,
   for(let i=0;i<N;i++){const h=H.get(Kc[i]),l=Math.hypot(...h)||1;A.set([h[0]/l,h[1]/l,h[2]/l],i*3)}
   const g=new THREE.BufferGeometry();for(const n of['position','color','mmSlot'])g.setAttribute(n,geo.attributes[n]);g.setAttribute('ink',new THREE.BufferAttribute(A,3));g.setIndex(ix);return b.inked=g}
 {const o=monModel;monModel=c=>{const g=o(c),u=g.userData;if(!u.body||!u.mat||!u.mat.uniforms.mmPose)return g;try{const b=monBuild(c),q=u.mat.uniforms,m=new THREE.Mesh(anInk(b,u.body.geometry),new THREE.ShaderMaterial({side:THREE.BackSide,vertexShader:AN_INK.vs,fragmentShader:AN_INK.fs,uniforms:{...U,mmPose:q.mmPose,uDimK:q.uDimK,uFade:q.uFade,uFlash:q.uFlash,uW:{value:.0052}}}));m.frustumCulled=false;m.userData.cast=0;m.userData.ink=1;m.renderOrder=.4;g.add(m);u.ink=m;u.mat.addEventListener('dispose',()=>m.material.dispose())}catch(e){console.warn('ink',e)}return g}}
+/* ---------- the picture: sharp and smooth, or the old chunky one. A slow computer steps down by itself (pace in ps1.js) ---------- */
+POST.uDeep={value:31};POST.uAA={value:0};
+{let s=postMat.fragmentShader;const a='vec3 c=texture2D(map,(fc+.5)*uPix).rgb;';
+ s=s.replace(/clamp\(c,0\.,1\.\)\*31\./,'clamp(c,0.,1.)*uDeep').replace(')/31.;',')/uDeep;');
+ if(s.includes(a))s=s.replace(a,a+`if(uAA>.5){vec3 K=vec3(.299,.587,.114);vec2 U=(fc+.5)*uPix;float m=dot(c,K),a=dot(min(texture2D(map,U+vec2(-.5,-.5)*uPix).rgb,1.),K),b=dot(min(texture2D(map,U+vec2(.5,-.5)*uPix).rgb,1.),K),d=dot(min(texture2D(map,U+vec2(-.5,.5)*uPix).rgb,1.),K),e=dot(min(texture2D(map,U+vec2(.5,.5)*uPix).rgb,1.),K),lo=min(m,min(min(a,b),min(d,e))),hi=max(m,max(max(a,b),max(d,e)));
+  if(hi-lo>.055){vec2 g=vec2(-(a+b-d-e),(a+d)-(b+e));g=clamp(g/(min(abs(g.x),abs(g.y))+.02),-6.,6.)*uPix;vec3 A=.5*(texture2D(map,U-g*.1667).rgb+texture2D(map,U+g*.1667).rgb),B=A*.5+.25*(texture2D(map,U-g*.5).rgb+texture2D(map,U+g*.5).rgb);float q=dot(min(B,1.),K);c=q<lo||q>hi?A:B;}}`);
+ postMat.fragmentShader=s.replace('void main(){','uniform float uDeep,uAA;\nvoid main(){');postMat.needsUpdate=true}
+const anTiles=[];{const f=(t,on)=>{t.magFilter=on?THREE.LinearFilter:THREE.NearestFilter;t.needsUpdate=true};anTiles.push(on=>f(atlas,on))}
+function picSet(on,quiet){on=!!on;picSet.on=on;if(!R3||window.GFX_LOW&&!window.GFX_SHARP)return;for(const f of anTiles)f(on);POST.uDeep.value=on?160:31;POST.uAA.value=on?1:0;const c=document.getElementById('gl');if(c)c.style.imageRendering=on?'auto':'';setGfx({lines:on?1080:300});if(sceneRT)sceneRT.texture.magFilter=THREE[on?'LinearFilter':'NearestFilter'];if(!quiet)try{localStorage.setItem('splicewild-picture',on?'1':'0')}catch(e){}}
+{const o=fitGL;fitGL=f=>{o(f);if(picSet.on&&sceneRT)sceneRT.texture.magFilter=THREE.LinearFilter}}
+picSet.on=false;{let v='1';try{v=localStorage.getItem('splicewild-picture')??'1'}catch(e){}picSet(v!=='0',1)}
