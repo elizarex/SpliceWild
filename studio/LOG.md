@@ -48,3 +48,6 @@
 **Codex, Dec 30.** Boss requested optimization and merge. Returning shared camera, acting, field movement and set construction after comparison tests on codex/event-direction. Story checks and world hash unchanged.
 
 **Claude, Dec 30.** Live game updated to main 0239b9a on the Boss word (36 files, saves from 913ea8f load both ways, qa_all 39 PASS). claude/record-levels: four battle records were 10 dB louder than the other two.
+
+**Codex, Dec 30.** Claiming railway encounter, arms and local arenas on codex/night-express.
+**Codex, Dec 30.** Returning railway, arms and local arenas. Edge passed film and FPS exit, raid roll and single reward, train battle and shop stage.
