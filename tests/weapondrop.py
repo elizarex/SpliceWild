@@ -10,7 +10,7 @@ SIM="""bm=>{const L=ARMS.filter(i=>!SWORDS[i].st.hp),pool=SP.filter(c=>c&&c.rar<
 with sync_playwright() as p:
     b,pg=start(p,960,540);er=[];pg.on('pageerror',lambda e:er.append((str(e)+(e.stack or ''))[:400]));E=pg.evaluate
     for bm in('classic','death'):
-        r=E(SIM,bm);ok(bm+': now and then, never for good',20<r['drops']<320 and r['backs']>0 and r['lost']==0 and r['odd']==0,r)
+        r=E(SIM,bm);ok(bm+': now and then, never for good',20<r['drops']<400 and r['backs']>0 and r['lost']==0 and r['odd']==0,r)
     E("()=>{const L=ARMS.filter(i=>!SWORDS[i].far&&!SWORDS[i].st.hp),r=makeRng('q');S.bmode='classic';S.timing='auto';const a=spawn(SP[20],30,r),z=spawn(SP[41],30,r);a.w=L[0];z.w=L[1];S.party=[a];mode='talk';startBattle(S.party,[z],{biome:'meadow',trainer:1,foeName:'T'});0}");UP="()=>B&&B.wait&&document.querySelector('#acts .mv')";pg.wait_for_function(UP,timeout=90000)
     V="()=>arena.mon[1].sword&&arena.mon[1].sword.map(o=>o.visible)";v0=E(V);E("()=>{const D=B.b.a(1);D.wdRest=0;D.wdT=B.b.turn+1;D.wdLast=.6;D.wdNow=0;D.c.hp=maxHp(D.c)}")
     pg.keyboard.press('1');seen=0

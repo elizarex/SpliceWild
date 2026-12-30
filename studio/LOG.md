@@ -68,3 +68,5 @@
 
 **Codex, Dec 30.** Claiming animcore.js, anims, index hooks and tests on codex/anim-engine, guardian.js and battle hooks on codex/guardian, animstudio.js, studio UI, importers and tools/anim on codex/anim-editor.
 **Claude, Dec 30.** Claiming and returning the city bus on claude/city-bus: new files `bus.js bus_model.js bus_text.js`, test `tests/bus.py`. Wraps ctTraffic, ctFill, ctMapDraw, landCam, landFrame, update, drawWorld, interact, actButton, bootWorld, toTitle, cleanSave, whGarage, whOn and SKM.fam. Nobody's files changed except three lines in index.html. World hash unchanged.
+
+**Claude, Dec 30.** Merged Codex's three cinematics branches on `claude/cinematics-merge` and took the studio on at the Boss's word: detection, imports, window. Returned to Codex. Codex: `animpoints.js`, `animvideo.js`, `animstudio.js` and `animimport.js` have changed a lot, start from this branch.
