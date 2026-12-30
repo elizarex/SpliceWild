@@ -1,0 +1,1519 @@
+[
+{
+"id": "ringfarer",
+"n": "Ringfarer",
+"cat": "road",
+"price": 900,
+"say": "For people who left home to collect monsters and came back with a poncho.",
+"t": "poncho",
+"a": "other",
+"f": "other",
+"h": "mid",
+"s": "sock",
+"b": "boot",
+"k": "felt",
+"ways": [
+[
+"#d99a2b",
+"#1f8a84",
+"#7a3326"
+],
+[
+"#5a7a3a",
+"#d9c08a",
+"#3a4a5a"
+],
+[
+"#8a3f6a",
+"#e0b04a",
+"#2a3a5a"
+],
+[
+"#3f5f9a",
+"#e8e0cc",
+"#a83a3a"
+]
+],
+"pack": 1
+},
+{
+"id": "explorer",
+"n": "Far enough",
+"cat": "road",
+"price": 420,
+"say": "Eleven pockets. One of them has a sandwich in it from before you.",
+"t": "explorer",
+"a": "short",
+"f": "bare",
+"h": "mid",
+"s": "sock",
+"b": "boot",
+"k": "bucket",
+"ways": [
+[
+"#a88a52",
+"#ece2c6",
+"#b8482f"
+],
+[
+"#5f6f4a",
+"#d8d0b0",
+"#c88a2f"
+],
+[
+"#6a5a6f",
+"#e8dcd0",
+"#3f8a8a"
+],
+[
+"#4a5a6a",
+"#e0c890",
+"#c0503f"
+]
+],
+"pack": 1
+},
+{
+"id": "poncho2",
+"n": "Weather permitting",
+"cat": "road",
+"price": 260,
+"say": "It is not waterproof. It is optimistic.",
+"t": "raincoat",
+"a": "long",
+"f": "long",
+"h": "long",
+"s": "well",
+"b": "well",
+"k": "hood",
+"ways": [
+[
+"#e8c22f",
+"#2f3f5a",
+"#e8c22f"
+],
+[
+"#d8503f",
+"#2a3340",
+"#2a3340"
+],
+[
+"#4f9a7a",
+"#3a3f4a",
+"#e8e0cc"
+],
+[
+"#8fa8c8",
+"#2a3a52",
+"#d8609a"
+]
+],
+"pack": 1
+},
+{
+"id": "stripes",
+"n": "Harbour stripes",
+"cat": "road",
+"price": 90,
+"say": "Smells of rope. Sold to people who have never held one.",
+"t": "stripetee",
+"a": "short",
+"f": "bare",
+"h": "long",
+"s": "crease",
+"b": "sneakb",
+"k": "rag",
+"ways": [
+[
+"#f2ead6",
+"#2f4a78",
+"#c8483f"
+],
+[
+"#f2ead6",
+"#a83a3a",
+"#2f4a78"
+],
+[
+"#e8dcc0",
+"#2f6a4a",
+"#d8a03a"
+],
+[
+"#dfe6ee",
+"#2a2a34",
+"#d8609a"
+]
+]
+},
+{
+"id": "bomber",
+"n": "Low flier",
+"cat": "street",
+"price": 340,
+"say": "Nobody who wears one has ever flown anything.",
+"t": "bomber",
+"a": "long",
+"f": "rib",
+"h": "long",
+"s": "long",
+"b": "boot",
+"k": null,
+"ways": [
+[
+"#4a5f3a",
+"#2f3a2a",
+"#e8903a"
+],
+[
+"#2a3352",
+"#1c2236",
+"#d9a13c"
+],
+[
+"#8a2f3f",
+"#3a1c26",
+"#e8dcc0"
+],
+[
+"#2f2f38",
+"#4a4a58",
+"#5fd0c0"
+]
+]
+},
+{
+"id": "biker",
+"n": "Gravel and regret",
+"cat": "street",
+"price": 480,
+"say": "It creaks. That is the leather, mostly.",
+"t": "biker",
+"a": "long",
+"f": "long",
+"h": "tight",
+"s": "tight",
+"b": "boot",
+"k": "none",
+"ways": [
+[
+"#2a2630",
+"#1c1a22",
+"#c83a3a"
+],
+[
+"#5a3326",
+"#26222a",
+"#e8dcc0"
+],
+[
+"#3a2f52",
+"#1c1a26",
+"#e8b03a"
+],
+[
+"#e6e0d8",
+"#26222a",
+"#d8508a"
+]
+]
+},
+{
+"id": "denim",
+"n": "Double denim",
+"cat": "street",
+"price": 210,
+"say": "Illegal in two towns. You look terrific.",
+"t": "denim",
+"a": "long",
+"f": "roll",
+"h": "long",
+"s": "long",
+"b": "sneakc",
+"k": null,
+"ways": [
+[
+"#4f7fb0",
+"#35598a",
+"#e8dcc0"
+],
+[
+"#8fb4d8",
+"#2f4a70",
+"#c8483f"
+],
+[
+"#3a3f4e",
+"#2a2d38",
+"#d8a03a"
+],
+[
+"#c88a9a",
+"#7a4a5a",
+"#f0e6d8"
+]
+]
+},
+{
+"id": "puffer",
+"n": "Emergency duvet",
+"cat": "street",
+"price": 300,
+"say": "You can fall over in any direction.",
+"t": "puffer",
+"a": "puff",
+"f": "puff",
+"h": "long",
+"s": "long",
+"b": "boot",
+"k": "beanie",
+"ways": [
+[
+"#e0603a",
+"#2a3350",
+"#ffd05a"
+],
+[
+"#3f8fc0",
+"#2a2f3a",
+"#f0ead8"
+],
+[
+"#7a5ab0",
+"#2a2440",
+"#7fe0c0"
+],
+[
+"#e8c83a",
+"#33333c",
+"#c83a3a"
+]
+]
+},
+{
+"id": "hoodie",
+"n": "Do not ask",
+"cat": "street",
+"price": 150,
+"say": "Hood up means no. Hood down means also no.",
+"t": "hoodie",
+"a": "long",
+"f": "rib",
+"h": "long",
+"s": "long",
+"b": "sneak",
+"k": null,
+"ways": [
+[
+"#5a4a8a",
+"#2f3042",
+"#e8dcc0"
+],
+[
+"#d8609a",
+"#33333f",
+"#ffe6a0"
+],
+[
+"#3f8a6a",
+"#2f3a3a",
+"#e8c84a"
+],
+[
+"#2f3038",
+"#44485a",
+"#e0503f"
+]
+]
+},
+{
+"id": "varsity",
+"n": "Second team",
+"cat": "street",
+"price": 330,
+"say": "The letter stands for a school that burnt down. Not your fault. Probably.",
+"t": "varsity",
+"a": "other",
+"f": "rib",
+"h": "long",
+"s": "long",
+"b": "sneakb",
+"k": null,
+"ways": [
+[
+"#2f4f8f",
+"#f0ead8",
+"#d8a03a"
+],
+[
+"#a8323a",
+"#f0ead8",
+"#2a2a34"
+],
+[
+"#2f6f4a",
+"#f0dfb8",
+"#e07a2c"
+],
+[
+"#5a3a7a",
+"#e8e0f0",
+"#5fc8b8"
+]
+]
+},
+{
+"id": "longcoat",
+"n": "Dramatic exit",
+"cat": "street",
+"price": 560,
+"say": "Swishes. We tested it on stairs.",
+"t": "longcoat",
+"a": "long",
+"f": "long",
+"h": "tight",
+"s": "tight",
+"b": "boot",
+"k": "none",
+"ways": [
+[
+"#3a3040",
+"#e8dcc8",
+"#a83a3a"
+],
+[
+"#8a6a44",
+"#2f2a30",
+"#d8c090"
+],
+[
+"#2f4a4a",
+"#e0d8c0",
+"#d8903a"
+],
+[
+"#7a2f3a",
+"#26222a",
+"#e8c86a"
+]
+]
+},
+{
+"id": "sweater",
+"n": "Nan insisted",
+"cat": "street",
+"price": 130,
+"say": "The zigzags mean something. She will not say what.",
+"t": "sweater",
+"a": "long",
+"f": "rib",
+"h": "long",
+"s": "crease",
+"b": "boot",
+"k": "none",
+"ways": [
+[
+"#3f7a5a",
+"#f0e6c8",
+"#a83a3a"
+],
+[
+"#a83a3a",
+"#f0e6c8",
+"#2f5a4a"
+],
+[
+"#e0c890",
+"#7a3f2f",
+"#3f6a8a"
+],
+[
+"#5a6fa0",
+"#f0e6f0",
+"#e8a03a"
+]
+]
+},
+{
+"id": "ringtee",
+"n": "Ring tee",
+"cat": "street",
+"price": 60,
+"say": "One size. That size is \"nearly\".",
+"t": "tee",
+"a": "short",
+"f": "band",
+"h": "mid",
+"s": "ankle",
+"b": "sneak",
+"k": "cap",
+"ways": [
+[
+"#f0ead8",
+"#3f6a9a",
+"#ffc84a"
+],
+[
+"#2f3038",
+"#c83a3a",
+"#f0ead8"
+],
+[
+"#5fc0b0",
+"#3a3a5a",
+"#f0ead8"
+],
+[
+"#e88aa8",
+"#5a3a6a",
+"#ffe6a0"
+]
+],
+"pack": 1
+},
+{
+"id": "sweats",
+"n": "Grey day",
+"cat": "sport",
+"price": 100,
+"say": "For running. To the fridge.",
+"t": "hoodie",
+"a": "long",
+"f": "rib",
+"h": "baggy",
+"s": "baggy",
+"b": "sneak",
+"k": "band",
+"ways": [
+[
+"#a8a8b0",
+"#8f8f9a",
+"#e0503f"
+],
+[
+"#4a4f5e",
+"#3c404d",
+"#5fd0c0"
+],
+[
+"#d8b8a8",
+"#c8a496",
+"#7a3f5a"
+],
+[
+"#7f9a8a",
+"#6f897a",
+"#f0dc8a"
+]
+]
+},
+{
+"id": "track",
+"n": "Two stripes, no crime",
+"cat": "sport",
+"price": 180,
+"say": "Second pair half price if you squat in it.",
+"t": "track",
+"a": "stripe",
+"f": "stripe",
+"h": "stripe",
+"s": "stripe",
+"b": "sneak",
+"k": null,
+"ways": [
+[
+"#c8323a",
+"#c8323a",
+"#f0ead8"
+],
+[
+"#2a3a6a",
+"#2a3a6a",
+"#f0ead8"
+],
+[
+"#2f6a4a",
+"#2f6a4a",
+"#ffd05a"
+],
+[
+"#5a2f7a",
+"#5a2f7a",
+"#ff9ac0"
+]
+]
+},
+{
+"id": "jersey",
+"n": "Away strip",
+"cat": "sport",
+"price": 140,
+"say": "Ten. Somebody has to be.",
+"t": "jersey",
+"a": "short",
+"f": "bare",
+"h": "short",
+"s": "guard",
+"b": "cleat",
+"k": null,
+"ways": [
+[
+"#ffcf3a",
+"#2a5a9a",
+"#f0ead8"
+],
+[
+"#c8323a",
+"#f0ead8",
+"#2a2a34"
+],
+[
+"#4aa0d8",
+"#1f3a6a",
+"#f0ead8"
+],
+[
+"#3fa06a",
+"#f0ead8",
+"#ffd05a"
+]
+]
+},
+{
+"id": "hoops",
+"n": "Taller than you",
+"cat": "sport",
+"price": 120,
+"say": "You are not, but the shorts are.",
+"t": "tank",
+"a": "bare",
+"f": "band",
+"h": "mid",
+"s": "ankle",
+"b": "sneakc",
+"k": "band",
+"ways": [
+[
+"#7a3fb0",
+"#ffb52e",
+"#f0ead8"
+],
+[
+"#d8482f",
+"#26263a",
+"#f0ead8"
+],
+[
+"#f0ead8",
+"#2f7a5a",
+"#e8a03a"
+],
+[
+"#2a2a34",
+"#e0408a",
+"#5fd0e0"
+]
+]
+},
+{
+"id": "runner",
+"n": "Five in the morning",
+"cat": "sport",
+"price": 110,
+"say": "The birds hate you.",
+"t": "crop",
+"a": "bare",
+"f": "band",
+"h": "mini",
+"s": "ankle",
+"b": "sneak",
+"k": "visor",
+"ways": [
+[
+"#ff7a4a",
+"#2a3350",
+"#ffe06a"
+],
+[
+"#3fc0b0",
+"#3a2f5a",
+"#ff8ab0"
+],
+[
+"#e8407a",
+"#2a2a34",
+"#7fe0f0"
+],
+[
+"#ffd23f",
+"#3a4a7a",
+"#f0ead8"
+]
+]
+},
+{
+"id": "stretch",
+"n": "Downward monster",
+"cat": "sport",
+"price": 110,
+"say": "Breathe in. Now explain that to your knees.",
+"t": "crop",
+"a": "bare",
+"f": "bare",
+"h": "tight",
+"s": "tight",
+"b": "bare",
+"k": "band",
+"ways": [
+[
+"#6a8fa0",
+"#4a5f7a",
+"#f0dcc0"
+],
+[
+"#b06a8a",
+"#6a3f6a",
+"#ffe0b0"
+],
+[
+"#7a9a5a",
+"#4a5f3f",
+"#f0e6c8"
+],
+[
+"#3a3a48",
+"#2a2a36",
+"#ff8a5a"
+]
+]
+},
+{
+"id": "boxer",
+"n": "Glass jaw",
+"cat": "sport",
+"price": 160,
+"say": "The gloves are included. The jaw is yours.",
+"t": "tank",
+"a": "bare",
+"f": "barglove",
+"h": "trunk",
+"s": "bare",
+"b": "high",
+"k": "band",
+"ways": [
+[
+"#c8323a",
+"#f0ead8",
+"#c8323a"
+],
+[
+"#2f4f9a",
+"#ffd05a",
+"#ffd05a"
+],
+[
+"#26262e",
+"#c8a04a",
+"#c8323a"
+],
+[
+"#2f8a5a",
+"#f0ead8",
+"#f0ead8"
+]
+]
+},
+{
+"id": "gi",
+"n": "White belt, big plans",
+"cat": "sport",
+"price": 250,
+"say": "The belt is only for the trousers. Everything else you have to earn.",
+"t": "gi",
+"a": "wide",
+"f": "wide",
+"h": "wide",
+"s": "wide",
+"b": "bare",
+"k": "gi",
+"ways": [
+[
+"#f4f0e6",
+"#c83a3a",
+"#26262e"
+],
+[
+"#2f3f6a",
+"#f0ead8",
+"#d8a03a"
+],
+[
+"#26262e",
+"#c83a3a",
+"#c83a3a"
+],
+[
+"#f0c8d0",
+"#7a3f6a",
+"#7a3f6a"
+]
+]
+},
+{
+"id": "jockey",
+"n": "Hold on",
+"cat": "sport",
+"price": 290,
+"say": "For riding things that do not want it.",
+"t": "biker",
+"a": "plate",
+"f": "glove",
+"h": "tight",
+"s": "boot",
+"b": "boot",
+"k": "helm",
+"ways": [
+[
+"#e8a02f",
+"#26263a",
+"#f0ead8"
+],
+[
+"#3f7fd0",
+"#f0ead8",
+"#26262e"
+],
+[
+"#d8407a",
+"#26262e",
+"#ffe06a"
+],
+[
+"#4fa85a",
+"#f0ead8",
+"#3a2a22"
+]
+]
+},
+{
+"id": "tennis",
+"n": "Love, forty",
+"cat": "sport",
+"price": 150,
+"say": "The scoring is not our fault.",
+"t": "tee",
+"a": "short",
+"f": "band",
+"h": "mini",
+"s": "sock",
+"b": "sneakc",
+"k": "visor",
+"ways": [
+[
+"#f6f2e6",
+"#f6f2e6",
+"#3f9a5a"
+],
+[
+"#f6f2e6",
+"#2f4a7a",
+"#c83a3a"
+],
+[
+"#ffe6ee",
+"#d8609a",
+"#f0ead8"
+],
+[
+"#dff0f0",
+"#2f8a8a",
+"#ffd05a"
+]
+]
+},
+{
+"id": "bikini",
+"n": "Two small pieces",
+"cat": "swim",
+"price": 90,
+"say": "Costs the same as clothes. There is less of it. That is fashion.",
+"t": "bikini",
+"a": "bare",
+"f": "bare",
+"h": "bare",
+"s": "bare",
+"b": "sandal",
+"k": "flower",
+"ways": [
+[
+"#e8483f",
+"#f0ead8",
+"#ffd05a"
+],
+[
+"#1f9a90",
+"#f0ead8",
+"#ff9a7a"
+],
+[
+"#2f2f3a",
+"#f0ead8",
+"#e8c86a"
+],
+[
+"#ffb52e",
+"#f0ead8",
+"#e0408a"
+]
+]
+},
+{
+"id": "onepiece",
+"n": "Sensible splash",
+"cat": "swim",
+"price": 90,
+"say": "For people who actually swim.",
+"t": "onepiece",
+"a": "bare",
+"f": "bare",
+"h": "bare",
+"s": "bare",
+"b": "bare",
+"k": "swimcap",
+"ways": [
+[
+"#2f5fa8",
+"#f0ead8",
+"#ffd05a"
+],
+[
+"#c8323a",
+"#f0ead8",
+"#26262e"
+],
+[
+"#2a2a34",
+"#5fd0c0",
+"#f0ead8"
+],
+[
+"#7a4ab0",
+"#ffc8e0",
+"#ffd05a"
+]
+]
+},
+{
+"id": "trunks",
+"n": "Bomb the pool",
+"cat": "swim",
+"price": 70,
+"say": "The sign says no. The trunks say yes.",
+"t": "trunks",
+"a": "bare",
+"f": "bare",
+"h": "trunk",
+"s": "bare",
+"b": "sandal",
+"k": "shades",
+"ways": [
+[
+"#ff7a3a",
+"#2f4f8f",
+"#ffd05a"
+],
+[
+"#3fa8c8",
+"#f0ead8",
+"#ffd05a"
+],
+[
+"#e0508a",
+"#ffe06a",
+"#2f8a8a"
+],
+[
+"#3f8a4a",
+"#ffb52e",
+"#f0ead8"
+]
+]
+},
+{
+"id": "wetsuit",
+"n": "Seal, medium",
+"cat": "swim",
+"price": 240,
+"say": "Twenty minutes to get in. Nobody has got out.",
+"t": "wetsuit",
+"a": "longt",
+"f": "longt",
+"h": "tighta",
+"s": "tighta",
+"b": "slip",
+"k": "none",
+"ways": [
+[
+"#26303e",
+"#1fa0b0",
+"#ffb52e"
+],
+[
+"#2a2a34",
+"#e0503f",
+"#f0ead8"
+],
+[
+"#2f3a5a",
+"#ffd05a",
+"#ffd05a"
+],
+[
+"#3a2f4a",
+"#7fe0c0",
+"#ff8ab0"
+]
+]
+},
+{
+"id": "lifeguard",
+"n": "No running",
+"cat": "swim",
+"price": 130,
+"say": "You may whistle at anybody. It is in the contract.",
+"t": "tank",
+"a": "bare",
+"f": "band",
+"h": "trunk",
+"s": "bare",
+"b": "sandal",
+"k": "sunhat",
+"ways": [
+[
+"#e0323a",
+"#f0ead8",
+"#f0dca8"
+],
+[
+"#ffcf3a",
+"#c83a3a",
+"#f0dca8"
+],
+[
+"#f0ead8",
+"#e0503f",
+"#e8c88a"
+],
+[
+"#2f7fb8",
+"#f0ead8",
+"#f0dca8"
+]
+]
+},
+{
+"id": "station",
+"n": "Mind the gap",
+"cat": "work",
+"price": 380,
+"say": "The whistle is real. Please do not.",
+"t": "officer",
+"a": "long",
+"f": "glove",
+"h": "long",
+"s": "crease",
+"b": "dress",
+"k": "officer",
+"ways": [
+[
+"#2f3f6a",
+"#26304e",
+"#e8c04a"
+],
+[
+"#7a2a36",
+"#2a2230",
+"#e8c04a"
+],
+[
+"#3f5a4a",
+"#26332c",
+"#d8c890"
+],
+[
+"#e8e4dc",
+"#2a3a5a",
+"#e8c04a"
+]
+]
+},
+{
+"id": "sailor",
+"n": "Shore leave",
+"cat": "work",
+"price": 220,
+"say": "Comes with a tattoo you will not remember.",
+"t": "sailor",
+"a": "short",
+"f": "bare",
+"h": "longa",
+"s": "bell",
+"b": "dress",
+"k": "sailor",
+"ways": [
+[
+"#f4f0e6",
+"#2f4a8a",
+"#c83a3a"
+],
+[
+"#2f3f6a",
+"#f0ead8",
+"#c83a3a"
+],
+[
+"#f4f0e6",
+"#a8323a",
+"#2f3f6a"
+],
+[
+"#dfeaf0",
+"#2f7a7a",
+"#ffb52e"
+]
+]
+},
+{
+"id": "chef",
+"n": "Yes, Chef",
+"cat": "work",
+"price": 230,
+"say": "The hat is tall so that people can find the body.",
+"t": "chef",
+"a": "long",
+"f": "roll",
+"h": "long",
+"s": "crease",
+"b": "dress",
+"k": "chef",
+"ways": [
+[
+"#f6f2ea",
+"#3a3a48",
+"#c83a3a"
+],
+[
+"#2f2f38",
+"#4a4a58",
+"#e8a03a"
+],
+[
+"#f0dce0",
+"#7a3f52",
+"#3f8a6a"
+],
+[
+"#dfe8dc",
+"#3f5a4a",
+"#e8c84a"
+]
+]
+},
+{
+"id": "mechanic",
+"n": "Under the bonnet",
+"cat": "work",
+"price": 190,
+"say": "The stains are load-bearing.",
+"t": "boiler",
+"a": "long",
+"f": "roll",
+"h": "longa",
+"s": "longa",
+"b": "boot",
+"k": "rag",
+"ways": [
+[
+"#4a6a8a",
+"#c83a3a",
+"#ffd05a"
+],
+[
+"#d8762f",
+"#2f3a4a",
+"#f0ead8"
+],
+[
+"#7a7f6a",
+"#a8323a",
+"#f0ead8"
+],
+[
+"#b04a5a",
+"#2a2a38",
+"#7fe0d0"
+]
+]
+},
+{
+"id": "builder",
+"n": "Hard hat area",
+"cat": "work",
+"price": 200,
+"say": "Stand about in it. That is the job.",
+"t": "explorer",
+"a": "shortb",
+"f": "roll",
+"h": "cargo",
+"s": "long",
+"b": "boot",
+"k": "hard",
+"ways": [
+[
+"#f2a02a",
+"#3a5a8a",
+"#f0ead8"
+],
+[
+"#d8d83a",
+"#4a4a58",
+"#f0ead8"
+],
+[
+"#f0f0ea",
+"#a85a2f",
+"#3f7fb8"
+],
+[
+"#e0503f",
+"#3a3f4e",
+"#ffe06a"
+]
+]
+},
+{
+"id": "farmer",
+"n": "Outstanding in a field",
+"cat": "work",
+"price": 170,
+"say": "We have heard the joke. We put it on the label.",
+"t": "overalls",
+"a": "shortb",
+"f": "rollb",
+"h": "longa",
+"s": "longa",
+"b": "well",
+"k": "sunhat",
+"ways": [
+[
+"#3f5f8f",
+"#c8503f",
+"#e0c078"
+],
+[
+"#7a5a3a",
+"#e8d8a8",
+"#e0c078"
+],
+[
+"#4a6a4a",
+"#f0dc9a",
+"#e0c078"
+],
+[
+"#8a4a6a",
+"#cfe0e8",
+"#e0c078"
+]
+]
+},
+{
+"id": "lab",
+"n": "Peer reviewed",
+"cat": "work",
+"price": 310,
+"say": "Sleeves long enough to hide a small mistake.",
+"t": "longcoat",
+"a": "long",
+"f": "long",
+"h": "long",
+"s": "crease",
+"b": "dress",
+"k": "goggles",
+"ways": [
+[
+"#f4f2ee",
+"#3f5a7a",
+"#c83a3a"
+],
+[
+"#dfeee8",
+"#3a3f4a",
+"#3fa08a"
+],
+[
+"#f0e4f0",
+"#5a3a7a",
+"#e8b03a"
+],
+[
+"#3a3f4a",
+"#e0503f",
+"#5fd0e0"
+]
+]
+},
+{
+"id": "courier",
+"n": "Sorry we missed you",
+"cat": "work",
+"price": 160,
+"say": "You did not. You did not even knock.",
+"t": "track",
+"a": "short",
+"f": "bare",
+"h": "mid",
+"s": "sock",
+"b": "sneakb",
+"k": "cap",
+"ways": [
+[
+"#8a5a34",
+"#5a3a24",
+"#ffc84a"
+],
+[
+"#e0402f",
+"#26262e",
+"#f0ead8"
+],
+[
+"#2f7f6a",
+"#26332f",
+"#ffe06a"
+],
+[
+"#5a4a9a",
+"#2a2440",
+"#ff9a5a"
+]
+],
+"pack": 1
+},
+{
+"id": "waiter",
+"n": "Table for one",
+"cat": "work",
+"price": 240,
+"say": "You will be asked for the bill at parties.",
+"t": "waistcoat",
+"a": "ivory",
+"f": "ivory",
+"h": "long",
+"s": "crease",
+"b": "dress",
+"k": "none",
+"ways": [
+[
+"#2a2832",
+"#2a2832",
+"#c83a3a"
+],
+[
+"#7a2a3a",
+"#26222a",
+"#26222a"
+],
+[
+"#2f5a5a",
+"#26303a",
+"#e8c86a"
+],
+[
+"#c8a24a",
+"#3a2f2a",
+"#26222a"
+]
+]
+},
+{
+"id": "suit",
+"n": "Somebody important",
+"cat": "fancy",
+"price": 620,
+"say": "Say nothing. Nod. It works.",
+"t": "blazer",
+"a": "long",
+"f": "cuffs",
+"h": "long",
+"s": "crease",
+"b": "dress",
+"k": "none",
+"ways": [
+[
+"#2f3552",
+"#2f3552",
+"#c83a3a"
+],
+[
+"#26262e",
+"#26262e",
+"#e8c86a"
+],
+[
+"#8a8f9a",
+"#8a8f9a",
+"#2f4f8f"
+],
+[
+"#e8dcd0",
+"#e8dcd0",
+"#3f8a7a"
+]
+]
+},
+{
+"id": "sundress",
+"n": "Second of June",
+"cat": "fancy",
+"price": 200,
+"say": "The weather came with it.",
+"t": "dress",
+"a": "bare",
+"f": "bare",
+"h": "bare",
+"s": "bare",
+"b": "sandal",
+"k": "sunhat",
+"ways": [
+[
+"#ffd05a",
+"#f8f4e6",
+"#e0603f"
+],
+[
+"#6fb8e0",
+"#f8f4e6",
+"#f0dca8"
+],
+[
+"#f08aa0",
+"#f8f4e6",
+"#f0dca8"
+],
+[
+"#3f8a6a",
+"#f8e8b0",
+"#f0dca8"
+]
+]
+},
+{
+"id": "gown",
+"n": "The late entrance",
+"cat": "fancy",
+"price": 680,
+"say": "You are meant to be late. The dress is why.",
+"t": "gown",
+"a": "bare",
+"f": "longg",
+"h": "bare",
+"s": "bare",
+"b": "slip",
+"k": "flower",
+"ways": [
+[
+"#7a2048",
+"#b03a6a",
+"#f0c860"
+],
+[
+"#1f3a6a",
+"#3f6fb0",
+"#e8e0f0"
+],
+[
+"#1f5a4a",
+"#3f9a7a",
+"#f0c860"
+],
+[
+"#2a2430",
+"#5a4a6a",
+"#e8483f"
+]
+]
+},
+{
+"id": "robe",
+"n": "Still my day off",
+"cat": "fancy",
+"price": 120,
+"say": "Technically dressed.",
+"t": "robe",
+"a": "wide",
+"f": "wide",
+"h": "bare",
+"s": "bare",
+"b": "slip",
+"k": "none",
+"ways": [
+[
+"#7fb0d0",
+"#f0ead8",
+"#f0ead8"
+],
+[
+"#8a2f42",
+"#e8c86a",
+"#e8c86a"
+],
+[
+"#f0d8dc",
+"#a85a7a",
+"#a85a7a"
+],
+[
+"#4a5a4a",
+"#e0d8b8",
+"#e0d8b8"
+]
+]
+},
+{
+"id": "champion",
+"n": "Ring champion",
+"cat": "fancy",
+"price": 1500,
+"say": "Tin, mostly. Do not lean on anything.",
+"t": "plate",
+"a": "plate",
+"f": "plate",
+"h": "plate",
+"s": "plate",
+"b": "plate",
+"k": "band",
+"ways": [
+[
+"#c8ccd8",
+"#3a3f6a",
+"#ffc84a"
+],
+[
+"#e0b04a",
+"#6a2030",
+"#f0ead8"
+],
+[
+"#4a4f62",
+"#a8323a",
+"#ffc84a"
+],
+[
+"#d8a8b8",
+"#4a2f5a",
+"#f0ead8"
+]
+]
+}
+]
