@@ -89,7 +89,7 @@ const clSeen=q=>q&&(q.t%2&&!q.tf&&(B.opt.smart||B.opt.boss||B.opt.duel||q.A.c.lv
 function clSay(q){
   const n=nameOf(q.A.c),k=clSeen(q),x=q.x;if(k==='hide')return`${n} is keeping it to itself. Typical.`;if(x.exp&&k==='guard')return`${n} expects ${x.exp} again. Do something else.`;
   if(x.owe&&k!=='guard')return`${n} borrows for this one. Its guard will be down.`;if(x.sp!=null&&!q.tf)return`${n} is about to splice its attack with a friend.`;
-  return{quick:`${n} is going for something quick. It gets in first.`,hit:`${n} is coming for you. Nothing fancy.`,heavy:`${n} winds up a heavy one. Guard, or get in first.`,setup:`${n} is up to something. A quick hit stops it.`,guard:`${n} is going to guard. A good moment to set something up.`,call:`${n} is calling a friend.`,tag:`${n} wants to change over.`}[k]}
+  return{quick:`${n} is going for something quick. It gets in first.`,hit:[`${n} is coming for you. Nothing fancy.`,`${n} squares up. An ordinary attack.`,`${n} has made up its mind, and it is about you.`][q.t%3],heavy:`${n} winds up a heavy one. Guard, or get in first.`,setup:`${n} is up to something. A quick hit stops it.`,guard:`${n} is going to guard. A good moment to set something up.`,call:`${n} is calling a friend.`,tag:`${n} wants to change over.`}[k]}
 let clEl=null;
 function clTell(q){
   if(!clEl){clEl=el('div',{id:'cltell','aria-hidden':'true',hidden:true});$('battle').append(clEl)}if(!q){clEl.hidden=true;return}

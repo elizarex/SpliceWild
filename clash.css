@@ -17,6 +17,7 @@
 & #acts .cl-sp:not(.cur){background:linear-gradient(180deg,rgba(255,255,255,.3),transparent 46%),linear-gradient(100deg,color-mix(in srgb,var(--a) 82%,#0a0810) 0 52%,color-mix(in srgb,var(--b) 72%,#0a0810) 52.5%)}
 & #acts .cmds .cl-on:not(.cur){background:linear-gradient(174deg,#ffd84a,#e8860c);color:#101b30;text-shadow:none}
 & #acts .ix-orders>button{align-self:flex-start;background:linear-gradient(174deg,#35559d,#193165 52%,#0c1941 53%,#142854);color:#fff;font:italic 800 15px/1.2 var(--body);text-shadow:1px 2px #061026;border-radius:12px 3px;border:1.5px solid #8abdfa;box-shadow:0 3px 0 #030a1c;min-height:34px;padding:5px 18px}
+& #acts .cmds button:not([data-key]){padding-right:6px!important;white-space:nowrap}
 /* the plates */
 & .cl-pv{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(115deg,#fff 0 5px,#ffd84a 5px 10px);animation:clpv .8s infinite alternate;border-radius:1px;z-index:1}
 & .cl-pv.ko{background:repeating-linear-gradient(115deg,#fff 0 5px,#ff5a3a 5px 10px)}
