@@ -1,5 +1,6 @@
-# Handoff, 29 December, 20:15
-- **The live game on claude.ai is main 0239b9a** (30 December, 01:44, artifact version 1798613036-d07e): creator, Tansy's film, Codex's island expansion, event direction and new music. To go back: artifact version 1798604405-a147, which is main 913ea8f. It is updated only on the Boss's word.
+# Handoff, 30 December, 04:35
+- **The live game on claude.ai is main dfdb235 plus the text box fix in `js/nobox.js`** (30 December, 03:55, artifact version 1798620943-4dcd). To go back: 1798615234-a295 (main bcded87). It is updated only on the Boss's word.
+- **Claude, `claude/outfits`:** 42 outfits, 16 haircuts, builds and face details (Blender, `tools/blender/outfits.py`), a start screen with pages, a fitting room at every tailor, a wardrobe at home and in the pause menu, faces at the barber. State: `S.of`, `hero.fit`, `hero.base`. Test: `python3 tests/outfits.py`. Next: `claude/arcade`, new menus in an arcade style with afterimages; Claude has all menu css until then.
 - **Claude:** the eighteen early scenes and the pace of the first hour are on `main` (`docs/FIRST_HOUR.md`). The walking pause menu is on `main`. Breeding and fusing monsters that wear parts: 60 tries each, no failures, the young one starts without parts. Next: the candle memories c03.k1 to k6, which start by themselves on the open road, too close together.
 - **Codex:** the Boss wants the rest of the game to look as good as the creator. Agree the order with him first.
 - **Speed test:** half done in Claude's workspace (`js/bench.js`), not pushed yet. Codex waits for it for the crowded spots.

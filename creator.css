@@ -59,3 +59,15 @@
   #cc-creator .cc-options{flex-wrap:wrap}
   #cc-creator .cc-row{padding:6px 0}
 }
+
+/* pages, from the Subframe page "Who is arriving" */
+#cc-creator .cc-tabs{display:flex;gap:8px;margin:12px 0 10px}
+#cc-creator .cc-tab{border-radius:9px;padding:9px 22px;background:#fff}
+#cc-creator .cc-tab[aria-selected=true]{background:var(--sea);color:#fff}
+#cc-creator .cc-page{background:#f3ead2;border-radius:16px;padding:8px 16px;height:clamp(258px,45vh,352px);overflow:auto;scrollbar-color:#087769 #e6dbbd}
+#cc-creator .cc-page[hidden]{display:none}
+#cc-creator .cc-page .cc-row{grid-template-columns:20% 80%;padding:7px 0}
+#cc-creator .cc-page .cc-row:last-child{border-bottom:0}
+#cc-creator .cc-options.wrap{flex-wrap:wrap}
+#cc-creator .cc-page .cc-cut{padding:8px 13px;font-size:15px}
+#cc-creator .cc-dice{border-radius:9px;background:var(--gold)!important;padding:8px 20px!important;margin-top:8px!important}

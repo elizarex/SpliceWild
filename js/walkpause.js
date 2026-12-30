@@ -14,7 +14,7 @@ addEventListener('DOMContentLoaded',()=>{
   const dress=box=>{
     const L=[...box.querySelectorAll('.st button')].map(tag),pick=b=>{for(const o of L)o.classList.toggle('chosen',o===b)};if(!L.length)return;
     const resume=L[0];
-    if(S.party.length)for(const [label,show] of [['Team (T)',teamPanel],['Bag (B)',bagPanel]]){
+    if(S.party.length)for(const [label,show] of [['Team (T)',teamPanel],['Bag (B)',bagPanel],['Clothes (C)',()=>wrRoom(0)]]){
       const button=tag(el('button',{onclick:()=>{resume.click();show()}},label));
       L.splice(1,0,button);
     }

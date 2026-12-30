@@ -202,7 +202,7 @@ let crCanBreak,crBreak;
     if(tell&&(tell.n==='grab'||tell.n==='charge'))
       crCaption(tell.n==='grab'?'GRAB · JUMP':'CHARGE · ROLL',lowW/2,y,tell.n==='grab'?'#e8aeff':'#ffcd72');
     const n=cost(0),ready=crCanBreak(0);
-    crCaption('Q  BREAK · '+(n?n+' SUPER':'1 CALL'),lowW/2,lowH*.65,ready?'#ffdf69':'#c4c8de');
+    if(ready)crCaption('Q  BREAK · '+(n?n+' SUPER':'1 CALL'),lowW/2,lowH*.65,'#ffdf69');
     const h=w.crSpark;
     if(h){
       const p=project(stage.cam,h.p.x,h.p.y,h.p.z),r=(h.burst?19:13)*(isStill.matches?.7:.4+h.t*4);

@@ -46,14 +46,25 @@ const path=require('path'),{pathToFileURL}=require('url');
     assert.ok(await dialog.isVisible());
     await page.keyboard.press('Tab');
     await page.keyboard.press('ArrowRight');
-    assert.equal(await E(()=>document.activeElement.title),'Amber');
+    assert.equal(await E(()=>document.activeElement.textContent),'Hair');
     await page.keyboard.press('Tab');
-    assert.equal(await E(()=>document.activeElement.title),'Short');
+    assert.equal(await E(()=>document.activeElement.title),'Slept on it');
+    const tab=label=>dialog.getByRole('tab',{name:label,exact:true}).click();
     const image=()=>E(()=>document.querySelector('#cc-creator canvas').toDataURL());
-    for(const label of ['Skin tone · Umber','Haircut · Long','Hat · No hat','Hair colour · Ginger',
-      'Jacket · Teal','Trousers · Sand','Bag · No bag','Bag · Brick','Turn right','Turn left']){
+    for(const label of ['>Body','Build · Broad','Skin tone · Umber','Face shape · Soft','>Hair','Haircut · Long, with opinions','Hair colour · Ginger',
+      '>Face','Face · Glasses','>Clothes','Outfit · Ring tee','Colours · Set 2','Outfit · Plain jacket','Hat · No hat',
+      'Jacket · Teal','Trousers · Sand','Bag · No bag','Bag · Brick','Turn right','Turn left','Surprise me','back']){
+      if(label[0]==='>'){await tab(label.slice(1));continue}
+      if(label==='back')continue;
       const was=await image();await pick(label);assert.ok((await image())!==was,label);
     }
+    // The dice may land anywhere: put every choice back by hand.
+    for(const label of ['>Body','Build · Broad','Face shape · Soft','>Hair','Haircut · Long, with opinions','Hair colour · Ginger','Beard · None','>Clothes',
+      'Outfit · Plain jacket','Jacket · Teal','Trousers · Sand','Hat · No hat','Bag · Brick','>Face']){
+      if(label[0]==='>')await tab(label.slice(1));else await pick(label);
+    }
+    {const on=dialog.locator('[data-page=Face] [aria-pressed=true]');while(await on.count())await on.first().click()}
+    await pick('Face · Glasses');await tab('Body');
     await photo('cc-back');
     await pick('Skin tone · Umber');
     await photo('cc-small');
@@ -75,8 +86,9 @@ const path=require('path'),{pathToFileURL}=require('url');
     const [result,order]=await E(()=>[resolutions,events]);
     assert.deepEqual(order.slice(0,3),['dress','save','resolved']);
     assert.equal(result.length,1);
-    const hero={name:'Fern Vale',skin:'#75412f',style:'long',hair:'#c0622c',hat:0,bag:'#8a3a3a',shirt:'#2f8f8a',pants:'#c8b48a'};
+    const hero={name:'Fern Vale',skin:'#75412f',style:'long',hair:'#c0622c',hat:0,bag:'#8a3a3a',shirt:'#2f8f8a',pants:'#c8b48a',soft:1,beard:0,base:'broad:glasses'};
     assert.deepEqual(result[0],[hero.name,hero.skin,hero]);
+    assert.ok(await E(()=>!S.of||!Object.keys(S.of.own).length));
     assert.deepEqual(await state(),before);
     console.log('Free creation, draft isolation, single resolution, inventory and island passed');
     async function resume(){
