@@ -101,7 +101,7 @@ const dbGhosts=[];
 /* a coloured copy of the fighter as it is right now, left behind to fade */
 function afterImage(s,col,life=.6,off=[0,0,0]){
   const M=arena.mon[s];if(!M||isStill.matches)return;const src=M.g.children[0],g=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:new THREE.Color(...col.map(v=>Math.min(1,v))),transparent:true,opacity:.2,depthWrite:false,blending:THREE.AdditiveBlending});src.updateWorldMatrix(true,true);
-  src.traverse(o=>{if(o.isMesh&&o.visible&&!(o.userData&&(o.userData.aura||o.userData.cast))){const q=new THREE.Mesh(o.geometry,mat);q.matrixAutoUpdate=false;q.matrix.copy(o.matrixWorld);g.add(q)}});g.position.set(...off);stage.scene.add(g);dbGhosts.push({g,mat,l:life,d:life,v:off});if(dbGhosts.length>6)dbDrop(0);
+  const whole=M.m&&M.m.userData.body;src.traverse(o=>{if((o.isMesh||o.geometry)&&o!==whole&&o.visible&&!(o.userData&&(o.userData.aura||o.userData.cast))){const q=new THREE.Mesh(o.geometry,mat);q.matrixAutoUpdate=false;q.matrix.copy(o.matrixWorld);g.add(q)}});g.position.set(...off);stage.scene.add(g);dbGhosts.push({g,mat,l:life,d:life,v:off});if(dbGhosts.length>6)dbDrop(0);
 }
 function dbDrop(i){const q=dbGhosts[i];if(q.g.parent)q.g.parent.remove(q.g);q.mat.dispose();dbGhosts.splice(i,1)}
 function ghostTick(dt){for(let i=dbGhosts.length-1;i>=0;i--){const q=dbGhosts[i];q.l-=dt;if(q.l<=0||!arena.on){dbDrop(i);continue}q.mat.opacity=.2*(q.l/q.d)**1.4;q.g.position.x+=q.v[0]*dt*1.5;q.g.position.z+=q.v[2]*dt*1.5}}

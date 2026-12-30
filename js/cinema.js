@@ -131,7 +131,7 @@ const cnStrip=y=>(y-cnVw.tt)/(1-cnVw.tt-cnVw.tb);
 /* a point on the face, kept in the space of whatever carries the face, so that it nods when the head nods */
 function cnFace(m){
   const u=m.userData;if(u.cnE)return u.cnE;const R=u.rig;let e=null;if(!u.f&&R&&R.head)e={o:R.head,v:new THREE.Vector3(0,.172,.13),h:.31};
-  else if(u.f)m.traverse(o=>{if(e&&e.n>40||!o.isMesh||!o.geometry||!o.geometry.attributes.uv||u.mat&&o.material!==u.mat)return;const t=o.geometry.attributes.uv,p=o.geometry.attributes.position,s=[0,0,0],q=[9,-9];let n=0;for(let i=0;i<t.count;i++){const a=t.getX(i),b=t.getY(i);if(a>.252&&a<.499&&b<.333){n++;s[0]+=p.getX(i);s[1]+=p.getY(i);s[2]+=p.getZ(i);q[0]=Math.min(q[0],p.getY(i));q[1]=Math.max(q[1],p.getY(i))}}if(n>12&&(!e||n>e.n))e={o,n,v:new THREE.Vector3(s[0]/n,s[1]/n+(q[1]-q[0])*.06,s[2]/n),h:(q[1]-q[0])*1.3}});
+  else if(u.f)m.traverse(o=>{if(e&&e.n>40||o===u.body||o.userData.cast||!o.geometry||!o.geometry.attributes.uv||o.material&&u.mat&&o.material!==u.mat)return;/* a monster of one mesh (monmesh.js) still has its joints, and each keeps its own shape: look there, not in the whole body */const t=o.geometry.attributes.uv,p=o.geometry.attributes.position,s=[0,0,0],q=[9,-9];let n=0;for(let i=0;i<t.count;i++){const a=t.getX(i),b=t.getY(i);if(a>.252&&a<.499&&b<.333){n++;s[0]+=p.getX(i);s[1]+=p.getY(i);s[2]+=p.getZ(i);q[0]=Math.min(q[0],p.getY(i));q[1]=Math.max(q[1],p.getY(i))}}if(n>12&&(!e||n>e.n))e={o,n,v:new THREE.Vector3(s[0]/n,s[1]/n+(q[1]-q[0])*.06,s[2]/n),h:(q[1]-q[0])*1.3}});
   return u.cnE=e||{o:null,h:.3}}
 const cnScale=m=>m.getWorldScale(cnB_).y;
 /* a: a film actor {g,m}, a stage actor (RS.act), or a point. -> {e:[x,y,z], h: height, hd: head, yaw} */

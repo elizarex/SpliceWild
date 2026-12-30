@@ -14,6 +14,10 @@ function gdMon(c){
   c.lv=gdInt(c.lv,1,60,5);c.xp=gdNum(c.xp,0,1e6);c.hp=gdNum(c.hp,0,1e5);if(c.nick!==undefined){c.nick=gdText(c.nick,40);if(!c.nick)delete c.nick}if(Array.isArray(c.nm))c.nm=c.nm.slice(0,4).map(s=>gdText(s,24));else c.nm=['Mystery','mon'];
   c.sp=gdInt(c.sp,-1,999,-1);for(const k of STATS){c.b[k]=gdNum(c.b[k],1,400,50);if(c.iv&&typeof c.iv==='object')c.iv[k]=gdNum(c.iv[k],0,60,0)}
   for(const k in PARTS)if(c.g[k]!==undefined){const g=Array.isArray(c.g[k])?c.g[k].slice(0,2):[];c.g[k]=[0,1].map(i=>PARTS[k].includes(g[i])?g[i]:PARTS[k].includes(g[1-i])?g[1-i]:PARTS[k][0])}
+  if(c.fittings){
+    const valid={};mfShape(valid,c.fittings);
+    if(Object.keys(valid).length)c.fittings=valid;else delete c.fittings;
+  }
   if(c.g.sz)c.g.sz=[0,1].map(i=>gdNum(c.g.sz[i],.4,3,1));for(const k of['hue','hue2'])if(c.g[k])c.g[k]=[0,1].map(i=>gdNum(c.g[k][i],0,360,0));for(const k of['bw','bh'])if(c.g[k])c.g[k]=[0,1].map(i=>gdNum(c.g[k][i],.4,2,1));
   if(Array.isArray(c.g.type)){const t=c.g.type.filter(q=>gdHas(TYPES,q)||typeof OLD_TYPE!=='undefined'&&gdHas(OLD_TYPE,q));c.g.type=t.length?[t[0],t[1]||t[0]]:['Normie','Normie']}
   if(Array.isArray(c.tr))c.tr=c.tr.filter(t=>gdHas(TRAITS,t)).slice(0,6);if(c.w!==undefined&&!gdHas(SWORDS,c.w))delete c.w;c.mv=c.mv.map(gdMove).filter(Boolean).slice(0,4);if(!c.mv.length)c.mv=[baseMove('Awkward Bump')];if(c.learn&&!Array.isArray(c.learn))c.learn=[];if(c.love!==undefined)c.love=gdNum(c.love,0,1e5);return c}

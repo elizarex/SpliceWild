@@ -44,7 +44,14 @@ function say(who,lines,look,opts){
   lines=[].concat(lines);
   return new Promise(res=>{
     let i=0,n=0,tm=null;const box=$('talk'),x=$('face').getContext('2d');$('face').hidden=!look;
-    const pic_=open=>{if(!look)return;x.clearRect(0,0,SNAP,SNAP);x.drawImage(look.g?monFace(look):personSnap(look,open?'talk':''),0,0)};
+    const pic_=open=>{
+      if(!look)return;
+      const text=lines[i]||'';
+      const mood=/\b(sorry|awful|afraid|terrible|hurt|angry|lost)\b/i.test(text)?'upset':
+        /\b(thank you|thanks|brilliant|hooray|delighted|wonderful)\b/i.test(text)?'happy':'';
+      x.clearRect(0,0,SNAP,SNAP);
+      x.drawImage(look.g?monFace(look,open?'talk':mood==='upset'?'hurt':mood):personSnap(look,open?'talk':mood),0,0);
+    };
     const stop=()=>{clearInterval(tm);tm=null;typing=false;n=1e9;$('said').textContent=lines[i];pic_(false)};
     const draw=()=>{clearInterval(tm);if(window.nbLine)nbLine(who,lines[i],!!opts&&i===lines.length-1);$('who').textContent=who;$('choices').replaceChildren(...(opts&&i===lines.length-1?opts.map((o,k)=>el('button'+(o.t?o.glow?'.sun.known':'':k?'':'.sun'),{onclick:e=>{e.stopPropagation();done(k)}},o.t||o)):[]));pic_(false);
       if(isStill.matches||S&&S.text==='instant'){stop();return}n=0;typing=true;$('said').textContent='';tm=setInterval(()=>{if(bpPaused())return;n+=2;const l=lines[i];$('said').textContent=l.slice(0,n);if(n%6===0){pic_(n%12===0);snd('blip')}if(n>=l.length)stop()},24)};
@@ -77,6 +84,7 @@ function monSheet(c,back){
   const act=el('div.row',{style:'margin-top:12px'});
   if(back)act.append(el('button',{onclick:back},'Back'));
   act.append(el('button',{onclick:()=>cry(c)},'Hear its cry'));
+  if(inP||S.box.includes(c))act.append(el('button.teal',{onclick:()=>mfPanel(c,()=>monPanel(c,back))},'Parts workshop'));
   if(inP&&S.party[0]!==c)act.append(el('button.sun',{onclick:()=>{S.party.splice(S.party.indexOf(c),1);S.party.unshift(c);toast(`${nameOf(c)} leads the team.`);teamPanel()}},'Make leader'));
   if(inP&&S.party.length>1)act.append(el('button',{onclick:()=>{S.party.splice(S.party.indexOf(c),1);S.box.unshift(c);teamPanel()}},'Send to ranch'));
   if(!inP)act.append(el('button.teal',{disabled:S.party.length>=4,onclick:()=>{S.box.splice(S.box.indexOf(c),1);S.party.push(c);teamPanel()}},S.party.length>=4?'Team is full':'Add to team'));

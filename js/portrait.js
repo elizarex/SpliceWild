@@ -2,9 +2,114 @@
    personSnap keeps its name and gives back a 192 pixel canvas; a look can carry p:{} to pin down age, build and damage. */
 const FACE_N=192,portraits=new Map();
 const rgba=(c,a=1)=>`rgba(${c.map(v=>Math.round(clamp01(v)*255)).join()},${a})`;
+// Draw from the same packed Blender triangles as the live rig. A small depth
+// buffer keeps hats, hair and collars in front of the features they cover.
+const ptCast={tansy:'TANSY',ash:'ash',vane:'vane',jett:'jett',pellow:'sg_pellow',bridget:'sg_stile',
+  dorcas:'sg_penny',otto:'rv_otto',doris:'hp_cage',linus:2,beryl:3,perpetua:1,barnaby:5,weld:6,mull:0,
+  pim:'rv_pim',nell:'sg_nell',wick:'st_kid'};
+const ptLook=id=>id==='tansy'?TANSY:LOOKS[ptCast[id]];
+const ptStates=['calm','talk','happy','upset'];
+function ptRender(l,state='calm'){
+  const a=pmOutfit(l);
+  if(!a||!PEOPLE_MESH.jaw)return null;
+  const c=document.createElement('canvas'),N=c.width=c.height=384,x=c.getContext('2d');
+  const im=x.createImageData(N,N),pixels=im.data,z=new Float32Array(N*N).fill(-1);
+  const bg=mixc(hex(l.shirt),[.86,.94,1],.69);
+  const pieces=[...a.body,a.base+'Larm',a.base+'Rarm',...a.head];
+  if(l.long)pieces.push(a.back);
+  if(l.rock)pieces.push('tuft');
+  const turn=.18,scale=l.rock||a.kid?605:661;
+  for(const piece of pieces){
+    if(!PEOPLE_MESH[piece])return null;
+    for(const [slot,p,n,ids] of PEOPLE_MESH[piece]){
+      const col=a.colors[slot];if(!col||pmTrim(a,piece,slot))continue;
+      const pos=[];
+      for(let j=0;j<p.length;j+=3){
+        const X=p[j]/10000*(a.kid&&!a.head.includes(piece)&&piece!==a.back ? .72 : 1),Z=p[j+2]/10000;
+        pos.push([192+scale*(X*.984-turn*Z),194-scale*(p[j+1]/10000-1.1),Z*.984+turn*X,
+          (-.51*n[j]+.62*n[j+1]+.59*n[j+2])/127]);
+      }
+      for(let j=0;j<ids.length;j+=3){
+        const [u,v,d,h]=pos[ids[j]],[b,e,f,g]=pos[ids[j+1]],[r,s,t,w]=pos[ids[j+2]];
+        const area=(b-u)*(s-v)-(e-v)*(r-u);if(Math.abs(area)<.001)continue;
+        const right=Math.min(383,Math.max(u,b,r)),bottom=Math.min(383,Math.max(v,e,s));
+        const left=Math.max(0,Math.ceil(Math.min(u,b,r)));
+        for(let Y=Math.max(0,Math.ceil(Math.min(v,e,s)));Y<=bottom;Y++){
+          for(let X=left;X<=right;X++){
+            const B=((X-u)*(s-v)-(Y-v)*(r-u))/area,C=((b-u)*(Y-v)-(e-v)*(X-u))/area,A=1-B-C;
+            if(A<0||B<0||C<0)continue;
+            const i=Y*N+X,D=A*d+B*f+C*t;
+            if(z[i]>D)continue;z[i]=D;
+            const L=A*h+B*g+C*w,k=L<.12?.73:L<.78?1:1.14;
+            for(let ch=0;ch<3;ch++)pixels[i*4+ch]=255*col[ch]*k+(ch===2&&L<.12?14:0);
+          }
+        }
+      }
+    }
+  }
+  for(let i=0;i<z.length;i++){
+    const q=i*4;pixels[q+3]=255;
+    if(z[i]===-1){for(let j=0;j<3;j++)pixels[q+j]=bg[j]*255}
+    else if(z[i]-Math.min(z[i-2],z[i+2],z[i-768],z[i+768])>.055){
+      pixels[q]=37;pixels[q+1]=26;pixels[q+2]=42;
+    }
+  }
+  x.putImageData(im,0,0);
+  x.translate(192-scale*.025,a.kid?192:194-scale*.02);x.scale(scale/661,scale/661);
+  const ink='#23182c',joy=state==='happy',sad=state==='upset',talk=state==='talk';
+  const oval=(u,v,w,h,col)=>{x.fillStyle=col;x.beginPath();x.ellipse(u,v,w,h,0,0,7);x.fill()};
+  const line=(path,col=ink,size=3)=>{x.strokeStyle=col;x.lineWidth=size;x.lineCap='round';x.stroke(new Path2D(path))};
+  const iris=l.p?.iris|| (a.id==='pellow'?'#28b8df':l.shirt);
+  for(const side of [-1,1]){
+    x.save();x.translate(side*37,0);x.scale(side*(side<0?.91:1),a.kid?1.14:a.crown?.69:a.old?.8:1);
+    if(joy)line('M-21 3 Q0 -23 22 2',ink,6);
+    else{
+      oval(0,0,22,16,'#fffdf7');oval(0,0,14,17,ink);oval(0,2,11,13,iris);
+      oval(0,-3,7,11,ink);oval(-side*6,-7,4.5,5,'white');oval(side*6,8,2,2,'white');
+      line('M-22 -2 Q-6 -27 23 -11 L26 -12',ink,5);
+      if(a.fem)line('M17 -13 L26 -19');
+    }
+    if(a.crown&&!sad&&!joy&&side>0)x.translate(0,-9);
+    line(sad?'M-20 -31 L17 -20':joy||a.kid?'M-18 -22 Q0 -35 19 -23':'M-21 -22 L7 -30 L19 -28',a.prof?'#877690':a.id==='pellow'?l.hair:ink,a.kid?3:a.crown?9:5);
+    if(a.prof){
+      line('M-26 4 Q-24 47 5 36 Q28 32 27 4 Z M27 4 L49 -6 M23 12 l13 6 M22 18 l10 9',ink,2.6);
+      line('M-13 27 Q0 36 14 26 M-21 34 Q-13 43 -14 58','#8b5145',2);
+    }
+    if(a.old)line('M-9 20 Q10 25 22 16','#965949',2);
+    else for(let i=1;i<=3;i++)line('M'+(i*5)+' 22l-3 4','#cc785f',1.5);
+    x.restore();
+  }
+  if(l.p?.scar)line('M54 10 l-9 24','#a54e48',3);
+  if(a.prof)line('M-14 5 Q0 -1 14 5');
+  line(a.kid?'M-2 19 l4 1':'M-2 14 l-4 11 6 2','#915141',2);
+  x.translate(0,a.kid?34:l.beard?52:49);
+  if(a.kid)x.scale(.78,.78);
+  if(talk||joy){
+    oval(0,1,joy?21:12,l.beard?6:11,ink);oval(0,l.beard?3:6,joy?13:8,l.beard?2:4,'#ff8494');
+    if(joy)line('M-14 -3 Q0 -1 14 -3','white',4);
+  }else line(sad?'M-13 5 Q1 -6 14 5':a.crown?'M-20 1 Q5 6 24 -7 l3 4':'M-16 0 Q0 7 17 -2');
+  return c;
+}
+const ptSheets=new Map();
+function ptSheet(l){
+  if(typeof PT_NAMES==='undefined')return null;
+  const id=PT_NAMES[JSON.stringify(l)];if(!id)return null;
+  if(!ptSheets.has(id)){
+    const img=new Image();img.src='img/portraits/'+id+'-faces.webp';ptSheets.set(id,img);
+  }
+  return ptSheets.get(id);
+}
 function personSnap(l,face=''){
-  const k=JSON.stringify(l)+(face?'t':'')+dread();let v=portraits.get(k);if(v)return v;
-  v=l.skin==='#c9a06a'?paintBag(l):paintPortrait(l,!!face);portraits.set(k,v);if(portraits.size>160)portraits.delete(portraits.keys().next().value);return v;
+  const state=face==='happy'?'happy':['sad','angry','upset','hurt'].includes(face)?'upset':face?'talk':'calm';
+  const k=JSON.stringify(l)+state+dread();let v=portraits.get(k);if(v)return v;
+  const sheet=ptSheet(l),idx=ptStates.indexOf(state);
+  const ready=sheet?.naturalWidth===1536;
+  const source=ready?sheet:ptRender(l,state);
+  if(source){
+    v=document.createElement('canvas');v.width=v.height=FACE_N;
+    v.getContext('2d').drawImage(source,ready?idx*384:0,0,384,384,0,0,FACE_N,FACE_N);
+  }else v=l.skin==='#c9a06a'?paintBag(l):paintPortrait(l,!!face);
+  portraits.set(k,v);if(portraits.size>160)portraits.delete(portraits.keys().next().value);return v;
 }
 function gritty(big,seed,w=!dread()){
   const c=document.createElement('canvas');c.width=c.height=FACE_N;const x=c.getContext('2d');x.imageSmoothingQuality='high';seed==='mon'?x.drawImage(big,0,0,FACE_N,FACE_N):seed==='bag'?x.drawImage(big,60,40,660,660,0,0,FACE_N,FACE_N):x.drawImage(big,96,84,560,560,0,0,FACE_N,FACE_N);
@@ -119,8 +224,13 @@ TANSY.p={age:.8,fem:1,hair:'long',hat:'brim',scar:0,tilt:-3,smirk:5,iris:'#8a7ab
 {const pin=(k,p)=>{if(LOOKS[k])LOOKS[k].p={...LOOKS[k].p,...p}};pin('rv_pim',{kid:1,age:.05,fem:0,hair:'messy',hat:'beanie',scar:3});pin('rv_crust',{age:.62,w:.9});pin('rv_otto',{age:.5,hair:'tied',hat:'crown',smirk:7,scar:0});pin('rv_gus',{age:.6,hat:'cap',scar:0,smirk:-6});pin('rv_ilse',{age:.35,hair:'bob',hat:'cap'});pin('rv_rook',{age:.35,hat:'hood',scar:2,smirk:6});pin('rv_hob',{age:1,long:1,hat:'beanie'});pin('ld_a',{age:.6,w:.9,hat:'cap'});pin('ld_c',{age:.35,hat:'crown'});pin('ld_d',{age:1,hat:'brim'});pin('ld_e',{age:.75,hat:'cap',long:1,scar:1});pin('ld_f',{age:.55,w:1,hat:'beanie'});pin('ld_h',{age:.55,hat:'hood'});pin('ld_i',{age:.6,fem:0,hair:'slick',hat:'hood',scar:0});pin('ld_j',{age:.4,hat:'hood'});pin('ld_k',{age:.6,hat:'brim',scar:1});pin('ld_l',{age:.3,hat:'cap'});pin('ld_m',{age:.8});pin('ld_n',{age:.5,hat:'brim',smirk:9});pin('ld_o',{age:.6,hat:'hood',scar:2});pin('lm_4',{age:.55,hair:'long',hat:'hood',scar:1});pin('wren',{age:.2,hair:'messy',scar:3})}
 
 /* a monster up close: the head fills the frame, lamp on one side, dark on the other */
-function monFace(c){
-  const b=monBuild(c),k='face'+b.key+dread();let v=snaps.get(k);if(v)return v;const m=monModel(c),u=m.userData;if(u.aura)u.aura.visible=false;m.rotation.y=.42;u.rig.persona='cocky';u.rig.seed=0;u.tick(.4,0,true);u.rig.face('');m.updateMatrixWorld(true);
+function monFace(c,expression=''){
+  const b=monBuild(c),k='face'+b.key+dread()+expression;let v=snaps.get(k);if(v)return v;const m=monModel(c),u=m.userData;if(u.aura)u.aura.visible=false;m.rotation.y=.42;u.rig.persona='cocky';u.rig.seed=0;u.tick(.4,0,true);u.rig.face(expression);
+  if(expression==='talk'){
+    if(u.rig.jaw)u.rig.jaw.rotation.x=.38;
+    else if(u.rig.head)u.rig.head.rotation.x-=.075;
+  }
+  m.updateMatrixWorld(true);
   const bx=new THREE.Box3();if(u.headM)bx.setFromObject(u.headM);const ok=u.headM&&!bx.isEmpty(),p=ok?bx.getCenter(new THREE.Vector3()):new THREE.Vector3(0,b.ymax*.7,0),h=ok?Math.max(bx.max.y-bx.min.y,(bx.max.x-bx.min.x)*.8):b.ymax*.6,g=new THREE.Group();m.position.x-=p.x;g.add(m);
   const s=snap(g,384,{y:p.y-h*.06,d:p.z+Math.max(.85,h*2.35),up:-.05});freeModel(m);
   const o=document.createElement('canvas');o.width=o.height=768;const x=o.getContext('2d');backdrop(x,768,mixc(hex(b.f.aura||'#5a2a2a'),[.2,.2,.24],.6).map(q=>q*.5));x.drawImage(s,0,0,768,768);x.globalCompositeOperation='multiply';if(!dread()){x.fillStyle='#fff6e4';x.fillRect(0,0,768,768)}else{const q=x.createLinearGradient(150,120,690,560);q.addColorStop(0,'#fff8ea');q.addColorStop(.42,'#a89c9c');q.addColorStop(.75,'#3c3444');q.addColorStop(1,'#141018');x.fillStyle=q;x.fillRect(0,0,768,768)}x.globalCompositeOperation='source-over';
