@@ -13,13 +13,13 @@ function mmJoin(b,parts){
   }
   const slots=new Uint8Array(n);
   let start=0;
-  parts.forEach((p,i)=>{const end=start+p.attributes.position.count;slots.fill(i,start,end);start=end});
+  parts.forEach((p,i)=>{const end=start+p.attributes.position.count;slots.fill(i,start,end);const own=p.userData.bone;if(own)for(let j=0;j<own.length;j++)slots[start+j]=i+own[j];start=end});
   geo.setAttribute('mmSlot',new THREE.BufferAttribute(slots,1));
   // Preserve the painted face UVs. Triangles sharing an edge keep some of
   // the old smooth normal so round cheeks don't turn into sharp ridges.
   const {position,normal}=geo.attributes;
   const a=new THREE.Vector3(),v=new THREE.Vector3(),w=new THREE.Vector3(),u=new THREE.Vector3();
-  for(let i=0;i<n;i+=3){
+  if(!b.smooth)for(let i=0;i<n;i+=3){
     a.fromBufferAttribute(position,i);v.fromBufferAttribute(position,i+1).sub(a);
     w.fromBufferAttribute(position,i+2).sub(a);v.cross(w).normalize();
     for(let j=i;j<i+3;j++){

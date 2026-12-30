@@ -45,12 +45,11 @@ void main(){
   if(k<.999) a*=clamp(k+(b4(gl_FragCoord.xy)-.47)*.3,0.,1.);
   if(a<.06) discard;
   vec3 N=normalize(vN),V=normalize(-vP); vec3 c=t.rgb*uLum*vC;
-  /* two flat tones with a clean edge; the shadow turns violet instead of black; a few printed dots where they meet; an ink line where a form turns away */
+  /* two flat tones with a clean edge; the shadow turns violet instead of black; a few printed dots where they meet */
   if(uToon>.5&&vL<5.){float w=max(fwidth(vL),.012),e=smoothstep(.08-w,.08+w,vL),dp=smoothstep(-.62-w,-.62+w,vL); vec3 b=t.rgb*uLum*vB; b=mix(vec3(dot(b,vec3(.299,.587,.114))),b,1.16);
     vec3 full=b*vS*mix(1.,1.07,smoothstep(.72-w,.72+w,vL)),sh=b*vS*vec3(.60,.50,.76)+vec3(.012,.0,.035)*vS,deep=b*vS*vec3(.44,.34,.62);
     vec2 g=mat2(.866,.5,-.5,.866)*gl_FragCoord.xy/max(uPx,1.); float k2=1.-smoothstep(0.,.22,.08-vL); if(vL<.08) sh=mix(sh,full,step(length(fract(g/4.)-.5),.38*k2)*.7);
-    c=mix(mix(deep,sh,dp),full,e);
-    if(uStip<.5) c*=mix(vec3(.20,.13,.24),vec3(1.),smoothstep(.10,.24,abs(dot(N,V))));}
+    c=mix(mix(deep,sh,dp),full,e);}
   if(vG>.01){vec3 r=reflect(-V,N); vec2 e=r.xy/(2.*sqrt(r.x*r.x+r.y*r.y+(r.z+1.)*(r.z+1.))+1e-4)+.5; vec3 m=texture2D(uEnv,e).rgb; c=mix(c,c*(.35+m*1.5)+m*m*m*.42*(.4+.6*dot(vC,vec3(.333))),min(1.,vG));}
   float rim=pow(1.-max(0.,abs(dot(N,V))),2.6)*(.55+.45*N.y); if(uToon>.5) rim=uStip>.5?rim*.5:step(.30,rim)*step(rim,.62)*.55*step(.0,vL); c+=uRimC*rim*uRim*(.45+t.rgb*.55);
   c=mix(mix(c,uFogC,vF)*mix(vec3(1.),uDim,uDimK),vec3(1.),uFlash);
