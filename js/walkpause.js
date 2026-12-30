@@ -15,7 +15,7 @@ addEventListener('DOMContentLoaded',()=>{
   const dress=box=>{
     const L=[...box.querySelectorAll('.st button')].map(tag),g=goal();if(!L.length)return;
     const resume=L[0];
-    if(S.party.length)for(const [label,show] of [['Controls',()=>gpRoom()],['Fight mode (F)',()=>cbModes()],['Clothes (C)',()=>wrRoom(0)],['Bag (B)',bagPanel],['Team (T)',teamPanel]]){
+    if(S.party.length)for(const [label,show] of [['Controls',()=>gpRoom()],['Fight mode (F)',()=>cbModes()],['Clothes (C)',()=>wrRoom(0)],['Bag (B)',bagPanel],['Ribbons (J)',()=>pgPanel()],['Team (T)',teamPanel]]){
       const button=tag(el('button',{onclick:()=>{resume.click();show()}},label));
       L.splice(1,0,button);
     }
