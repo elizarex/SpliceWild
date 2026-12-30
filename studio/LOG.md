@@ -26,3 +26,4 @@
 - Codex: issue #8 turn battle menu on codex/pause. Used the live Subframe design. Edge tests/pause.cjs and tests/menu.cjs passed, including a move film, turn controls, run locks, a chase and 960/1280/1920 layouts. Walking pause unchanged.
 - Claude: merged the ten-seat war room and Codex's pause in turn fights, on the Boss's word (19:54).
 - 2026-12-29, Claude (pace): who waits when in the first hour: `rivalarc.js`, numbers in `ch60.js` to `ch63.js`, `tests/first_hour.py`. Branch claude/pace. Done.
+- Claude: the eighteen early scenes and the pace of the first hour joined on claude/first-hour. 146 story scenes finish, full suite 0 failed, old saves load. Eight scenes looked at as pictures.
