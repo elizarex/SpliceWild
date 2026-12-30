@@ -14,7 +14,7 @@ const SKM={
     ['dine','On the menu',/^(Dinner for|Supper$)/,'Point at a dish. You settle up when the plate is clean.'],
     ['bar','House measures',/^$a/,'One is plenty. Two is not enough. Three is a story.']],
   hue:{'#5a4230':'shop','#4a5a78':'shop','#b8405a':'luck','#8a2a3a':'shop','#4a4a8a':'shop','#a84a72':'shop','#8a6a1a':'opt','#7a5230':'shop','#4a5068':'shop','#2a7a74':'shop','#3a4458':'dex','#7a2440':'shop','#c8402c':'shop','#a8321c':'shop','#5a6a88':'forge','#6a4fc2':'fuse','#c96a14':'forge','#a3402f':'team','#7a4fb0':'map','#a8741a':'cup','var(--teal)':'bag','var(--coral)':'team'},
-  fam(t,c,b){if(SKM.next){const n=SKM.next;SKM.next=0;return SKM.F.find(f=>f[0]===n)}const f=SKM.F.find(f=>f[2].test(t));if(f)return f;const k=b.querySelector('#nick')?'team':b.querySelector('.bracket')?'cup':b.querySelector('#mapbox,.mtmap')?'map':SKM.hue[c]||'cup';return SKM.F.find(f=>f[0]===k)},
+  fam(t,c,b){if(t.endsWith('· Parts workshop'))return ['forge','Workshop',null,'Turn to inspect the fit. Apply keeps this look. Reset shows the inherited parts.'];if(SKM.next){const n=SKM.next;SKM.next=0;return SKM.F.find(f=>f[0]===n)}const f=SKM.F.find(f=>f[2].test(t));if(f)return f;const k=b.querySelector('#nick')?'team':b.querySelector('.bracket')?'cup':b.querySelector('#mapbox,.mtmap')?'map':SKM.hue[c]||'cup';return SKM.F.find(f=>f[0]===k)},
   lead(){try{const c=S&&S.party[0];return c?pic(c):el('i.spk')}catch(e){return el('i.spk')}}
 };
 {

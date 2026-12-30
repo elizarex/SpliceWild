@@ -1,4 +1,4 @@
-﻿"""Run from game root with blender -b --factory-startup -t 4 -P tools/blender/people.py"""
+"""Run from game root with blender -b --factory-startup -t 4 -P tools/blender/people.py"""
 import bpy, json, math
 from pathlib import Path
 from math import sin,cos,pi
@@ -301,4 +301,3 @@ scene.render.filepath=str(root/'img/portraits/pellow.webp')
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'tools/blender/wardrobe.blend'),compress=True)
 bpy.ops.render.render(write_still=True)
-

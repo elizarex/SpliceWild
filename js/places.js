@@ -107,7 +107,7 @@ async function smithTalk(){
   smithPanel();
 }
 function smithPanel(){
-  const b=room?room.b:W.buildings.find(b=>b.k==='smith');openPanel('Blacksmith','#5a6a88',()=>[el('p',{style:'font-size:24px'},`${S.coins} coins`),el('p.tiny','Each one is a different shape from a different place. The rack changes after every Splice Cup.'),el('div.list',{style:'margin-top:12px'},smithStock(b).map(id=>el('div.item',swordPic(id,84),swordInfo(id),el('button.sun',{disabled:S.coins<SWORDS[id].p||hasSword(id),onclick:()=>{if(pay(SWORDS[id].p)){S.swords.push(id);snd('up');toast(`${SWORDS[id].n} is in your bag.`);save();smithPanel()}}},hasSword(id)?'Owned':String(SWORDS[id].p))))),S.swords.length?el('button',{style:'margin-top:14px',onclick:()=>bagPanel('swords')},'Equip a sword'):null]);
+  const b=room?room.b:W.buildings.find(b=>b.k==='smith');openPanel('Blacksmith','#5a6a88',()=>[el('p',{style:'font-size:24px'},`${S.coins} coins`),el('p.tiny','Each one is a different shape from a different place. The rack changes after every Splice Cup.'),el('div.list',{style:'margin-top:12px'},smithStock(b).concat(mfRack).map(id=>el('div.item',swordPic(id,84),swordInfo(id),el('button.sun',{disabled:S.coins<SWORDS[id].p||hasSword(id),onclick:()=>{if(pay(SWORDS[id].p)){S.swords.push(id);snd('up');toast(`${SWORDS[id].n} is in your bag.`);save();smithPanel()}}},hasSword(id)?'Owned':String(SWORDS[id].p))))),S.swords.length?el('button',{style:'margin-top:14px',onclick:()=>bagPanel('swords')},'Equip a sword'):null]);
 }
 /* ---------- move factory ---------- */
 const FORGE_FEE=40;

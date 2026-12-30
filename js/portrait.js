@@ -217,8 +217,13 @@ TANSY.p={age:.8,fem:1,hair:'long',hat:'brim',scar:0,tilt:-3,smirk:5,iris:'#8a7ab
 {const pin=(k,p)=>{if(LOOKS[k])LOOKS[k].p={...LOOKS[k].p,...p}};pin('rv_pim',{kid:1,age:.05,fem:0,hair:'messy',hat:'beanie',scar:3});pin('rv_crust',{age:.62,w:.9});pin('rv_otto',{age:.5,hair:'tied',hat:'crown',smirk:7,scar:0});pin('rv_gus',{age:.6,hat:'cap',scar:0,smirk:-6});pin('rv_ilse',{age:.35,hair:'bob',hat:'cap'});pin('rv_rook',{age:.35,hat:'hood',scar:2,smirk:6});pin('rv_hob',{age:1,long:1,hat:'beanie'});pin('ld_a',{age:.6,w:.9,hat:'cap'});pin('ld_c',{age:.35,hat:'crown'});pin('ld_d',{age:1,hat:'brim'});pin('ld_e',{age:.75,hat:'cap',long:1,scar:1});pin('ld_f',{age:.55,w:1,hat:'beanie'});pin('ld_h',{age:.55,hat:'hood'});pin('ld_i',{age:.6,fem:0,hair:'slick',hat:'hood',scar:0});pin('ld_j',{age:.4,hat:'hood'});pin('ld_k',{age:.6,hat:'brim',scar:1});pin('ld_l',{age:.3,hat:'cap'});pin('ld_m',{age:.8});pin('ld_n',{age:.5,hat:'brim',smirk:9});pin('ld_o',{age:.6,hat:'hood',scar:2});pin('lm_4',{age:.55,hair:'long',hat:'hood',scar:1});pin('wren',{age:.2,hair:'messy',scar:3})}
 
 /* a monster up close: the head fills the frame, lamp on one side, dark on the other */
-function monFace(c){
-  const b=monBuild(c),k='face'+b.key+dread();let v=snaps.get(k);if(v)return v;const m=monModel(c),u=m.userData;if(u.aura)u.aura.visible=false;m.rotation.y=.42;u.rig.persona='cocky';u.rig.seed=0;u.tick(.4,0,true);u.rig.face('');m.updateMatrixWorld(true);
+function monFace(c,expression=''){
+  const b=monBuild(c),k='face'+b.key+dread()+expression;let v=snaps.get(k);if(v)return v;const m=monModel(c),u=m.userData;if(u.aura)u.aura.visible=false;m.rotation.y=.42;u.rig.persona='cocky';u.rig.seed=0;u.tick(.4,0,true);u.rig.face(expression);
+  if(expression==='talk'){
+    if(u.rig.jaw)u.rig.jaw.rotation.x=.38;
+    else if(u.rig.head)u.rig.head.rotation.x-=.075;
+  }
+  m.updateMatrixWorld(true);
   const bx=new THREE.Box3();if(u.headM)bx.setFromObject(u.headM);const ok=u.headM&&!bx.isEmpty(),p=ok?bx.getCenter(new THREE.Vector3()):new THREE.Vector3(0,b.ymax*.7,0),h=ok?Math.max(bx.max.y-bx.min.y,(bx.max.x-bx.min.x)*.8):b.ymax*.6,g=new THREE.Group();m.position.x-=p.x;g.add(m);
   const s=snap(g,384,{y:p.y-h*.06,d:p.z+Math.max(.85,h*2.35),up:-.05});freeModel(m);
   const o=document.createElement('canvas');o.width=o.height=768;const x=o.getContext('2d');backdrop(x,768,mixc(hex(b.f.aura||'#5a2a2a'),[.2,.2,.24],.6).map(q=>q*.5));x.drawImage(s,0,0,768,768);x.globalCompositeOperation='multiply';if(!dread()){x.fillStyle='#fff6e4';x.fillRect(0,0,768,768)}else{const q=x.createLinearGradient(150,120,690,560);q.addColorStop(0,'#fff8ea');q.addColorStop(.42,'#a89c9c');q.addColorStop(.75,'#3c3444');q.addColorStop(1,'#141018');x.fillStyle=q;x.fillRect(0,0,768,768)}x.globalCompositeOperation='source-over';

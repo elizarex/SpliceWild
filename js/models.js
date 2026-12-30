@@ -333,24 +333,29 @@ function splitLimb(g,pv,J,tip){
   return o.map((q,i)=>({g:q.build(),o:i?R[i].map((v,k)=>v-R[i-1][k]):null}));
 }
 function monBuild(c){
-  const f=c.ph&&!c.g?{...c.ph,hue:c.hue,hue2:c.hue2,bw:c.bw,bh:c.bh,met:c.types.includes('Metal')||c.types.includes('Cyber'),sz:c.sz}:{...pheno(c)};f.form=monForm();const key=JSON.stringify(f);let m=monCache.get(key);
+  const f=c.ph&&!c.g?{...c.ph,hue:c.hue,hue2:c.hue2,bw:c.bw,bh:c.bh,met:c.types.includes('Metal')||c.types.includes('Cyber'),sz:c.sz}:{...pheno(c)};if(c.fittings)mfShape(f,c.fittings);f.form=monForm();const key=JSON.stringify(f);let m=monCache.get(key);
   if(m){monCache.delete(key);monCache.set(key,m);return m}
-  Geo.Q=1.4;const a=monParts(f),nrm=NORM[f.torso]*(f.sz||1)*[1,1,1.04,1.12][f.form],jc=monColors(f).main;Geo.Q=1;m={key,f,nrm,grip:a.grip,upright:a.upright,hover:a.hover,top:a.top*nrm,ymax:nrm*(Math.max(...Object.values(a.parts).map(p=>p.g.p.reduce((v,q,i)=>i%3===1&&q+p.pv[1]>v?q+p.pv[1]:v,0)))+a.hover),map:skin(f),geo:Object.entries(a.parts).map(([k,p])=>{const b={k,pv:p.pv,anim:p.anim,i:p.i,kids:[]};p.g.jc=jc;if(p.g.J){const s=splitLimb(p.g,p.pv,p.g.J,p.g.tip);b.g=s[0].g;b.kids=s.slice(1)}else b.g=p.g.build();return b})};
-  monCache.set(key,m);if(monCache.size>110){const[k,o]=monCache.entries().next().value;monCache.delete(k);o.geo.forEach(g=>{g.g.dispose();g.kids.forEach(k=>k.g.dispose())});o.map.dispose()}
+  Geo.Q=1;const a=monParts(f),nrm=1.16*NORM[f.torso]*(f.sz||1)*[1,1,1.04,1.12][f.form],jc=monColors(f).main;Geo.Q=1;m={key,f,nrm,grip:a.grip,upright:a.upright,hover:a.hover,top:a.top*nrm,ymax:nrm*(Math.max(...Object.values(a.parts).map(p=>p.g.p.reduce((v,q,i)=>i%3===1&&q+p.pv[1]>v?q+p.pv[1]:v,0)))+a.hover),map:skin(f),geo:Object.entries(a.parts).map(([k,p])=>{const b={k,pv:p.pv,anim:p.anim,i:p.i,kids:[]};p.g.jc=jc;if(p.g.J){const s=splitLimb(p.g,p.pv,p.g.J,p.g.tip);b.g=s[0].g;b.kids=s.slice(1)}else b.g=p.g.build();return b})};
+  monCache.set(key,m);if(monCache.size>110){const[k,o]=monCache.entries().next().value;monCache.delete(k);o.joined?.dispose();o.geo.forEach(g=>{g.g.dispose();g.kids.forEach(k=>k.g.dispose())});o.map.dispose()}
   return m;
 }
 /* a posable instance; userData.rig does the acting, userData.tick(time, walking) moves it */
 const GAIT={anthro:'walk',biped:'walk',quad:'trot',snake:'slither',worm:'inch',blob:'hop',bird:'waddle',bug:'scuttle',floater:'glide',brute:'stomp',queen:'sway'};
 function monModel(c){
   const b=monBuild(c),g=new THREE.Group(),inner=new THREE.Group(),mat=psMat(b.map,{dimK:.45,rim:1.5});g.add(inner);const P={},by={},pv={};for(const q of b.geo)pv[q.k]=q.pv;
-  for(const q of b.geo){const m=new THREE.Mesh(q.g,mat),host=(q.k==='ears'||q.k==='jaw'||q.k==='prop')&&by.head;m.position.set(...(host?q.pv.map((v,i)=>v-pv.head[i]):q.pv));(host||inner).add(m);by[q.k]=m;let h=m;const js=m.userData.j=[];for(const s of q.kids){const c=new THREE.Mesh(s.g,mat);c.position.set(...s.o);h.add(c);js.push(c);h=c}(P[q.anim]=P[q.anim]||[]).push([m,q.pv,q.i])}
+  const nodes=[],joined=typeof mmBind==='function'&&b.geo.reduce((n,p)=>n+1+p.kids.length,0)<=mmLimit&&R3?.capabilities.maxVertexUniforms>=240;
+  function joint(geometry){
+    if(!joined)return new THREE.Mesh(geometry,mat);
+    const j=new THREE.Group();j.geometry=geometry;nodes.push(j);return j;
+  }
+  for(const q of b.geo){const m=joint(q.g),host=(q.k==='ears'||q.k==='jaw'||q.k==='prop')&&by.head;m.position.set(...(host?q.pv.map((v,i)=>v-pv.head[i]):q.pv));(host||inner).add(m);by[q.k]=m;let h=m;const js=m.userData.j=[];for(const s of q.kids){const c=joint(s.g);c.position.set(...s.o);h.add(c);js.push(c);h=c}(P[q.anim]=P[q.anim]||[]).push([m,q.pv,q.i])}
   let blade=null,free=null,arm=null;if(c.w&&SWORDS[c.w]&&SWORDS[c.w].fam){arm=armMount(b,c.w,by,inner,()=>new THREE.Mesh(swordGeo(c.w),plainMat));blade=arm.m;if(arm.free)free=blade}else if(c.w&&SWORDS[c.w]){const G=b.grip;blade=new THREE.Mesh(swordGeo(c.w),plainMat);blade.scale.setScalar(G.k);blade.position.set(...G.pos);blade.rotation.set(G.rx||0,0,G.rz||0);if(SWORDS[c.w].notes){const q=axeMount(b);blade.scale.setScalar(q.k);blade.position.set(...q.pos);blade.rotation.set(q.rx,0,-1.15);inner.add(blade)}const host=!SWORDS[c.w].notes&&G.part&&by[G.part],hj=host&&host.userData.j;(hj&&hj.length?hj[hj.length-1]:host||inner).add(blade);if(!host&&!SWORDS[c.w].notes)free=blade}
   if(b.f.ghost)mat.uniforms.uFade.value=.16;const seed=hashStr(b.key),L=k=>(P[k]||[]).map(m=>m[0]),fv=mat.uniforms.uFace.value;
   const rig=new Rig({inner,form:b.f.form,up:!!b.upright,seed:seed%97,n:b.nrm,hover:b.hover,mid:(b.top/b.nrm)*.5,gait:GAIT[b.f.torso],persona:['queen','vixen','badonk'].includes(b.f.torso)?'regal':personaOf(seed>>>4,b.f.eye),head:by.head,jaw:by.jaw,ears:by.ears,armR:by.armR,armL:by.armL,legA:L('legA'),legB:L('legB'),tails:L('tail'),wingL:by.wingL,wingR:by.wingR,tent:L('tent'),segs:P.seg||[],hips:by.hips,skirts:[by.skirt,by.skirtR,by.skirtL],coiled:['queen','vixen','badonk'].includes(b.f.torso)&&b.f.legs==='none',armWings:b.f.arms==='wings',armed:!!blade&&!free,free,freeY:arm?arm.y||0:free?b.grip.pos[1]:0,arm,face:n=>{const q=FACE[n]||FACE[n==='talk'?'normal':''];q&&n!=='normal'?fv.set(q[0],q[1]):fv.set(0,0)}});
   if(BEAST.gait[b.f.torso]||P.cape||P.prop)rig.beast=P;
   g.userData={headM:by.head,mat,key:b.key,f:b.f,inner,blade,rig,top:b.top+b.hover,base:b.f.ghost?.16:0,tick:(t,w=0,q)=>{rig.tick(t,w,q);formWatch(b.f.form)}};
   if(b.f.aura){const a=new Geo();a.map=fxUv;a.quad([-.95,-.35,-.25],[.95,-.35,-.25],[.95,1.55,-.25],[-.95,1.55,-.25],'glow',mulc(hex(b.f.aura),.75),{s:-1});const m=new THREE.Mesh(a.build(),glowMat);m.renderOrder=2;m.userData.aura=true;g.add(m);g.userData.aura=m}
-  rig.tick(.01,0,true);castAll(g);return g;
+  rig.tick(.01,0,true);castAll(g);if(joined)mmBind(g,b,mat,nodes);return g;
 }
 /* ---------- the ten swords: grip at the origin, blade along +y ---------- */
 const swordGeos={};
@@ -369,7 +374,7 @@ function swordGeo(id){
   if(id==='ida'){blade(line(.66,.09,10,()=>0,t=>.32+.68*Math.sin(Math.min(1,t*1.18)**1.5*PI*.62)-(t>.8?(t-.8)*2.6:0)),.015,[.8,.84,.92]);g.limb([0,.06,.016],[0,.5,.016],.008,.003,'gold',GO,{n:4});hold(.13,.024,[.55,.3,.2],'bark');g.ellipsoid(0,-.15,0,.05,.02,.05,'gold',[.85,.6,.35],{seg:8,ring:3});g.limb([0,.03,0],[0,.06,0],.04,.032,'gold',[.85,.6,.35],{n:7})}
   if(id==='macuahuitl'){g.box(-.062,.06,-.018,.062,.76,.018,'board',[.72,.48,.28],{back:1,step:.24});for(const s of[-1,1])for(let i=0;i<7;i++){const y=.09+i*.095;g.tri([s*.06,y,.01],[s*.06,y+.085,.01],[s*.118,y+.042,0],'crystal',[.16,.15,.22],{n:[s*.3,.5,.8]});g.tri([s*.06,y,-.01],[s*.06,y+.085,-.01],[s*.118,y+.042,0],'crystal',[.1,.1,.16],{n:[s*.3,.5,-.8]})}for(const y of[.2,.42,.64])g.quad([-.06,y,.02],[.06,y,.02],[.06,y+.035,.02],[-.06,y+.035,.02],'white',[.95,.35,.25],{n:[0,.3,.95]});g.limb([0,.07,0],[0,-.18,0],.026,.024,'bark',[.6,.4,.24],{n:6});g.limb([0,-.18,0],[.03,-.28,.01],.012,.004,'fabric',[1,.9,.5],{n:4})}
   if(id==='flamberge'){blade(line(1.06,.046,18,t=>Math.sin(t*22)*.016*(t<.94?1:.3),t=>1-t*.25),.015);g.limb([-.17,.05,0],[.17,.05,0],.017,.017,'metal',ST,{n:6,cap:1});for(const s of[-1,1]){g.ellipsoid(s*.18,.05,0,.026,.026,.026,'gold',GO,{seg:6,ring:4});g.limb([s*.045,.16,0],[s*.1,.21,0],.016,0,'metal',ST,{n:4})}hold(.26,.022,[.6,.18,.18]);ball(-.29,.034)}
-  if(id==='guitar')guitarGeo(g);if(SWORDS[id].fam)armGeo(g,id);
+  if(SWORDS[id].mf)mfWeapon(g,id);if(id==='guitar')guitarGeo(g);if(SWORDS[id].fam)armGeo(g,id);
   if(id==='claymore'){blade(line(1.16,.052,8,()=>0,t=>t>.92?.7:1-t*.22),.018);for(const s of[-1,1]){g.limb([0,.05,0],[s*.19,.13,0],.022,.016,'metal',[.72,.75,.82],{n:6});for(const[a,b]of[[.02,0],[-.02,0],[0,.02],[0,-.02]])g.ellipsoid(s*.205+a,.14+b,0,.015,.015,.012,'metal',[.8,.83,.9],{seg:5,ring:3})}hold(.3,.024,[.3,.42,.28]);ball(-.33,.044,[.75,.78,.85])}
   return swordGeos[id]=g.build();
 }
