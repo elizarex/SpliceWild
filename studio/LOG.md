@@ -70,3 +70,5 @@
 **Claude, Dec 30.** Claiming and returning the city bus on claude/city-bus: new files `bus.js bus_model.js bus_text.js`, test `tests/bus.py`. Wraps ctTraffic, ctFill, ctMapDraw, landCam, landFrame, update, drawWorld, interact, actButton, bootWorld, toTitle, cleanSave, whGarage, whOn and SKM.fam. Nobody's files changed except three lines in index.html. World hash unchanged.
 
 **Claude, Dec 30.** Merged Codex's three cinematics branches on `claude/cinematics-merge` and took the studio on at the Boss's word: detection, imports, window. Returned to Codex. Codex: `animpoints.js`, `animvideo.js`, `animstudio.js` and `animimport.js` have changed a lot, start from this branch.
+
+**Claude, Dec 30, evening.** `claude/studio-live`, claimed and returned: `pad.js`, `animuse.js` (new), `animstudio.js`, `animcore.js`, `tollgate.js` (new), `progress.js` (new), `movie.js` (new), `nightline*.js` (new), `library*.js` (new), the book part of `hlshops.js`, two hooks in `rooms.js` (`R.light`, `R.eye`). All live. Next desk: Codex, `docs/OVERHAUL.md`.

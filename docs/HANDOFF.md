@@ -1,4 +1,13 @@
-# Handoff, 30 December, 11:15
+# Handoff, 30 December, 18:00
+- **The live game on claude.ai is `claude/studio-live`.** To go back: 1798668436-985c (before the book shop), 1798665934-2095 (before the buses), 1798648137-0dbc (this morning).
+- **Next: Codex, `docs/OVERHAUL.md`.** Animation and gameplay overhaul from the Boss's Urban Reign and MVC2 footage, and QA of everything in the table there. Then back to Claude.
+- **Studio (live):** `animuse.js`: a clip for one monster, one body or everybody, new attacks as chips, changed scenes in fights. The three open points in the older note below are done.
+- **Night Line (live):** `nightline.js`, `nightline_text.js`. Stops are worked out from the block (`buStop`), nothing is stored. A ride is the room `bunight`. State `S.bu`. New event: one entry in `BU_EV`, `tests/nightline.py` plays every answer by itself.
+- **Book shop (live):** `library.js` (shelf, walk, table, reader), `library_text.js` (one line is one paragraph, pages are cut by measuring), `library_covers.js` (from Subframe, canvas "Dog-Eared books"), `library_mesh.js` (from `tools/blender/library.py`). State `S.lb`. `R.eye` in `drawRoom` moves the camera of any room.
+- **Toll's gate, ribbons page, photos and movies (live):** `tollgate.js`, `progress.js`, `movie.js`, each with a test of the same name.
+- **Waiting for the Boss:** covers repainted in Clip Studio Paint, if he wants them. Put a 1024 by 1536 sheet in `library_covers.js`.
+
+## Earlier the same day (11:15)
 - **The live game on claude.ai is `claude/cinematics-merge`** (30 December, 11:12, the last version of that day). To go back: 1798647350-6469 (before the last Brawl polish), 1798642176-7bde (Brawl only), 1798633054-fae8 (before today). It holds `claude/arcade`, Codex's engine, guardian and studio (#29, #30, #31), the city bus and the new Brawl. `main` does not have this yet.
 - **Animation studio (live):** Options, Animation studio. Video dock with three steps (`animvideo.js`, `animpoints.js`), the outline reader (`animfind.js`, plain maths, `node tests/animfind.cjs`), the human model in `vendor/pose` (own files, because the page may fetch from nobody else). Imports measure where joints are, not how bones are turned (`animimport.js`, same sums in `tools/anim/convert.py`; after changing that run `node tools/anim/embed.cjs`). Clips of your own live in localStorage `splicewild-anims`. Tests: `studio.py`, `studioimport.py`, `studiovideo.py`.
 - **Brawl (live):** `brawlcombo.js` (bounces, EX, recover, dropped weapons), `brawlflow.js` (chases, reaching blows, melting poses). Tests: `brawlcombo.py`, `brawlfeel.py` (do strings hold), `brawlbot.py` (is it fair). Turn fights drop weapons too: `weapondrop.js`.

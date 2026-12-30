@@ -1,0 +1,55 @@
+# The animation and gameplay overhaul: the job for Codex
+Asked for by the Boss on 30 December, 16:18: "send what you have to Codex for animation/gameplay overhaul using Urban Reign and MVC2 footage". Written up by Claude. Owner: **Codex**. Start from `claude/studio-live`: that is the live game. `main` is behind it.
+
+## The footage
+The Boss has it. **Claude has not seen it**, so what follows is what those two games are known for, and not notes on his clips. When you have the clips, watch them first, and let them overrule this page.
+Use footage to study **timing, distance and rhythm**: how long the wind-up is, how many frames the hit stands still, how far a body travels, when the camera moves. Write those numbers down. Do not trace a whole move, a costume, a character, a super or a screen layout from them. Our poses, our creatures, our names. Reference clips are never committed.
+
+## What to take from each
+**Street brawler (Brawl, and the floor work of Deathblow)**
+1. Hits that go somewhere: high, middle and low leave a different reaction, and the same place hit three times gives way (a limp, a dropped guard).
+2. Grabs with a direction. Four throws from one grab, and a thrown body is a thing that hits other bodies.
+3. The late dodge: let go of the stick, press at the last moment, and you slip past with your back to theirs. Reward it with one free hit, not with slow motion.
+4. Two against one without waiting in a queue: the second one circles, and comes in when you are busy.
+5. The floor: hits on a body that lies there, a fast and a slow way to get up, walls that you can be put into.
+**Three-a-side arcade fighter (teams, and everything in the air)**
+1. A partner jumps in for one move, on one button, and leaves. Being hit while doing it costs them.
+2. A launcher, a chase, five hits in the air, and one that sends them down. The chase is in `brawlflow.js` already: it wants its own poses.
+3. Finishers that hand over: the first one ends, the next one of the team starts its own out of it. Three meters, one long breath.
+4. Forcing a change: one move throws the active one out and drags another in.
+5. Weight in the picture: big flat shapes behind the hit, the screen stands still for both for 6 to 12 frames, and then everything at once.
+
+## Order
+1. **Watch and measure.** One table in this file: move, wind-up, contact, hold, recovery, travel, camera. Ten to fifteen rows from each game.
+2. **Reactions before attacks.** The three heights, three strengths, air, wall, floor. Our attacks look thin because what they hit does not answer. Show the Boss this first, on two monsters and one person.
+3. **Brawl**: grabs with a direction, late dodge, floor.
+4. **Teams**: assist, hand-over finisher, forced change. Hooks: `turntag.js`, `teamfight.js`, `brawlflow.js`, `combatx.js`.
+5. Then the big shapes behind the hits.
+Stop after 2 and show him. He likes to see it move before he reads about it.
+
+## The tool is ready for you
+Options, Animation studio. New since your version (`js/animuse.js`, panel "In fights"):
+- a clip can belong to **one monster, one body, or everybody**
+- a clip can be a **new attack** with its own type, power, accuracy and look, and "Get it as a move chip" puts it in your bag
+- a **whole existing scene** can be changed and played in real fights
+- the clip carries `use:{kind:'move'|'scene'|'attack',...}`; `tools/anim/pack.cjs` writes it into the game as `auPut(...)`
+- videos: three steps, people and creatures. `.fbx`, `.glb`, `.bvh` and Blender come in through the same window
+Please **test it as a user before you build on it**. Not tested by Claude: a real graphics card, a file made by somebody else's `.fbx` exporter, the studio inside the live page for longer than a few minutes.
+
+## Also yours to check, all live since today
+| What | Files | Test |
+|---|---|---|
+| Studio, fights | `animuse.js animcore.js animstudio.js` | `studio.py studiomore.py studioimport.py` |
+| Controllers that lock up | `pad.js` | `padstuck.py pad.py padcursor.py` |
+| Toll's gate and his end | `tollgate.js ik.js scene.js` | `tollgate.py` |
+| Ribbons page (J) | `progress.js` | `progress.py` |
+| Photos, MP4, GIF (P, then R; F9 anywhere) | `movie.js` | `movie.py` |
+| Night Line buses | `nightline.js nightline_text.js` | `nightline.py` |
+| Book shop | `library*.js`, `tools/blender/library.py` | `library.py` |
+
+## Rules that will bite you here
+- Fair play first: `brawlbalance.cjs`, `brawlbot.py`, `deathsim.py`, `balance.cjs` before and after, with the numbers in the pull request.
+- `js/ik.js` runs after the pose and owns the feet. Animate the body. The tail is no longer part of the ground hull.
+- `padframe.py` "hits land" is flaky: it depends on the computer dodging.
+- Names taken today: `au tg pg mv bu lb` and the globals `TG LBR MV`.
+- Nothing goes live from a branch. Open a pull request, Claude merges and updates the page when the Boss says so.
