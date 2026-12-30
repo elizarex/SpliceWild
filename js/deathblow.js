@@ -27,18 +27,21 @@ Object.assign(Battle.prototype,{
   *dbChain(side){
     const A=this.a(side),r=this.rng;if(A.status==='shock'&&r.chance(.25)){this.e('status',{side,s:'shock'});this.msg(`${nameOf(A.c)} is locked up by the shock!`);return}
     if(A.status==='chill'&&r.chance(.15)){this.e('status',{side,s:'chill'});this.msg(`${nameOf(A.c)} is too cold to move!`);return}
-    this.dbReset(side);let seq='',hit=null,first=true,link=0;const D=this.a(1-side),unit=[typesOf(A.c)[0]];
+    this.dbReset(side);/* openings, Hold and the last string live in js/bloodrush.js */const br=typeof brRules==='function'&&brRules(this);let seq=br?brTake(this,side):'',held=!!seq,run=held,hit=null,first=true,link=0,n=0;const D=this.a(1-side),unit=[typesOf(A.c)[0]];
     const startHp=D.c.hp;let cover=D.guard?.45:1;
+    for(;;){
     while(seq.length<DB_MAX&&A.ap>0&&A.c.hp>0&&D.c.hp>0){
-      const q=yield{kind:'chain',side,ap:A.ap,rs:A.rs||0,seq,first};first=false;if(!q||q.k==='end')break;const cost=DB_COST[q.k];if(!cost||cost>A.ap)continue;/* keep the rhythm and every blow lands harder than the last */link=q.link?Math.min(5,link+1):0;
-      if(seq&&D.c.hp<startHp&&this.qtBreak&&(yield*this.qtBreak(side)))break;
-      A.ap-=cost;seq+=q.k;const m={n:'Strike',p:50,t:unit,fx:[],d:'slam',acc:100,c:0};let d=this.raw(A,D,m).d*DB_K[q.k]*r.range(.92,1.08)*(1+.07*link);if(seq.length===1&&this.qtGuard)cover=this.qtGuard(side,m,{},false);d*=cover;const crit=r.chance(.05+(swordOf(A).crit||0));if(crit)d*=1.5;
-      this.e('blow',{side,key:q.k,link,n:seq.length,seq,crit,ap:A.ap});this.hurt(1-side,d,'chain');D.hitT=this.turn;A.sp=Math.min(100,A.sp+2+cost*2);this.e('sp',{side,sp:A.sp});if(D.c.hp<=0)break;
-      hit=dbMatch(A.c,seq);
-      if(hit){if(D.c.hp<startHp&&this.qtBreak&&(yield*this.qtBreak(side)))hit=null;break}
+      const q=yield{kind:'chain',side,ap:A.ap,rs:A.rs||0,seq,first,held};first=false;if(!q||q.k==='end')break;if(br&&q.k==='hold'){if(brKeep(this,side,seq))break;continue}const cost=DB_COST[q.k];if(!cost||cost>A.ap)continue;/* keep the rhythm and every blow lands harder than the last */link=q.link?Math.min(5,link+1):0;
+      const safe=run||br&&brSafe(this,side,seq+q.k);if(seq&&D.c.hp<startHp&&this.qtBreak&&!safe&&(yield*this.qtBreak(side)))break;
+      A.ap-=cost;seq+=q.k;n++;const m={n:'Strike',p:50,t:unit,fx:[],d:'slam',acc:100,c:0};let d=this.raw(A,D,m).d*DB_K[q.k]*r.range(.92,1.08)*(1+.07*link);if(n===1&&this.qtGuard)cover=this.qtGuard(side,m,{},false);d*=cover;const crit=r.chance(.05+(swordOf(A).crit||0));if(crit)d*=1.5;const mark=br?brTouch(this,side,q.k):'';if(mark==='cov'){d*=.5;link=0}
+      this.e('blow',{side,key:q.k,link,n:seq.length,seq,crit,ap:A.ap,mark});this.hurt(1-side,d,'chain');D.hitT=this.turn;A.sp=Math.min(100,A.sp+2+cost*2);this.e('sp',{side,sp:A.sp});if(D.c.hp<=0)break;
+      hit=br?brMatch(this,side,seq):dbMatch(A.c,seq);
+      if(hit){if(D.c.hp<startHp&&this.qtBreak&&!safe&&(yield*this.qtBreak(side)))hit=null;break}
     }
-    if(!seq){this.dbSave(side,A.ap);this.e('chainEnd',{side});return}
-    if(hit&&D.c.hp>0){A.sp=Math.min(100,A.sp+14);hit.m.x=(hit.m.x||0)+2;this.e('deathblow',{side,m:hit.m,seq});yield*this.useMove(side,hit.m,{free:1,death:1,k:.88*(1+.04*link)*(1+.05*(mastery(hit.m)-1))})}
+    if(!seq||held&&!n&&A.brH===''){if(seq)A.brH=seq;this.dbSave(side,A.ap);this.e('chainEnd',{side});return}
+    if(hit&&D.c.hp>0){A.sp=Math.min(100,A.sp+14);hit.m.x=(hit.m.x||0)+2;this.e('deathblow',{side,m:hit.m,seq,held,last:!!hit.last});yield*this.useMove(side,hit.m,{free:1,death:1,s:hit.s,last:hit.last,k:.88*(held?1.25:1)*(1+.04*link)*(1+.05*(mastery(hit.m)-1))})
+      /* a held string runs on, and opens the reserve */if(run&&A.c.hp>0&&D.c.hp>0&&!this.over){if(held)brPour(this,side);if(A.ap<1)break;held=false;hit=null;seq='';link=0;first=true;continue}}
+    break}
     const left=A.ap;A.ap=0;if(left>0&&A.c.hp>0)this.dbSave(side,left);this.e('chainEnd',{side});
   },
   /* cash in the reserve */
@@ -47,7 +50,7 @@ Object.assign(Battle.prototype,{
     const startHp=D.c.hp;
     for(const i of list){const d=L.find(q=>q.i===i);if(!d||d.cost>(A.rs||0)||D.c.hp<=0||A.c.hp<=0)continue;
       if(n&&D.c.hp<startHp&&this.qtBreak&&(yield*this.qtBreak(side)))break;
-      A.rs-=d.cost;n++;this.e('ap',{side,ap:0,rs:A.rs});this.e('deathblow',{side,m:d.m,seq:d.s,n});yield*this.useMove(side,d.m,{free:1,death:1,k:.76+.05*n})}
+      A.rs-=d.cost;n++;this.e('ap',{side,ap:0,rs:A.rs});this.e('deathblow',{side,m:d.m,seq:d.s,n});yield*this.useMove(side,d.m,{free:1,death:1,s:d.s,k:.76+.05*n})}
     if(n>1)this.msg(`${n} deathblows in a row!`);this.e('chainEnd',{side});
   }
 });
@@ -67,13 +70,13 @@ function dbPanel(seq,ap,live){
   return{pips,rows,sup,L,A};
 }
 function dbMenu(){
-  const b=B.b,{pips,rows,sup,L,A}=dbPanel('',apBase(b.a(0).c)+b.dbEdge(0),0);const can=!B.opt.trainer&&!B.opt.story,court=B.opt.queen&&b.s[1].i<b.s[1].team.length-1,low=Math.min(...L.map(d=>d.cost)),start=k=>{dbQ=k?[k]:[];go({a:'chain'})};
+  const b=B.b,kept=b.a(0).brH||'',{pips,rows,sup,L,A}=dbPanel(kept,apBase(b.a(0).c)+b.dbEdge(0),!!kept);const can=!B.opt.trainer&&!B.opt.story,court=B.opt.queen&&b.s[1].i<b.s[1].team.length-1,low=Math.min(...L.map(d=>d.cost)),start=k=>{dbQ=k?[k]:[];go({a:'chain'})};
   $('acts').replaceChildren(pips,rows,sup.length?el('div.moves.sup',sup.map(([m,i])=>moveCard(m,{off:A.en<costOf(A,m),cost:costOf(A,m),on:()=>go({a:'move',i})}))):'',
-    el('div.cmds',[['z','Light Z'],['x','Medium X'],['c','Heavy C']].map(([k,t])=>el('button.sun.db'+k,{onclick:()=>start(k)},t)),(A.rs||0)>=low?el('button.coral.dbgo',{onclick:dbComboMenu},`Combo (${A.rs})`):null,A.sp>=100&&!A.aw?el('button.coral',{onclick:doAwaken},'Awaken'):null,
+    el('div.cmds',[['z','Light Z'],['x','Medium X'],['c','Heavy C']].map(([k,t])=>el('button.sun.db'+k,{onclick:()=>start(k)},t)),(A.rs||0)>=low?el('button.coral.dbgo',{onclick:dbComboMenu},`Combo ${A.rs}`):null,A.sp>=100&&!A.aw?el('button.coral',{onclick:doAwaken},'Awaken'):null,
       el('button',{onclick:()=>go({a:'guard'}),title:'Halves the next hit, restores 4 energy and saves 3 AP'},'Guard'),can?el('button.teal',{onclick:ringMenu,disabled:!!court},'Throw ring'):null,el('button',{onclick:()=>swapMenu(false),disabled:b.alive(0).length<2},'Change'),el('button',{onclick:itemMenu},'Bag'),can?el('button',{onclick:()=>go({a:'run'})},'Run'):null));
 }
 function dbComboMenu(){
-  const A=B.b.a(0),L=dbList(A.c),pick=[];const re=()=>{const left=A.rs-pick.reduce((s,i)=>s+L.find(d=>d.i===i).cost,0);line(pick.length?`${pick.length} lined up. ${left} AP left in reserve.`:'Which deathblows, in what order?');
+  const A=B.b.a(0),L=dbList(A.c),pick=[];const re=()=>{const left=A.rs-pick.reduce((s,i)=>s+L.find(d=>d.i===i).cost,0);line(pick.length?`${pick.map(i=>L.find(d=>d.i===i).m.n).join(', then ')}. ${left} AP left in reserve.`:'Which deathblows, in what order?');
     $('acts').replaceChildren(el('div.moves',L.map(d=>el('button.dbr',{disabled:d.cost>left||pick.length>=6,style:`--a:${TYPES[d.m.t[0]].c}`,onclick:()=>{pick.push(d.i);snd('tap');re()}},dbSeqEl(d.s,0),el('b',d.m.n),el('small',`${d.cost} AP${pick.filter(i=>i===d.i).length?` · ×${pick.filter(i=>i===d.i).length}`:''}`)))),
       el('div.cmds',el('button.coral.dbgo',{disabled:!pick.length,onclick:()=>go({a:'combo',list:pick.slice()})},'Unleash'),pick.length?el('button',{onclick:()=>{pick.pop();re()}},'Undo'):null,el('button',{onclick:menuBack},'Back')))};re();
 }
@@ -85,14 +88,14 @@ async function dbInput(q){
   const{pips,rows}=dbPanel(q.seq,q.ap,1);line(q.first?'Light, medium, heavy. Keep the rhythm to link them.':q.ap?`${q.ap} AP left.`:'');
   const give=k=>{if(dbAsk)dbAsk(k)};
   $('acts').replaceChildren(pips,rows,el('div.cmds.dbk',[['z','Light Z'],['x','Medium X'],['c','Heavy C']].map(([k,t])=>el('button.sun.db'+k,{disabled:DB_COST[k]>q.ap,onclick:()=>give(k)},t)),el('button',{onclick:()=>give('end')},'Finish')));cam.beat=1;
-  if(S.timing==='auto'&&!dbQ.length){const cap=q.ap+dbCost(q.seq),T=dbList(A.c).filter(d=>d.cost-dbCost(d.s.slice(0,dbProg(d.s,q.seq)))<=q.ap).sort((a,b)=>b.cost-a.cost)[0];if(T)dbQ.push(T.s[dbProg(T.s,q.seq)]);else dbQ.push('end');await wait(110)}
-  const link=t=>!q.first&&(S.timing==='auto'||t-(arena.dbHit||0)<(relaxed_()?620:400));while(dbQ.length){const k=dbQ.shift();if(k==='end'||DB_COST[k]<=q.ap)return{k,link:link(bpNow())};snd('miss')}
-  return new Promise(res=>{dbAsk=k=>{if(k!=='end'&&!(DB_COST[k]<=q.ap)){snd('miss');line('Not enough AP for that.');return}dbAsk=null;res({k,link:link(bpNow())})}});
+  if(S.timing==='auto'&&!dbQ.length){const cap=q.ap+dbCost(q.seq),T=dbList(A.c).filter(d=>d.cost-dbCost(d.s.slice(0,dbProg(d.s,q.seq)))<=q.ap).sort((a,b)=>typeof brAuto==='function'?brAuto(b)-brAuto(a):b.cost-a.cost)[0];if(T)dbQ.push(T.s[dbProg(T.s,q.seq)]);else dbQ.push('end');await wait(110)}
+  const link=t=>!q.first&&(S.timing==='auto'||t-(arena.dbHit||0)<(relaxed_()?620:400));while(dbQ.length){const k=dbQ.shift();if(k==='end'||k==='hold'&&q.seq||DB_COST[k]<=q.ap)return{k,link:link(bpNow())};snd('miss')}
+  return new Promise(res=>{dbAsk=k=>{if(k!=='end'&&!(k==='hold'?q.seq:DB_COST[k]<=q.ap)){snd('miss');line(k==='hold'?'Nothing to hold yet. Type something first.':'Not enough AP for that.');return}dbAsk=null;if(typeof brPress==='function')brPress(k);res({k,link:link(bpNow())})}});
 }
 /* Z X C belong to this system while it is on, and nothing else may have them */
 addEventListener('keydown',e=>{
   if(defAsk||!isDeath()||mode!=='battle'||!$('sheet').hidden||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase(),A=$('acts');
-  if(dbAsk||arena.dbOn){if(k in DB_COST){e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(dbAsk)dbAsk(k);else if(dbQ.length<3)dbQ.push(k)}else if(k==='enter'||k===' '){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&dbAsk)dbAsk('end')}return}
+  if(dbAsk||arena.dbOn){if(k in DB_COST){e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(dbAsk)dbAsk(k);else if(dbQ.length<3){dbQ.push(k);if(typeof brPress==='function')brPress(k)}}else if(k==='enter'||k===' '){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&dbAsk)dbAsk('end')}return}
   if(B.wait&&k in DB_COST){const b=A.querySelector('.db'+k);e.stopImmediatePropagation();if(b&&!e.repeat){e.preventDefault();b.click()}}
 },true);
 /* what a blow looks like. It lands on the key, and the next key can be pressed at once */
