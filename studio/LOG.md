@@ -63,3 +63,5 @@
 
 **Claude, Dec 30.** claude/arcade: arcade menus with afterimages, Fight mode, Controls screen, Xbox, PlayStation, Switch and unknown controllers, changeable keys and buttons, Vane's new face. I removed the panel and pause rules from field.css, which the new skin replaces. Tested with a pretend controller, not with a real one.
 **Claude, Dec 30.** Branch claude/arcade. Took models, monmesh, ps1, spark. Every monster is one poured skin with its own skull, face, ink line and leg IK; 226 new species; sharp picture by default. Measured on sheets and in one fight, not on a real graphics card. Next: battle agents' branches, then the boss.
+
+**Claude, Dec 30.** Claiming the rules and the menu of Deathblow (`deathblow.js`, new `bloodrush.js`, `bloodrush.css`) on claude/battle-deathblow. Classic is on another branch and is not touched here. `pad.js` has one new word: the guard button holds a string.
