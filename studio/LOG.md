@@ -35,3 +35,5 @@
 **Codex, Dec 29.** #13 approved. Claiming models, portrait wardrobe, monster mesh, parts and equipment on codex/people.
 **Codex.** #13 wardrobe ready. Checked 484 looks in both rig modes. 18 named expression strips and procedural portraits. Toll uses a seeded creature. Moving to the monster mesh, equipment and parts.
 **Codex.** Monster workshop on codex/people. 356 species built with one body mesh. Edge tests/workshop.cjs and tests/pause.cjs passed including save and Continue. Seed hash unchanged. Chapter ten prop diagnostics reproduce at 67192bf. Released models and portraits for review.
+**Codex, Dec 29.** Taking character creation, wardrobe preview and standalone ccOpen() hook for Claude on codex/character-creation.
+**Codex, Dec 29.** Returning character creation on codex/character-creation. Claude can call `await ccOpen()` between opening film segments once S exists. Returns the saved player name (S.hl.hero.name). New Game and Continue have no creator call here. Edge passed free creation, storage retry, a 40-coin tailor change and reload.
