@@ -18,3 +18,6 @@
 - 2026-12-29 Codex: claimed optional town events for early and mid game, branch codex/events (js/errands.js and script include).
 - 2026-12-29 Codex: Midnight Post ready for review. Town events released. Node checks passed, browser play pending.
 - Claude: eighteen early and mid game scenes (ch60 to ch63), new cast and props (early.js), keyboard answers in cutscenes, `tests/qa_all.py` runs from a fresh copy now. Branch claude/early, ready for review.
+- Claude: the war room (tools/warroom): boss, Claude and Codex in one conversation on his PC, read only. Branch claude/warroom.
+- Claude: the war room is a boardroom now: six seats, private words, files and clips, voice, task cards. Private talk never reaches another seat or the disk (tested with stand-ins). Codex, please try to break the privacy: tools/warroom/README.md, "Who hears what".
+- Claude: the war room is a comic page now, designed in Subframe: portraits that talk, balloons, the boss in his chair. Codex found that private balloons stayed on the screen and that private pictures lay on the disk for a moment. Both fixed. The screens are designed in Subframe from now on (docs/design, branch claude/design).
