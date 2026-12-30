@@ -57,7 +57,7 @@ const cbRings=()=>{const d=document.createElement('div');d.innerHTML='<svg viewB
 const cbBar=(n,f,k)=>el('button',{type:'button',onclick:f},el('b',n),k?el('small',k):null);
 /* bars: buttons; card(bar index) gives [name, line, ...things on the colour] */
 function cbFill(box,{title,line,bars,card,foot,coins}){
-  const cd=el('div.cb-card'),L=el('div.cb-ladder',bars.map((b,i)=>{b.style.setProperty('--i',i);return b})),n=bars.length;if(n>6){L.style.setProperty('--gap',n>8?'.62em':'.8em');L.style.setProperty('--bar',n>8?'3.3em':'3.4em')}
+  const cd=el('div.cb-card'),L=el('div.cb-ladder',bars.map((b,i)=>{b.style.setProperty('--i',i);return b})),n=bars.length;if(n>6){L.style.setProperty('--gap',n>9?'.42em':n>8?'.62em':'.8em');L.style.setProperty('--bar',n>9?'3.02em':n>8?'3.3em':'3.4em')}
   box.classList.add('cb');box.replaceChildren(el('div.cb-head',cbRings(),el('h2',title)),el('div.cb-line',el('p',line)),coins===undefined?'':el('div.cb-coin',el('small','Coins'),el('b',String(coins))),L,cd,el('footer',foot.flatMap(([k,t])=>[el('kbd',k),el('span',t)])));
   let now=-1,key='';const show=(i,first)=>{const c=card(i);if(!c)return;const k=c[0]+'|'+c[1];if(k===key)return;key=k;cd.replaceChildren(el('div.cb-in',el('div.cb-paper',el('h3',c[0]),el('p',c[1])),el('div.cb-pic',c.slice(2))));
     if(!first){const p=cd.querySelector('.cb-paper');cbSlide(p,60,0,0,200,0);for(const e of cd.querySelectorAll('.cb-pic>*'))cbSlide(e,120,0,30,230)}};
