@@ -10,9 +10,15 @@ const pzBtn=(g,id)=>{const v=GP.pad[g]&&GP.pad[g][id];if(v!==undefined)return v;
 const pzLabel=b=>b<0?'':PZ_NAME[PZ.fam][b];
 /* ---------- reading it ---------- */
 /* a controller that the browser does not know is taught once, button by button: each entry [0,button] or [1,axis,value] */
+/* an Xbox controller by Bluetooth or in Firefox can arrive unsorted. Two orders are common; the number of axes says which */
+function pzKnown(p){if(p.mapping==='standard'||GP.raw[p.id]||pzFam(p.id)!=='xbox')return null;const n=p.axes.length,B=i=>[0,i],f=[B(0),B(1),B(2),B(3),B(4),B(5)];
+  if(n===8)return[...f,[2,2],[2,5],B(6),B(7),B(9),B(10),[1,7,-1],[1,7,1],[1,6,-1],[1,6,1],[1,0,1],[1,1,1],[1,3,1],[1,4,1]];
+  if(n>=5)return[...f,[3,2,1],[3,2,-1],B(6),B(7),B(8),B(9),...[0,1,2,3].map(i=>n>5?[4,n-1,i]:null),[1,0,1],[1,1,1],[1,3,1],[1,4,1]];return null}
+/* the cross as one axis: eight steps round a clock, resting outside it */
+const pzHat=(v,i)=>{if(!(v>=-1.01&&v<=1.01))return 0;const k=Math.round((v+1)*3.5);return[[7,0,1],[3,4,5],[5,6,7],[1,2,3]][i].includes(k)?1:0};
 function pzRead(p){
-  const raw=p.mapping==='standard'?null:GP.raw[p.id],b=[];let ax;
-  if(raw){for(let i=0;i<16;i++){const q=raw[i];b[i]=!q?0:q[0]===0?(p.buttons[q[1]]?p.buttons[q[1]].value||+p.buttons[q[1]].pressed:0):Math.abs((p.axes[q[1]]??0)-q[2])<(q[3]?.12:.5)?1:0}ax=[16,17,18,19].map(i=>{const q=raw[i];return q?clamp((p.axes[q[1]]||0)*Math.sign(q[2]||1),-1,1):0})}
+  const raw=p.mapping==='standard'?null:GP.raw[p.id]||pzKnown(p),b=[];let ax;
+  if(raw){for(let i=0;i<16;i++){const q=raw[i];b[i]=!q?0:q[0]===2?((p.axes[q[1]]??-1)+1)/2*(p.axes[q[1]]?1:0):q[0]===3?Math.max(0,(p.axes[q[1]]||0)*q[2]):q[0]===4?pzHat(p.axes[q[1]]??9,q[2]):q[0]===0?(p.buttons[q[1]]?p.buttons[q[1]].value||+p.buttons[q[1]].pressed:0):Math.abs((p.axes[q[1]]??0)-q[2])<(q[3]?.12:.5)?1:0}ax=[16,17,18,19].map(i=>{const q=raw[i];return q?clamp((p.axes[q[1]]||0)*Math.sign(q[2]||1),-1,1):0})}
   else{for(let i=0;i<16;i++)b[i]=p.buttons[i]?p.buttons[i].value||+p.buttons[i].pressed:0;ax=[0,1,2,3].map(i=>p.axes[i]||0)}
   const z=(x,y)=>{const l=Math.hypot(x,y);if(l<GP.dead)return[0,0];const k=Math.min(1,(l-GP.dead)/(1-GP.dead))/l;return[x*k,y*k]};return{b,ax:[...z(ax[0],ax[1]),...z(ax[2],ax[3])]}}
 /* ---------- what are you doing? ---------- */
@@ -40,18 +46,22 @@ function pzMove(d){
 const PZ_AR={u:'ArrowUp',d:'ArrowDown',l:'ArrowLeft',r:'ArrowRight'};
 function pzStep(d){const box=pzBox(),a=document.activeElement,to=a&&box.contains(a)&&!gpTyping(a)?a:null,was=document.activeElement,e=pzHit(PZ_AR[d],to);if(!e.defaultPrevented&&document.activeElement===was)pzMove(d)}
 function pzOk(){
-  const box=pzBox(),a=document.activeElement;if(a&&box.contains(a)&&a!==box&&a.matches('button,a,[role=option],[role=tab],input[type=checkbox],input[type=radio]')){a.click();return}
+  const box=pzBox(),a=document.activeElement;if(mode==='battle'&&B&&B.wait&&!pzTop()){const c=$('acts').querySelector('button.cur:not(:disabled)');if(c)return c.click()}if(a&&box.contains(a)&&a!==box&&a.matches('button,a,[role=option],[role=tab],input[type=checkbox],input[type=radio]')){a.click();return}
   if(mode==='battle'&&B&&B.wait&&!pzTop()){const c=$('acts').querySelector('button.cur:not(:disabled)')||$('acts').querySelector('button:not(:disabled)');if(c)c.click();return}
   if(a&&gpTyping(a)){a.blur();return pzMove('d')}const e=pzHit('Enter');if(!e.defaultPrevented&&!pzHit(' ').defaultPrevented)pzMove('d')}
 const PZ_NAMES=['Marnie','Wilf','Odette','Bram','Juno','Tully','Ines','Rook','Fern','Casper','Nadia','Otis','Pip','Selma','Hugo','Wren'];
 /* ---------- every frame ---------- */
 function pzTick(now){
-  requestAnimationFrame(pzTick);let L;try{L=navigator.getGamepads?navigator.getGamepads():[]}catch(e){return}let p=null;for(const q of L)if(q&&q.connected&&(!p||q.timestamp>p.timestamp))p=q;
+  requestAnimationFrame(pzTick);let L;try{L=navigator.getGamepads?navigator.getGamepads():[]}catch(e){PZ.barred=1;return}const pads=[...L].filter(q=>q&&q.connected),busy=q=>q.buttons.some(b=>b.pressed||b.value>.5)||q.axes.slice(0,2).some(v=>Math.abs(v)>.6&&Math.abs(v)<=1);
+  /* Windows often shows one controller twice. The one in use keeps the job until it has been still for a while and another is pressed */
+  let p=pads.find(q=>q.index===PZ.ix&&q.id===PZ.id);if(p&&busy(p))PZ.act=now;if(!p||now-(PZ.act||0)>700){const o=pads.find(q=>q!==p&&q.buttons.some(b=>b.pressed||b.value>.5));if(o){if(p)pzAllUp();p=o;PZ.act=now;PZ.was=[]}else if(!p)p=pads.find(q=>q.mapping==='standard')||pads[0]||null}if(p)PZ.ix=p.index;
   if(!p){if(PZ.id){PZ.id='';pzAllUp();gpPadOff();if(typeof toast==='function')toast('The controller has gone. The keyboard still works.')}return}
-  if(PZ.id!==p.id){PZ.id=p.id;PZ.fam=pzFam(p.id);PZ.was=[];const known=p.mapping==='standard'||GP.raw[p.id];if(typeof toast==='function')toast(known?`${pzTitle[PZ.fam]} connected. The buttons are in Options, Controls.`:'This controller is new here. Teach it in Options, Controls.')}
-  if(!document.hasFocus()&&!window.GP_TEST){if(Object.keys(PZ.keys).length)pzAllUp();return}
+  if(PZ.id!==p.id){PZ.id=p.id;PZ.fam=pzFam(p.id);PZ.was=[];const known=p.mapping==='standard'||GP.raw[p.id]||pzKnown(p);if(typeof toast==='function')toast(known?`${pzTitle[PZ.fam]} connected. The buttons are in Options, Controls.`:'This controller is new here. Teach it in Options, Controls.')}
+  if(document.hidden||!document.hasFocus()&&window.top===window&&!window.GP_TEST){if(Object.keys(PZ.keys).length)pzAllUp();return}
+  if(!document.hasFocus()&&!window.GP_TEST&&now>(PZ.fc||0)&&p.buttons.some(b=>b.pressed)){PZ.fc=now+1500;try{window.focus()}catch(e){}}
   PZ.pad=p;if(PZ.teach)return pzTeach(p);
   const r=pzRead(p),b=PZ.now=r.b.map(v=>v>.4),was=PZ.was,dt=Math.min(.05,(now-PZ.last)/1000||.016);PZ.last=now;PZ.ax=r.ax;const hit=i=>i>=0&&b[i]&&!was[i];PZ.was=b;
+  {const n=$('cp-live');if(n&&now>(PZ.lv||0)){PZ.lv=now+60;const w=b.map((v,i)=>v?pzLabel(i):'').filter(Boolean),s=v=>(v<0?'-':'+')+Math.abs(v).toFixed(1);n.textContent=`${w.join(' ')||'Press anything'}   Sticks ${r.ax.map(s).join(' ')}`}}
   if(PZ.ear){for(let i=0;i<16;i++)if(hit(i)){const f=PZ.ear;PZ.ear=null;f(i);break}return}
   if(b.some((v,i)=>v&&!was[i])||Math.hypot(r.ax[0],r.ax[1])>.5)gpPadUse();if(!gpPadOn)return;
   const ctx=pzCtx();if(ctx!==PZ.ctx){pzAllUp();PZ.ctx=ctx;PZ.dir='';PZ.lock=b.slice()}
@@ -103,7 +113,7 @@ setInterval(()=>{if(!gpPadOn||typeof $!=='function')return;for(const b of docume
 {const n=$('line'),o=new MutationObserver(()=>{if(!gpPadOn&&!Object.keys(GP.key.fight).length)return;o.disconnect();const W=document.createTreeWalker(n,4);for(let q;q=W.nextNode();){const v=q.data.replace(/\b(Space|[ZXCVQF])\b(?!')/g,(m,k)=>gpT(k,'fight'));if(v!==q.data)q.data=v}o.takeRecords();o.observe(n,{childList:true,characterData:true,subtree:true})});o.observe(n,{childList:true,characterData:true,subtree:true})}
 /* arrow keys walk through every panel, for the keyboard as well */
 addEventListener('keydown',e=>{if(e.defaultPrevented||e.cp||$('sheet').hidden||pzTop()||gpTyping(e.target)||e.ctrlKey||e.metaKey||e.altKey)return;const d={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'}[e.key];if(d){e.preventDefault();pzMove(d)}});
-addEventListener('blur',pzAllUp);requestAnimationFrame(pzTick);
+addEventListener('blur',()=>{if(!gpPadOn)pzAllUp()});requestAnimationFrame(pzTick);
 
 /* ================= the Controls screen ================= */
 const GP_PAGES=[['walk','Walking','Out and about. Click a key or a button, then press the new one.'],['fight','Fighting','Every system uses these. Jump, dodge and counter share the hitting keys.'],['drive','Wheels','Steer with the left stick.'],['games','Small games','Races, minigames, dates and the band. The stick is the arrow keys.'],['gun','Gunfight','Left stick walks, right stick aims.'],['pad','Controller','']];
@@ -122,6 +132,7 @@ function gpRoom(done){
       w?el('button.cp-b',{type:'button',disabled:true},'Stick'):el('button.cp-b',{type:'button','aria-label':n+', button',onclick:e=>askBtn(g,a,e.currentTarget)},pzLabel(b)||'None'))})};
   const flip=(n,t,v,f)=>el('div.cp-r.wide',{'data-id':n},el('span',el('b',n),el('small',t)),el('button.cp-k',{type:'button','aria-pressed':String(!!v),onclick:()=>{f();gpSave();draw(n,0)}},v?'On':'Off'));
   const padRows=()=>[flip('Confirm on the right','The Switch way round. It follows your controller until you change it.',pzFlip(),()=>{GP.flip=pzFlip()?0:1}),flip('Walk with the cross','The cross walks instead of opening Team, Bag, Guide and Camp.',GP.dpad,()=>{GP.dpad=GP.dpad?0:1}),flip('Look the other way up','Push up, look down.',GP.inv,()=>{GP.inv=GP.inv?0:1}),flip('Rumble','Blows you can feel.',GP.rumble,()=>{GP.rumble=GP.rumble?0:1;if(GP.rumble&&PZ.pad&&PZ.pad.vibrationActuator)PZ.pad.vibrationActuator.playEffect('dual-rumble',{duration:160,strongMagnitude:.7,weakMagnitude:.5}).catch(()=>{})}),
+    el('div.cp-r.wide',{'data-id':'live'},el('span',el('b','What it sends'),el('small',{id:'cp-live'},PZ.barred?'This browser does not let the page see controllers. Chrome or Edge will.':'Press any button on it.')),el('span')),
     el('div.cp-r.wide',{'data-id':'teach'},el('span',el('b','Teach it'),el('small','For a controller whose buttons come out wrong. Takes half a minute.')),el('button.cp-k',{type:'button',disabled:!PZ.id,onclick:()=>pzLearn(box,()=>draw('teach',0))},'Start'))];
   const L=el('div.cb-ladder',GP_PAGES.map(([k,n],i)=>el('button',{type:'button','data-k':k,style:'--i:'+i,onclick:()=>{const f=box.querySelector('.cp-list button:not(:disabled)');if(f)f.focus()},onfocus:()=>{if(page!==k){page=k;msg='';draw()}},onpointerenter:e=>{if(!gpEar&&!PZ.ear&&document.activeElement!==e.currentTarget)e.currentTarget.focus({preventScroll:true})}},el('b',n)))),cd=el('div.cb-card');
   function draw(id,col){const q=GP_PAGES.find(p=>p[0]===page),fam=PZ.id?`${pzTitle[PZ.fam]} connected.`:'No controller yet. Pair it with Windows, then press any button on it.';for(const b of L.children)b.classList.toggle('chosen',b.dataset.k===page);

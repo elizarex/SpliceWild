@@ -26,7 +26,7 @@ const gpTyping=t=>!!(t&&t.matches&&t.matches('input:not([type=range],[type=check
 for(const type of['keydown','keyup'])addEventListener(type,e=>{
   if(e.cp||!e.isTrusted&&!window.GP_TEST)return;
   if(gpEar){e.preventDefault();e.stopImmediatePropagation();if(type==='keydown'&&!e.repeat)gpEar(e.key);return}
-  if(type==='keydown'&&gpPadOn&&typeof gpPadOff==='function')gpPadOff();
+  if(type==='keydown'&&gpPadOn&&typeof gpPadOff==='function'&&!(PZ.now&&PZ.now.some(Boolean)))gpPadOff();
   if(gpTyping(e.target)||e.ctrlKey||e.metaKey||e.altKey&&type==='keydown')return;
   const k=gpNorm(e.key);let to;if(type==='keyup'){to=gpHeld[k];delete gpHeld[k]}else{const T=GP.key[typeof mode!=='undefined'&&mode==='battle'?'fight':'walk'];to=T[k];if(to)gpHeld[k]=to}
   if(!to||to===k)return;e.stopImmediatePropagation();if(gpSend(type,to,e.target===window||e.target===document?null:e.target,e.repeat).defaultPrevented)e.preventDefault()
