@@ -39,23 +39,33 @@ function raTeam(who,lv,k){
 const RA_EV=SAGA.filter(e=>e.npc);SAGA.push=function(...a){for(const e of a)if(e.npc)RA_EV.push(e);return Array.prototype.push.apply(this,a)};
 const raOkay=()=>S&&W&&S.party&&S.party.length&&S.story!==1&&!S.omen;
 function raOpenList(){
-  if(!raOkay()||sgBusy)return[];const q=sgS(),A=raS(),gap=S.steps-Math.max(A.T??-999,-999),out=[];
-  for(const e of RA_EV){if(q.done[e.id]||(S.end==='hold')!==!!e.end||!sgIf(e))continue;if(!A.at[e.id]&&gap<(e.gap??45))continue;out.push(e);if(out.length>1)break}return out;
+  if(!raOkay()||sgBusy)return[];const q=sgS(),A=raS(),gap=S.steps-Math.max(A.T??0,A.c.o??0),any=S.steps-(q.T??-999),t=CT.on||room?null:W.townAt(S.x,S.y),out=[];let fresh=0;
+  for(const e of RA_EV){if(q.done[e.id]||(S.end==='hold')!==!!e.end||!sgIf(e))continue;const sp=e.npc.spot,at=A.at[e.id],put=at||CT.on&&A.at[e.id+'C'+CT.c],g=raGap(e);
+    /* one new person at a time, and never on the heels of another scene */
+    if(!put){if(fresh||gap<g||any<Math.min(40,g))continue;fresh=1}
+    /* nobody waits for ever in a town that you have left: they come after you. Whoever stands at your own door stays there, and takes nobody's turn */
+    if(sp==='home'&&!e.end&&!CT.on&&Math.hypot(W.towns[0].x-S.x,W.towns[0].y-S.y)>70)continue;
+    if(t&&at&&at!==t.id&&!RA_STAY.has(sp))A.at[e.id]=t.id;
+    out.push(e);if(out.length>1)break}return out;
 }
+/* steps between one person and the next. Before the fifth ribbon the valley is full of people, so nobody comes sooner than RA_MIN (a gap of 0 means at once) */
+const RA_MIN=110,RA_STAY=new Set(['home','stairs','door']),raGap=e=>{const g=e.gap??45;return g&&ribN()<5?Math.max(g,RA_MIN):g};
 const raWonTown=()=>{const w=Object.keys(rib().won).filter(id=>(CT.on?CT.IW:W).towns.some(t=>t.id===id));return w[w.length-1]||S.rest||'a'};
 const raPos={};
+/* somebody else has taken the spot since we chose it, or a second person with a mark stands right next to it */
+const raCrowd=(e,x,y)=>W.npcs.some(n=>n.id!=='ra_'+e.id&&(n.x===x&&n.y===y||n.ra&&n.mark&&!n.id.startsWith('ras_')&&Math.max(Math.abs(n.x-x),Math.abs(n.y-y))<4));
 /* a tile near a door where somebody could stand about without being in the way */
 function raStandNear(x0,y0,far=3.4,sd=''){
-  let b=null,bs=1e9;const N=nearBy().buildings.length?W.buildings:W.buildings;for(let y=y0-5;y<=y0+8;y++)for(let x=x0-8;x<=x0+8;x++){if(!W.inb(x,y))continue;const i=W.I(x,y);if(W.solid[i]||W.obj[i]||!(W.dist[i]>=0)||W.ground[i]===G.BRIDGE||x===S.x&&y===S.y)continue;if(doorBlock(x,y))continue;if(W.npcs.some(n=>Math.abs(n.x-x)+Math.abs(n.y-y)<2))continue;let f=0;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++)f+=W.solid[W.I(x+u,y+v)]?0:1;if(f<7)continue;const s=Math.abs(Math.hypot(x-x0,y-y0)-far)+(y<y0?2.5:0)+(hashStr(sd+x+','+y)%10)/14+(W.ground[i]===G.PATH?.7:0);if(s<bs){bs=s;b={x,y}}}return b;
+  let b=null,bs=1e9;const N=nearBy().buildings.length?W.buildings:W.buildings;for(let y=y0-5;y<=y0+8;y++)for(let x=x0-8;x<=x0+8;x++){if(!W.inb(x,y))continue;const i=W.I(x,y);if(W.solid[i]||W.obj[i]||!(W.dist[i]>=0)||W.ground[i]===G.BRIDGE||x===S.x&&y===S.y)continue;if(doorBlock(x,y))continue;if(W.npcs.some(n=>Math.max(Math.abs(n.x-x),Math.abs(n.y-y))<(n.ra&&n.mark?4:2)))continue;let f=0;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++)f+=W.solid[W.I(x+u,y+v)]?0:1;if(f<7)continue;const s=Math.abs(Math.hypot(x-x0,y-y0)-far)+(y<y0?2.5:0)+(hashStr(sd+x+','+y)%10)/14+(W.ground[i]===G.PATH?.7:0);if(s<bs){bs=s;b={x,y}}}return b;
   function doorBlock(x,y){return N.some(b=>Math.abs(b.dx-x)<=1&&y>b.dy&&y<=b.dy+2)}
 }
 const raAnchorNear=()=>{const g=CT.global(S.x,S.y);let b='gate',bd=1e9;const A=CT.anchors(CT.c);for(const k in A){const d=Math.hypot(A[k].x-g.x,A[k].y-g.y);if(d<bd){bd=d;b=k}}return b};
 /* -> {x,y} in the world you are in now (or far, with a direction), and what to call it */
 function raWhere(e){
-  const A=raS(),sp=e.npc.spot;if(CT.on){if(sp==='stairs'||sp==='door'||sp==='home')return{out:1,n:'back on the island'};const k=e.id+'C'+CT.c,at=A.at[k]||(A.at[k]=raAnchorNear()),a=CT.at(CT.c,at)||CT.at(CT.c,'gate'),l=CT.local(a.x,a.y+5);if(!l)return{x:a.x-CT.ox,y:a.y-CT.oy,far:1,n:`at ${a.n}`};const pk=k+W.seed+at;let p=raPos[pk];if(!p){const f=raStandNear(l.x,l.y,2.5,e.id);if(!f)return{x:l.x,y:l.y,far:1,n:`at ${a.n}`};p=raPos[pk]=CT.global(f.x,f.y)}const q=CT.local(p.x,p.y);return q?{...q,n:`at ${a.n}`}:{x:p.x-CT.ox,y:p.y-CT.oy,far:1,n:`at ${a.n}`}}
+  const A=raS(),sp=e.npc.spot;if(CT.on){if(sp==='stairs'||sp==='door'||sp==='home')return{out:1,n:'back on the island'};const k=e.id+'C'+CT.c,at=A.at[k]||(A.c.o=S.steps,A.at[k]=raAnchorNear()),a=CT.at(CT.c,at)||CT.at(CT.c,'gate'),l=CT.local(a.x,a.y+5);if(!l)return{x:a.x-CT.ox,y:a.y-CT.oy,far:1,n:`at ${a.n}`};const pk=k+W.seed+at;let p=raPos[pk];if(p){const c=CT.local(p.x,p.y);if(c&&raCrowd(e,c.x,c.y))p=null}if(!p){const f=raStandNear(l.x,l.y,2.5,e.id);if(!f)return{x:l.x,y:l.y,far:1,n:`at ${a.n}`};p=raPos[pk]=CT.global(f.x,f.y)}const q=CT.local(p.x,p.y);return q?{...q,n:`at ${a.n}`}:{x:p.x-CT.ox,y:p.y-CT.oy,far:1,n:`at ${a.n}`}}
   const L=W.league;if((sp==='stairs'||sp==='door')&&L){const pk=e.id+W.seed;let p=raPos[pk];if(!p){const b=W.buildings.find(b=>b.k==='league');p=raPos[pk]=sp==='door'?raStandNear(b.dx,b.dy+1,3.2,'d')||{x:b.dx+2,y:b.dy+3}:raStandNear(L.x+3,L.yB+3,2,'s')||{x:L.x+2,y:L.yB+3}}return{...p,n:sp==='door'?'at the top of the great stairs':'at the foot of the great stairs'}}
-  const t=W.towns.find(q=>q.id===(sp==='home'?'a':A.at[e.id]))||W.towns.find(q=>q.id===raWonTown())||W.towns[0];A.at[e.id]=t.id;const B=W.buildings.filter(b=>b.town===t.id),b=sp==='home'?B.find(b=>b.role==='home'):B.find(b=>b.k===(sp==='town'?'shop':sp))||B.find(b=>b.k==='rest')||B[0];
-  if(sp==='rest'&&b&&b.k==='rest')return{x:b.dx,y:b.dy,room:b,n:`in the Rest House in ${t.n}`};const pk=e.id+W.seed+t.id;let p=raPos[pk];if(!p){p=raStandNear(b.dx,b.dy+1,sp==='town'?4.4:3.4,e.id);if(!p)return{x:b.dx,y:b.dy,far:1,n:`in ${t.n}`};raPos[pk]=p}
+  const t=W.towns.find(q=>q.id===(sp==='home'?'a':A.at[e.id]))||W.towns.find(q=>q.id===raWonTown())||W.towns[0];if(!A.at[e.id])A.c.o=S.steps;A.at[e.id]=t.id;const B=W.buildings.filter(b=>b.town===t.id),b=sp==='home'?B.find(b=>b.role==='home'):B.find(b=>b.k===(sp==='town'?'shop':sp))||B.find(b=>b.k==='rest')||B[0];
+  if(sp==='rest'&&b&&b.k==='rest')return{x:b.dx,y:b.dy,room:b,n:`in the Rest House in ${t.n}`};const pk=e.id+W.seed+t.id;let p=raPos[pk];if(p&&raCrowd(e,p.x,p.y))p=null;if(!p){p=raStandNear(b.dx,b.dy+1,sp==='town'?4.4:3.4,e.id);if(!p)return{x:b.dx,y:b.dy,far:1,n:`in ${t.n}`};raPos[pk]=p}
   return{...p,n:`${{stadium:'outside the stadium',home:'outside your house',shop:'by the shop',rest:'by the Rest House'}[b.role==='home'?'home':b.k]||'about'} in ${t.n}`};
 }
 const raName=w=>{const q=raWho(w);return q?q.n:w};
@@ -104,12 +114,12 @@ const raFirst=e=>{let w=null;for(const s of e.do){if(s[0]==='say'||s[0]==='ask')
 sgStep=()=>{
   if(room||S.steps%5||sneaking||!isFree()||nab||raSum||roam.some(r=>Math.hypot(r.x-S.x,r.y-S.y)<4))return false;const e=sgNext(['any',W.townAt(S.x,S.y)?'town':'road'],null);if(!e)return false;
   const w=RA_AUTO.has(e.id)?null:raFirst(e),p=w&&!CT.up?raAhead():null;if(w&&!CT.up&&!p)return false;
-  if(p){const nm=raName(w),n=raPut('ras_'+e.id,p.x,p.y,{n:nm,look:raLook(w),mark:'!',small:RA_KID.has(w),raw:w});n.act=()=>raTalk(e,n);n.cue=['wave',1600];raSum={e,n};snd('chime');toast(w==='man'&&!S.vane?'Somebody is standing a little way off, very still.':`${nm} is a little way off, and wants a word with you.`,4600);return false}
+  if(p){const nm=raName(w),n=raPut('ras_'+e.id,p.x,p.y,{n:nm,look:raLook(w),mark:'!',small:RA_KID.has(w),raw:w});n.act=()=>raTalk(e,n);n.cue=['wave',1600];raSum={e,n};snd('chime');toast(w==='man'&&!S.vane?'Somebody is standing a little way off, very still.':`${nm} is a little way off, and wants a word with you.`,4600);return true}
   P.path=[];after=null;keys.clear();hold=null;mode='talk';setTimeout(()=>sgPlay(e),240);return true;
 };
 /* somewhere you could walk to, six to ten steps on, in front of you if that can be done */
 function raAhead(){
-  const D=new Map([[W.I(S.x,S.y),0]]),q=[[S.x,S.y]],[fx,fy]=DIRS[S.dir];let b=null,bs=1e9;for(let h=0;h<q.length&&h<700;h++){const[x,y]=q[h],d=D.get(W.I(x,y));if(d>12)break;if(d>=6){let f=0;for(const[u,v]of DIRS)f+=solidAt(x+u,y+v)?0:1;const s=Math.abs(d-7)-((x-S.x)*fx+(y-S.y)*fy)*.35+(4-f)*1.5+(W.obj[W.I(x,y)]?3:0);if(s<bs&&f>1&&!nearBy().buildings.some(q=>Math.abs(q.dx-x)<2&&y>q.dy&&y<q.dy+3)){bs=s;b={x,y}}}for(const[u,v]of DIRS){const X=x+u,Y=y+v,i=W.I(X,Y);if(D.has(i)||solidAt(X,Y))continue;D.set(i,d+1);q.push([X,Y])}}return b;
+  const D=new Map([[W.I(S.x,S.y),0]]),q=[[S.x,S.y]],[fx,fy]=DIRS[S.dir];let b=null,bs=1e9;for(let h=0;h<q.length&&h<700;h++){const[x,y]=q[h],d=D.get(W.I(x,y));if(d>12)break;if(d>=6){let f=0;for(const[u,v]of DIRS)f+=solidAt(x+u,y+v)?0:1;const s=Math.abs(d-7)-((x-S.x)*fx+(y-S.y)*fy)*.35+(4-f)*1.5+(W.obj[W.I(x,y)]?3:0)+(W.npcs.some(n=>Math.max(Math.abs(n.x-x),Math.abs(n.y-y))<2)?6:0);if(s<bs&&f>1&&!nearBy().buildings.some(q=>Math.abs(q.dx-x)<2&&y>q.dy&&y<q.dy+3)){bs=s;b={x,y}}}for(const[u,v]of DIRS){const X=x+u,Y=y+v,i=W.I(X,Y);if(D.has(i)||solidAt(X,Y))continue;D.set(i,d+1);q.push([X,Y])}}return b;
 }
 
 /* ---------- finding them: over the head, on the maps, in the goal box, in the journal ---------- */

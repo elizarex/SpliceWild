@@ -140,7 +140,7 @@ function cnWho(a,h){
   const st=a.x!=null&&a.key!=null,m=st?a.e&&RS&&RS.act[a.id]===a?a.e.m:null:a.m;
   if(st&&!m){const y=raGY(a)+(a.lift||0);return{e:[a.x,y+a.h*.87,a.z],h:a.h,hd:a.h*.24,yaw:a.yaw,g:y}}
   const F=cnFace(m),s=cnScale(m),top=st?a.h:(m.userData.top||1.3)*s;m.updateWorldMatrix(true,true);if(F.o)cnA.copy(F.v).applyMatrix4(F.o.matrixWorld);else{m.getWorldPosition(cnA);cnA.y+=top*.8}
-  const E=[cnA.x,cnA.y,cnA.z];m.getWorldPosition(cnA);return{e:E,h:Math.max(top,.35),hd:F.h*s,yaw:st?a.yaw:m.rotation.y,g:cnA.y}}
+  const E=[cnA.x,cnA.y,cnA.z];let hd=F.h*s;m.getWorldPosition(cnA);/* some small round ones wear the colour of an eye all over: then guess where the face is */if(st&&a.c&&hd>top*.6){E[0]=cnA.x+Math.sin(a.yaw)*top*.3;E[1]=cnA.y+top*.6;E[2]=cnA.z+Math.cos(a.yaw)*top*.3;hd=top*.36}return{e:E,h:Math.max(top,.35),hd,yaw:st?a.yaw:m.rotation.y,g:cnA.y}}
 
 /* ---------- sizes: how much of the world the free part of the picture is high ---------- */
 const CN_SIZE=['wide','full','mid','close','eye'],cnTall=(z,w)=>z==='wide'?Math.max(w.h*2.05,1.7):z==='full'?w.h*1.5:z==='mid'?Math.max(w.h*.9,w.hd*2.9):z==='close'?Math.max(w.h*.6,w.hd*2.35):Math.max(w.h*.3,w.hd*1.12);
@@ -301,19 +301,21 @@ function cnCost(P,e,O,over,e2){
   const v=cnSee(P,[e,...O.map(b=>b.w.e)]),me=v[0],tn=Math.tan(P.f*CN_RAD/2);O.forEach((b,i)=>{const q=v[i+1],hb=b.w.hd/(2*Math.max(.1,q.z)*tn),dx=Math.abs(q.x-me.x)*lowW/lowH,ov=over===b.a;if(!ov&&Math.hypot(px-b.w.e[0],pz-b.w.e[2])<(b.a.c?.95:.72))c+=6;if(q.z>0&&q.z<me.z-.12&&dx<hb*.62+.1)c+=ov?2.5:3.2;if(!ov&&q.z>0&&q.z<me.z*.62&&q.x>-.05&&q.x<1.05)c+=.9;if(q.z>.3&&cnStrip(q.y)<-.02&&q.x>0&&q.x<1&&!ov)c+=.35});
     /* a wall that fills half of the picture is in the way as well, even if it hides nobody */
   if(c<3){const d=[e[0]-px,e[1]-py,e[2]-pz],l=Math.hypot(d[0],d[2])||1,h=l*Math.tan(P.f*CN_RAD/2)*lowW/lowH*.8;for(const k of[-1,1])for(const u of[.35,.65]){const x=px+d[0]*u+d[2]/l*h*u*k,z=pz+d[2]*u-d[0]/l*h*u*k;if(py+d[1]*u<raTall(x,z)-.1)c+=.55}}
-  if(e2){const b=cnSee(P,[e2])[0];O.forEach((o,i)=>{const q=v[i+1];if(over!==o.a&&q.z>0&&q.z<b.z-.2&&(Math.abs(q.x-b.x)<.07||(q.x-me.x)*(q.x-b.x)<0))c+=2.2})}
+  if(e2){const b=cnSee(P,[e2])[0];O.forEach((o,i)=>{const q=v[i+1];if(over!==o.a&&q.z>0&&q.z<b.z-.2&&(Math.abs(q.x-b.x)<.07||(q.x-me.x)*(q.x-b.x)<0))c+=2.2});
+    /* a post in front of the other one, or between the two, spoils a picture of two people */
+    for(const T of[e2,[(e[0]+e2[0])/2,(e[1]+e2[1])/2-.2,(e[2]+e2[2])/2]])for(let i=3;i<12;i++){const u=i/12;if(T[1]+(py-T[1])*u<raTall(T[0]+(px-T[0])*u,T[2]+(pz-T[2])*u)){c+=.7;break}}}
   if(room&&(px<1.1||px>room.w+.9||pz<1.4||pz>room.h+7))c+=5;return c}
 const cnShot0=raShot;
 raShot=function(kind,A,B,o={}){try{return cnStage(kind,A,B,o)}catch(e){if(!cnStage.err){cnStage.err=1;console.warn('cinema: the stage kept its old camera',e)}return cnShot0(kind,A,B,o)}};
 function cnStage(kind,A,B,o){
-  const R=RS,L=Object.values(R.act).filter(a=>!a.gone&&!a.leave);if(!A||A.gone)A=R.act.me;if(!B||B.gone||B===A||B.id===A.id)B=A===R.act.me?L.find(a=>a!==A&&!a.c)||null:R.act.me;cnLook(1);if(!R.cnNew){R.cnNew=1;cnNewScene()}
+  const R=RS,L=Object.values(R.act).filter(a=>!a.gone&&!a.leave);if(!A||A.gone)A=R.act.me;if(!B||B.gone||B===A||B.id===A.id)B=A===R.act.me?L.find(a=>a!==A&&!a.c)||null:R.act.me;if(o.own)B=null;cnLook(1);if(!R.cnNew){R.cnNew=1;cnNewScene()}
   const w=cnWho(A),bw=B&&cnWho(B),front=R.th,to=bw?Math.atan2(bw.e[0]-w.e[0],bw.e[2]-w.e[2]):A.yaw,far=bw?Math.hypot(bw.e[0]-w.e[0],bw.e[2]-w.e[2]):9,tn=cnTone(R.cnTx,{who:A.id});
   /* one side of the line, for the whole scene */
   const sd=bw?(Math.cos(cnWrap(to+PI/2-front))>=0?1:-1):Math.sin(front-A.yaw)>=0?1:-1,face=bw&&!A.leave?to:A.yaw,roll=o.tilt!=null?CN.dutch(o.tilt):o.r!=null?o.r:cnTilt(tn,-sd);let z=o.again?o.size:cnSize(o.size||(kind==='face'&&A.c?'mid':CN_KIND[kind]||'mid')),sp,mv=o.mv,over=null,sub=A;
   if(kind==='wide'||kind==='high'){const all=[w,...L.filter(a=>a!==A&&a.id!==A.id&&Math.hypot(a.x-A.x,a.z-A.z)<5.5).map(a=>cnWho(a))];sp=cnCrowd(all,{size:z,yaw:front+(cnH.n%2?.22:-.22),pitch:kind==='high'?.85:.17,roll,y:kind==='high'?.42:undefined,f:o.f});mv=mv||'crane'}
   else if((kind==='ots'||kind==='back')&&bw&&far<4.5){const bk=kind==='back';sub=bk?B:A;sp=cnTwo(bk?bw:w,bk?w:bw,{over:1,size:z,sd:bk?-sd:sd,roll,f:o.f});if(sp.over)over=bk?A:B;mv=mv||'push'}
   else if(kind==='two'&&bw&&far<4.2){sp=cnTwo(w,bw,{size:z,sd,roll,f:o.f});mv=mv||(cnH.n%2?'arc':'push')}
-  else{sp=cnSpec(w,{size:z,on:o.on,yaw:face+sd*(kind==='side'||kind==='lead'?.62:.46),pitch:kind==='low'?-.2:.03,roll,f:o.f||(kind==='low'?38:0)});if(!o.on)sp.x=Math.sin(face-sp.az)>=0?CN_G:1-CN_G;mv=mv||(tn.sad>=1?'pull':cnH.n%3?'push':'arc')}
+  else{sp=cnSpec(w,{size:z,on:o.on,yaw:face+(kind==='back'?PI:0)+sd*(kind==='side'||kind==='lead'?.62:.46),pitch:kind==='low'?-.2:.03,roll,f:o.f||(kind==='low'?38:0)});if(!o.on)sp.x=Math.sin(face-sp.az)>=0?CN_G:1-CN_G;mv=mv||(tn.sad>=1?'pull':cnH.n%3?'push':'arc')}
   const sw=sub===A?w:bw,O=L.filter(a=>a!==sub&&a.id!==sub.id).map(a=>({a,w:cnWho(a)})),bk=!['wide','high','two','back'].includes(kind);let best=null,bc=1e9;
   for(const m of[1,.84,.7])for(const q of[0,.18,-.18,.36,-.36,.6,-.6,.9,-.9,1.3,-1.3,1.9,-1.9,2.6]){for(const e of[0,.12,.3]){const s={...sp,az:sp.az+q,el:sp.el+e,d:sp.d*m};
       /* round to the other cheek: change lines too, so that there is still room in front of the nose */

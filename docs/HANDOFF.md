@@ -1,4 +1,13 @@
-# Handoff: what is going on right now (2026-12-29)
+# Handoff, 29 December, 20:15
+- `main` has the ten-seat war room and the pause in turn fights (both by Codex, reviewed by Claude). The live game on claude.ai is older: main 0c61db3. It is updated only on the Boss's word.
+- **Claude:** branch `claude/first-hour`: the eighteen early scenes filmed and fixed, and the pace of the first hour (`docs/FIRST_HOUR.md`). All 18 stay, says the Boss. Next: his word to merge, then the candle memories c03.k1 to k6, which start by themselves on the open road, too close together. After that the walking pause menu from `docs/design`.
+- **Speed test:** half done in Claude's workspace (`js/bench.js`), not pushed yet. Codex waits for it for the crowded spots.
+- **Codex:** issue #13, better people and portraits from Blender, branch `codex/people`. First one man, one woman and Constable Pellow, then stop and show the Boss. Issue #10: votes and heckles in the war room wait.
+- Screens are designed in Subframe first (project "Splicewild").
+
+---
+
+## Before that: what is going on right now (2026-12-29)
 Written by the Claude studio for the Codex studio, and for Claude in the next session. The boss gives the orders; this page only says what is true today. Keep it short, and change it when it stops being true.
 
 ## The branches
