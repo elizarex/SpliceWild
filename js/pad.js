@@ -34,7 +34,7 @@ const pzDown=(k,to)=>{if(PZ.keys[k])return;PZ.keys[k]=to||document.body;gpSend('
 const pzHit=(k,to)=>{const e=gpSend('keydown',k,to);gpSend('keyup',k,to);return e};
 /* ---------- menus: the nearest thing in that direction ---------- */
 const pzBox=()=>pzTop()||(!$('sheet').hidden?$('panel'):!$('talk').hidden?$('talk'):mode==='title'?$('title'):mode==='battle'?$('battle'):document.body);
-const pzThings=box=>[...box.querySelectorAll('button:not(:disabled),input:not(:disabled),select,textarea,a[href],[tabindex="0"]')].filter(e=>e.getClientRects().length&&!e.closest('[inert],.cb-ghost')&&(e.tabIndex>=0||e.matches('.cc-chip,.cc-cut,.wr-item,.cc-tab')));
+const pzThings=box=>[...box.querySelectorAll('button:not(:disabled),input:not(:disabled),select,textarea,a[href],[tabindex="0"]')].filter(e=>e.getClientRects().length&&e.id!=='seed'&&!e.closest('[inert],.cb-ghost')&&(e.tabIndex>=0||e.matches('.cc-chip,.cc-cut,.wr-item,.cc-tab')));
 function pzMove(d){
   const box=pzBox(),L=pzThings(box);if(!L.length)return;let a=document.activeElement;if(!L.includes(a))a=null;
   if(a&&a.matches('input[type=range]')&&(d==='l'||d==='r')){d==='l'?a.stepDown():a.stepUp();a.dispatchEvent(new Event('input',{bubbles:true}));a.dispatchEvent(new Event('change',{bubbles:true}));return}
@@ -43,6 +43,11 @@ function pzMove(d){
       const side=d==='l'||d==='r'?Math.max(0,Math.max(q.top-r.bottom,r.top-q.bottom))*3+Math.abs(cy-y)*.3:Math.max(0,Math.max(q.left-r.right,r.left-q.right))*2.4+Math.abs(cx-x)*.3,s=Math.max(0,v)+side;if(s<bs){bs=s;best=e}}}
   if(!best){const p=a&&a.closest('#pbody,.cc-page,.wr-grid');if(p)p.scrollBy({top:d==='u'?-120:d==='d'?120:0});return}
   best.focus({focusVisible:true,preventScroll:true});best.scrollIntoView({block:'nearest',inline:'nearest'});if(typeof snd==='function'&&AC)snd('blip')}
+/* which way the stick leans. It has to come most of the way back before it counts as let go, a slanted push keeps the way it had,
+   and a stick that was already pushed when a menu opened, or that woke the controller, does nothing until it has been let go */
+function pzLean(x,y){const X=Math.abs(x),Y=Math.abs(y),m=Math.max(X,Y),was=PZ.repD;if(PZ.still){if(m>=.5)return'';PZ.still=0}
+  if(was){const side=was==='l'||was==='r',on=was==='l'?-x:was==='r'?x:was==='u'?-y:y;if(on>.3&&(side?Y:X)<on*1.6)return was}
+  return m<.5?'':X>Y?(x<0?'l':'r'):y<0?'u':'d'}
 const PZ_AR={u:'ArrowUp',d:'ArrowDown',l:'ArrowLeft',r:'ArrowRight'};
 function pzStep(d){const box=pzBox(),a=document.activeElement,to=a&&box.contains(a)&&!gpTyping(a)?a:null,was=document.activeElement,e=pzHit(PZ_AR[d],to);if(!e.defaultPrevented&&document.activeElement===was)pzMove(d)}
 function pzOk(){
@@ -103,14 +108,14 @@ function pzTick(now){
   if(PZ.ear){for(let i=0;i<16;i++)if(hit(i)){const f=PZ.ear;PZ.ear=null;f(i);break}return}
   if(document.getElementById('axStudio'))return pzMark();/* the studio reads PZ.now itself */
   const woke=!gpPadOn;if(b.some((v,i)=>v&&!was[i])||Math.hypot(r.ax[0],r.ax[1])>.5)gpPadUse();if(!gpPadOn)return;
-  const ctx=pzCtx();if(ctx!==PZ.ctx){pzAllUp();PZ.ctx=ctx;PZ.dir='';PZ.lock=woke?null:b.slice()}/* the press that wakes the controller counts */
+  if(woke)PZ.still=1;const ctx=pzCtx();if(ctx!==PZ.ctx){pzAllUp();PZ.ctx=ctx;PZ.dir='';PZ.still=1;PZ.lock=woke?null:b.slice()}/* the press that wakes the controller counts */
   /* a button that opened something does not also press the thing it opened */
   if(PZ.lock)for(let i=0;i<16;i++)if(!b[i])PZ.lock[i]=false;const on=i=>i>=0&&b[i]&&!(PZ.lock&&PZ.lock[i]);
   let[x,y]=r.ax;const dp=[(b[15]?1:0)-(b[14]?1:0),(b[13]?1:0)-(b[12]?1:0)],menu=ctx==='menu'||ctx==='cmd';if(menu||ctx==='games'||GP.dpad)if(dp[0]||dp[1]){x=dp[0];y=dp[1]}
   const D=GP.inv?-1:1;
   pzMark(menu,ctx,now);
   if(menu){
-    const d=Math.max(Math.abs(x),Math.abs(y))<.5?'':Math.abs(x)>Math.abs(y)?(x<0?'l':'r'):y<0?'u':'d';if(d!==PZ.repD){PZ.repD=d;PZ.rep=now+340;if(d)pzStep(d)}else if(d&&now>PZ.rep){PZ.rep=now+95;pzStep(d)}
+    const d=pzLean(x,y);if(d!==PZ.repD){PZ.repD=d;PZ.rep=now+340;if(d)pzStep(d)}else if(d&&now>PZ.rep&&mode!=='title'){PZ.rep=now+95;pzStep(d)}
     const box=pzBox(),sc=[...box.querySelectorAll('#pbody,.cc-page:not([hidden]),.wr-grid,#pbody>.cols>div')].find(e=>e.scrollHeight>e.clientHeight+4);if(sc&&Math.abs(r.ax[3])>.1)sc.scrollTop+=r.ax[3]*900*dt;
     if(ctx==='cmd'){/* the orders in a turn: the hitting buttons work at once */const death=typeof isDeath==='function'&&isDeath();if(hit(pzYes()))return pzOk();for(const id of['light','heavy','special','partner','swap','guard'])if(pzBtn('fight',id)<12&&hit(pzBtn('fight',id))&&(id==='guard'?death&&dbAsk:death||id==='partner'||id==='swap'))return void pzHit(GP_ACTS.fight.find(a=>a[0]===id)[2]);if(hit(pzNo())||hit(9))pzHit('Escape');return}
     if(hit(pzYes()))return pzOk();if(hit(pzNo())||hit(9)&&mode!=='title')return void pzHit('Escape',document.activeElement);if(hit(4))pzHit('q');if(hit(5))pzHit('e');if(hit(6))pzHit('-');if(hit(7))pzHit('+');
