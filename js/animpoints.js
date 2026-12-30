@@ -59,7 +59,9 @@ function axPoints(ui,v,controls,commit){
   async function human(){
     if(model)return model;
     if(typeof Pose==='undefined')await new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/pose/pose.js';s.onload=ok;s.onerror=()=>no(Error('The human model is not here.'));document.head.append(s)});
-    const P=new Pose({locateFile:f=>'vendor/pose/'+f});let got=null;P.setOptions({modelComplexity:1,smoothLandmarks:false,staticImageMode:true,minDetectionConfidence:.25,minTrackingConfidence:.25});P.onResults(r=>{got=r.poseLandmarks||null});await P.initialize();
+    /* the model travels as plain data: a web page may be refused files of a kind that it does not know */
+    const at={},pack=await fetch('vendor/pose/model.json');if(!pack.ok)throw Error('The human model is not here.');for(const q of await pack.json()){const s=atob(q.data),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);at[q.name]=URL.createObjectURL(new Blob([b]))}
+    const P=new Pose({locateFile:f=>at[f]||'vendor/pose/'+f});let got=null;P.setOptions({modelComplexity:1,smoothLandmarks:false,staticImageMode:true,minDetectionConfidence:.25,minTrackingConfidence:.25});P.onResults(r=>{got=r.poseLandmarks||null});await P.initialize();for(const k in at)URL.revokeObjectURL(at[k]);
     const pic=document.createElement('canvas'),q=pic.getContext('2d');
     model={close:()=>P.close(),async look(b){const W=v.videoWidth,H=v.videoHeight,x=Math.max(0,b[0]*W),y=Math.max(0,b[1]*H),w=Math.min(W-x,(b[2]-b[0])*W),h=Math.min(H-y,(b[3]-b[1])*H),k=Math.min(2.5,512/Math.max(w,h));pic.width=Math.max(32,w*k);pic.height=Math.max(32,h*k);q.drawImage(v,x,y,w,h,0,0,pic.width,pic.height);got=null;await P.send({image:pic});if(!got)return null;
       const p=got.map(a=>[(a.x*w+x)/W,(a.y*h+y)/H,a.visibility??1]),mid=(i,j)=>[(p[i][0]+p[j][0])/2,(p[i][1]+p[j][1])/2],one=i=>p[i][2]<.35||p[i][1]>1.02||p[i][0]<-.02||p[i][0]>1.02?null:[p[i][0],p[i][1]],o=[mid(11,12),mid(23,24),mid(7,8),one(13),one(15),one(14),one(16),one(25),one(27),one(26),one(28)];o.sure=[11,12,23,24,13,14].reduce((s,i)=>s+p[i][2],0)/6;return o}};

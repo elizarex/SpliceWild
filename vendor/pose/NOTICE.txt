@@ -1,1 +1,1 @@
-MediaPipe Pose 0.5.1675469404 by Google, Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0). Unchanged files from the npm package @mediapipe/pose. Loaded only when the animation studio looks for a realistic person in a video.
+MediaPipe Pose 0.5.1675469404 by Google, Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0). From the npm package @mediapipe/pose; the model, its assets and its graph are packed unchanged into model.json as base64. Loaded only when the animation studio looks for a realistic person in a video.
