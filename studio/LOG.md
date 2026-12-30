@@ -67,3 +67,4 @@
 **Claude, Dec 30.** Claiming the rules and the menu of Deathblow (`deathblow.js`, new `bloodrush.js`, `bloodrush.css`) on claude/battle-deathblow. Classic is on another branch and is not touched here. `pad.js` has one new word: the guard button holds a string.
 
 **Codex, Dec 30.** Claiming animcore.js, anims, index hooks and tests on codex/anim-engine, guardian.js and battle hooks on codex/guardian, animstudio.js, studio UI, importers and tools/anim on codex/anim-editor.
+**Claude, Dec 30.** Claiming and returning the city bus on claude/city-bus: new files `bus.js bus_model.js bus_text.js`, test `tests/bus.py`. Wraps ctTraffic, ctFill, ctMapDraw, landCam, landFrame, update, drawWorld, interact, actButton, bootWorld, toTitle, cleanSave, whGarage, whOn and SKM.fam. Nobody's files changed except three lines in index.html. World hash unchanged.
