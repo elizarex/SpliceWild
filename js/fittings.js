@@ -136,8 +136,8 @@ function mfPanel(c,back){
     const menu=el('select',{'aria-label':label,style:'width:100%;padding:8px;background:#fff;color:#152544;border:2px solid #283c60;border-radius:9px;font:inherit',
       onchange:()=>{if(menu.value)draft[key]=menu.value;else delete draft[key];draw()}},
       el('option',{value:''},'Inherited · '+partLabel(key,show(key,c.g[key]))),
-      el('optgroup',{label:'Workshop'},mfParts[key].map((id,i)=>el('option',{value:id},mfOptions[key][i]))),
-      el('optgroup',{label:'Classic'},PARTS[key].map(id=>el('option',{value:id},partLabel(key,id)))));
+      el('optgroup',{label:'Classic'},PARTS[key].map(id=>el('option',{value:id},partLabel(key,id)))),
+      el('optgroup',{label:'Workshop'},mfParts[key].map((id,i)=>el('option',{value:id},mfOptions[key][i]))));
     slots[key]=menu;menu.value=draft[key]||'';
     return el('label',{style:'display:block;margin-bottom:9px'},el('b',label),menu);
   });
