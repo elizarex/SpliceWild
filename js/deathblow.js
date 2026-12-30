@@ -28,11 +28,15 @@ Object.assign(Battle.prototype,{
     const A=this.a(side),r=this.rng;if(A.status==='shock'&&r.chance(.25)){this.e('status',{side,s:'shock'});this.msg(`${nameOf(A.c)} is locked up by the shock!`);return}
     if(A.status==='chill'&&r.chance(.15)){this.e('status',{side,s:'chill'});this.msg(`${nameOf(A.c)} is too cold to move!`);return}
     this.dbReset(side);let seq='',hit=null,first=true,link=0;const D=this.a(1-side),unit=[typesOf(A.c)[0]];
+    const startHp=D.c.hp;let cover=D.guard?.45:1;
     while(seq.length<DB_MAX&&A.ap>0&&A.c.hp>0&&D.c.hp>0){
       const q=yield{kind:'chain',side,ap:A.ap,rs:A.rs||0,seq,first};first=false;if(!q||q.k==='end')break;const cost=DB_COST[q.k];if(!cost||cost>A.ap)continue;/* keep the rhythm and every blow lands harder than the last */link=q.link?Math.min(5,link+1):0;
-      A.ap-=cost;seq+=q.k;const m={n:'Strike',p:50,t:unit,fx:[],d:'slam',acc:100,c:0};let d=this.raw(A,D,m).d*DB_K[q.k]*r.range(.92,1.08)*(1+.07*link);if(D.guard)d*=.45;const crit=r.chance(.05+(swordOf(A).crit||0));if(crit)d*=1.5;
+      if(seq&&D.c.hp<startHp&&this.qtBreak&&(yield*this.qtBreak(side)))break;
+      A.ap-=cost;seq+=q.k;const m={n:'Strike',p:50,t:unit,fx:[],d:'slam',acc:100,c:0};let d=this.raw(A,D,m).d*DB_K[q.k]*r.range(.92,1.08)*(1+.07*link);if(seq.length===1&&this.qtGuard)cover=this.qtGuard(side,m,{},false);d*=cover;const crit=r.chance(.05+(swordOf(A).crit||0));if(crit)d*=1.5;
       this.e('blow',{side,key:q.k,link,n:seq.length,seq,crit,ap:A.ap});this.hurt(1-side,d,'chain');D.hitT=this.turn;A.sp=Math.min(100,A.sp+2+cost*2);this.e('sp',{side,sp:A.sp});if(D.c.hp<=0)break;
-      hit=dbMatch(A.c,seq);if(hit)break}
+      hit=dbMatch(A.c,seq);
+      if(hit){if(D.c.hp<startHp&&this.qtBreak&&(yield*this.qtBreak(side)))hit=null;break}
+    }
     if(!seq){this.dbSave(side,A.ap);this.e('chainEnd',{side});return}
     if(hit&&D.c.hp>0){A.sp=Math.min(100,A.sp+14);hit.m.x=(hit.m.x||0)+2;this.e('deathblow',{side,m:hit.m,seq});yield*this.useMove(side,hit.m,{free:1,death:1,k:.88*(1+.04*link)*(1+.05*(mastery(hit.m)-1))})}
     const left=A.ap;A.ap=0;if(left>0&&A.c.hp>0)this.dbSave(side,left);this.e('chainEnd',{side});
@@ -40,7 +44,10 @@ Object.assign(Battle.prototype,{
   /* cash in the reserve */
   *dbCombo(side,list){
     const A=this.a(side),D=this.a(1-side),L=dbList(A.c);let n=0;
-    for(const i of list){const d=L.find(q=>q.i===i);if(!d||d.cost>(A.rs||0)||D.c.hp<=0||A.c.hp<=0)continue;A.rs-=d.cost;n++;this.e('ap',{side,ap:0,rs:A.rs});this.e('deathblow',{side,m:d.m,seq:d.s,n});yield*this.useMove(side,d.m,{free:1,death:1,k:.76+.05*n})}
+    const startHp=D.c.hp;
+    for(const i of list){const d=L.find(q=>q.i===i);if(!d||d.cost>(A.rs||0)||D.c.hp<=0||A.c.hp<=0)continue;
+      if(n&&D.c.hp<startHp&&this.qtBreak&&(yield*this.qtBreak(side)))break;
+      A.rs-=d.cost;n++;this.e('ap',{side,ap:0,rs:A.rs});this.e('deathblow',{side,m:d.m,seq:d.s,n});yield*this.useMove(side,d.m,{free:1,death:1,k:.76+.05*n})}
     if(n>1)this.msg(`${n} deathblows in a row!`);this.e('chainEnd',{side});
   }
 });

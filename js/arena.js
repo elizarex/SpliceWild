@@ -68,7 +68,7 @@ function itemMenu(){
 async function go(x){
   if(!B||!B.wait)return;B.wait=false;B.bpSide=0;$('acts').replaceChildren();const b=B.b;arena.dbOn=x.a==='chain'?1:0;
   if(x.forced){b.flush();b.swap(0,x.i,true);b.needSwap=false;await play(b.flush());return menuBack()}
-  const g=b.turnOf(x);let n=g.next();while(!n.done){await play(b.flush());n=g.next(b.opt.spectate?specAct(n.value,b.opt.skill):await({def:defend,seal,chase:runAway,chain:dbInput}[n.value.kind]||combo)(n.value))}arena.dbOn=0;
+  const g=b.turnOf(x);let n=g.next();while(!n.done){await play(b.flush());n=g.next(b.opt.spectate?specAct(n.value,b.opt.skill):await({def:defend,seal,chase:runAway,chain:dbInput,qtBreak:b.qtPrompt}[n.value.kind]||combo)(n.value))}arena.dbOn=0;
   await play(b.flush());
   if(b.over)return finish();
   if(b.needSwap&&b.opt.spectate){b.swap(0,b.s[0].team.findIndex(t=>t.c.hp>0),true);b.needSwap=false;await play(b.flush());return menuBack()}
