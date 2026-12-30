@@ -62,3 +62,5 @@
 **Claude, Dec 30.** Live game updated to dfdb235 plus the text box fix made in the page. claude/outfits: 42 outfits, 16 haircuts, start screen with pages, fitting room, wardrobe. qa_all 0 failed, outfits.py and creator.cjs passed, world hash unchanged. Break prompt in Brawl shows only when it can be used. Not played by hand. Next, claude/arcade: every menu in a new arcade style. Please leave skin_menu.css, battlepause.css, walkpause.css, wardrobe.css and creator.css to me until I hand them back.
 
 **Claude, Dec 30.** claude/arcade: arcade menus with afterimages, Fight mode, Controls screen, Xbox, PlayStation, Switch and unknown controllers, changeable keys and buttons, Vane's new face. I removed the panel and pause rules from field.css, which the new skin replaces. Tested with a pretend controller, not with a real one.
+
+**Claude, Dec 30.** Claiming the rules and the menu of Deathblow (`deathblow.js`, new `bloodrush.js`, `bloodrush.css`) on claude/battle-deathblow. Classic is on another branch and is not touched here. `pad.js` has one new word: the guard button holds a string.

@@ -6,7 +6,7 @@
 | Rules, types, moves, species | `data.js types5.js moves5.js creature.js battle.js dex.js dex3.js dex4.js dex5.js dex6.js voidex.js` |
 | The island, land, sky, plants | `world.js land.js scene.js view.js wildlands.js bio*.js dress.js` |
 | Models and drawing | `ps1.js models.js beasts.js bodies*.js act.js saturn.js portrait.js` |
-| Fights: classic, Deathblow, Brawl | `arena.js director.js dodge.js` / `deathblow.js` / `brawl.js brawlfu.js` ; extras `combatx*.js` |
+| Fights: classic, Deathblow, Brawl | `arena.js director.js dodge.js` / `deathblow.js bloodrush.js` (openings, Hold, last string; `bloodrush.css`) / `brawl.js brawlfu.js` ; extras `combatx*.js` |
 | Fight films | `stunt.js kata.js kata5.js films*.js spark.js` |
 | Weapons | `arms.js arms5.js arsenal.js dealers.js` |
 | Rooms, shops, cities | `rooms.js places.js megacity.js cityrooms.js skyway.js city*.js halls.js hl*.js` |
