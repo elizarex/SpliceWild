@@ -76,7 +76,10 @@ async function theUnder(){
   snd('boom');if(!isStill.matches)camKick=1;mode='talk';await say('',['The floor of the arena opens along a seam. It has always been a seam.','Something has been asleep under there, the way a bad dream is asleep until you lie down.',dead.length?`It speaks in the voices it has. You know some of them. ${dead.join('. ')}. You put them in the machine yourself.`:'It speaks in the voices it has. It is still learning yours.'],null);
   for(;;){healAll();mode='talk';const r=await startBattle(S.party,firstOne(Math.min(50,leagueLv()+10)),{biome:'ember',story:1,boss:1,smart:1,noScar:1});mode='talk';if(r.over==='win')break;
     const k=await(mode='talk',say('Marrow Vale',['GET UP. Get up. Get up. It has got hold of my foot.'],V,['Get up','Not yet']));if(k===1){healAll();mode='world';rib().lg.run={done:4};save(true);toast('It waits. It is very good at waiting. Face Marrow Vale again when you are ready.',5200);return false}}
-  healAll();S.omen=0;await theStrings(vale);if(await theTelling(vale)==='bad')return'bad';
+  healAll();S.omen=0;if(await theStrings(vale)===false){
+    healAll();mode='world';rib().lg.run={done:4};save(true);toast('Face Marrow Vale again when you are ready.',5200);return false
+  }
+  if(await theTelling(vale)==='bad')return'bad';
   S.end='hold';delete S.made.brutal;save(true);mode='world';return'good';
 }
 

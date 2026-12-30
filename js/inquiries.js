@@ -1,4 +1,4 @@
-﻿/* Residents lead with their town's case, then pass on requests from the others.
+/* Residents lead with their town's case, then pass on requests from the others.
    Case numbers and reward IDs are stable save keys. */
 const ixCases=[
  ['ixchime','The ninth nursery bed','Every night I count eight babies. At dawn I wash nine sets of sheets.',
@@ -54,7 +54,7 @@ async function ixInquiry(n,i){
   if(ixBusy||!isFree()||film||B||!ixCases[i]||ixJournal().cases?.[i])return;
   const q=ixCases[i],fit=S.party.filter(c=>c.hp>0),lead=fit[0];
   if(!lead)return toast('Rest your team first.');
-  const ask=(line,opts)=>say(n.n,[line],LOOKS[n.look],opts);
+  const ask=(line,opts)=>edWitness(n,[line],opts);
   ixBusy=true;mode='talk';keys.clear();P.path=[];after=null;hold=null;$('hud').hidden=true;
   try{
     const clue=await ask(q[2],[q[3],q[5],'Later']);
