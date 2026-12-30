@@ -36,7 +36,7 @@ def main():
     E("()=>{PZ.now[0]=false}");pg.wait_for_timeout(200);E("()=>{PZ.now[1]=true}");pg.wait_for_timeout(400);ok('controller B closes',pg.locator('#axStudio').count()==0)
     ok('Options is still there',pg.locator('#axLaunch').count()==1)
     # a clip of your own: a new name, in place of an old move, remembered, and taken out again
-    pg.click('#axLaunch');pg.wait_for_timeout(800);j['name']='My punch';open('/tmp/mine.anim.json','w').write(json.dumps(j));pg.set_input_files('#axFile','/tmp/mine.anim.json');pg.wait_for_timeout(300);pg.click('#axApply');ok('it asks what to replace','instead of' in note(),note())
+    pg.click('#axLaunch');pg.wait_for_timeout(800);j['name']='My punch';j.pop('use',None);open('/tmp/mine.anim.json','w').write(json.dumps(j));pg.set_input_files('#axFile','/tmp/mine.anim.json');pg.wait_for_timeout(300);pg.click('#axApply');ok('it asks what to replace','instead of' in note(),note())
     AT="()=>{const o=zeroPose();CLIPS.cross(.3,o,null);return o.aR}";S0=E(AT);pg.select_option('#axFor','cross');pg.click('#axApply');s=E(AT);ok('it plays as the cross',abs(s+2.5)<.02 and abs(S0+2.5)>.05,(S0,s))
     ok('it is kept','My punch' in E("()=>localStorage.getItem('splicewild-anims')"));pg.reload();pg.wait_for_function("()=>typeof axStudioReady!=='undefined'||typeof axBlenderScript!=='undefined'");pg.wait_for_timeout(1500);ok('and back after a reload',abs(E(AT)+2.5)<.02)
     E("()=>{localStorage.removeItem('splicewild-anims')}")

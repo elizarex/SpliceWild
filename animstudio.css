@@ -33,3 +33,4 @@
 #axStudio summary{cursor:pointer;color:#71e3ff;font-weight:600}
 #axStudio #axBones label{grid-template-columns:76px 1fr;align-items:center;margin-top:4px}
 #axStudio.axDrop::after{content:"Let go to open it";position:absolute;inset:8px;border:3px dashed #ffd355;border-radius:12px;display:grid;place-items:center;font-size:26px;background:#0b1022c9;z-index:20;pointer-events:none}
+#axStudio aside [hidden]{display:none!important}#axStudio aside p{margin:0;color:#c7d6ea}#axStudio .axNew{display:grid;grid-template-columns:1fr 1fr;gap:9px}#axStudio .axNew>:is(:first-child,:last-child){grid-column:1/3}

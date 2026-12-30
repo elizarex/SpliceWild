@@ -7,13 +7,16 @@
     lA:'Right leg: forward or back',lB:'Left leg: forward or back',oA:'Right leg: out to the side',oB:'Left leg: out to the side',kA:'Right knee: bend',kB:'Left knee: bend'};
   /* a bend does nothing until its joint is told to listen */
   const WAKE={eR:'eW',eL:'eW',kA:'kW',kB:'kW'};
-  let mine={},draft=null;const HIT0={};
+  let mine={},draft=null;
   const store=()=>{try{localStorage.setItem(KEEP,JSON.stringify(mine));return true}catch(e){return false}};
-  const put=(n,on)=>{const q=mine[n];if(q&&q.for&&Object.hasOwn(CLIPS,q.for))on===false?back(q.for):swap({...copy(q.clip),name:q.for})};
-  function swap(j){if(!(j.name in HIT0))HIT0[j.name]=HITP[j.name];axInstall(j)}
-  const back=n=>{const f=axCore.original.get(n);if(!f)return;const own=Object.values(mine).some(q=>q.for===n);if(own)return;axCore.library.delete(n);CLIPS[n]=f;if(n in HIT0){if(HIT0[n]===undefined)delete HITP[n];else HITP[n]=HIT0[n]}};
+  /* what a clip is for is in the clip. An older note beside it is moved in */
+  const old=q=>{if(q.clip&&!q.clip.use&&q.for){q.clip.use={kind:'move',for:q.for,who:null};q.on=1}delete q.for;return q};
+  const put=(n,on)=>{if(on===false){auDrop('mine:'+n);return}if(mine[n].on)auPut({...copy(mine[n].clip),name:n},'mine')};
   try{mine=JSON.parse(localStorage.getItem(KEEP)||'{}')||{}}catch(e){mine={}}
-  for(const n of Object.keys(mine))try{axCompile(mine[n].clip);put(n)}catch(e){console.warn('Clip left out: '+n,e.message);delete mine[n]}
+  for(const n of Object.keys(mine))try{old(mine[n]);axCompile(mine[n].clip);put(n)}catch(e){console.warn('Clip left out: '+n,e.message);delete mine[n]}
+  const same=(a,b)=>JSON.stringify([a.kind,a.for||a.of||a.n,a.who||null])===JSON.stringify([b.kind,b.for||b.of||b.n,b.who||null]);
+  const whoSay=w=>!w?'everybody':w.sp!==undefined?(SP[w.sp]?SP[w.sp].nm.join(''):'one monster'):'the '+w.body+' body';
+  const useSay=u=>u.kind==='move'?'in place of '+u.for:u.kind==='scene'?'in place of the scene '+u.of:(u.old?'as ':'as the new attack ')+u.n;
 
   const options=settingsPanel;
   settingsPanel=function(...args){const r=options.apply(this,args);$('pbody').prepend(el('button',{id:'axLaunch',onclick:open},'Animation studio'));return r};
@@ -29,8 +32,15 @@
       <aside><output id="axNote" role="status"></output>
       <h4>Who</h4><select id="axRole" aria-label="Role"></select><select id="axSpecies" aria-label="Monster"></select>
       <h4>The clip</h4><label>Name<input id="axName" maxlength="96"></label>
-      <label>Plays in fights instead of<select id="axFor"></select></label>
       <label>Length in milliseconds<input type="number" min="50" max="60000" id="axLen"></label>
+      <h4>In fights</h4><label>What it is<select id="axKind"><option value="move">A movement, in place of another</option><option value="attack">An attack</option><option value="scene">A scene, in place of the old one</option></select></label>
+      <label data-k="move">Plays instead of<select id="axFor"></select></label>
+      <p data-k="scene" id="axOf"></p>
+      <label data-k="attack">Which attack<select id="axOld"></select></label>
+      <div data-k="new" class="axNew"><label>Its name<input id="axAtk" maxlength="40"></label><label>Type<select id="axType"></select></label><label>Power<input id="axPow" type="number" min="20" max="120" value="60"></label><label>Hits, out of 100<input id="axAcc" type="number" min="50" max="100" value="95"></label><label>And also<select id="axFx"></select></label></div>
+      <label data-k="attack" id="axStyleL">How it reaches<select id="axStyle"></select></label>
+      <label>For whom<select id="axWho"><option value="">Everybody</option><option value="sp"></option><option value="body"></option></select></label>
+      <button id="axChip" data-k="new">Get it as a move chip</button>
       <h4>Pose at this moment</h4><select id="axChannel" aria-label="Joint"></select><input type="range" min="-3.2" max="3.2" step=".01" id="axValue" aria-label="Value">
       <div class="axRow"><button id="axKey">Set key</button><button id="axCut">Delete key</button><button id="axUndo">Undo</button></div>
       <div class="axRow"><button id="axCopy">Copy pose</button><button id="axPaste">Paste</button><button id="axFlip">Mirror</button></div>
@@ -47,14 +57,16 @@
     for(const r of roles){poses[r]=zeroPose();ghosts[r]=zeroPose();get('Role').add(new Option(ROLE[r],r))}
     get('Species').add(new Option('Nobody','-1'));SP.forEach((s,i)=>{if(s)get('Species').add(new Option(s.nm.join('')+'  ·  '+i,i))});
     for(const k of Object.keys(WORD))if(axCore.keys.includes(k))get('Channel').add(new Option(WORD[k],k));get('Channel').value='aR';
-    const moves=Object.keys(CLIPS).sort((a,b)=>a.localeCompare(b));get('For').add(new Option('Nothing yet',''));for(const n of moves)get('For').add(new Option(n,n));
+    const moves=Object.keys(CLIPS).sort((a,b)=>a.localeCompare(b));
+    for(const[k,v]of Object.entries(AU_STYLES))get('Style').add(new Option(v[1],k));for(const k of Object.keys(TYPES))get('Type').add(new Option(k,k));get('Fx').add(new Option('Nothing more',''));for(const k of Object.keys(AU_FX))if(FX[k])get('Fx').add(new Option((FX[k].say||FX[k].n||k)+(AU_FX[k]>1?' '+AU_FX[k]+'%':''),k));
+    get('Old').add(new Option('A new one',''));for(const m of[...BASE_MOVES,...SIG_MOVES].filter(m=>m.p>0).sort((a,b)=>a.n.localeCompare(b.n)))get('Old').add(new Option(m.n,m.n));
     let doc,compiled,time=0,playing=false,last=0,frame,clipboard,view,video,dragging=false;
     const role=()=>get('Role').value,part=r=>doc.roles?.[r]||(r==='attacker'?doc:null),chan=()=>get('Channel').value;
     const save=()=>{if(history.length>=40)history.shift();history.push(JSON.stringify(doc))};
     function list(){/* your own first, then what fits the search */
       const q=get('Find').value.trim().toLowerCase(),sel=get('Clip'),fit=n=>!q||n.toLowerCase().includes(q);sel.replaceChildren();
       const group=(t,a)=>{if(!a.length)return;const g=el('optgroup',{label:t});for(const[v,n]of a)g.append(new Option(n,v));sel.append(g)};
-      group('Yours',Object.keys(mine).filter(fit).map(n=>['mine:'+n,n+(mine[n].for?'  (in fights as '+mine[n].for+')':'')]));group('Movements',moves.filter(fit).map(n=>[n,n]));
+      group('Yours',Object.keys(mine).filter(fit).map(n=>['mine:'+n,n+(mine[n].on?'  ('+useSay(mine[n].clip.use)+', '+whoSay(mine[n].clip.use.who)+')':'')]));group('Movements',moves.filter(fit).map(n=>[n,n]));
       group('Whole scenes for two',axFilmNames().map(n=>['film:'+n,(STUNTS[n].name?STUNTS[n].name.toLowerCase()+'  ·  ':'')+n]).filter(a=>fit(a[1])));
       sel.prepend(new Option(sel.options.length?'Choose a movement':'Nothing by that name',''));sel.value=''}
     function marks(){
@@ -64,7 +76,19 @@
     function draw(){
       for(const r of roles){const c=compiled.roles.get(r)||(r==='attacker'?compiled:null);Object.assign(poses[r],zero);Object.assign(ghosts[r],zero);if(c){axSample(c,time,poses[r]);if(get('Ghost').checked)axSample(c,Math.max(0,time-90/doc.len),ghosts[r])}}
       view.draw(poses,get('Ghost').checked?ghosts:null);get('Value').value=poses[role()][chan()];get('Time').value=time;get('Clock').textContent=Math.round(time*doc.len)+' / '+Math.round(doc.len)+' ms'}
-    let load=function(j,target=''){axCompile(j);if(doc)save();doc=j;time=0;get('For').value=Object.hasOwn(CLIPS,target||j.name)?target||j.name:'';refresh();note(j.name+' is open.')}
+    /* what this clip is for: the part of the panel between the clip and the pose */
+    function targets(){/* what this monster really uses comes first */
+      const s=get('For'),was=s.value,{body,uses}=auUses(chosen.attacker),nm=whoSay({sp:chosen.attacker});s.replaceChildren(new Option('Nothing yet',''));const a=el('optgroup',{label:nm+' uses'}),b=el('optgroup',{label:'All movements'});for(const[n,w]of uses)a.append(new Option(n+'  ·  '+w,n));for(const n of moves)b.append(new Option(n,n));s.append(a,b);s.value=was;
+      const w=get('Who').options;w[1].textContent='Only '+nm;w[2].textContent='Every monster with this body ('+body+')';get('Who').dataset.body=body}
+    function fields(){const k=get('Kind').value,fresh=k==='attack'&&!get('Old').value;for(const e of root.querySelectorAll('[data-k]')){const q=e.dataset.k;e.hidden=q==='new'?!fresh:q!==k}get('StyleL').hidden=k!=='attack'||!!doc.roles?.target;[...get('Kind').options].find(o=>o.value==='scene').disabled=!doc.scene;get('Of').textContent=doc.scene?'It takes the place of '+doc.scene.of+', wherever fights use that.':''}
+    function useOf(){const k=get('Kind').value,w=get('Who').value,who=!w?null:w==='sp'?{sp:chosen.attacker}:{body:get('Who').dataset.body};
+      if(k==='move')return get('For').value?{kind:k,for:get('For').value,who}:null;if(k==='scene')return doc.scene?{kind:k,of:doc.scene.of,who}:null;
+      const o=get('Old').value,n=o||get('Atk').value.trim();if(!n)return null;return auClean({kind:k,n,t:get('Type').value,p:get('Pow').value,acc:get('Acc').value,style:get('Style').value,fx:get('Fx').value,who})}
+    function showUse(u,target){
+      if(u?.who?.sp!==undefined&&u.who.sp!==chosen.attacker){chosen.attacker=u.who.sp;view.set('attacker',u.who.sp)}targets();
+      get('Kind').value=u?.kind||(doc.scene&&!target?'scene':'move');get('For').value=u?.for||(Object.hasOwn(CLIPS,target||doc.name)?target||doc.name:'');get('Who').value=!u?.who?'':u.who.sp!==undefined?'sp':'body';if(u?.who?.body){get('Who').dataset.body=u.who.body;get('Who').options[2].textContent='Every monster with this body ('+u.who.body+')'}
+      const a=u?.kind==='attack'?u:null;get('Old').value=a&&auKnown(a.n)?a.n:'';get('Atk').value=a&&!auKnown(a.n)?a.n:'';get('Type').value=a?.t||'Normie';get('Pow').value=a?.p??60;get('Acc').value=a?.acc??95;get('Style').value=a?.style||'close';get('Fx').value=a?.fx||'';fields()}
+    let load=function(j,target=''){axCompile(j);if(doc)save();doc=j;time=0;showUse(j.use,target);refresh();note(j.name+' is open.')}
     function key(r,k,v){
       if(!part(r)){doc.roles??={};doc.roles[r]={v:1,name:r,len:doc.len,tracks:{}}}
       const T=part(r).tracks;if(WAKE[k]&&!T[WAKE[k]])T[WAKE[k]]=[[0,1]];const a=T[k]??=[],i=a.findIndex(x=>Math.abs(x[0]-time)<.0005);if(i>=0)a[i][1]=v;else{a.push([time,v]);a.sort((x,y)=>x[0]-y[0])}}
@@ -79,18 +103,18 @@
     try{
       view=axView(get('World'),record);for(const r of roles)view.set(r,chosen[r]);list();load(draft||copy(axCore.library.get('jab').json));
       video=axVideo(get('Ref'),mark,(keys,all)=>{
-        save();play(false);const t=time;if(all){const o=part(role());if(o){o.tracks={};if(o.root)o.root=[]}doc.len=Math.max(50,Math.min(60000,all.len));doc.hit=all.hits.filter(h=>h>=0&&h<=1);if(role()==='attacker'&&Object.hasOwn(CLIPS,doc.name)){doc.name='From a video';get('For').value=''}}
+        save();play(false);const t=time;if(all){const o=part(role());if(o){o.tracks={};if(o.root)o.root=[]}doc.len=Math.max(50,Math.min(60000,all.len));doc.hit=all.hits.filter(h=>h>=0&&h<=1);if(role()==='attacker'&&(Object.hasOwn(CLIPS,doc.name)||doc.scene)){doc.name='From a video';delete doc.scene;delete doc.use;get('Kind').value='move';get('For').value='';fields()}}
         const channels=new Set(keys.map(k=>k[1])),target=part(role());
         if(target)for(const k of channels)target.tracks[k]=(target.tracks[k]||[]).filter(p=>p[0]<keys[0][0]||p[0]>keys[keys.length-1][0]);
-        for(const[at,k,v]of keys){time=at;key(role(),k,v)}time=all?0:t;refresh();if(all)note('Press Play: the video and the monster run together. Then choose what it plays instead of, and press Use in fights.')
+        for(const[at,k,v]of keys){time=at;key(role(),k,v)}time=all?0:t;refresh();if(all)note('Press Play: the video and the monster run together. Then choose what it is under In fights, and press Use in fights.')
       },get('World'),()=>dock(true));
     }catch(e){close();toast('The studio could not open. '+e.message);console.error(e);return}
     note('Choose a movement to change it, or press Video to take one from a clip.');
     click('Vid',()=>dock(!root.classList.contains('axRefOn')));
     get('Find').oninput=()=>{list();const o=[...get('Clip').options].filter(o=>o.value);if(o.length===1){get('Clip').value=o[0].value;get('Clip').onchange()}};
-    get('Role').onchange=()=>{refresh();if(root.classList.contains('axRefOn'))view.focus(role())};get('Species').onchange=()=>run(()=>{chosen[role()]=+get('Species').value;view.set(role(),chosen[role()]);draw()});
+    get('Role').onchange=()=>{refresh();if(root.classList.contains('axRefOn'))view.focus(role())};get('Species').onchange=()=>run(()=>{if(role()==='attacker'&&+get('Species').value<0){get('Species').value=chosen.attacker;return note('Somebody has to do it.')}chosen[role()]=+get('Species').value;view.set(role(),chosen[role()]);if(role()==='attacker')targets();draw()});
     get('Clip').onchange=()=>run(()=>{
-      const n=get('Clip').value,models={};if(!n)return;if(n.startsWith('mine:')){const q=mine[n.slice(5)];load(copy(q.clip),q.for);return}
+      const n=get('Clip').value,models={};if(!n)return;if(n.startsWith('mine:')){const q=mine[n.slice(5)];load({...copy(q.clip),name:n.slice(5)});return}
       try{for(const r of roles)if(chosen[r]>=0)models[r]=monModel(spawn(SP[chosen[r]],20,makeRng('ax')));load(n.startsWith('film:')?axBakeFilm(n.slice(5),models):copy(axCore.library.get(n)?.json||axBake(n,models.attacker?.userData.rig)))}finally{for(const m of Object.values(models))freeModel(m)}});
     get('Name').onchange=()=>{save();doc.name=get('Name').value.trim()||doc.name;refresh()};
     get('Len').onchange=()=>{save();doc.len=Math.max(50,Math.min(60000,+get('Len').value||doc.len));refresh()};
@@ -104,19 +128,26 @@
     click('Paste',()=>{if(!clipboard)return note('Copy a pose first.');save();for(const k of axCore.keys)if(k!=='face'&&(clipboard[k]||part(role())?.tracks[k]))key(role(),k,clipboard[k]);refresh()});
     click('Flip',()=>{save();const p=zeroPose(),c=compiled.roles.get(role())||compiled;axSample(c,time,p,{mirror:true});for(const k of axCore.keys)if(k!=='face'&&(p[k]||part(role())?.tracks[k]))key(role(),k,p[k]);refresh()});
     click('Play',()=>play(!playing));click('Hit',()=>mark(time));
-    click('Apply',()=>{
-      const j=copy(doc),to=get('For').value;if(j.roles?.attacker)Object.assign(j,{tracks:j.roles.attacker.tracks,root:j.roles.attacker.root});
-      if(!to){get('For').focus();return note(Object.keys(j.roles||{}).length>1?'A whole scene can be changed and saved as a file. Fights cannot play a changed scene yet. To use one side of it, choose what it plays instead of.':'First choose what it plays instead of, under The clip.')}
-      const name=j.name;for(const n of Object.keys(mine))if(n!==name&&mine[n].for===to)mine[n].for='';mine[name]={clip:j,for:to};swap({...copy(j),name:to});list();
-      note(store()?`${name} now plays instead of ${to}, in this browser, until you take it out.`:`${name} plays instead of ${to} until you reload. This browser would not keep it: save it as a file.`);tools()});
+    get('Kind').onchange=fields;get('Old').onchange=fields;
+    click('Apply',()=>apply());
+    function apply(){
+      const u=useOf();if(!u){const k=get('Kind').value;get(k==='attack'?'Atk':'For').focus();note(k==='attack'?'Give the attack a name first.':'First choose what it plays instead of, under In fights.');return false}
+      let j={...copy(doc),use:u};/* one side of a scene can stand in for a movement */
+      if(u.kind==='move'&&j.roles?.attacker){Object.assign(j,{tracks:j.roles.attacker.tracks,root:j.roles.attacker.root});delete j.roles;delete j.scene}
+      /* two clips for two monsters are two clips */
+      let name=j.name;if((Object.hasOwn(CLIPS,name)||Object.hasOwn(STUNTS,name))&&(u.who||u.kind==='attack'))name=u.kind==='attack'?u.n:name+', '+whoSay(u.who);if(mine[name]&&mine[name].clip.use&&!same(mine[name].clip.use,u)&&doc.use&&!same(mine[name].clip.use,doc.use)){let i=2;while(mine[name+' '+i])i++;name+=' '+i}j.name=name;
+      auPut(copy(j),'mine');for(const n of Object.keys(mine))if(n!==name&&mine[n].on&&same(mine[n].clip.use,u)){mine[n].on=0;put(n,false)}
+      mine[name]={clip:j,on:1};doc.name=name;doc.use=u;refresh();list();
+      note(store()?`${name} plays ${useSay(u)}, for ${whoSay(u.who)}, in this browser, until you take it out.`:`${name} plays ${useSay(u)} until you reload. This browser would not keep it: save it as a file.`);tools();return true}
+    click('Chip',()=>{if(!apply())return;const m=auMove(doc.use),i=S.chips.findIndex(c=>c.n===m.n);if(i>=0)S.chips.splice(i,1);S.chips.push(chipOf(m));globalThis.save();note(m.n+' is in your bag, under move chips. Teach it to a monster there. It costs '+m.c+'.')});
     /* what can be done with a clip of your own */
-    function tools(){get('Mine')?.remove();const n=doc.name;if(!mine[n])return;const box=el('div.axRow',{id:'axMine'},mine[n].for?el('button',{onclick:()=>run(()=>{const to=mine[n].for;mine[n].for='';back(to);store();list();tools();note('The old '+to+' is back in fights. Your clip is still in the list.')})},'Take out of fights'):null,el('button',{onclick:()=>run(()=>{const to=mine[n].for;delete mine[n];if(to)back(to);store();list();tools();note(n+' is deleted.')})},'Delete it'));get('Len').parentNode.after(box)}
+    function tools(){get('Mine')?.remove();const n=doc.name;if(!mine[n])return;const box=el('div.axRow',{id:'axMine'},mine[n].on?el('button',{onclick:()=>run(()=>{mine[n].on=0;put(n,false);store();list();tools();note('The old one is back in fights. Your clip is still in the list.')})},'Take out of fights'):null,el('button',{onclick:()=>run(()=>{put(n,false);delete mine[n];store();list();tools();note(n+' is deleted.')})},'Delete it'));get('Who').parentNode.after(box)}
     const reload=load;load=function(...a){reload(...a);tools()};tools();
     function out(name,text,type){
       const blob=new Blob([text],{type});/* the live page may only save through its own door */
       if(typeof dl!=='undefined'&&dl)return dl.save({filename:name,data:blob}).then(()=>note(name+' is saved.'),()=>note('Not saved.'));
       const url=URL.createObjectURL(blob),link=el('a',{href:url,download:name});link.click();setTimeout(()=>URL.revokeObjectURL(url),3000);note(name+' is saved.')}
-    click('Export',()=>out(doc.name.replace(/[^\p{L}0-9_-]+/gu,'_')+'.anim.json',JSON.stringify(doc),'application/json'));
+    click('Export',()=>out(doc.name.replace(/[^\p{L}0-9_-]+/gu,'_')+'.anim.json',(()=>{const u=useOf(),j=copy(doc);if(u)j.use=u;else delete j.use;return JSON.stringify(j)})(),'application/json'));
     click('Py',()=>out('splicewild_blender.py',axBlenderScript(),'text/x-python'));
     async function read(file,map){
       if(!file)return;
