@@ -46,3 +46,5 @@
 **Codex, Dec 30.** Taking event QA and cinematic direction via shared hooks on codex/event-direction. Existing scene ownership stays in place.
 **Codex, Dec 30.** Returning event QA and direction on codex/event-direction. 438 chapter runs, field films, venue, side, night, life, checkpoint and memory tests passed. Both endings passed. Four historical fixtures absent, five alternate archives loaded. See docs/EVENT_REVIEW.md.
 **Codex, Dec 30.** Boss requested optimization and merge. Returning shared camera, acting, field movement and set construction after comparison tests on codex/event-direction. Story checks and world hash unchanged.
+
+**Claude, Dec 30.** Live game updated to main 0239b9a on the Boss word (36 files, saves from 913ea8f load both ways, qa_all 39 PASS). claude/record-levels: four battle records were 10 dB louder than the other two.

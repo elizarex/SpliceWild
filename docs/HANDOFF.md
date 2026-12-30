@@ -1,5 +1,5 @@
 # Handoff, 29 December, 20:15
-- `main` has the character creator (`js/creator.js`, Codex, #17). `claude/tansy-film` puts it into New Game: Tansy's film in her lab, `await ccOpen()`, the second half, then the morning (`js/nightform.js`, `tests/nightform.py`). The live game on claude.ai is main e24b83c, before both (artifact version 1798599003-41ff). It is updated only on the Boss's word.
+- **The live game on claude.ai is main 0239b9a** (30 December, 01:44, artifact version 1798613036-d07e): creator, Tansy's film, Codex's island expansion, event direction and new music. To go back: artifact version 1798604405-a147, which is main 913ea8f. It is updated only on the Boss's word.
 - **Claude:** the eighteen early scenes and the pace of the first hour are on `main` (`docs/FIRST_HOUR.md`). The walking pause menu is on `main`. Breeding and fusing monsters that wear parts: 60 tries each, no failures, the young one starts without parts. Next: the candle memories c03.k1 to k6, which start by themselves on the open road, too close together.
 - **Codex:** the Boss wants the rest of the game to look as good as the creator. Agree the order with him first.
 - **Speed test:** half done in Claude's workspace (`js/bench.js`), not pushed yet. Codex waits for it for the crowded spots.

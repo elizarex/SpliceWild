@@ -370,6 +370,8 @@ function rest(f){remember();close(cur,f);cur=null;curName='';if(sting){close(sti
 const beat=()=>{if(bpPaused())return;const u=AC.currentTime+.4;if(cur)pump(cur,u);if(sting)pump(sting,u);if(!warm){warm=[];const seen=new Set();for(const n of['wild','trainer','field-meadow','town','win','lose','seal','hatch',...Object.keys(SONGS)])for(const E of compile(n).ev)for(const e of E||[]){const k=e.i+(INS[e.i]?rootOf(e.m):'');if(!seen.has(k)){seen.add(k);warm.push(e)}}}else if(warm.length){let e;while(warm.length&&bank.has((e=warm.shift()).i+(INS[e.i]?rootOf(e.m):0)));if(e)bufOf(AC,e.i,e.m)}};
 // Local record scripts allow double-clicking index.html without a fetch server.
 // Decoded loops share the game's volume, pause, ducking and release graph.
+// Measured means: Breakaway -17.6 dB and RedlineTitle -17.9 dB, these four about -7 dB. This brings them level.
+const RECORD_LEVEL={Afterlight:.28,IronTide:.3,Redline:.3,Skywire:.29};
 const records=new Map();
 function recordFor(name){
   if(name==='title')return 'RedlineTitle';
@@ -397,7 +399,7 @@ function recordStart(I,name){
     source.buffer=buffer;source.loop=true;
     source.loopStart=Math.max(0,Math.min(1105/48000,buffer.duration-duration));
     source.loopEnd=Math.min(buffer.duration,source.loopStart+duration);
-    source.connect(I.out);I.live.add(source);I.nodes.push(source);
+    const level=I.ctx.createGain();level.gain.value=RECORD_LEVEL[key]||1;source.connect(level);level.connect(I.out);I.live.add(source);I.nodes.push(source,level);
     source.start(I.ctx.currentTime,source.loopStart);
   }).catch(()=>{I.record=null;I.t0=I.ctx.currentTime+.03});
 }
