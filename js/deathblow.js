@@ -63,19 +63,19 @@ const dbProg=(s,seq)=>{for(let n=Math.min(s.length,seq.length);n>0;n--)if(seq.en
 function dbPanel(seq,ap,live){
   const A=B.b.a(0),L=dbList(A.c),cap=Math.max(ap,apBase(A.c)+B.b.dbEdge(0)),sup=A.c.mv.map((m,i)=>[m,i]).filter(q=>!q[0].p);
   const pips=el('div.apb',el('b','AP'),[...Array(cap)].map((_,i)=>el('i'+(i<ap?'.on':''))),el('span.res',{title:'Saved AP. Spend it on a combo.'},`Reserve ${A.rs||0}/${DB_BANK}`),el('span.typed',seq?dbSeqEl(seq,seq.length):live?'Z  X  C':''));
-  const rows=el('div.dbl',L.map(d=>{const n=live?dbProg(d.s,seq):0,off=live&&d.cost-dbCost(d.s.slice(0,n))>ap;return el('div.dbr'+(n?'.go':'')+(off?'.off':''),{style:`--a:${TYPES[d.m.t[0]].c}`},dbSeqEl(d.s,n),el('b',d.m.n),el('small',`${d.m.t.join(' + ')} · power ${d.m.p} · ${d.cost} AP`))}));
+  const rows=el('div.dbl',L.map(d=>{const n=live?dbProg(d.s,seq):0,off=d.cost-dbCost(d.s.slice(0,n))>ap;return el('div.dbr'+(n?'.go':'')+(off?'.off':'.can'),{style:`--a:${TYPES[d.m.t[0]].c}`},dbSeqEl(d.s,n),el('b',d.m.n),el('small',`${d.m.t.join(' + ')} · power ${d.m.p} · ${d.cost} AP`))}));
   return{pips,rows,sup,L,A};
 }
 function dbMenu(){
   const b=B.b,{pips,rows,sup,L,A}=dbPanel('',apBase(b.a(0).c)+b.dbEdge(0),0);const can=!B.opt.trainer&&!B.opt.story,court=B.opt.queen&&b.s[1].i<b.s[1].team.length-1,low=Math.min(...L.map(d=>d.cost)),start=k=>{dbQ=k?[k]:[];go({a:'chain'})};
   $('acts').replaceChildren(pips,rows,sup.length?el('div.moves.sup',sup.map(([m,i])=>moveCard(m,{off:A.en<costOf(A,m),cost:costOf(A,m),on:()=>go({a:'move',i})}))):'',
-    el('div.cmds',[['z','Light Z'],['x','Medium X'],['c','Heavy C']].map(([k,t])=>el('button.sun.db'+k,{onclick:()=>start(k)},t)),(A.rs||0)>=low?el('button.coral',{onclick:dbComboMenu},`Combo (${A.rs})`):null,A.sp>=100&&!A.aw?el('button.coral',{onclick:doAwaken},'Awaken'):null,
+    el('div.cmds',[['z','Light Z'],['x','Medium X'],['c','Heavy C']].map(([k,t])=>el('button.sun.db'+k,{onclick:()=>start(k)},t)),(A.rs||0)>=low?el('button.coral.dbgo',{onclick:dbComboMenu},`Combo (${A.rs})`):null,A.sp>=100&&!A.aw?el('button.coral',{onclick:doAwaken},'Awaken'):null,
       el('button',{onclick:()=>go({a:'guard'}),title:'Halves the next hit, restores 4 energy and saves 3 AP'},'Guard'),can?el('button.teal',{onclick:ringMenu,disabled:!!court},'Throw ring'):null,el('button',{onclick:()=>swapMenu(false),disabled:b.alive(0).length<2},'Change'),el('button',{onclick:itemMenu},'Bag'),can?el('button',{onclick:()=>go({a:'run'})},'Run'):null));
 }
 function dbComboMenu(){
   const A=B.b.a(0),L=dbList(A.c),pick=[];const re=()=>{const left=A.rs-pick.reduce((s,i)=>s+L.find(d=>d.i===i).cost,0);line(pick.length?`${pick.length} lined up. ${left} AP left in reserve.`:'Which deathblows, in what order?');
     $('acts').replaceChildren(el('div.moves',L.map(d=>el('button.dbr',{disabled:d.cost>left||pick.length>=6,style:`--a:${TYPES[d.m.t[0]].c}`,onclick:()=>{pick.push(d.i);snd('tap');re()}},dbSeqEl(d.s,0),el('b',d.m.n),el('small',`${d.cost} AP${pick.filter(i=>i===d.i).length?` · ×${pick.filter(i=>i===d.i).length}`:''}`)))),
-      el('div.cmds',el('button.coral',{disabled:!pick.length,onclick:()=>go({a:'combo',list:pick.slice()})},'Unleash'),pick.length?el('button',{onclick:()=>{pick.pop();re()}},'Undo'):null,el('button',{onclick:menuBack},'Back')))};re();
+      el('div.cmds',el('button.coral.dbgo',{disabled:!pick.length,onclick:()=>go({a:'combo',list:pick.slice()})},'Unleash'),pick.length?el('button',{onclick:()=>{pick.pop();re()}},'Undo'):null,el('button',{onclick:menuBack},'Back')))};re();
 }
 /* wait for the next key of the string. Keys pressed while a blow is still landing are kept */
 async function dbInput(q){

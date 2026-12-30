@@ -14,7 +14,7 @@
 const cnHas=(()=>{if(!GL2)return false;const g=R3.getContext();if(!g.getExtension('EXT_color_buffer_float')&&!g.getExtension('EXT_color_buffer_half_float'))return false;
   try{const t=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,generateMipmaps:false});R3.setRenderTarget(t);const ok=g.checkFramebufferStatus(g.FRAMEBUFFER)===g.FRAMEBUFFER_COMPLETE;R3.setRenderTarget(null);t.dispose();return ok}catch(e){return false}})();
 GFX.hdr=cnHas&&!window.GFX_NOHDR?1:0;GFX.depth=GL2?1:0;U.uHdr.value=GFX.hdr;
-Object.assign(POST,{uTh:{value:GFX.hdr?1.08:.78},uZ:{value:null},uDof:{value:null},uLumT:{value:null},uHalf:{value:null},uPrev:{value:null},uDofK:{value:0},uFo:{value:4},uNF:{value:new THREE.Vector2(.05,90)},uAsp:{value:1.78},
+Object.assign(POST,{uTh:{value:GFX.hdr?1.08:.78},uZ:{value:null},uDof:{value:null},uLumT:{value:null},uHalf:{value:null},uPrev:{value:null},uDofK:{value:0},uFo:{value:4},uFoR:{value:0},uNF:{value:new THREE.Vector2(.05,90)},uAsp:{value:1.78},
   uExpo:{value:1},uAd:{value:0},uVig:{value:.3},uGrain:{value:0},uGt:{value:0},uSh:{value:new THREE.Vector3(.76,.9,1.12)},uHi:{value:new THREE.Vector3(1.04,1,.94)},uSat:{value:.92},uCon:{value:.5},uLift:{value:0},
   uSunP:{value:new THREE.Vector3(.5,.5,0)},uWhip:{value:new THREE.Vector2()},uMx:{value:0},uMxK:{value:0},uLumK:{value:1},uFlashK:{value:0}});
 const CN_NOISE='float cnH(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}',CN_LIN='float cnZ(float d){float n=uNF.x,f=uNF.y;return 2.*n*f/(f+n-(2.*d-1.)*(f-n));}';
@@ -30,8 +30,8 @@ if(uSunP.z>.001){vec2 d=(uSunP.xy-q)*.075;vec3 r=vec3(0.);float w=1.;vec2 p=q;fo
 /* one single dot that remembers how bright the picture has been */
 const cnLum=cnMat(`uniform sampler2D bl;uniform float uLumK;void main(){float a=0.;for(int i=0;i<3;i++)for(int j=0;j<3;j++)a+=texture2D(bl,vec2(.2+float(i)*.3,.22+float(j)*.3),3.).a;gl_FragColor=vec4(vec3(a/9.*2.5),uLumK);}`,{transparent:true});
 /* half size: the lens. Discs by how far out of focus each place is; what is sharp never leaks into what is soft */
-const cnDof=cnMat(`uniform sampler2D map,uZ;uniform vec2 uPix,uNF;uniform float uDofK,uFo,uAsp;${CN_LIN}
-float coc(float z){return min(.022,max(0.,uDofK*abs(z-uFo)/max(z,.2)-.0016));}
+const cnDof=cnMat(`uniform sampler2D map,uZ;uniform vec2 uPix,uNF;uniform float uDofK,uFo,uFoR,uAsp;${CN_LIN}
+float coc(float z){return min(.022,max(0.,uDofK*max(0.,abs(z-uFo)-uFoR)/max(z,.2)-.0016));}
 void main(){float z0=cnZ(texture2D(uZ,q).r),c0=coc(z0);vec4 s=vec4(texture2D(map,q).rgb,1.)*(.05+c0*20.);float nr=0.;
 for(int i=0;i<18;i++){float k=float(i)+.7,r=sqrt(k/18.)*.022,a=k*2.39996;vec2 p=q+vec2(cos(a)/uAsp,sin(a))*r;float z=cnZ(texture2D(uZ,p).r),c=coc(z);if(z>z0+.3)c=min(c,c0*1.5);float w=smoothstep(r*.72-.0012,r*.72+.0025,c);s+=vec4(min(texture2D(map,p).rgb,vec3(5.)),1.)*w;if(z<uFo*.8)nr+=w;}
 gl_FragColor=vec4(s.rgb/s.a,clamp(max(c0*190.,nr/18.*2.2),0.,1.));}`);
@@ -39,7 +39,7 @@ gl_FragColor=vec4(s.rgb/s.a,clamp(max(c0*190.,nr/18.*2.2),0.,1.));}`);
 {const a=postMat.fragmentShader,i=a.indexOf('vec3 b=texture2D(bl,q,1.)'),j=a.indexOf('{float g=dot(c,vec3(.3,.59,.11)),D=uDread;');if(i<0||j<0)console.warn('cinema: the last pass has moved');else{
   let s=a.slice(0,i)+`
 if(uWhip.x!=0.||uWhip.y!=0.){vec3 w=c;for(int i=1;i<9;i++)w+=texture2D(map,q+uWhip*(float(i)/8.-.5)).rgb;c=w/9.;}
-if(uDofK>.0005){float z=cnZ(texture2D(uZ,(fc+.5)*uPix).r),k=clamp((uDofK*abs(z-uFo)/max(z,.2)-.0016)*190.,0.,1.);vec4 d=texture2D(uDof,q);c=mix(c,d.rgb,smoothstep(.12,.75,z<uFo*.8||d.a<k?max(k,d.a):max(k,(d.a-.35)*.6)));}
+if(uDofK>.0005){float z=cnZ(texture2D(uZ,(fc+.5)*uPix).r),k=clamp((uDofK*max(0.,abs(z-uFo)-uFoR)/max(z,.2)-.0016)*190.,0.,1.);vec4 d=texture2D(uDof,q);c=mix(c,d.rgb,smoothstep(.12,.75,z<uFo*.8||d.a<k?max(k,d.a):max(k,(d.a-.35)*.6)));}
 vec3 b=texture2D(uHalf,q).rgb*.34+texture2D(bl,q,2.).rgb*.34+texture2D(bl,q,3.6).rgb*.3+texture2D(bl,q,5.).rgb*.26;c+=b*uBloom*.95;
 {float A=texture2D(uLumT,vec2(.5)).r;c*=uExpo*mix(1.,clamp(pow(.36/(A+.03),.34),.88,1.22),uAd);c+=uFlashK;}
 c*=.93;{float m=max(c.r,max(c.g,c.b)),g=min(m,.52)+.48*(1.-exp(-max(m-.52,0.)/.48));vec3 h=max(c-.52,0.),e=min(c,vec3(.52))+.48*(1.-exp(-h/.48));c=mix(e,c*g/max(m,.001),.55);}   /* a shoulder: bright things roll off and lose their colour last */
@@ -48,7 +48,7 @@ float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,uSat);c*=mix(uSh,uHi,smoothstep(
 `+a.slice(j);
   s=s.replace('(.3+D*.75)','(uVig+D*.75)').replace('c=floor(clamp(c,0.,1.)*31.',`c+=(cnH(fc+uGt)-.5)*uGrain*(1.15-l);
 if(uMx>.5){vec3 o=texture2D(uPrev,q).rgb;float k=uMx<1.5?uMxK:smoothstep(-.05,.05,uMxK*1.3-.12-(q.x+q.y*.18));c=mix(o,c,k);}
-c=floor(clamp(c,0.,1.)*31.`).replace('void main(){',`uniform sampler2D uZ,uDof,uLumT,uHalf,uPrev;uniform vec2 uNF,uWhip;uniform vec3 uSh,uHi;uniform float uDofK,uFo,uExpo,uAd,uVig,uGrain,uGt,uSat,uCon,uLift,uMx,uMxK,uFlashK;${CN_NOISE}${CN_LIN}
+c=floor(clamp(c,0.,1.)*31.`).replace('void main(){',`uniform sampler2D uZ,uDof,uLumT,uHalf,uPrev;uniform vec2 uNF,uWhip;uniform vec3 uSh,uHi;uniform float uDofK,uFo,uFoR,uExpo,uAd,uVig,uGrain,uGt,uSat,uCon,uLift,uMx,uMxK,uFlashK;${CN_NOISE}${CN_LIN}
 void main(){`);
   postMat.fragmentShader=s;postMat.needsUpdate=true}}
 let cnHalfRT=null,cnQuartRT=null,cnDofRT=null,cnLumRT=null,cnPrevRT=null,cnFresh=1;
@@ -81,21 +81,27 @@ const cnS={now:{sh:[...CN_G0.sh],hi:[...CN_G0.hi],sat:.94,con:.5,lift:0,expo:1,b
 const cnMixG=(a,b,k)=>{const o={};for(const q of['sh','hi'])o[q]=a[q].map((v,i)=>v+(b[q][i]-v)*k);for(const q of['sat','con','lift','expo','bloom','vig'])o[q]=(a[q]??CN_G0[q])+((b[q]??CN_G0[q])-(a[q]??CN_G0[q]))*k;return o};
 /* what the scene in front of us asks for, if nobody has said anything */
 function cnWant(){
-  const n=U.uNight.value||0,pl=cnS.plan&&(film||RS)?cnS.plan:null,m=cnS.man;let w;
+  const n=U.uNight.value||0,pl=cnS.plan&&(film||RS&&!arena.on)?cnS.plan:null/* a scene that waits for a fight to end does not lend it its close-up */,m=cnS.man;let w;
   if(pl&&pl.grade)w=cnMixG(CN_G0,CN_GRADE[pl.grade]||CN_G0,.85);else{w=cnMixG(cnMixG(CN_G0,CN_DIM,cnDark()),CN_GRADE.night,n*.55);const g=U.uGold?U.uGold.value*(1-n):0;if(g>.02)w=cnMixG(w,CN_GRADE.dusk,g*.6)}
-  w.grain=pl?.02:0;if(pl)w.expo*=1+.22*cnDark()+.4*(U.uDread.value||0);   /* a face must stay a face, even at the bottom of the stairs */w.dof=pl?pl.dof||0:0;if(pl)w.vig+=.03;if(pl&&pl.expo)w.expo*=pl.expo;
+  w.grain=pl?.02:0;if(pl)w.expo*=1+.22*cnDark()+.4*(U.uDread.value||0);   /* a face must stay a face, even at the bottom of the stairs */w.dof=pl?pl.dof||0:cnS.fight?.016:0;if(pl)w.vig+=.03;if(pl&&pl.expo)w.expo*=pl.expo;
   if(m){if(CN_GRADE[m.grade])w={...w,...cnMixG(CN_G0,CN_GRADE[m.grade],1)};if(m.expo!=null)w.expo*=m.expo;if(m.bloom!=null)w.bloom*=m.bloom;for(const k of['vig','grain','sat','con','lift'])if(m[k]!=null)w[k]=m[k];if(m.dof!==undefined)w.dof=m.dof?m.dof.f??.04:0}
   return w}
 const cnStill=()=>isStill.matches;
 /* a flash only now and then, and never for those who asked for none */
 const cnMayFlash=()=>{const n=performance.now();if(cnStill()||n-cnS.flashAt<420)return false;cnS.flashAt=n;return true};
+/* in a fight everything from the nearest fighter to the farthest one is sharp, and the lens only softens what lies outside that */
+function cnFight(C){
+  let a=1e9,b=0;const take=M=>{if(!M||!M.g||!M.m||!M.g.visible||!M.m.visible)return;const e=M.m.matrixWorld.elements,h=M.top||1.3,r=.7+h*.4;cnV.set(e[12],e[13]+h*.5,e[14]).applyMatrix4(C.matrixWorldInverse);const z=-cnV.z;if(z<.3)return;cnV.applyMatrix4(C.projectionMatrix);if(Math.abs(cnV.x)>1.3||Math.abs(cnV.y)>1.6)return;a=Math.min(a,z-r);b=Math.max(b,z+r)};
+  for(const M of arena.mon)take(M);if(!b||cam.k==='crew')for(const M of arena.crew)take(M);
+  if(!b){const z=Math.max(.6,-cnV.copy(cam.look).applyMatrix4(C.matrixWorldInverse).z);a=z-1.3;b=z+1.3}
+  a=Math.max(.2,a);POST.uFo.value=(a+b)/2;POST.uFoR.value=(b-a)/2}
 function cnTick(cam){
   const n=performance.now(),dt=Math.min(.1,(n-cnS.t)/1000);cnS.t=n;const w=cnWant(),N=cnS.now,k=cnS.ms<=0?1:1-Math.exp(-dt*2600/Math.max(60,cnS.ms));for(const q of['sh','hi'])for(let i=0;i<3;i++)N[q][i]+=(w[q][i]-N[q][i])*k;for(const q of CN_NUM)N[q]+=((w[q]||0)-N[q])*k;
   const cut=cnS.cutAt;if(cut){cnS.cutAt=0;N.dof=w.dof;N.grain=w.grain}
   const V=POST;V.uSh.value.set(...N.sh);V.uHi.value.set(...N.hi);V.uSat.value=N.sat;V.uCon.value=N.con;V.uLift.value=N.lift;V.uVig.value=N.vig;V.uGrain.value=cnStill()?N.grain*.5:N.grain;V.uGt.value=cnStill()?0:Math.floor(n/62)%97;V.uBloom.value=(arena.on?1.15:.85)*N.bloom;
   cnS.flash*=Math.exp(-dt*11);if(cnS.flash<.01)cnS.flash=0;V.uFlashK.value=cnS.flash;V.uExpo.value=N.expo;V.uAd.value=GFX.hdr?film||RS?1:.55:0;V.uLumK.value=1-Math.exp(-dt*(cut?9:2.4));
   /* focus: it goes to where it is told, and takes its time when it is a rack */
-  {let to=cnS.foT;const m=cnS.man&&cnS.man.dof;if(m&&cam)to=typeof m.at==='number'?m.at:m.at?-cnV.set(...m.at).applyMatrix4(cam.matrixWorldInverse).z:to;cnS.fo+=(to-cnS.fo)*(cut&&!cnS.rack?1:1-Math.exp(-dt*(cnS.rack?5:9)));V.uFo.value=Math.max(.2,cnS.fo);V.uDofK.value=GFX.lines<220&&!window.GFX_LOW?0:N.dof}
+  {let to=cnS.foT;const m=cnS.man&&cnS.man.dof;if(m&&cam)to=typeof m.at==='number'?m.at:m.at?-cnV.set(...m.at).applyMatrix4(cam.matrixWorldInverse).z:to;cnS.fo+=(to-cnS.fo)*(cut&&!cnS.rack?1:1-Math.exp(-dt*(cnS.rack?5:9)));V.uFo.value=Math.max(.2,cnS.fo);V.uDofK.value=GFX.lines<220&&!window.GFX_LOW?0:N.dof;if(cnS.fight&&cam)cnFight(cam);else V.uFoR.value=0}
   /* the picture smears sideways for a moment */
   if(cnS.whip>0){cnS.whip=Math.max(0,cnS.whip-dt/.24);V.uWhip.value.set(cnS.whipD*.2*Math.pow(cnS.whip,1.6),0)}else V.uWhip.value.set(0,0);
   cnS.kick*=Math.exp(-dt*7.5);if(cnS.kick<.01)cnS.kick=0;
@@ -291,7 +297,7 @@ function cnRays(F,k){const R=CN_RAY[k];if(!R||GFX.lines<220&&!window.GFX_LOW)ret
 const CN_SUN={eve:.8,warm:.35,close:.35};
 /* a rim of light on everybody, so that they stand off the background */
 const cnRim=new THREE.Vector3();
-{const o=draw;draw=function(sc,cam){if(!(film||RS&&!RS.paused))return o(sc,cam);const r=U.uRimC.value;cnRim.copy(r);r.multiplyScalar(1.75);const g=U.uGold.value,k=film&&film.shots&&film.i>=0?CN_SUN[film.shots[film.i].l||film.lk]||0:0;if(k&&!film.A)U.uGold.value=Math.max(g,k);try{o(sc,cam)}finally{r.copy(cnRim);U.uGold.value=g}}}
+{const o=draw;draw=function(sc,cam){cnS.fight=arena.on&&!film&&sc===stage.scene;if(!(film||RS&&!RS.paused))return o(sc,cam);const r=U.uRimC.value;cnRim.copy(r);r.multiplyScalar(1.75);const g=U.uGold.value,k=film&&film.shots&&film.i>=0?CN_SUN[film.shots[film.i].l||film.lk]||0:0;if(k&&!film.A)U.uGold.value=Math.max(g,k);try{o(sc,cam)}finally{r.copy(cnRim);U.uGold.value=g}}}
 
 /* ================= 5. THE STAGE (stage.js) ================= */
 const CN_KIND={two:'full',ots:'mid',face:'close',lead:'mid',side:'mid',low:'mid',wide:'wide',high:'wide',back:'full'};

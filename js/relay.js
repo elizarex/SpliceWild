@@ -62,13 +62,15 @@ function ixCalls(){
   });
   $('acts').replaceChildren(el('div.ix-orders',list,option('Back',menuBack)));
 }
+/* the renamed commands keep the pictures of the old ones */
+UI_IC.striker=UI_IC.assist;UI_IC.change=UI_IC.swap;
 {cxAssistBtn=function(){
   if(!B||B.opt.spectate)return;
   const b=B.b,ids=ixBench(b,0),cmd=$('acts').querySelector('.cmds');
   if(!ids.length||!cmd)return;
   const ac=b.s[0].ac||0;
-  cmd.prepend(el('button',{onclick:ixCalls,disabled:!b.cxCan(0),title:'Choose a team-mate to attack or protect you'},
-    ac?'Striker '+ac:'Striker'));
+  cmd.prepend(el('button',{onclick:ixCalls,disabled:!b.cxCan(0),title:'Choose a team-mate to attack or protect you','data-key':'V'},
+    ac?'Striker in '+ac:'Striker'));
 }}
 // Brawl: named calls and a tag relay. Rival trainers also protect a wounded lead.
 {const tick=bwTick;bwTick=function(dt){
