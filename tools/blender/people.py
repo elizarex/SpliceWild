@@ -6,8 +6,8 @@ from mathutils import Vector
 bpy.ops.wm.read_factory_settings(use_empty=True)
 root=Path(__file__).resolve().parents[2]
 scene=bpy.context.scene
-palette=dict(skin='e8b88e',shade='c5845e',hair='8a5a34',lock='553020',shine='b77540',
- shirt='24304e',light='435684',dark='141c34',hat='1c2540',pants='1c2236',bag='2a3558',
+palette=dict(tie='ed4349',mint='40e9cf',sky='82ecff',skin='ffcca1',shade='c5845e',hair='a0552d',lock='553020',shine='b77540',
+ shirt='304e9d',light='435684',dark='141c34',hat='263e84',pants='1c2236',bag='2a3558',
  gold='f6ba50',brass='ac6123',ivory='f4dfb5',boot='482c29',ink='160f21',white='fff8eb',iris='458fa6')
 mats={}
 for k,c in palette.items():
@@ -59,7 +59,7 @@ def body(name,f):
  group(name+'body')
  rings('pants',[(.505,.105,.078,0,0),(.54,.125,.099,0,0),(.62,.118,.09,0,0)])
  rings('skin',[(.887,.064,.059,0,0),(1.045,.057,.056,0,0)])
- rings('shirt',[(.51 if f else .565,hip+.016,.124,0,-.006),(.6,hip,.112,0,0),(.671,waist,.096,0,0),(.703,waist+.008,.103,0,0),(.72,waist,.099,0,0),(.804,w,.121,0,.004),(.885,w+.009,.1,0,0),(.925,w-.026,.075,0,0),(.942,.06,.057,0,0)],12,.86)
+ rings('shirt',[(.507 if f else .565,hip+.016,.124,0,-.006),(.6,hip,.112,0,0),(.671,waist,.096,0,0),(.703,waist+.008,.103,0,0),(.72,waist,.099,0,0),(.804,w,.121,0,.004),(.885,w+.009,.1,0,0),(.925,w-.026,.075,0,0),(.942,.06,.057,0,0)],12,.86)
  rings('boot',[(.61,hip+.003,.116,0,0),(.654,waist+.013,.109,0,0)],12,.85)
  ball('gold',0,.632,.114,.03,.022,.007)
  ball('boot',0,.632,.12,.02,.012,.003)
@@ -72,15 +72,19 @@ def body(name,f):
  for y,z in [(.784,.128),(.74,.116),(.686,.106)]:
   for s in [-1,1]:ball('gold',s*.031,y,z,.008,.008,.005,5)
  if f:
-  rings('ivory',[(.883,.09,.1,0,.01),(.905,.108,.104,0,.006),(.923,.108,.104,0,.004),(.955,.095,.092,0,0)])
-  stripe('ivory',(-.057,.903,.108),(-.089,.712,.1),.031,.019,4)
+  rings('mint',[(.883,.09,.1,0,.01),(.905,.108,.104,0,.006),(.923,.108,.104,0,.004),(.955,.095,.092,0,0)])
+  stripe('mint',(-.057,.903,.108),(-.115,.743,.129),.034,.019,4)
+  stripe('mint',(-.057,.903,.108),(-.163,.804,.09),.028,.008,4)
+  rings('dark',[(.49,.174,.132,0,0),(.523,.158,.124,0,0)],12)
+  rings('ivory',[(.519,.162,.126,0,0),(.533,.158,.123,0,0)],12)
   ball('gold',-.062,.895,.114,.024,.025,.012)
  else:
+  rings('tie',[(.8,.003,.005,0,.136),(.835,.026,.009,0,.127),(.893,.012,.008,0,.116),(.913,.028,.012,0,.112),(.934,.016,.008,0,.104)],6)
   ball('gold',.084,.832,.111,.026,.03,.009,6)
   ball('brass',.084,.832,.12,.013,.016,.005,5)
  group(name+'head')
  rings('skin',[(.976,.046,.055,0,.04),(.999,.081 if f else .101,.094,0,.027),(1.04,.109 if f else .127,.115,0,.013),(1.091,.141,.137,0,.002),(1.123,.141,.14,0,0),(1.16,.144,.143,0,0),(1.208,.143,.14,0,-.009),(1.253,.108,.114,0,-.015),(1.275,.05,.06,0,0)],16)
- rings('skin',[(1.077,.012,.009,0,.148),(1.086,.021,.023,0,.151),(1.097,.017,.02,0,.15),(1.143,.01,.008,0,.138)],8)
+ rings('skin',[(1.077,.012,.009,0,.148),(1.086,.013,.012,0,.151),(1.097,.01,.009,0,.15),(1.129,.005,.005,0,.138)],8)
  for s in [-1,1]:
   ball('skin',s*.142,1.1,0,.023,.039,.023)
   ball('shade',s*.15,1.1,.015,.012,.024,.01,6)
@@ -91,25 +95,34 @@ def body(name,f):
   for s in [-1,1]:
    rings('hair',[(.988,.01,.012,s*.116,.08),(1.046,.034,.05,s*.151,.056),(1.142,.039,.068,s*.138,.044),(1.22,.04,.052,s*.12,.036)],8)
    stripe('shine',(s*.15,1.185,.086),(s*.148,1.023,.1),.009,.002)
+  for s in [-1,1]:
+   stripe('hair',(s*.126,1.134,.02),(s*.215,1.024,-.027),.051,.002,7)
+   stripe('shine',(s*.155,1.104,.046),(s*.213,1.024,-.022),.012,.001,5)
+  rings('hair',[(1.265,.052,.047,.044,.014),(1.32,.055,.032,.016,.013),(1.352,.04,.021,-.031,.012),(1.359,.018,.009,-.069,.012)],8)
+  stripe('hair',(-.045,1.34,.013),(-.131,1.334,.009),.019,.001,7)
   for i in range(5):
    stripe('hair' if i%2 else 'shine',(.047-i*.02,1.266,.096),(-.133+i*.018,1.136+i*.014,.092+i*.015),.036,.003,7)
   stripe('hair',(.055,1.25,.117),(.14,1.132,.086),.04,.004)
+  stripe('mint',(.1,1.205,.134),(.152,1.223,.087),.009)
+  stripe('gold',(.106,1.185,.132),(.158,1.203,.085),.007)
   group(name+'hair')
   for i in range(-3,4):
    x=i*.048
-   rings('hair' if i%2 else 'lock',[(.839+.015*abs(i),.012,.017,x*1.16,-.117),(.915,.044,.052,x*1.11,-.125),(1.09,.046,.055,x,-.133+abs(x)*.47),(1.216,.037,.058,x*.77,-.096)],7)
+   rings('hair' if i%2 else 'lock',[(.81+.035*abs(i),.002,.004,x*1.52,-.117),(.915,.044,.052,x*1.11,-.125),(1.09,.046,.055,x,-.133+abs(x)*.47),(1.216,.037,.058,x*.77,-.096)],7)
  else:
-  rings('hair',[(.946,.043,.047,0,.076),(.967,.091,.077,0,.06),(1.012,.127,.109,0,.035),(1.027,.127,.11,0,.033),(1.033,.118,.095,0,.036)],12,.79)
+  rings('hair',[(.943,.022,.035,0,.076),(.967,.091,.077,0,.06),(1.012,.127,.109,0,.035),(1.027,.127,.11,0,.033),(1.033,.118,.095,0,.036)],12,.97)
   for s in [-1,1]:
    rings('hair',[(.982,.023,.029,s*.1,.069),(1.026,.033,.043,s*.114,.062),(1.115,.018,.032,s*.137,.033),(1.198,.021,.048,s*.133,.033)],7)
    stripe('hair',(s*.116,1.017,.073),(s*.072,1.018,.109),.028,.017)
-   stripe('hair',(s*.008,1.067,.15),(s*.079,1.047,.125),.017,.006)
+   stripe('hair',(s*.008,1.067,.15),(s*.087,1.056,.12),.014,.001)
    stripe('shine',(s*.013,1.077,.16),(s*.068,1.054,.136),.004,.001)
-   for i in range(3):stripe('lock' if i%2 else 'shine',(s*(.014+i*.029),1.025,.144-i*.006),(s*(.012+i*.026),.957+i*.008,.121),.004,.001)
+   for i in range(2):stripe('hair',(s*(.024+i*.043),.983,.086),(s*(.033+i*.052),.927+i*.021,.09),.032,.001,6)
+   stripe('hair',(s*.127,1.133,-.03),(s*.168,1.083,-.083),.044,.002)
+   stripe('gold',(s*.028,1.251,.208),(s*.097,1.264,.172),.01,.002)
   rings('hat',[(1.187,.158,.158,0,-.006),(1.235,.181,.181,0,0),(1.273,.193,.195,0,.01),(1.316,.171,.166,0,0),(1.343,.104,.108,0,0),(1.35,.023,.024,0,0)],16)
   rings('ink',[(1.184,.163,.164,0,0),(1.219,.179,.182,0,0)],16)
   rings('gold',[(1.212,.18,.182,0,0),(1.22,.182,.184,0,0)],16)
-  ball('ink',0,1.184,.124,.158,.014,.108,14)
+  ball('ink',0,1.191,.124,.158,.014,.108,14)
   ball('gold',0,1.255,.202,.041,.052,.009,6)
   ball('brass',0,1.257,.211,.028,.034,.006,6)
   ball('ivory',0,1.258,.218,.014,.024,.004,4)
@@ -145,26 +158,55 @@ def body(name,f):
 body('pellow',False)
 body('stile',True)
 (root/'js/peoplemesh.js').write_text('// Generated by tools/blender/people.py\nconst PEOPLE_MESH='+json.dumps(data,separators=(',',':'))+';\n')
-# Portrait-only eye and brow pieces replace the live face atlas for the still.
+# Graphic portrait lighting with three value bands and a narrow highlight.
+scene.view_settings.view_transform='Standard'
+for k,m in mats.items():
+ m.use_nodes=True
+ tree=m.node_tree
+ tree.nodes.clear()
+ node=tree.nodes.new
+ link=tree.links.new
+ out=node('ShaderNodeOutputMaterial')
+ emit=node('ShaderNodeEmission')
+ link(emit.outputs[0],out.inputs[0])
+ color=list(m.diffuse_color)
+ emit.inputs[0].default_value=color
+ if k in ('ink','white','iris','sky','lock','shade'):continue
+ dot=node('ShaderNodeVectorMath')
+ dot.operation='DOT_PRODUCT'
+ dot.inputs[1].default_value=(-.54,-.64,.54)
+ link(node('ShaderNodeNewGeometry').outputs['Normal'],dot.inputs[0])
+ ramp=node('ShaderNodeValToRGB')
+ link(dot.outputs['Value'],ramp.inputs[0])
+ link(ramp.outputs[0],emit.inputs[0])
+ elems=ramp.color_ramp.elements
+ elems.remove(elems[1])
+ for t,scale in [(0,(.56,.42,.56)),(.16,(.58,.46,.58)),(.19,(.96,.92,.95)),(.79,(1,1,1)),(.81,(1.26,1.33,1.35))]:
+  e=elems.new(t) if t else elems[0]
+  e.color=[v*q for v,q in zip(color,scale)]+[1]
 group('portrait')
 for s in [-1,1]:
- x=.056*s
- def eye(c,y,z,w,h,d):
-  ob=ball(c,x,y,z,w,h,d,14)
-  for v in ob.data.vertices:v.co.y+=s*.37*(v.co.x-x)
-  return ob
- eye('ink',1.123,.13,.039,.024,.009)
- eye('white',1.12,.131,.036,.02,.01)
- ball('ink',x-.004,1.121,.142,.017,.02,.006,12)
- ball('iris',x-.004,1.121,.147,.013,.016,.005,12)
- ball('ink',x-.004,1.123,.151,.008,.012,.003,10)
- ball('white',x-.008,1.13,.155,.004,.005,.002)
- stripe('lock',(s*.017,1.15,.147),(s*.074,1.166,.131),.009,.012)
- stripe('lock',(s*.074,1.166,.131),(s*.105,1.151,.104),.012,.002)
- stripe('shade',(s*.039,1.09,.136),(s*.085,1.094,.111),.002,.001)
- stripe('ink',(0,1.039,.144),(s*.047,1.042,.137),.003,.001)
+ x=.058*s
+ def patch(c,pts,z):
+  solid(c,[(x+s*u,1.119+v,z-.41*u) for u,v in pts],[tuple(range(len(pts)))],False)
+ def oval(c,u,v,w,h,z):
+  patch(c,[(u+w*sin(i*pi/16),v+h*cos(i*pi/16)) for i in range(32)],z)
+ patch('white',[(-.038,-.014),(-.035,.01),(-.022,.024),(.007,.031),(.031,.026),(.039,.012),(.031,-.014),(.014,-.024),(-.019,-.023)],.138)
+ u=-s*.005
+ oval('ink',u,.002,.023,.028,.14)
+ oval('iris',u,-.002,.019,.022,.141)
+ oval('sky',u,-.013,.015,.009,.142)
+ oval('ink',u,.006,.012,.019,.143)
+ oval('white',u-s*.009,.015,.007,.008,.144)
+ oval('white',u+s*.01,-.012,.003,.003,.145)
+ patch('ink',[(-.04,-.006),(-.035,.017),(-.019,.03),(.009,.036),(.032,.032),(.049,.021),(.04,.02),(.033,-.007),(.03,.017),(.009,.025),(-.016,.021),(-.032,.012)],.146)
+ patch('lock',[(-.045,.026),(-.043,.043),(.008,.062),(.042,.053),(.008,.049)],.148)
+ for i in range(3):
+  a=.007+i*.009
+  patch('shade',[(a,-.035),(a+.004,-.035),(a-.005,-.046)],.137)
+ stripe('ink',(0,1.039,.144),(s*.042,1.045,.138),.002,.001)
 def aim(o,at):o.rotation_euler=(Vector(at)-o.location).to_track_quat('-Z','Y').to_euler()
-bpy.ops.object.camera_add(location=(.51,-1.9,1.166))
+bpy.ops.object.camera_add(location=(.38,-1.9,1.15))
 cam=scene.camera=bpy.context.object
 cam.data.type='ORTHO'
 cam.data.ortho_scale=.563
@@ -181,20 +223,21 @@ lamp(-.64,-.98,1.63,21,(1,.81,.63),.57)
 lamp(.86,-.59,1.19,9,(.46,.67,1),.74)
 lamp(.35,.43,1.58,38,(1,.73,.36),.35)
 scene.world=bpy.data.worlds.new('Studio')
-scene.world.color=(.077,.19,.215)
+scene.world.color=(.25,.74,.84)
 scene.render.engine='CYCLES'
 scene.cycles.samples=12
 scene.cycles.use_denoising=True
 scene.render.use_freestyle=True
 style=scene.view_layers[0].freestyle_settings.linesets.new('Ink')
 style.linestyle.color=(.015,.007,.02)
-style.linestyle.thickness=1.28
+style.linestyle.thickness=1.1
 style.select_crease=False
+style.select_border=False
 scene.render.resolution_x=scene.render.resolution_y=384
 scene.render.resolution_percentage=100
 scene.render.image_settings.file_format='WEBP'
 scene.render.image_settings.quality=94
 scene.render.filepath=str(root/'img/portraits/pellow.webp')
 bpy.context.preferences.filepaths.save_version=0
-bpy.ops.wm.save_as_mainfile(filepath=str(root/'tools/blender/people-study.blend'),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(root/'tools/blender/people-anime.blend'),compress=True)
 bpy.ops.render.render(write_still=True)
