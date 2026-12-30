@@ -19,10 +19,19 @@ Use footage to study **timing, distance and rhythm**: how long the wind-up is, h
 4. Forcing a change: one move throws the active one out and drags another in.
 5. Weight in the picture: big flat shapes behind the hit, the screen stands still for both for 6 to 12 frames, and then everything at once.
 
+## BRAWL first (added by the Boss, 17:25)
+"I also want a full BRAWL combat overhaul, the goal is to focus on **balance, juggles, combos, follow ups, and cinematics that don't disrupt game flow**."
+1. **Balance:** measure before you change. `brawlbalance.cjs` and `brawlbot.py` for every body and size, then set targets: no pairing worse than 60 to 40 at equal level, no string above about 45 per cent of a full bar without a meter, a comeback possible until the last quarter.
+2. **Juggles:** one rule that everybody can feel. Every hit in the air makes the next one lighter and the fall faster, and the third bounce ends it. Big bodies fly lower. The one in the air always gets one chance to recover, at a moment that can be learned (`brawlcombo.js`: bounces, recover).
+3. **Combos:** short strings that branch, and that work on every body. An input that is pressed early is kept for about 8 frames. A string that connects never drops because of distance: step in, do not slide (`brawlflow.js`, reaching blows).
+4. **Follow ups:** after a throw, a wall, a bounce and a guard break there is always one clear thing to do next, and one risky thing. Show it with the body and not with words.
+5. **Cinematics that do not stop the fight:** nothing takes the controls away for longer than 0.4 seconds outside a finisher. The camera leans, it does not cut. A finisher is 2.5 seconds at the most, can be skipped, and hands you back in the same place with the same facing. No menus, no black bars, no text over the bodies.
+Numbers above are Claude's proposal: change them if the measurements say so, and tell the Boss which.
+
 ## Order
 1. **Watch and measure.** One table in this file: move, wind-up, contact, hold, recovery, travel, camera. Ten to fifteen rows from each game.
 2. **Reactions before attacks.** The three heights, three strengths, air, wall, floor. Our attacks look thin because what they hit does not answer. Show the Boss this first, on two monsters and one person.
-3. **Brawl**: grabs with a direction, late dodge, floor.
+3. **Brawl**: the section above, with grabs in directions, late dodge and floor.
 4. **Teams**: assist, hand-over finisher, forced change. Hooks: `turntag.js`, `teamfight.js`, `brawlflow.js`, `combatx.js`.
 5. Then the big shapes behind the hits.
 Stop after 2 and show him. He likes to see it move before he reads about it.
