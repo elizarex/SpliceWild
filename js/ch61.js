@@ -21,25 +21,7 @@ CHAPTER({id:'c61',events:[
   ['give',{tonic:1,ring:2}],
   ['say','',['{lead} is shining. It is shining all over. It slides a little when it stops.'],[['cam','lead','lead'],['do','lead','skidstop',900]]]]},
 
-{id:'c61.bridge',on:'road',if:{rib:[1,4]},gap:110,pri:46,do:[
-  ['say','stile',['You cannot come through. It is not me. It is him.'],[['prop','tollbar',.4,-.9],['put','stile',1.6,.4,'me'],['tone','stile','sad'],['cam','two','stile','me'],['act','stile','shrug',1100]]],
-  ['wait',0,[['snd','thud'],['shake',.07],['in','toll',[5.5,-2.6],[.4,-2],{}],['cam','low','toll'],['snd','growl'],['do','toll','stomp',1000],['wait',400]]],
-  ['say','stile',['This is Toll. I built the gate, and one morning he was sitting on the other side of it. He will not take money. I have tried him with money. He ate it, and he was sad.','He wants a joke. If he laughs, you go through. In four months nobody has gone through.'],[['cam','face','stile','me']]],
-  ['say','stile',['He has heard mine. I have only got the one. It is about a cheese.'],[['do','stile','slump',1200]]],
-  ['ask','',['Toll puts his chin on the gate. He looks at you. He has very hopeful eyes, for a hill.'],[
-    ['"What is brown and sticky?"',[['flag','ev_joke',1],['say','',['Toll thinks about it. You can see it going round.'],[['cam','face','toll','me'],['do','toll','look',1500],['wait',900]]],['say','',['"A stick," you say.','Nobody moves. A bird stops.'],[['cam','two','toll','me'],['wait',900],['do','me','gulp',900]]]]],
-    ['Fall over the gate',[['flag','ev_joke',2],['wait',0,[['cam','wide'],['walk','me',[.2,-.5],{run:1}],['do','me','faint',1500],['snd','clang'],['shake',.1],['wait',1300]]],['say','',['You did not mean to. That is what is so good about it.'],[['cam','high','me']]]]],
-    ['Tell him the one about the cheese',[['flag','ev_joke',3],['say','stile',['No. NO. Not the...'],[['face','stile','shock'],['do','stile','facepalm',1200]]],['say','',['You get as far as "a cheese walks into a". Toll has put his hands over his ears.'],[['cam','face','toll','me'],['do','toll','tremble',1300]]]]]],[['cam','face','toll','me']]],
-  ['wait',0,[['cam','low','toll'],['snd','thud'],['do','toll','laughfit',1900,{beat:900}],['shake',.12],['wait',1900],['do','stile','take',1200]]],
-  ['say','',['It begins in his feet. The gate starts to rattle. He beats on the ground with one fist, and he HOWLS.'],[['cam','two','toll','stile'],['do','toll','stomp',1300],['shake',.16],['do','lead','shrinkback',1600]]],
-  ['say','stile',['He is LAUGHING! Four months! Oh, look at his little face!'],[['cam','low','toll','me']]],
-  ['say','stile',['Oh dear. He has got the wind up. He wants to play. I should put something in front of you, if I were you.'],[['cam','face','stile','me'],['do','stile','leapjoy',1000]]],
-  ['fight',{who:'toll',types:['Earth','Grass'],count:1,d:0,tier:1},
-    [['say','stile',['He is nodding off. He has worn himself out. That is the first time that I have seen him smile with his mouth shut.'],[['cam','face','toll','me'],['do','toll','yawn',1600]]],['give',{coins:180,tonic:1}]],
-    [['say','stile',['He did not mean it. He has put you back on your feet. The wrong way round, but on your feet. He is TRYING.'],[['turn','me',[-4,-3]],['cam','two','toll','me'],['do','toll','nod',1200]]],['give',{tonic:2,coins:80}]]],
-  ['wait',0,[['strike'],['prop','tollbar',.4,-.9,1],['snd','creak'],['cam','wide'],['wait',900]]],
-  ['say','stile',['The gate is up. It is up for good, I think. I only built it to have somebody to say good morning to.','Now he says it. It takes him until about eleven.'],[['tone','stile','calm'],['cam','two','stile','toll'],['heart','toll']]]]},
-
+/* Toll and his gate stand on the map now: js/tollgate.js */
 {id:'c61.gold',on:'mark',at:'ra_c61.gold',npc:{who:'even',spot:'shop',hint:'Even Tuesday is sitting on a kerb. She has got gold on her hands, and it is not paint.'},if:{rib:[1,5],has:['ev_gold']},gap:140,
  cast:{even:[.6,-.1],odd:[2.2,-.1],me:[-1.05,.3],lead:[-2,.75]},do:[
   ['say','even',['Go on. Say it. You are allowed.'],[['tone','even','sad'],['cam','face','even','me'],['do','even','slump',1300]]],

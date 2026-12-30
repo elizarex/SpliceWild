@@ -52,7 +52,7 @@ ROBOT=r"""()=>{
 PROBE=r"""async()=>{const w8=ms=>new Promise(r=>setTimeout(r,ms)),out=[],ALL=SAGA.map(e=>e.id),b=W.buildings.find(b=>b.k==='shop'&&b.town==='a'),RB={'c60.lamb':0,'c61.bridge':1,'c62.well':2};
  let road=null;for(let r=30;r<60&&!road;r++)for(let a=0;a<64&&!road;a++){const x=Math.round(93+Math.cos(a/10)*r),y=Math.round(391+Math.sin(a/10)*r);if(W.inb(x,y)&&!solidAt(x,y)&&!W.townAt(x,y)&&W.dist[W.I(x,y)]>=0)road=[x,y]}
  let hit=[];const op=sgPlay;sgPlay=async e=>{hit.push(e.id)};
- for(const id of['c60.lamb','c61.bridge']){
+ for(const id of['c60.lamb']){
   const set=()=>{const w=rib().won;for(const k in w)delete w[k];for(const k of['b','c'].slice(0,RB[id]))w[k]=1;for(const k of ALL)sgS().done[k]=1;delete sgS().done[id];place(road[0],road[1]);S.steps=Math.ceil(S.steps/5)*5+1000;sgS().T=S.bondT=S.steps-400;roam.length=0;mode='world';$('talk').hidden=true;$('sheet').hidden=true;hit=[];if(raSum){raTake(raSum.n.id);raSum=null}};
   const tryIt=async(n,f,g)=>{set();f();sgStep();await w8(300);out.push([id,n,raSum?'waits with a mark':hit.length?'STARTS':'no']);g&&g()};
   await tryIt('free, on the road',()=>{});await tryIt('somebody is talking',()=>{mode='talk';$('talk').hidden=false});await tryIt('a panel is open',()=>{$('sheet').hidden=false});await tryIt('in a battle',()=>{mode='battle'});

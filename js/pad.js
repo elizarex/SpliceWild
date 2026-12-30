@@ -26,7 +26,7 @@ const pzTop=()=>[...document.querySelectorAll('dialog[open]')].pop()||document.g
 function pzCtx(){
   if(window.gpGun)return'gun';const d=pzTop();if(d)return d.matches('.ix-arcade')?'games':'menu';
   if(mode==='title')return $('title').hidden?'film':'menu';if(typeof snapM!=='undefined'&&snapM)return'snap';if(!$('sheet').hidden)return'menu';
-  if(typeof film!=='undefined'&&film)return'film';if(!$('talk').hidden)return $('choices').children.length?'menu':'film';if(typeof RS!=='undefined'&&RS)return'film';
+  if(typeof film!=='undefined'&&film)return'film';if(!$('talk').hidden)return $('choices').children.length?'menu':'film';/* a scene waits behind its own fight: then the fight has the buttons */if(typeof RS!=='undefined'&&RS&&!RS.paused)return'film';
   if($('vn'))return'games';if(mode==='battle')return typeof BW!=='undefined'&&BW?(BW.pause?'menu':'fight'):B&&B.wait?'cmd':'fight';
   if(mode==='world')return typeof WV!=='undefined'&&WV.on&&!room?'drive':'walk';return'games'}
 /* ---------- holding keys down for it ---------- */
