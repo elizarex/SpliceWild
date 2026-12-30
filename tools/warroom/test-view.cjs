@@ -5,13 +5,19 @@ try{
 const page=await b.newPage({viewport:{width:1250,height:850}}),errs=[];
 page.on('pageerror',e=>errs.push(e.message));
 const seats=require('./seats.json');
-const state={used:2,limit:12,queue:[],draft:null,here:seats.map(s=>s.id),seats,priv:Object.fromEntries(seats.map(s=>[s.id,[]])),cards:{},table:[],news:{at:1},busy:{},on:false,left:0,now:Date.now()};
+const requests=[];const state={used:2,limit:12,queue:[],draft:null,here:seats.map(s=>s.id),seats,priv:Object.fromEntries(seats.map(s=>[s.id,[]])),cards:{},table:[],news:{at:1},busy:{},on:false,left:0,now:Date.now()};
 await page.addInitScript(()=>{window.SpeechRecognition=class{start(){window.testMic=this}stop(){this.stopped=true}};window.stops=0;window.speechSynthesis.cancel=()=>window.stops++});
-await page.route('**/*',r=>{const p=new URL(r.request().url()).pathname;if(p==='/state'){
+await page.route('**/*',r=>{const p=new URL(r.request().url()).pathname;if(p==='/say'){requests.push(r.request().postDataJSON());return r.fulfill({json:{}})}if(p==='/state'){
 const view=new URL(r.request().url()).searchParams.get('view');
 return r.fulfill({json:{...state,priv:{[view]:state.priv[view]||[]},draft:state.draft?.where===view?state.draft:null,lastPrivate:Object.fromEntries(seats.map(s=>[s.id,state.priv[s.id].at(-1)?.id]))}})}if(p.startsWith('/face/'))return r.fulfill({path:require('path').join(__dirname,'faces',p.slice(6))});return r.fulfill({contentType:'text/html',body:fs.readFileSync(require('path').join(__dirname,'page.html'),'utf8')})});
 await page.goto('http://localhost:4173/');
 await page.waitForSelector('#s_claude',{timeout:5000});
+assert.equal(await page.locator('.bench .pan').count(),8);
+await page.fill('#t','Unsent table draft');await page.click('#s_claude .face');
+await page.fill('#t','Unsent private draft');await page.click('#red');
+await page.waitForTimeout(200);assert.equal(requests.length,0);
+await page.click('#pair');await page.waitForTimeout(200);
+assert.equal(requests.length,1);assert.equal(requests[0].text,'Unsent table draft');assert(requests[0].exchange);
 for(const {id} of seats){
  await page.evaluate(id=>choose(id),id);
  const text='dummy-'+id;

@@ -38,6 +38,8 @@ function look(force){if(looking)return looking;if(!force&&Date.now()-news.at<450
 /* ---------- what one of them gets to read. The only place where a prompt is made ---------- */
 const nameOf=w=>w==='boss'?'BOSS':(SEAT(w)||{name:w}).name.toUpperCase(),told=m=>`${nameOf(m.who)}: ${m.text}${(m.files||[]).length?` [with: ${m.files.map(f=>f.name).join(', ')}]`:''}${(m.decided||[]).map(d=>`\nDECISION: ${d}`).join('')}`;
 const talk=L=>L.filter(m=>m.who!=='system').map(told).join('\n\n');
+const publicActions=[];
+function recordAction(text){publicActions.push(text);if(publicActions.length>6)publicActions.shift()}
 function prompt(s,where,task,F){
   const secret=where!=='table',others=SEATS.filter(o=>o!==s&&room.here.includes(o.id)).map(o=>`${o.name} (${o.job}; runs on ${o.engine==='claude'?'Claude':'Codex'})`).join(', '),studio=s.engine==='claude'?'Claude':'Codex';
   return`You are ${s.name}. ${s.brief}
@@ -56,6 +58,7 @@ Branches: ${(news.branches||[]).map(b=>`${b[0]} (${b[1]}: ${b[2]})`).join('; ')|
 Log: ${(news.log||[]).join(' ')||'empty'}
 Your card: ${room.cards[s.id]?`${room.cards[s.id].state} | ${room.cards[s.id].job}`:'empty'}
 
+${secret?'':'PUBLIC TABLE ACTIONS (observations only)\n'+publicActions.join('\n')}
 WHAT WAS SAID AT THE TABLE
 ${talk(room.msgs.slice(secret?-10:-26))||'(nothing yet)'}
 ${secret?`\nYOUR PRIVATE TALK WITH THE BOSS\n${talk(priv[s.id].slice(-24))||'(nothing yet)'}\n`:''}${F.texts.length?`\nFILES THAT YOU WERE HANDED\n${F.texts.map(f=>`--- ${f.name} ---\n${f.text}\n--- end of ${f.name} ---`).join('\n')}\n`:''}${F.paths.length?`\nFILES TO LOOK AT${s.engine==='claude'?' (open them with Read)':' (attached)'}\n${F.paths.map(p=>`${p.name}: ${p.path}`).join('\n')}\n`:''}${F.pipe.length?`\nFILES ATTACHED TO THIS MESSAGE, in this order: ${F.pipe.map(f=>f.name).join(', ')}\n`:''}${F.no.length?`\nYou were also handed ${F.no.join(', ')}, which you cannot open. Say so if it matters.\n`:''}
@@ -100,7 +103,7 @@ async function halt(){
 function snapshot(where){
   const draft=where===run.where?run.draft:null;
   const queue=where==='table'&&run.where===where&&run.chair?[...run.chair.requests]:[];
-  return {draft,queue,used:run.used,limit:run.limit};
+  return {draft,queue,actions:where==='table'?publicActions:[],used:run.used,limit:run.limit};
 }
 async function turn(me,s,where,task,L){
   const r=await ask(s,where,task,L,text=>{
@@ -110,16 +113,17 @@ async function turn(me,s,where,task,L){
   if(where==='table')t=run.chair.finish(s,t);
   t=t.replace(/^[\s>*_-]*DECISION:\s*(.+)$/gim,(_,d)=>{decided.push(d.replace(/[*_]+$/,'').trim().slice(0,400));return''}).replace(/^[\s>*_-]*CARD:\s*(doing|done|stuck)\s*\|\s*(.+)$/gim,(_,st,j)=>{if(where==='table'){room.cards[s.id]={state:st.toLowerCase(),job:j.replace(/[*_]+$/,'').trim().slice(0,240),at:Date.now()};keep()}return''}).trim();
   if(/^PASS\W*$/i.test(t)||!t&&!decided.length)return'pass';add(where,s.id,(t||'Settled.').slice(0,6000),decided.length?{decided}:{});return'said'}
-async function begin(where,rounds,L,force){
+async function begin(where,rounds,L,force,exchange=false){
   const me=await halt();
   if(me!==run.no)return;
   if(live.size){add(where,'system','The previous program has not stopped after six seconds. No new speaker started. Press Order! to retry.');return}
   const table=where==='table';
-  const seats=table?SEATS.filter(s=>room.here.includes(s.id)):[SEAT(where)];
+  const pair=exchange?[SEAT('claude'),SEAT('codex')]:null;
+  const seats=pair||(table?SEATS.filter(s=>room.here.includes(s.id)):[SEAT(where)]);
   if(!seats.length){add(where,'system','There is nobody at the table.');return}
   const chair=floor(seats);
   run.chair=chair;run.on=1;run.where=where;
-  run.left=Math.min(run.limit-run.used,force||!table||seats.length===1?1:seats.length*(rounds+1));
+  run.left=Math.min(run.limit-run.used,exchange?3:force||!table||seats.length===1?1:seats.length*(rounds+1));
   const last=room.msgs.filter(m=>m.who==='boss').at(-1);
   if(table)chair.address(last?.text||'');
   const quiet=new Set();
@@ -127,16 +131,18 @@ async function begin(where,rounds,L,force){
     await look(1);
     let first=true;
     while(run.no===me&&run.left>0){
-      const s=force||chair.next(table?room.here:[where]);
+      const s=exchange?pair[(3-run.left)%2]:force||chair.next(table?room.here:[where]);
       if(!s||table&&!room.here.includes(s.id))break;
       if(run.used>=run.limit)break;
       chair.start(s);
       const task=!table?'Answer the last thing the Boss said to you in private.':
+        exchange?'Observe the latest public words and actions. '+(first?'Offer one specific point for Codex to check.':run.left===2?'Check Claude’s point and respond directly.':'Reply to Codex with what you agree with or would correct.') :
         force?'The Boss has called on you. Speak to the current table discussion.':
         first?'Answer the last question from the Boss.':'Listen to the latest speaker and answer the Boss. Only speak if you have something new.';
       first=false;
       run.used++;
-      run.draft={who:s.id,where,text:'',no:me};
+      run.draft={who:s.id,where,text:'',no:me,exchange};
+      if(table)recordAction(s.name+' took the floor'+(force?' at the Boss’s request':'')+'.');
       const result=await turn(me,s,where,task,L);
       if(run.no!==me)return;
       run.draft=null;
@@ -177,16 +183,19 @@ const srv=http.createServer((q,r)=>{
       begin('table',0,[],seat).catch(()=>add('table','system','Unable to call speaker.'));
       return J(r,200,{});
     }
-    if(u==='/say'){const where=o.to==='table'?'table':SEAT(o.to)?o.to:null,t=String(o.text||'').trim().slice(0,12000),n=Math.max(0,Math.min(MAX_ROUNDS,o.rounds|0));if(!where)return J(r,400,{e:'Nobody sits there.'});const L=[];
+    if(u==='/say'){
+      if(o.exchange&&(o.to!=='table'||!['claude','codex'].every(id=>room.here.includes(id)&&SEAT(id))||run.limit-run.used<3))
+        return J(r,409,{e:'Seat both leads and allow three answers first.'});
+      const where=o.to==='table'?'table':SEAT(o.to)?o.to:null,t=String(o.text||'').trim().slice(0,12000),n=Math.max(0,Math.min(MAX_ROUNDS,o.rounds|0));if(!where)return J(r,400,{e:'Nobody sits there.'});const L=[];
       if(where!=='table'&&SEAT(where).engine==='codex'&&(Array.isArray(o.files)?o.files:[]).some(f=>OPENS.test(String(f.type||''))))return J(r,400,{e:`${SEAT(where).name} can only open pictures and PDFs from the disk, and private files never go there. Show it to the table, or to one of Claude's people. Text files are fine.`});
       for(const f of(Array.isArray(o.files)?o.files:[]).slice(0,10)){const buf=Buffer.from(String(f.data||''),'base64');if(!buf.length)continue;const id=crypto.randomBytes(9).toString('hex');files.set(id,{name:clean(f.name),type:String(f.type||'').slice(0,80),buf,to:where});L.push(id)}
       let tot=0;for(const[id,f]of[...files].reverse()){tot+=f.buf.length;if(tot>300*MB)files.delete(id)}
       if(!t&&!L.length)return J(r,400,{e:'Say something first.'});add(where,'boss',t||'Have a look at this.',L.length?{files:L.map(id=>({id,name:files.get(id).name,type:files.get(id).type}))}:{});if(where!=='table'&&!room.here.includes(where)){room.here.push(where);keep()}
-      begin(where,n,L).catch(e=>{add(where,'system',e.message)});return J(r,200,{})}
-    if(u==='/stop'){const w=run.where,on=run.on;halt().then(()=>{if(live.size&&!run.on)add(w||'table','system','The program still has not stopped. Press Order! to retry.');else if(on&&w)add(w,'system','You raised your hand. Everybody stopped.')});return J(r,200,{})}
-    if(u==='/sit'&&seat){room.here=room.here.filter(x=>x!==seat.id);if(o.in)room.here.push(seat.id);else kill(seat.id);keep();return J(r,200,{})}
+      begin(where,n,L,null,!!o.exchange).catch(e=>{add(where,'system',e.message)});return J(r,200,{})}
+    if(u==='/stop'){const w=run.where,on=run.on;if(w==='table')recordAction('The Boss called Order.');halt().then(()=>{if(live.size&&!run.on)add(w||'table','system','The program still has not stopped. Press Order! to retry.');else if(on&&w)add(w,'system','You raised your hand. Everybody stopped.')});return J(r,200,{})}
+    if(u==='/sit'&&seat){recordAction(seat.name+(o.in?' joined the table.':' left the table.'));room.here=room.here.filter(x=>x!==seat.id);if(o.in)room.here.push(seat.id);else kill(seat.id);keep();return J(r,200,{})}
     if(u==='/card'&&seat){const j=String(o.job||'').trim().slice(0,240);if(j)room.cards[seat.id]={state:['doing','done','stuck'].includes(o.state)?o.state:'doing',job:j,at:Date.now()};else delete room.cards[seat.id];keep();return J(r,200,{})}
-    if(u==='/clear'){const w=o.where;if(run.where===w)halt();if(w==='table'){room.msgs=[];keep()}else if(SEAT(w))priv[w]=[];else return J(r,400,{});for(const[id,f]of[...files])if(f.to===w)files.delete(id);return J(r,200,{})}J(r,404,{})})});
+    if(u==='/clear'){const w=o.where;if(run.where===w)halt();if(w==='table'){publicActions.length=0;room.msgs=[];keep()}else if(SEAT(w))priv[w]=[];else return J(r,400,{});for(const[id,f]of[...files])if(f.to===w)files.delete(id);return J(r,200,{})}J(r,404,{})})});
 srv.on('error',e=>{console.log(e.code==='EADDRINUSE'?`The war room is already open: http://localhost:${PORT}`:e.message);process.exit(1)});
 srv.listen(PORT,'127.0.0.1',()=>{const url=`http://localhost:${PORT}`;console.log(`War room: ${url}\nClose this window to shut it.`);if(process.env.NO_OPEN)return;/* Edge, because dictation works there; Brave has it switched off */
   const[c,a]=WIN?conf.browser==='default'?['cmd',['/c','start','',url]]:['cmd',['/c','start','','msedge',`--app=${url}`,'--start-maximized']]:process.platform==='darwin'?['open',[url]]:['xdg-open',[url]];spawn(c,a,{stdio:'ignore',windowsHide:true}).on('error',()=>{})});
