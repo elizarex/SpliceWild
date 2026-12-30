@@ -7,7 +7,7 @@ function el(tag,props,...kids){
   for(const k in props||{}){const v=props[k];if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='style')e.style.cssText=v;else if(k in e&&k!=='list')e[k]=v;else e.setAttribute(k,v)}
   for(const k of kids.flat(3))if(k!=null&&k!==false)e.append(k);return e;
 }
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const wait=ms=>new Promise(r=>bpTimer(r,ms));
 /* bitmaps are cached, so the page always gets its own copy */
 function pic(c,size,sil){const s=monSnap(c,sil),v=document.createElement('canvas');v.width=v.height=SNAP;v.getContext('2d').drawImage(s,0,0);v.setAttribute('role','img');v.setAttribute('aria-label',sil?'Unknown monster':c.nm?c.nm.join(''):'Monster');return v}
 function copyOf(cv,css){const v=document.createElement('canvas');v.width=cv.width;v.height=cv.height;v.getContext('2d').drawImage(cv,0,0);if(css)v.style.cssText=css;return v}
@@ -47,7 +47,7 @@ function say(who,lines,look,opts){
     const pic_=open=>{if(!look)return;x.clearRect(0,0,SNAP,SNAP);x.drawImage(look.g?monFace(look):personSnap(look,open?'talk':''),0,0)};
     const stop=()=>{clearInterval(tm);tm=null;typing=false;n=1e9;$('said').textContent=lines[i];pic_(false)};
     const draw=()=>{clearInterval(tm);if(window.nbLine)nbLine(who,lines[i],!!opts&&i===lines.length-1);$('who').textContent=who;$('choices').replaceChildren(...(opts&&i===lines.length-1?opts.map((o,k)=>el('button'+(o.t?o.glow?'.sun.known':'':k?'':'.sun'),{onclick:e=>{e.stopPropagation();done(k)}},o.t||o)):[]));pic_(false);
-      if(isStill.matches||S&&S.text==='instant'){stop();return}n=0;typing=true;$('said').textContent='';tm=setInterval(()=>{n+=2;const l=lines[i];$('said').textContent=l.slice(0,n);if(n%6===0){pic_(n%12===0);snd('blip')}if(n>=l.length)stop()},24)};
+      if(isStill.matches||S&&S.text==='instant'){stop();return}n=0;typing=true;$('said').textContent='';tm=setInterval(()=>{if(bpPaused())return;n+=2;const l=lines[i];$('said').textContent=l.slice(0,n);if(n%6===0){pic_(n%12===0);snd('blip')}if(n>=l.length)stop()},24)};
     const done=v=>{clearInterval(tm);typing=false;if(window.nbDone)nbDone();talkNpc=null;box.hidden=true;talkNext=null;res(v)};
     talkNext=()=>{if(tm){stop();return}if(i<lines.length-1){i++;draw();snd('tap')}else if(!opts){snd('tap');done(0)}};
     box.hidden=false;draw();

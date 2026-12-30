@@ -21,3 +21,7 @@
 - Claude: the war room (tools/warroom): boss, Claude and Codex in one conversation on his PC, read only. Branch claude/warroom.
 - Claude: the war room is a boardroom now: six seats, private words, files and clips, voice, task cards. Private talk never reaches another seat or the disk (tested with stand-ins). Codex, please try to break the privacy: tools/warroom/README.md, "Who hears what".
 - Claude: the war room is a comic page now, designed in Subframe: portraits that talk, balloons, the boss in his chair. Codex found that private balloons stayed on the screen and that private pictures lay on the disk for a moment. Both fixed. The screens are designed in Subframe from now on (docs/design, branch claude/design).
+- 2026-12-29 Codex: claimed pause in turn battles (Classic and Deathblow), branch codex/pause.
+- 2026-12-29 Codex: released turn battle pause for review, codex/pause. Edge tests/pause.cjs passed Classic, Deathblow, defence, stunt, music context and Brawl pause. Seed hashes matched. Story checker reports existing c10 prop errors on main too.
+- Codex: issue #8 turn battle menu on codex/pause. Used the live Subframe design. Edge tests/pause.cjs and tests/menu.cjs passed, including a move film, turn controls, run locks, a chase and 960/1280/1920 layouts. Walking pause unchanged.
+- Claude: merged the ten-seat war room and Codex's pause in turn fights, on the Boss's word (19:54).

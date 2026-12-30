@@ -82,7 +82,7 @@ async function chaseRun(b){
   }finally{
     removeEventListener('keydown',down,true);removeEventListener('keyup',up,true);removeEventListener('pointerdown',down,true);removeEventListener('pointerup',up,true);
     H.box.remove();chase=null;$('battle').hidden=false;music('auto');for(const m of[pal.m,it.m])freeModel(m);sky.geometry.dispose();glow2.g.dispose();smoke.g.dispose();
-    if(C.white){C.white.classList.add('go');setTimeout(()=>C.white.remove(),320)}
+    if(C.white){C.white.classList.add('go');bpTimer(()=>C.white.remove(),320)}
   }
 }
 function puffs(C,x,z,n){for(let i=0;i<n;i++)C.smoke.add({x:x+(Math.random()-.5)*.8,y:.1+Math.random()*.2,z:z+(Math.random()-.5)*.8,vx:-1.6-Math.random()*2,vy:.5+Math.random()*.9,life:.4+Math.random()*.35,size:.34+Math.random()*.3,grow:.9,cell:'puff',col:mixc(hex(BIOMES[C.biome].col),WHITE,.62)})}
@@ -105,7 +105,7 @@ function chaseStep(C,dt){
     if(C.buf>0&&!you.air){C.buf=0;leap(you,CH.v);pal.wait=.045;snd('dash');puffs(C,0,.4,3);if(C.t>3)C.H.hint.style.opacity=0}
     for(const h of C.list){if(h.past)continue;const lo=C.easy?.3:.4;
       if(!h.hit&&Math.abs(h.x)<h.w+.16&&you.y<lo&&C.inv<=0){h.hit=true;trip(C,h);if(C.trips>=3)return C.res(false)}
-      if(h.x+h.w<-.3){h.past=true;C.done++;if(!h.hit)snd('tap');C.H.run.style.left=C.H.fill.style.width=Math.round(100*C.done/C.need)+'%';if(C.done>=C.need){setTimeout(()=>chase===C&&C.res(true),420)}}}
+      if(h.x+h.w<-.3){h.past=true;C.done++;if(!h.hit)snd('tap');C.H.run.style.left=C.H.fill.style.width=Math.round(100*C.done/C.need)+'%';if(C.done>=C.need){bpTimer(()=>chase===C&&C.res(true),420)}}}
   }
   if(pal.wait>0&&(pal.wait-=dt)<=0)leap(pal,CH.v);
   for(const a of[you,pal,it])if(a.air){a.vy-=CH.g*dt*(a!==it&&C.held&&a.vy>-1.2?.62:1);a.y+=a.vy*dt;if(a.y<=0){a.y=0;a.air=false;a.vy=0;if(a!==it)puffs(C,a.x,a.z,2);else if(C.state==='run'){C.shake=Math.max(C.shake,.07);puffs(C,a.x,a.z,4)}}}

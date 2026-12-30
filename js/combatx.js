@@ -93,7 +93,7 @@ const CX_TIPS={
   ggauge:'Block forever and your arms give up. Watch the blue ring.',taunt:'T is a taunt. It fills the special bar, if you live to finish the sentence.'};
 {const o=cleanSave;cleanSave=function(raw){const d=o(raw),t={};if(d.cx&&typeof d.cx==='object'&&d.cx.tip&&typeof d.cx.tip==='object')for(const k in CX_TIPS)if(d.cx.tip[k])t[k]=1;if(d.cx!==undefined)d.cx={tip:t};return d}}
 let cxTipT=0;
-function cxTip(k){if(!S||!B||B.opt.spectate)return;const x=S.cx=S.cx&&typeof S.cx==='object'?S.cx:{tip:{}};x.tip=x.tip||{};const n=performance.now();if(x.tip[k]||n<cxTipT)return;x.tip[k]=1;cxTipT=n+4200;toast(CX_TIPS[k],6200)}
+function cxTip(k){if(!S||!B||B.opt.spectate)return;const x=S.cx=S.cx&&typeof S.cx==='object'?S.cx:{tip:{}};x.tip=x.tip||{};const n=bpNow();if(x.tip[k]||n<cxTipT)return;x.tip[k]=1;cxTipT=n+4200;toast(CX_TIPS[k],6200)}
 
 /* ---------- bodies ---------- */
 Object.assign(CLIPS,{
@@ -126,7 +126,7 @@ function cxLeap(s,i,kind,onHit){
       const d=.82+bwBig(v)+topOf(2)*.16,Lx=T.x-u[0]*d,Lz=T.z-u[1]*d;
       if(t<.16){A.y=5*(1-t/.16);A.x=st.x;A.z=st.z}else if(t<.4){if(!q1){q1={x:A.x,z:A.z};act(2,'dash',260);snd('dash');dustWall(A.x,A.z,.6,s)}const e=((t-.16)/.24)**1.6;A.x=q1.x+(Lx-q1.x)*e;A.z=q1.z+(Lz-q1.z)*e;A.y=Math.sin(e*PI)*.5+T.y*e;A.face=Math.atan2(T.x-A.x,T.z-A.z);if(Math.random()<.6)afterImage(2,tcol(typesOf(A.c)[0]),.3)}
       else if(!hit){hit=1;A.x=Lx;A.z=Lz;A.y=T.y;stAct(2,pickOf(['fly','spinkick','knee','palm']),420,{by:.02});if(onHit)onHit(A)}
-      else if(t<.62){A.y=Math.max(0,A.y-dt*2)}else{const e=(t-.62)/.4;if(q1!==2){q1=2;hit={x:A.x,z:A.z};act(2,'backflip',420);snd('leap')}A.x=hit.x-u[0]*3.6*e+u[1]*2.2*side*e;A.z=hit.z-u[1]*3.6*e-u[0]*2.2*side*e;A.y=Math.sin(Math.min(1,e*.85)*PI)*2.1;A.fade=clamp01(e*1.3-.35);if(e>=1){cxAllyOff();res()}}};setTimeout(()=>{if(cxAl===R&&!BW)cxAllyOff();res()},4500)});
+      else if(t<.62){A.y=Math.max(0,A.y-dt*2)}else{const e=(t-.62)/.4;if(q1!==2){q1=2;hit={x:A.x,z:A.z};act(2,'backflip',420);snd('leap')}A.x=hit.x-u[0]*3.6*e+u[1]*2.2*side*e;A.z=hit.z-u[1]*3.6*e-u[0]*2.2*side*e;A.y=Math.sin(Math.min(1,e*.85)*PI)*2.1;A.fade=clamp01(e*1.3-.35);if(e>=1){cxAllyOff();res()}}};bpTimer(()=>{if(cxAl===R&&!BW)cxAllyOff();res()},4500)});
 }
 /* ---------- films for three: a film may have a C. The rest of stunt.js does not need to know ---------- */
 {const o=stPlace;stPlace=function(q){o(q);const T=q.D.C;if(!T||!cxAl)return;const p=stAt(T.p,q.t,3)||[-2,0,0],w=stWorld(q,p[0],p[1],p[2]),r=stAt(T.r,q.t,3)||[0,0,0],vis=T.v.length?stAt([[-1,1,'j'],...T.v.map(k=>[k[0],k[1],'j'])],q.t,1):[1],at=q[T.look&&stAtLook(T.look,q.t)||'V'],A=cxAl;
@@ -239,7 +239,7 @@ const CX_FC=[[.4,.4,.4],[.45,.8,1],[.7,.55,1],[1,.8,.25]];
 /* offered, for a moment: the hand-off to defAsk means Z and C reach us in every system */
 function cxFollowAsk(q){
   const auto=S.timing==='auto',ms=auto?650:S.timing==='relaxed'?5200:2600,al=q.duo>=0?B.b.s[0].team[q.duo].c:null;arena.dbOn=0;dbQ=[];line(al?`It is wide open. Go in, or go in together with ${nameOf(al)}?`:'It is wide open!',0);cam.beat=1;snd('alert');
-  return new Promise(res=>{let done=0;const end=k=>{if(done)return;done=1;clearTimeout(t);if(defAsk===A)defAsk=null;noButtons();res({k:k==='c'&&al?'c':'z'})},A={want:'z',hit:k=>{if(k==='x')return;end(k)}},t=setTimeout(()=>end(auto&&al?'c':'z'),ms);defAsk=A;
+  return new Promise(res=>{let done=0;const end=k=>{if(done)return;done=1;bpClear(t);if(defAsk===A)defAsk=null;noButtons();res({k:k==='c'&&al?'c':'z'})},A={want:'z',hit:k=>{if(k==='x')return;end(k)}},t=bpTimer(()=>end(auto&&al?'c':'z'),ms);defAsk=A;
     const b=(k,n,c)=>el('button',{style:`--c:${c}`,onpointerdown:e=>{e.preventDefault();e.stopPropagation();end(k)},onclick:e=>{if(e.detail===0)end(k)}},el('u'),el('b',k.toUpperCase()),el('span',n));$('acts').replaceChildren(el('div.beat.dgb',b('z','Follow-up','#ffd83a'),al?b('c','Duo with '+nameOf(al),'#ff6a5a'):null));
     for(const u of $('acts').querySelectorAll('u'))if(u.animate)u.animate([{inset:'-16px',opacity:1},{inset:'3px',opacity:1}],{duration:ms,fill:'forwards'})});
 }
@@ -268,7 +268,7 @@ defend=async q=>{
   const all=melee?['count','jump']:m.d==='wave'?['jump','side']:['side','count','jump'],kinds=[first];for(let i=1;i<n;i++)kinds.push(H.mix||ph?all[(all.indexOf(first)+i)%all.length]||first:first);
   const fast=clamp(eff(foe,'spd')/Math.max(1,eff(me,'spd')),.75,1.35),fogged=B.b.gd&&B.b.gd.k==='fog',pace=(ez?1.3:auto?.7:1)/(.8+.2*fast),beat=i=>H.beat?H.beat[i%H.beat.length]:1,
     hold0=430*pace*(wise?H.hold:1+(H.hold-1)*.4)*(ph?.88:1)*beat(0),fly0=(melee?385:{beam:380,swarm:430,wave:450,burst:450,bolt:380}[m.d]||400)*pace*(H.fly||1);
-  let want=first,D=DG[want];arena.dbOn=0;arena.real=1;const wind=(ms,go)=>act(1,isBD(m)?'backup':dgWind[want],ms,{keep:1});if(!melee)slide(1,0);const sign=k=>{want=k;D=DG[k];dgTell.s=k;dgTell.t0=performance.now()+(fogged?160:0);dgTell.go=0};
+  let want=first,D=DG[want];arena.dbOn=0;arena.real=1;const wind=(ms,go)=>act(1,isBD(m)?'backup':dgWind[want],ms,{keep:1});if(!melee)slide(1,0);const sign=k=>{want=k;D=DG[k];dgTell.s=k;dgTell.t0=bpNow()+(fogged?160:0);dgTell.go=0};
   /* a fake: up goes the arm, down goes the arm, and it looks pleased with itself */
   let fooled=0;const fk=wise&&Math.random()<(H.feint||0)+(ph?.2:0)&&!auto;
   if(fk){cut('hero',1,{dim:.72,tint:tcol(m.t[0])});act(1,dgWind[pickOf(all)],420,{keep:1});snd('alert');dgTell.s=null;line(`${nameOf(foe.c)} winds up...`,1);const A={want:'?',hit:()=>{if(!fooled){fooled=1;callOut(0,'FOOLED','#ffb04a');snd('miss')}}};defAsk=A;await wait((ez?520:360)+Math.random()*160);if(defAsk===A)defAsk=null;if(!B)return{block:0,k:1,shown:1};act(1,pickOf(['no','laugh','shrug']),420);callOut(1,'KIDDING','#ffd0a0');snd('boing');cxTip('temper');await wait(ez?460:300);if(!B)return{block:0,k:1,shown:1}}
@@ -277,15 +277,15 @@ defend=async q=>{
   let k=0,clean=0,ripos=0;const allC=kinds.every(x=>x==='count');
   for(let i=0;i<n;i++){
     if(kinds[i]!==want){sign(kinds[i]);btn=dgBtns(want);line(D.say,1)}
-    const hold=i?(melee?300:320)*pace*beat(i)*(sm&&!H.beat&&Math.random()<.3?1.35:1):hold0,fly=i?Math.min(fly0,(melee?345:380)*pace):fly0,gap=hold+fly,t0=performance.now(),due=t0+gap;arena.ring={tgt:0,t0,gap,red:want==='count',def:1};
+    const hold=i?(melee?300:320)*pace*beat(i)*(sm&&!H.beat&&Math.random()<.3?1.35:1):hold0,fly=i?Math.min(fly0,(melee?345:380)*pace):fly0,gap=hold+fly,t0=bpNow(),due=t0+gap;arena.ring={tgt:0,t0,gap,red:want==='count',def:1};
     if(i){dgTell.t0=t0;wind(hold);if(!melee)arena.orb={s:1,m,n:3,k:.1}}dgGather(tcol(m.t[i%m.t.length]),hold);const w0=want;
-    const shot=(async()=>{const R=reachOf(1),st=R*(melee?i?.66:.6:.52);if(i&&melee){const P1=arena.pose[1],h=Math.hypot(P1.x||0,P1.z||0);await tween(hold,q=>slide(1,h+(st-h)*Math.min(1,q*2.2)),1)}else await wait(hold);if(!B)return;dgGo();const ms=Math.max(60,due-performance.now());
+    const shot=(async()=>{const R=reachOf(1),st=R*(melee?i?.66:.6:.52);if(i&&melee){const P1=arena.pose[1],h=Math.hypot(P1.x||0,P1.z||0);await tween(hold,q=>slide(1,h+(st-h)*Math.min(1,q*2.2)),1)}else await wait(hold);if(!B)return;dgGo();const ms=Math.max(60,due-bpNow());
       if(!melee)return assault(1,m,ms,{hold:i<n-1?90:220});
       const cl=dgStrike(1,w0,i),h=HITP[cl]||.46,at=w0==='jump'?.1:.2;act(1,cl,Math.max(320,ms/(h-at)*.92),{at:Math.max(at,h-ms/Math.max(320,ms/(h-at)*.92))});snd('dash');cam.blur=.2;await tween(ms,q=>{const e=q<.25?q*.4:.1+(q-.25)/.75*.9;slide(1,st+(R-st)*e,w0==='jump'?0:Math.sin(q*PI)*.18*(1-(i?.5:0)))},1)})();
-    const r=await new Promise(res=>{let over=0,free=fooled?0:1;const end=v=>{if(over)return;over=1;clearTimeout(late);if(defAsk===A)defAsk=null;res(v)},late=setTimeout(()=>end({k:null,d:999}),gap+near+16+Math.max(0,t0-performance.now())),A={want:D.k,hit:(key,ts)=>{const d=ts-due;if(d<-near){if(free){free=0;return}if(d<-near*1.7)return}const b=btn[key];if(b){b.classList.add(key===D.k?'got':'bad');setTimeout(()=>b.classList.remove('got','bad'),190)}
+    const r=await new Promise(res=>{let over=0,free=fooled?0:1;const end=v=>{if(over)return;over=1;bpClear(late);if(defAsk===A)defAsk=null;res(v)},late=bpTimer(()=>end({k:null,d:999}),gap+near+16+Math.max(0,t0-bpNow())),A={want:D.k,hit:(key,ts)=>{const d=ts-due;if(d<-near){if(free){free=0;return}if(d<-near*1.7)return}const b=btn[key];if(b){b.classList.add(key===D.k?'got':'bad');bpTimer(()=>b.classList.remove('got','bad'),190)}
         if(key===D.k&&d>=-win*1.3&&d<=win*.9||auto){if(want!=='count')dgMove(want,i<n-1?330:460);else act(0,'parry',360)}else if(key!=='c')dgMove(DG_K[key],420);end({k:key,d})}};defAsk=A;
-      if(auto)setTimeout(()=>defAsk===A&&A.hit(Math.random()<.86?D.k:D.k==='x'?'z':'x',due+(Math.random()<.4?10:80)),Math.max(0,gap-40));const u=btn[D.k]&&btn[D.k].querySelector('u');if(u&&u.animate){u.getAnimations().forEach(a=>a.cancel());u.animate([{inset:'-26px',opacity:0},{inset:'-16px',opacity:1,offset:.25},{inset:'3px',opacity:1}],{duration:gap,fill:'forwards'})}});
-    const at=arena.ring?ringAt(arena.ring):body(0),off=Math.abs(r.d),good=r.k===D.k&&r.d>=-win*1.3&&r.d<=win*.9,pf=good&&off<=great,gl=!good&&r.k!==null&&off<=near;await wait(Math.max(0,due-performance.now()));if(!B)return{block:0,k:1,shown:1};arena.ring=null;
+      if(auto)bpTimer(()=>defAsk===A&&A.hit(Math.random()<.86?D.k:D.k==='x'?'z':'x',due+(Math.random()<.4?10:80)),Math.max(0,gap-40));const u=btn[D.k]&&btn[D.k].querySelector('u');if(u&&u.animate){u.getAnimations().forEach(a=>a.cancel());u.animate([{inset:'-26px',opacity:0},{inset:'-16px',opacity:1,offset:.25},{inset:'3px',opacity:1}],{duration:gap,fill:'forwards'})}});
+    const at=arena.ring?ringAt(arena.ring):body(0),off=Math.abs(r.d),good=r.k===D.k&&r.d>=-win*1.3&&r.d<=win*.9,pf=good&&off<=great,gl=!good&&r.k!==null&&off<=near;await wait(Math.max(0,due-bpNow()));if(!B)return{block:0,k:1,shown:1};arena.ring=null;
     if(good){clean++;snap_(at,pf?'#8cf4ff':D.c,pf);callOut(0,pf?'PERFECT':{jump:'JUMPED',side:'DODGED',count:'COUNTER'}[want],pf?'#8cf4ff':D.c);crew(0,'cheer',600);
       if(want==='count'){ripos+=pf?1.35:1;arena.off=i;if(melee){const set=STRIKES[arena.mon[0].m.userData.f.torso]||STRIKES.biped;arena.clipNext=armed(0)?null:set.find(c=>['uppercut','kick','headbutt','overhead'].includes(c))||set[0];jab(0,{...m,t:[typesOf(me.c)[0]]},0,i===n-1,i+1,n);arena.clipNext=null}else{act(0,'parry',420);snd('lock',2);SPK.guard(front(body(0),.6),true);const a=body(0),z=body(1);tween(190,u=>flyShot(m,a,z,u),1).then(()=>B&&(boom(z,m.t[0],.6),act(1,'flinch',300),snd('hit')))}}
       else{snd(pf?'lock':'miss',2);if(pf){arena.slow=.16;arena.lines=.1}}}
