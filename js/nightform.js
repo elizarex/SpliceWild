@@ -24,7 +24,7 @@ function nfSet(F){
   F.scene.add(glow.mesh);
   F.flame=1;F.jump=0;
   F.light=(s,u)=>{const t=film.t||0,dt=film.dt||.016,k=F.flame*(1+Math.sin(t*9)*.035+Math.sin(t*23)*.025)*(1-.45*F.jump);F.jump*=Math.exp(-3*dt);{const c=film.cam.position,d=Math.hypot(c.x-3,c.y-.9,c.z-4);filmMood([.015,.015,.05],[.1+.13*k,.11+.07*k,.21+.02*k],[.09+.74*k,.08+.42*k,.15+.09*k],d+.5,d+(F.flame>.5?6.5:9))};U.uNight.value=0;U.uDread.value=0;
-    if(F.flame>.05){for(const[z,r,g2]of[[.1,.13,1.3],[0,.42,.34]])glow.add({x:3.7,y:nfTop+.25+z*.2,z:4.42,vy:0,life:.05,size:r*(1+.12*Math.sin(t*17))*F.flame,cell:'orb',col:[g2,g2*.66,g2*.28]})}glow.update(dt,film.cam)};
+    if(F.flame>.05){for(const[z,r,g2]of[[.02,.075,1.25],[0,.2,.16]])glow.add({x:3.7,y:nfTop+.25+z*.2,z:4.42,vy:0,life:.05,size:r*(1+.12*Math.sin(t*17))*F.flame,cell:'orb',col:[g2,g2*.66,g2*.28]})}glow.update(dt,film.cam)};
   F.set=()=>{};F.done=()=>{for(const o of F.junk)if(o.nfFree)o.nfFree()};
 }
 const nfPose=(F,yaw=0)=>{stand(F.T,3.02,3.72,yaw);F.T.free=1;stand(F.M,2.28,4.5,.35,F.mk,nfTop);F.M.free=1};
