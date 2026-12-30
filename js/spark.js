@@ -1,6 +1,7 @@
 /* Hit sparks. Each one is a single card whose picture is worked out in the shader: white-hot stars that crack into flying needles,
    parry rings, blasts that burn out through holes, torn crescents, lightning off the floor, columns of flame.
    Time runs in 30ths of a second and holds, like drawn frames. Flying grit is real particles from the Glow pool. */
+const SPK_FINE={value:1};   /* how fine the sparks are cut: 1 is the old chunky look, see picSet */
 const SPK=(()=>{
   const KIND={star:0,ring:1,blast:2,slash:3,bolt:4,flare:5,splash:6,pillar:7,cloud:8,crown:9,puff:10,beam:11,comet:12,orb:13,tornado:14},LEN={star:.3,ring:.36,blast:.5,slash:.22,bolt:.34,flare:.62,splash:.38,pillar:.72,cloud:1.05,crown:.6,puff:.42,beam:.5,comet:.5,orb:.6,tornado:1.1},pool=[],G=new THREE.PlaneGeometry(2,2);
   const VSH='varying vec2 q;uniform float uR;uniform vec2 uS;uniform float uM,uB;void main(){q=uv*2.-1.;vec4 c=modelViewMatrix*vec4(0.,0.,0.,1.);float s=sin(uR),k=cos(uR);float z=min(1.,uM*-c.z/(projectionMatrix[1][1]*uS.y));vec2 p=position.xy*uS*z;c.y-=uB*(1.-z)*uS.y;c.xy+=vec2(p.x*k-p.y*s,p.x*s+p.y*k);gl_Position=projectionMatrix*c;}';
@@ -56,12 +57,13 @@ const SPK=(()=>{
     for(int i=0;i<9;i++){float f=float(i),an=uT*(7.+h1(f)*5.)+f*2.,hh=H*h1(f+3.),ww=.2+.72*hh/1.85;vec2 dp=vec2(cos(an)*ww+.1*sin(hh*3.+uT*9.),hh);if(max(abs(o.x-dp.x),abs(o.y-dp.y))<.045&&g>.5)c=sin(an)>0.?vec4(cC,1.):vec4(1.);}}
   return c;}
   /* the picture is cut into squares. They flash like a chessboard, then half of them let go, then the other half, drifting out as they shrink */
-  void main(){float fall=smoothstep(.34,1.,t),dr=1.+fall*fall*.42;if(kd==11||kd==12)dr=1.;vec2 p=q*vec2(uA,1.)/dr,g=p/cl,id=floor(g),f=abs(fract(g)-.5);float par=mod(id.x+id.y,2.),jit=h2(id*.37+3.)*.16;
+  uniform float uCq;
+  void main(){float fall=smoothstep(.34,1.,t),dr=1.+fall*fall*.42;if(kd==11||kd==12)dr=1.;vec2 p=q*vec2(uA,1.)/dr,g=p/(cl*uCq),id=floor(g),f=abs(fract(g)-.5);float par=mod(id.x+id.y,2.),jit=h2(id*.37+3.)*.16;
   float keep=par<.5?1.-smoothstep(.34+jit,.74+jit,t):1.-smoothstep(.56+jit,.98,t);if(max(f.x,f.y)>.5*mix(.0,1.02,pow(keep,.6)))discard;
-  vec4 c=look((id+.5)*cl);if(c.a<.5)discard;float fl=mod(floor(t*uF)+par,2.);
+  vec4 c=look((id+.5)*cl*uCq);if(c.a<.5)discard;float fl=mod(floor(t*uF)+par,2.);
   if(t<.16)c.rgb=fl<.5?vec3(1.):cA;else c.rgb=par<.5?mix(c.rgb,vec3(1.),fl<.5?.3:.12):c.rgb*(fl<.5?.8:.92);gl_FragColor=vec4(c.rgb,1.);}`;
   let root=null;
-  const get=()=>{for(const s of pool)if(!s.on)return s;if(pool.length>=22){pool.sort((a,b)=>b.t/b.d-a.t/a.d);return pool[0]}const m=new THREE.ShaderMaterial({vertexShader:VSH,fragmentShader:FSH,depthTest:false,depthWrite:false,transparent:true,side:THREE.DoubleSide,uniforms:{t:{value:0},sd:{value:0},big:{value:0},cl:{value:.08},uF:{value:10},uA:{value:1},uT:{value:0},kd:{value:0},uR:{value:0},uM:{value:.5},uB:{value:0},uS:{value:new THREE.Vector2(1,1)},cA:{value:new THREE.Vector3()},cB:{value:new THREE.Vector3()},cC:{value:new THREE.Vector3()}}}),o=new THREE.Mesh(G,m);o.frustumCulled=false;o.renderOrder=8;const s={o,u:m.uniforms};pool.push(s);return s};
+  const get=()=>{for(const s of pool)if(!s.on)return s;if(pool.length>=22){pool.sort((a,b)=>b.t/b.d-a.t/a.d);return pool[0]}const m=new THREE.ShaderMaterial({vertexShader:VSH,fragmentShader:FSH,depthTest:false,depthWrite:false,transparent:true,side:THREE.DoubleSide,uniforms:{uCq:SPK_FINE,t:{value:0},sd:{value:0},big:{value:0},cl:{value:.08},uF:{value:10},uA:{value:1},uT:{value:0},kd:{value:0},uR:{value:0},uM:{value:.5},uB:{value:0},uS:{value:new THREE.Vector2(1,1)},cA:{value:new THREE.Vector3()},cB:{value:new THREE.Vector3()},cC:{value:new THREE.Vector3()}}}),o=new THREE.Mesh(G,m);o.frustumCulled=false;o.renderOrder=8;const s={o,u:m.uniforms};pool.push(s);return s};
   /* colours: full, deep, and the last of it */
   const PAL={Fire:[[1,.76,.2],[1,.34,.05],[.5,.06,.02]],Water:[[.45,.72,1],[.16,.34,.95],[.06,.1,.5]],Grass:[[.5,1,.35],[.12,.66,.16],[.02,.3,.1]],Earth:[[.96,.76,.44],[.66,.4,.18],[.3,.16,.08]],Wind:[[.72,1,.92],[.3,.76,.74],[.1,.4,.46]],Metal:[[.8,.88,1],[.42,.52,.74],[.18,.22,.36]],Melee:[[1,.84,.32],[1,.45,.12],[.55,.12,.06]],Mental:[[1,.6,.92],[.86,.22,.7],[.4,.05,.36]],Cyber:[[.5,.95,1],[.1,.56,1],[.04,.2,.56]],Magic:[[.8,.66,1],[.5,.26,1],[.2,.06,.5]],Dark:[[.72,.3,.95],[.36,.06,.5],[.1,.01,.16]],Normie:[[.62,.78,1],[.24,.42,1],[.1,.16,.5]],gold:[[1,.88,.4],[.96,.62,.14],[.5,.28,.05]],smoke:[[.93,.92,.88],[.72,.7,.7],[.4,.4,.44]],ice:[[.6,.96,1],[.3,.66,1],[.1,.3,.6]]};
   const MAIN={Fire:'blast',Water:'splash',Grass:'star',Earth:'blast',Wind:'slash',Metal:'star',Melee:'star',Mental:'splash',Cyber:'bolt',Magic:'star',Dark:'blast',Normie:'star'};

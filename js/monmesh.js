@@ -34,12 +34,13 @@ function mmJoin(b,parts){
 function mmBind(root,b,mat,nodes){
   const geo=mmJoin(b,nodes.map(n=>n.geometry));
   const pose=new Float32Array(mmLimit*16),local=new THREE.Matrix4(),inv=new THREE.Matrix4();
-  const prefix='attribute float mmSlot; uniform mat4 mmPose['+mmLimit+'];\n';
+  const prefix='attribute float mmSlot,soft; uniform vec3 mmJig; uniform mat4 mmPose['+mmLimit+'];\n';
+  const jig=root.userData.jig={value:new THREE.Vector3()};
   function bind(material){
-    material.uniforms.mmPose={value:pose};
+    material.uniforms.mmPose={value:pose};material.uniforms.mmJig=jig;
     material.vertexShader=prefix+material.vertexShader
       .replace('void main(){','void main(){mat4 joint=mmPose[int(mmSlot)];')
-      .replace('modelMatrix*vec4(position,1.)','modelMatrix*joint*vec4(position,1.)')
+      .replace('modelMatrix*vec4(position,1.)','modelMatrix*joint*vec4(position+soft*mmJig,1.)')
       .replace('mat3(modelMatrix)*normal','mat3(modelMatrix)*mat3(joint)*normal')
       .replace('modelViewMatrix*vec4(cen.xyz,1.)','modelViewMatrix*joint*vec4(cen.xyz,1.)');
   }

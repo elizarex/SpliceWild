@@ -13,10 +13,10 @@ Gulp,eel|Dark Water|gloom||262 330 .9|E|A mouth that hired a tail.
 +Swallow,hole|Dark Water|gloom|i:lure2 p:counter y:goggle|276 180 1.25|T|Asks if you would like to come in.
 +Bottom,less|Dark Mental|gloom|t:torpedo a:pecs i:veil p:galaxy y:many o:void|250 190 1.7|T|Things have been posted into it since the last ice age.
 Sock,eel|Normie Water|marsh|p:stripes o:candy y:round|354 210 .85|F|There is only ever one of them. Nobody knows where the other goes.
-@tripod fish|t:walkfish h:fishy a:pecs l:needle i:caudal y:goggle m:cat p:counter o:pale
+@tripod fish|t:tripod h:fishy a:none l:trilegs e:fin i:caudal y:goggle m:cat p:counter o:pale
 Tri,podge|Water Normie|bone||32 190 .95|T|Stands perfectly still and hopes that this counts as a career.
 +Papa,razzle|Electric Water|bone|h:needler b:packs y:visor p:chevron o:steel|44 280 1.15|H|It got your good side. It has sold it.
-Tent,pole|Metal Water|frost|t:torpedo l:none i:lunate b:sail o:chrome y:dot p:bands|210 12 1.1|S|Holds things up. Mostly traffic.
+Tent,pole|Metal Water|frost|t:torpedo a:pecs l:none e:none i:lunate b:sail o:chrome y:dot p:bands|210 12 1.1|S|Holds things up. Mostly traffic.
 @goblin shark|t:torpedo h:spade a:pecs l:none i:lunate y:dot m:fang p:counter o:pale
 Gobb,lin|Water Dark|reef||350 330 .85|F|The front of it has already met you.
 +Go,blunder|Dark Water|reef|y:fierce b:rays o:blood|356 220 1.2|H|Two jaws. The second one is for afterwards.
