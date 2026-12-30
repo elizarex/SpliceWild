@@ -25,11 +25,21 @@ dialog{border:4px solid #000;border-radius:0;background:#fff;color:inherit;paddi
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pan.talk .b{visibility:visible}}
 @media(max-width:1020px){body{grid-template-columns:minmax(0,1fr) 280px}.bub{font-size:14px;padding:8px 12px}}
 @media(max-height:720px){.bub{font-size:14px;padding:7px 13px}#opt{font-size:14px}form{padding:9px 14px;gap:8px}}
+#floor{background:var(--yel);padding:10px 12px;border-bottom:3px solid #000}
+#floor strong{display:block;text-transform:uppercase;font-size:18px}
+#floor button,.call{background:white;border:2px solid #000;border-radius:30px;padding:4px 10px;font-size:15px;font-weight:800;box-shadow:0 2px #000}
+#floor #stop{float:right;background:var(--red);color:#fff;font-size:19px;padding:6px 12px}
+#floor small{display:block;clear:both;overflow-wrap:anywhere}
+.call{position:absolute;bottom:64px;right:7px;z-index:7;text-transform:uppercase}
+.call:hover,#floor button:hover{background:var(--mint)}
+#floor button:disabled{opacity:.5}
+.live{border-left:4px solid var(--mint);padding-left:10px}
+@media(max-height:640px){.call{font-size:12px;padding:2px 6px;bottom:57px}}
 </style></head><body>
 <div id="room"></div>
-<aside><nav role="tablist"><button role="tab" data-t="talk">Talk</button><button role="tab" data-t="dec">Decided</button><button role="tab" data-t="proj">Project</button></nav><div id="paper"></div><div class="foot" id="foot"></div></aside>
+<aside><nav role="tablist"><button role="tab" data-t="talk">Talk</button><button role="tab" data-t="dec">Decided</button><button role="tab" data-t="proj">Project</button></nav><div id="floor"><button id="stop" type="button">ORDER!</button><strong id="speaker"></strong><span id="budget"></span> <button type="button" id="refill" hidden>+12 answers</button><small id="queue"></small></div><div id="paper"></div><div class="foot" id="foot"></div></aside>
 <form id="f"><button type="button" id="mic" title="Talk (press again to stop)" aria-label="Talk with your voice"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/></svg></button><button type="button" id="clip">Show a file</button><div id="mid"><div id="bits"></div><textarea id="t" aria-label="What you say"></textarea></div><button class="send" id="go">Send</button>
-<div id="opt"><label id="rl">Then let them talk for <select id="n"><option value="0">0 rounds</option><option value="1">1 round</option><option value="2" selected>2 rounds</option><option value="4">4 rounds</option></select></label><span id="cost"></span><label><input type="checkbox" id="tts">Read answers out loud</label><button type="button" class="small" id="stop" hidden>Stop them</button><span id="err" role="alert"></span></div></form><input type="file" id="pick" multiple hidden>
+<div id="opt"><label id="rl">Then let them talk for <select id="n"><option value="0" selected>0 rounds</option><option value="1">1 round</option><option value="2">2 rounds</option><option value="4">4 rounds</option></select></label><span id="cost"></span><label><input type="checkbox" id="tts">Read answers out loud</label><span id="err" role="alert"></span></div></form><input type="file" id="pick" multiple hidden>
 <dialog id="d"><h2></h2><p></p><label>What are they on?<textarea id="dj"></textarea></label><select id="ds" aria-label="State"><option value="doing">Doing</option><option value="done">Done</option><option value="stuck">Stuck</option></select><div class="r"><button class="y" id="dsave">Save card</button><button id="dask">Tell them now</button><button id="dsit"></button><button id="dx">Close</button></div></dialog>
 <script>
 const KEY='%KEY%',$=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -40,7 +50,9 @@ const api=async(u,b)=>{const r=await fetch(u,{method:b?'POST':'GET',headers:{'x-
 function pan(s){
   const p=el('div','pan '+s.engine),f=el('button','face'),t=el('button','tag'),u=bub[s.id]={e:el('div','bub'),t:0};p.id='s_'+s.id;f.type=t.type='button';
   const a=el('img','a'),b=el('img','b');a.alt=b.alt='';a.onerror=()=>{a.remove();b.remove();f.append(el('div','init',s.name[0]))};b.onerror=()=>b.remove();a.src=`/face/${s.id}.webp`;b.src=`/face/${s.id}_talk.webp`;
-  f.append(a,b);f.onclick=()=>choose(to===s.id?'table':s.id);t.append(el('b','',s.name),el('span'),el('i'));t.onclick=()=>card(s.id);p.append(f,t,u.e);
+  f.append(a,b);f.onclick=()=>choose(to===s.id?'table':s.id);t.append(el('b','',s.name),el('span'),el('i'));t.onclick=()=>card(s.id);const call=el('button','call','You, speak');call.type='button';call.setAttribute('aria-label','Give '+s.name+' the floor');
+  call.onclick=()=>{wipe();return api('/floor',{seat:s.id}).then(poll).catch(e=>err(e.message))};
+  p.append(f,t,u.e,call);
   p.ondragover=e=>{e.preventDefault();e.stopPropagation();p.classList.add('drop')};p.ondragleave=()=>p.classList.remove('drop');p.ondrop=e=>{e.preventDefault();e.stopPropagation();p.classList.remove('drop');const L=[...e.dataTransfer.files];choose(s.id);take(L)};return p}
 function bossPan(){
   const p=el('div','pan'),i=el('img'),w=el('div'),r=el('button','','Everybody!'),u=bub.boss={e:el('div','bub'),t:0};p.id='boss';i.src='/face/boss.webp';i.alt='';w.id='who';w.setAttribute('aria-live','polite');r.id='red';r.type='button';r.title='Talk to the whole table';
@@ -52,8 +64,8 @@ $('room').ondragover=e=>e.preventDefault();$('room').ondrop=e=>{e.preventDefault
 
 /* ================= who you are talking to ================= */
 const pack=()=>packs[to]=packs[to]||[],nm=i=>i==='table'?'everyone':(S.seats.find(s=>s.id===i)||{}).name||i;
-function choose(w){if(w===to){$('t').focus();return}hush();wipe();/* the words stay with the one they were meant for */drafts[to]=$('t').value;to=w;$('t').value=drafts[to]||'';tab='talk';err('');draw(1);$('t').focus()}
-function words(){const P=to!=='table',n=P?1:S.here.length*(S.here.length>1?+$('n').value+1:1);$('who').className=P?'priv':'';$('who').textContent=P?`A private word with ${nm(to)}`:S.here.length?`Meanwhile, at Slopcom...`:'Nobody is here. Click a face.';
+function choose(w){if(w===to){$('t').focus();return}hush();wipe();/* the words stay with the one they were meant for */drafts[to]=$('t').value;to=w;$('t').value=drafts[to]||'';tab='talk';err('');draw(1);poll();$('t').focus()}
+function words(){const P=to!=='table',n=Math.min(S.limit-S.used,P?1:S.here.length*(S.here.length>1?+$('n').value+1:1));$('who').className=P?'priv':'';$('who').textContent=P?`A private word with ${nm(to)}`:S.here.length?`Meanwhile, at Slopcom...`:'Nobody is here. Click a face.';
   $('t').placeholder=P?`Say something to ${nm(to)} only.`:'Say something to the table. Click a face for a private word. Drop pictures and clips on a face to show them.';$('rl').hidden=P;$('cost').textContent=`${n} ${n===1?'answer':'answers'} at most`;$('go').textContent=S.on?'Interrupt':P?`Tell ${nm(to).split(' ')[0]}`:'Tell everyone'}
 $('n').onchange=words;
 
@@ -62,27 +74,47 @@ $('n').onchange=words;
 const unread={};function wipe(){for(const i in bub){bub[i].e.className='bub';bub[i].e.textContent='';bub[i].t=0}for(const s of S.seats){const b=$('s_'+s.id);if(b)b.dataset.till=0}if(window.speechSynthesis)speechSynthesis.cancel()}
 function pop(id,t,ms){const b=bub[id];if(!b)return;b.e.className='bub on';b.e.textContent=t;b.t=Date.now()+ms}
 const short=t=>{t=t.replace(/\s+/g,' ');if(t.length<118)return t;const c=t.slice(0,118),i=Math.max(c.lastIndexOf('. '),c.lastIndexOf('? '),c.lastIndexOf('! '));return i>36?c.slice(0,i+1):c.slice(0,c.lastIndexOf(' '))+' ...'};
-function news(){for(const w of['table',...S.seats.map(s=>s.id)])for(const m of(w==='table'?S.table:S.priv[w]||[])){if(seenId[m.id])continue;seenId[m.id]=1;if(first||m.who==='system')continue;if(w!==to){if(m.who!=='boss')unread[w]=1;continue}
+function news(){
+  for(const [id,last] of Object.entries(S.lastPrivate||{})){
+    if(id!==to&&last&&!seenId[last]){seenId[last]=1;if(!first)unread[id]=1}
+  }
+  for(const w of['table',...S.seats.map(s=>s.id)])for(const m of(w==='table'?S.table:S.priv[w]||[])){if(seenId[m.id])continue;seenId[m.id]=1;if(first||m.who==='system')continue;if(w!==to){if(m.who!=='boss')unread[w]=1;continue}
     pop(m.who,short(m.text),Math.min(16000,2600+m.text.length*48));if(m.who==='boss')continue;const s=$('s_'+m.who);if(s)s.dataset.till=Date.now()+Math.min(6500,900+m.text.length*28);if($('tts').checked)say(m.who,m.text)}first=0}
 async function show(f,img){try{urls[f.id]=urls[f.id]||URL.createObjectURL(await(await fetch('/file/'+f.id,{headers:{'x-room':KEY}})).blob());img.src=urls[f.id]}catch(e){img.remove()}}
 let sig='';function draw(force){
-  if(!S)return;const now=Date.now();delete unread[to];if(now>bub.boss.t)bub.boss.e.className='bub';for(const s of S.seats){const b=$('s_'+s.id),busy=S.busy[s.id],here=S.here.includes(s.id)||to===s.id,talk=!busy&&+b.dataset.till>now;b.classList.toggle('away',!here);b.classList.toggle('dimmed',to!=='table'&&to!==s.id);b.classList.toggle('picked',to===s.id);b.classList.toggle('think',!!busy);b.classList.toggle('talk',talk);const f=b.firstChild;f.setAttribute('aria-pressed',to===s.id);f.setAttribute('aria-label',`${s.name}, ${s.job}. ${busy?'Thinking':here?'Listening':'Away'}. Click for a private word`);f.title=`${s.name}: ${s.job}. ${here?'':'Not at the table. '}Click for a private word.`;
-    const u=bub[s.id];if(busy){u.e.className='bub on dots';u.e.textContent='(?)';u.t=0}else if(u.e.classList.contains('dots')||now>u.t)u.e.className='bub';
+  if(!S)return;const now=Date.now(),draft=S.draft?.where===to?S.draft:null;delete unread[to];if(now>bub.boss.t)bub.boss.e.className='bub';for(const s of S.seats){const b=$('s_'+s.id),speaking=draft?.who===s.id,busy=speaking&&!draft.text,here=S.here.includes(s.id)||to===s.id,talk=speaking?!!draft.text:!S.on&&+b.dataset.till>now;b.querySelector('.call').hidden=to!=='table'||!here||speaking||S.used>=S.limit;b.classList.toggle('away',!here);b.classList.toggle('dimmed',to!=='table'&&to!==s.id);b.classList.toggle('picked',to===s.id);b.classList.toggle('think',!!busy);b.classList.toggle('talk',talk);const f=b.firstChild;f.setAttribute('aria-pressed',to===s.id);f.setAttribute('aria-label',`${s.name}, ${s.job}. ${busy?'Thinking':here?'Listening':'Away'}. Click for a private word`);f.title=`${s.name}: ${s.job}. ${here?'':'Not at the table. '}Click for a private word.`;
+    const u=bub[s.id];if(speaking&&draft.text){pop(s.id,draft.text.length>106?'…'+draft.text.slice(-103):draft.text,500);u.e.classList.add('writing')}else if(busy){u.e.className='bub on dots';u.e.textContent='(?)';u.t=0}else if(u.e.classList.contains('writing')||u.e.classList.contains('dots')||now>u.t)u.e.className='bub';
     const c=S.cards[s.id],g=b.children[1];g.title='Give a job, or send out of the room';g.children[1].textContent=busy?'Thinking':c?`${{doing:'Doing',done:'Done',stuck:'Stuck'}[c.state]}: ${c.job}`:here?s.job:'Not at the table';g.children[2].textContent=unread[s.id]?'NEW':'';g.children[2].hidden=!unread[s.id]}
-  $('stop').hidden=!S.on;words();
-  const L=to==='table'?S.table:S.priv[to]||[],g=tab+to+L.map(m=>m.id).join()+(tab==='proj'?S.news.at:'')+(tab==='dec'?S.table.length:'');if(!force&&g===sig)return;sig=g;const P=$('paper'),low=P.scrollHeight-P.scrollTop-P.clientHeight<160;P.replaceChildren();document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));$('foot').replaceChildren();const foot=(t,f)=>{const b=el('button','',t);b.type='button';b.onclick=()=>f(b);$('foot').append(b)};
+  $('stop').disabled=!S.on;
+  $('speaker').textContent=draft?nm(draft.who)+(draft.text?' has the floor':' is thinking'):to==='table'?'The floor is open':'Private conversation';
+  $('budget').textContent=S.used+' used · '+(S.limit-S.used)+' left';
+  $('refill').hidden=S.used<S.limit||S.on;
+  $('queue').textContent=to==='table'?(S.queue||[]).map(([id,why])=>nm(id)+' requests the floor · '+why).join(' / '):'';
+  words();
+  const L=to==='table'?S.table:S.priv[to]||[],g=tab+to+(draft?.text?draft.who:'')+L.map(m=>m.id).join()+(tab==='proj'?S.news.at:'')+(tab==='dec'?S.table.length:'');if(!force&&g===sig){
+    const live=$('paper').querySelector('.live');
+    if(live&&draft?.text&&live.lastChild.textContent!==draft.text){
+      const paper=$('paper'),follow=paper.scrollHeight-paper.scrollTop-paper.clientHeight<160;
+      live.lastChild.textContent=draft.text;
+      if(follow)paper.scrollTop=paper.scrollHeight;
+    }
+    return;
+  }
+  sig=g;const P=$('paper'),low=P.scrollHeight-P.scrollTop-P.clientHeight<160;P.replaceChildren();document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));$('foot').replaceChildren();const foot=(t,f)=>{const b=el('button','',t);b.type='button';b.onclick=()=>f(b);$('foot').append(b)};
   const none=(h,t)=>{const n=el('div','none');n.append(el('strong','',h),t);P.append(n)};
-  if(tab==='talk'){if(!L.length)to==='table'?none('Good morning, boss','Talk to the whole table, or click somebody for a private word. In here they can read the game and talk, but change nothing.'):none(`Just you and ${nm(to)}`,'This talk stays between the two of you. It is not saved: when you close the war room, it is gone.');
+  if(tab==='talk'){if(!L.length&&!draft?.text)to==='table'?none('Good morning, boss','Talk to the whole table, or click somebody for a private word. In here they can read the game and talk, but change nothing.'):none(`Just you and ${nm(to)}`,'This talk stays between the two of you. It is not saved: when you close the war room, it is gone.');
     for(const m of L){const s=S.seats.find(s=>s.id===m.who),d=el('div','m '+(m.who==='boss'?'boss':m.who==='system'?'sys'+(m.of?' bad':''):s?s.engine:''));if(m.who!=='system')d.append(el('b','',m.who==='boss'?'You':s?s.name:m.who));d.append(m.text);for(const f of m.files||[]){if(/^image\//.test(f.type)){const i=el('img','pic');i.alt=f.name;show(f,i);d.append(i)}else d.append(el('span','fn',f.name))}for(const x of m.decided||[])d.append(el('span','dec',x));P.append(d)}
+    if(draft?.text){const d=el('div','m live');d.append(el('b','',nm(draft.who)),draft.text);P.append(d)}
     if(L.length)foot(to==='table'?'Clear the table talk':'Forget this talk',()=>confirm('Delete this conversation?')&&api('/clear',{where:to}).then(poll));if(force||low)P.scrollTop=1e9}
   else if(tab==='dec'){const D=S.table.flatMap(m=>(m.decided||[]).map(t=>[t,nm(m.who)]));if(!D.length)none('Nothing decided yet','When somebody at the table agrees to do something, it lands here.');for(const[t,w]of D){const d=el('div','m');d.append(el('span','dec',t));P.append(d)}if(D.length)foot('Copy the last ones',async b=>{const i=S.table.map(m=>m.who).lastIndexOf('boss'),N=S.table.slice(i).flatMap(m=>m.decided||[]);await navigator.clipboard.writeText('Do your war room decisions:\n'+(N.length?N:D.slice(-3).map(d=>d[0])).map(t=>'- '+t).join('\n'));b.textContent='Copied'})}
   else{const sec=(h,a)=>{P.append(el('h3','',h));if(!a.length)P.append(el('div','m sys','Nothing to show yet.'));for(const[x,y]of a){const d=el('div','m',x);if(y)d.append(el('b','',y));P.append(d)}};sec('Branches',(S.news.branches||[]).map(b=>[b[0],`${b[1]}: ${b[2]}`]));sec('Studio log',(S.news.log||[]).slice().reverse().map(t=>[t.replace(/^- /,'')]))}}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw(1);$('paper').scrollTop=tab==='talk'?1e9:0});
-let dead=0;async function poll(){try{const s=await api('/state');const f=!S;S=s;if(f)build();news();draw(f);if(dead){dead=0;err('')}}catch(e){if(!dead)err('The war room is shut. Start it again, then reload this page.');dead=1}}(async()=>{for(;;){await poll();await new Promise(r=>setTimeout(r,700))}})();
+let dead=0,serial=0;async function poll(){try{const ticket=++serial,view=to,s=await api('/state?view='+encodeURIComponent(view));if(ticket!==serial||view!==to)return;const f=!S;S=s;if(f)build();news();draw(f);if(dead){dead=0;err('')}}catch(e){if(!dead)err('The war room is shut. Start it again, then reload this page.');dead=1}}(async()=>{for(;;){await poll();await new Promise(r=>setTimeout(r,S?.on?140:700))}})();
 
 /* ================= sending ================= */
-async function send(){err('');hush();const text=$('t').value.trim(),L=pack();if(!text&&!L.length)return err('Say something first.');if(to==='table'&&!S.here.length)return err('There is nobody at the table.');const w=to;$('go').disabled=true;try{await api('/say',{text,to:w,rounds:w==='table'?+$('n').value:0,files:L.map(f=>({name:f.name,type:f.type,data:f.data}))});packs[w]=[];drafts[w]='';if(to===w)$('t').value='';bits();await poll()}catch(e){err(e.message)}$('go').disabled=false}
-$('f').onsubmit=e=>{e.preventDefault();send()};$('t').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};$('stop').onclick=()=>api('/stop',{}).then(poll);addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('d').open&&to!=='table')choose('table')});
+async function send(){err('');hush();const text=$('t').value.trim(),L=pack();if(!text&&!L.length)return err('Say something first.');if(to==='table'&&!S.here.length)return err('There is nobody at the table.');const w=to;wipe();$('go').disabled=true;try{await api('/say',{text,to:w,rounds:w==='table'?+$('n').value:0,files:L.map(f=>({name:f.name,type:f.type,data:f.data}))});packs[w]=[];drafts[w]='';if(to===w)$('t').value='';bits();await poll()}catch(e){err(e.message)}$('go').disabled=false}
+$('f').onsubmit=e=>{e.preventDefault();send()};$('t').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};$('stop').onclick=()=>{wipe();api('/stop',{}).then(poll).catch(e=>err(e.message))};
+$('refill').onclick=()=>api('/refill',{}).then(poll).catch(e=>err(e.message));addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('d').open&&to!=='table')choose('table')});
 
 /* ================= files. A clip becomes a sheet of twelve pictures, made here in the browser ================= */
 const b64=b=>new Promise((r,j)=>{const f=new FileReader;f.onload=()=>r(String(f.result).split(',')[1]||'');f.onerror=j;f.readAsDataURL(b)});

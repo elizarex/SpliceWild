@@ -1,0 +1,36 @@
+const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('assert/strict');
+(async()=>{
+const b=await chromium.launch({channel:'msedge'});
+try{
+const page=await b.newPage({viewport:{width:1250,height:850}}),errs=[];
+page.on('pageerror',e=>errs.push(e.message));
+const seats=require('./seats.json');
+const state={used:2,limit:12,queue:[],draft:null,here:seats.map(s=>s.id),seats,priv:Object.fromEntries(seats.map(s=>[s.id,[]])),cards:{},table:[],news:{at:1},busy:{},on:false,left:0,now:Date.now()};
+await page.addInitScript(()=>{window.SpeechRecognition=class{start(){window.testMic=this}stop(){this.stopped=true}};window.stops=0;window.speechSynthesis.cancel=()=>window.stops++});
+await page.route('**/*',r=>{const p=new URL(r.request().url()).pathname;if(p==='/state'){
+const view=new URL(r.request().url()).searchParams.get('view');
+return r.fulfill({json:{...state,priv:{[view]:state.priv[view]||[]},draft:state.draft?.where===view?state.draft:null,lastPrivate:Object.fromEntries(seats.map(s=>[s.id,state.priv[s.id].at(-1)?.id]))}})}if(p.startsWith('/face/'))return r.fulfill({path:require('path').join(__dirname,'faces',p.slice(6))});return r.fulfill({contentType:'text/html',body:fs.readFileSync(require('path').join(__dirname,'page.html'),'utf8')})});
+await page.goto('http://localhost:4173/');
+await page.waitForSelector('#s_claude',{timeout:5000});
+for(const {id} of seats){
+ await page.evaluate(id=>choose(id),id);
+ const text='dummy-'+id;
+ state.on=true;state.draft={where:id,who:id,text:'writing-'+id};await page.evaluate(()=>poll());
+ assert(await page.evaluate(id=>bub[id].e.textContent==='writing-'+id&&$('paper').innerText.includes('writing-'+id),id));
+ await page.evaluate(()=>choose('table'));
+ assert(await page.evaluate(()=>!document.body.innerText.includes('writing-')));
+ await page.evaluate(id=>choose(id),id);
+ state.on=false;state.draft=null;
+ state.priv[id].push({id:text,who:id,text,at:Date.now()});
+ await page.evaluate(()=>poll());
+ assert(await page.evaluate(id=>bub[id].e.textContent==='dummy-'+id,id));
+ assert(await page.evaluate(()=>{const n=stops;$('mic').click();const r=testMic;r.onresult({results:[[{transcript:'private dictation'}]]});choose('table');r.onresult({results:[[{transcript:'late words'}]]});return r.stopped&&stops>n&&!$('t').value&&Object.values(bub).every(v=>!v.e.textContent)}));
+ state.priv[id].push({id:text+'late',who:id,text:text+'late',at:Date.now()});
+ await page.evaluate(()=>poll());
+ assert(await page.evaluate(id=>unread[id]&&!document.body.innerText.includes('dummy-')&&!$('t').value,id));console.log(id,'clear on switch, delayed reply and speech isolated');
+}
+state.draft={where:'table',who:'claude',text:'The save file should stay where it is.'};state.on=true;
+state.queue=[['codex','That breaks saves']];await page.evaluate(()=>poll());
+await page.waitForFunction(()=>$('paper').innerText.includes('save file')&&$('queue').innerText.includes('breaks saves')&&getComputedStyle(bub.claude.e).opacity==='1',null,{timeout:3000});assert.deepEqual(errs,[]);
+}finally{await b.close()}
+})()
