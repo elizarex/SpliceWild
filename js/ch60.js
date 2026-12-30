@@ -2,7 +2,7 @@
    Words: Rocky Malloy. Story: Dez Fontaine. Who they are and what things look like: js/early.js.
    Threads set here: the licence (ev_lic), the golden beast (ev_gold), the third person in the photograph, the name that you gave to the well (ev_well). */
 CHAPTER({id:'c60',events:[
-{id:'c60.licence',on:'mark',at:'ra_c60.licence',npc:{who:'pellow',spot:'town',hint:'Constable Pellow would like to see your licence. You have not got a licence.'},if:{rib:[0,2]},gap:0,
+{id:'c60.licence',on:'mark',at:'ra_c60.licence',npc:{who:'pellow',spot:'town',hint:'Constable Pellow would like to see your licence. You have not got a licence.'},if:{rib:[0,3]},gap:0,
  cast:{pellow:[.85,0],me:[-.75,0],lead:[-1.75,.7]},do:[
   ['say','pellow',['Halt! In the name of the... halt. Is that a monster?'],[['tone','pellow','proud'],['cam','two','pellow','me'],['act','pellow','bigpoint',1300]]],
   ['say','',['He is pointing at {lead}. {lead} looks behind itself, to see who he means.'],[['cam','lead','lead','pellow'],['do','lead','doubletake',1500]]],
@@ -24,7 +24,7 @@ CHAPTER({id:'c60',events:[
   ['wait',0,[['out','pellow',[6,-1],{go:1}],['out','proof',[6,.4],{}]]],
   ['say','',['You have a licence. It is written on the back of a shopping list. The list says "string, liver, courage".'],[['thing','paper']]]]},
 
-{id:'c60.hen',on:'mark',at:'ra_c60.hen',npc:{who:'penny',spot:'home',hint:'Dorcas Penny has lost a hen. She says that you cannot miss it.'},if:{rib:[0,2]},gap:18,
+{id:'c60.hen',on:'mark',at:'ra_c60.hen',npc:{who:'penny',spot:'home',hint:'Dorcas Penny has lost a hen. She says that you cannot miss it.'},if:{rib:[0,3]},gap:120,
  cast:{penny:[.8,.1],me:[-.7,.2],lead:[-1.5,-.5]},do:[
   ['say','penny',['You have got legs. Good. I had legs once. Gertrude is out.'],[['tone','penny','old'],['cam','two','penny','me']]],
   ['say','penny',['She is a hen. A brown sort of hen. She is a bit shy, and she is ever so good with children.','If she runs at you, lie down.'],[['cam','face','penny','me'],['act','penny','nod',900]]],
@@ -44,7 +44,7 @@ CHAPTER({id:'c60',events:[
   ['wait',0,[['walk','hen',[-1.1,-1.7],{}],['out','hen',[6.5,-1.8],{go:1}],['wait',1000],['out','penny',[6.8,-1],{go:1}],['wait',300]]],
   ['say','',['They go off home together. From the back, it is hard to tell who is being taken.'],[['cam','back','me','penny']]]]},
 
-{id:'c60.gold',on:'mark',at:'ra_c60.gold',npc:{who:'odd',spot:'shop',hint:'Two people in each other\'s colours have something golden to sell you.'},if:{rib:[0,2]},gap:22,
+{id:'c60.gold',on:'mark',at:'ra_c60.gold',npc:{who:'odd',spot:'shop',hint:'Two people in each other\'s colours have something golden to sell you.'},if:{rib:[0,3]},gap:130,
  cast:{odd:[.3,-.15],even:[2,-.15],gilt:[1.15,-1],me:[-1.15,.3],lead:[-2.05,-.1]},do:[
   ['say','odd',['You there! Yes! No, not you. You! With the face!'],[['tone','odd','sly'],['do','odd','bigpoint',1200],['cam','two','odd','even']]],
   ['say','even',['Odd Tuesday.'],[['cam','face','even','odd'],['do','even','bow',900]]],
@@ -62,7 +62,7 @@ CHAPTER({id:'c60',events:[
   ['say','odd',['One day somebody is going to find a real one, you know. A proper golden one. And nobody will believe them.','That will be our fault. I do think about that.'],[['tone','odd','calm'],['cam','face','odd','even']]],
   ['wait',0,[['out','odd',[6,.4],{run:1,go:1}],['out','even',[6.4,-.4],{run:1,go:1}],['out','gilt2',[6.4,.6],{run:1,go:1}],['cam','back','me','even'],['wait',1800]]]]},
 
-{id:'c60.photo',on:'mark',at:'ra_c60.photo',npc:{who:'blink',spot:'rest',hint:'A man with a camera says that he takes everybody once, before they are anybody.'},if:{rib:[0,1]},gap:26,
+{id:'c60.photo',on:'mark',at:'ra_c60.photo',npc:{who:'blink',spot:'rest',hint:'A man with a camera says that he takes everybody once, before they are anybody.'},if:{rib:[0,3]},gap:130,
  cast:{blink:[.85,.1],me:[-.75,0],lead:[-1.6,.7]},do:[
   ['say','blink',['Do not move. That is lovely. Oh. You have moved.'],[['cam','two','blink','me'],['do','blink','facepalm',1100]]],
   ['say','blink',['Perrin Blink. I take new trainers. One picture, on the first day, no charge. In ten years you will be famous, or you will be a warning, and either way I shall be able to sell it.'],[['prop','camera',1.2,.5,-1.3],['cam','face','blink','me'],['act','blink','shrug',1100]]],
@@ -83,7 +83,7 @@ CHAPTER({id:'c60',events:[
   ['flag','ev_photo',1],['give',{tonic:1,coins:20}],
   ['say','',['You put the picture in your bag. For some reason you put it in face down.'],[['turn','me','blink'],['cam','face','me','blink'],['do','me','pocket',1700]]]]},
 
-{id:'c60.well',on:'mark',at:'ra_c60.well',npc:{who:'nell',spot:'town',hint:'Nell Marsh is talking to the well. She says that it started it.'},if:{rib:[0,2],has:['c01.rhyme']},gap:30,
+{id:'c60.well',on:'mark',at:'ra_c60.well',npc:{who:'nell',spot:'town',hint:'Nell Marsh is talking to the well. She says that it started it.'},if:{rib:[0,3],has:['c01.rhyme']},gap:140,
  cast:{nell:[1.0,.1],me:[-.75,.1],lead:[-1.75,.75]},do:[
   ['say','nell',['Shh. It is my turn.'],[['mood','calm'],['prop','well',.2,-.75],['tone','nell','child'],['cam','two','nell','me'],['do','nell','whisper',1300]]],
   ['say','nell',['HELLO, WELL!'],[['turn','nell',[.2,-.75]],['do','nell','lean',1300],['cam','high','nell']]],
@@ -101,7 +101,7 @@ CHAPTER({id:'c60',events:[
     ['Pull it up',[['wait',0,[['do','me','crouch',2300],['snd','creak'],['wait',1300],['prop','bucket',-.2,-.1]]],['say','',['There is no water in it. There are four rings in it, quite dry, and a very good stick.'],[['cam','high','me',{own:1}]]],['say','',['{lead} is looking at the sky. It is taking an interest in clouds.'],[['turn','lead',[-4,2.6]],['cam','lead','lead',{own:1}],['do','lead','lookup',2000]]],['give',{ring:4}]]],
     ['Leave it down there',[['say','',['You leave it. Halfway across the square you hear it come up by itself, and then, after a while, go down again.'],[['snd','creak'],['turn','me',[-3,3]],['cam','low','me',{own:1}]]],['give',{coins:50}],['say','',['There are fifty coins in your pocket. They are very cold. They were not there before.']]]]]]]},
 
-{id:'c60.lamb',on:'road',if:{rib:[0,1],has:['c60.licence']},gap:45,pri:45,do:[
+{id:'c60.lamb',on:'road',if:{rib:[0,3],has:['c60.licence']},gap:90,pri:45,do:[
   ['say','lamb',['Stop. Do not go on. Turn round, go home, and take up the cello.'],[['tone','lamb','proud'],['cam','two','lamb','me'],['do','lamb','bigpoint',1200]]],
   ['say','lamb',['Sir Rodney Lamb. You will have heard of me. Undefeated. Forty years. Not once.'],[['cam','low','lamb'],['do','lamb','brag',1500]]],
   ['ask','lamb',['Go on. Ask me how it is done.'],[

@@ -1,7 +1,7 @@
 /* Chapter sixty-two: two ribbons. A wedding, a trial, and a voice that has remembered your name.
    Words: Rocky Malloy. Story: Dez Fontaine. Cast and props: js/early.js. Pays off: the licence, what you said about biting, the well. */
 CHAPTER({id:'c62',events:[
-{id:'c62.wedding',on:'mark',at:'ra_c62.wedding',npc:{who:'loom',spot:'town',hint:'Tabitha Loom is getting married in four minutes, and she has no best man, no ring, and an aunt.'},if:{rib:[2,5]},gap:35,
+{id:'c62.wedding',on:'mark',at:'ra_c62.wedding',npc:{who:'loom',spot:'town',hint:'Tabitha Loom is getting married in four minutes, and she has no best man, no ring, and an aunt.'},if:{rib:[2,6]},gap:130,
  cast:{loom:[.35,-.55],knott:[-.4,-.55],grizel:[2.1,.2],me:[-1.6,.15],lead:[-2.5,.8]},do:[
   ['say','loom',['You! Do you own a clean shirt? Never mind! You are the best man!'],[['prop','arch',0,-1.15],['prop','cake',1.95,-1,.62],['prop','table',1.95,-1,1],['tone','loom','cross'],['cam','two','loom','me'],['do','loom','bigpoint',1100]]],
   ['say','knott',['We had one. He has gone up a tree. He says that he is staying there until my aunt has gone home.'],[['tone','knott','scared'],['cam','face','knott','loom'],['do','knott','gulp',900]]],
@@ -31,7 +31,7 @@ CHAPTER({id:'c62',events:[
   ['wait',0,[['out','loom',[-6,-1.6],{run:1,go:1}],['out','knott',[-6.4,-1.2],{run:1,go:1}],['cam','wide'],['do','me','wave',1300],['wait',1500]]],
   ['give',{tonic:2}],['music','auto']]},
 
-{id:'c62.trial',on:'mark',at:'ra_c62.trial',npc:{who:'pellow',spot:'stadium',hint:'Constable Pellow has arrested your monster. He is very sorry. He has built it a small fence.'},if:{rib:[2,5],has:['c60.licence']},gap:55,
+{id:'c62.trial',on:'mark',at:'ra_c62.trial',npc:{who:'pellow',spot:'stadium',hint:'Constable Pellow has arrested your monster. He is very sorry. He has built it a small fence.'},if:{rib:[2,6],has:['c60.licence']},gap:140,
  cast:{pellow:[-.05,-1.45],plum:[2.15,-1.3,'lead'],me:[-1.6,.6],lead:[-.45,-.05,'plum']},do:[
   ['say','plum',['All rise. Oh. You are all standing. All stay as you are.'],[['prop','judge',1.72,-1,-.85],['prop','dock',-.45,-.05,1.35],['tone','plum','old'],['cam','wide'],['snd','gong']]],
   ['say','plum',['Justice Hortensia Plum. This is the case of Everybody against {lead}. Constable, what is it supposed to have done?'],[['cam','face','plum','lead']]],
@@ -56,7 +56,7 @@ CHAPTER({id:'c62',events:[
   ['say','pellow',['No hard feelings. It is only that you have got to arrest somebody now and then, or they take away the hat.'],[['tone','pellow','calm'],['cam','face','pellow','me']]],
   ['say','',['You find eleven socks in your bag that night, washed, in pairs, with one over. {lead} is very interested in something else.'],[['strike'],['cam','lead','lead','pellow'],['do','lead','strut',1400]]]]},
 
-{id:'c62.well',on:'sleep',if:{rib:[2,5],has:['ev_well']},gap:20,pri:42,
+{id:'c62.well',on:'sleep',if:{rib:[2,6],has:['ev_well']},gap:20,pri:42,
  cast:{me:[-1.3,.65],lead:[.25,.1]},do:[
   ['say','',['You wake up in the middle of the night. You do not know why. The house is quiet, and then you do know why. It is TOO quiet. {lead} is not snoring.'],[['mood','dread'],['snd','drone'],['prop','table',1.15,.1,.6],['prop','jug',1.05,.1],['turn','lead',[1.2,.1]],['cam','side','me'],['do','me','listen',2300]]],
   ['wait',0,[['cam','two','lead','me'],['stance','lead','ease'],['wait',900]]],
