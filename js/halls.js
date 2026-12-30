@@ -7,7 +7,9 @@ const HL={};
 const HL_CITIES='bcefhikn',hlObj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
 const hlMap=(o,n,f)=>{const q={};for(const k of Object.keys(hlObj(o)).slice(-n)){const v=f(o[k],k);if(v!==undefined&&k.length<60)q[k]=v}return q};
 const hlInts=(v,n,hi=1e6)=>Array.isArray(v)?[...Array(n)].map((_,i)=>gdInt(v[i],-1,hi,0)):undefined;
-const HL_COLR=/^#[0-9a-f]{6}$/i,hlHeroOk=(v,k)=>k==='style'?(HL_HAIRS.some(h=>h[0]===v)?v:undefined):['beard','soft'].includes(k)?(v?1:0):['shirt','pants','hair','hat','bag'].includes(k)&&(v===0||HL_COLR.test(v))?v:undefined;
+const hlPlayerName=v=>typeof v==='string'?Array.from(gdText(v,80).trim().replace(/\s+/g,' ')).slice(0,18).join(''):'';
+const HL_COLR=/^#[0-9a-f]{6}$/i,hlHeroOk=(v,k)=>k==='name'?(hlPlayerName(v)||undefined):
+  k==='skin'?(typeof v==='string'&&HL_COLR.test(v)?v:undefined):k==='style'?(HL_HAIRS.some(h=>h[0]===v)?v:undefined):['beard','soft'].includes(k)?(v?1:0):['shirt','pants','hair','hat','bag'].includes(k)&&(v===0||HL_COLR.test(v))?v:undefined;
 const HL_HAIRS=[['messy','Slept on it'],['short','Sensible'],['crop','Convict'],['slick','Used chariot salesman'],['bob','The Bob'],['tied','Tied back'],['long','Long, with opinions']];
 const hlClean=s=>{s=hlObj(s);const o={hero:hlMap(s.hero,12,hlHeroOk),own:hlMap(s.own,80,v=>gdInt(v,0,99,0)),wear:hlMap(s.wear,300,v=>HL_WEAR[v]?v:undefined),furn:hlMap(s.furn,60,v=>v?1:0),books:hlMap(s.books,80,v=>gdInt(v,0,999,0)),caps:hlMap(s.caps,60,v=>gdInt(v,0,999,0)),
   picks:gdInt(s.picks,0,99,0),skel:s.skel?1:0,spa:hlMap(s.spa,200,v=>gdInt(v,0,1e6,0)),v:hlMap(s.v,40,v=>hlInts(v,3)),c:hlMap(s.c,40,v=>hlInts(v,3)),m:hlMap(s.m,60,v=>hlInts(v,2)),tr:hlMap(s.tr,60,v=>gdInt(v,0,999,0)),ti:hlMap(s.ti,60,v=>v?1:0),title:gdText(s.title,40),e:hlMap(s.e,1500,v=>hlInts(v,2)),run:null,job:null,pho:[],res:[]};
@@ -54,9 +56,21 @@ function hlDone(R,b,put,r){if(b.g){const a=[...Array(R.w).keys()].map(i=>i+1).fi
 
 /* ---------- what the hero wears: HERO is what everybody draws, so it is dressed again whenever the save says something else ---------- */
 HL.base=JSON.parse(JSON.stringify(HERO));HL.hk='{}';
+// Project a wardrobe without touching HERO. The fitting room and shops use the same rules.
+function hlLook(h){
+  const l=JSON.parse(JSON.stringify(HL.base));
+  for(const q of ['shirt','pants','hair','skin'])if(h[q])l[q]=h[q];
+  if(h.bag===0)l.nobag=1;else if(h.bag)l.bag=h.bag;
+  if(h.hat===0){l.hat=null;delete l.p.hat}else if(h.hat)l.hat=h.hat;
+  if(h.style){l.p.hair=h.style;if(['bob','tied','long'].includes(h.style))l.long=1}
+  if(h.beard)l.beard=1;
+  if(l.long||h.soft!==undefined)l.p.fem=h.soft?1:0;
+  return l;
+}
 function hlDress(){
-  const h=S&&S.hl&&S.hl.hero||{},k=JSON.stringify(h);if(k===HL.hk)return;HL.hk=k;for(const q of Object.keys(HERO))delete HERO[q];Object.assign(HERO,JSON.parse(JSON.stringify(HL.base)));
-  for(const q of['shirt','pants','hair'])if(h[q])HERO[q]=h[q];if(h.bag===0)HERO.nobag=1;else if(h.bag)HERO.bag=h.bag;if(h.hat===0){HERO.hat=null;delete HERO.p.hat}else if(h.hat)HERO.hat=h.hat;if(h.style){HERO.p.hair=h.style;if(['bob','tied','long'].includes(h.style))HERO.long=1}if(h.beard)HERO.beard=1;if(HERO.long||h.soft!==undefined)HERO.p.fem=h.soft?1:0;
+  const h=S&&S.hl&&S.hl.hero||{},k=JSON.stringify(h);if(k===HL.hk)return;HL.hk=k;
+  for(const q of Object.keys(HERO))delete HERO[q];
+  Object.assign(HERO,hlLook(h));
   if(mode!=='title'&&mode!=='battle')clearEnts();if(S&&$('sheet').hidden===false&&HL.repaint)HL.repaint()}
 /* ---------- hats for monsters ---------- */
 const HL_WEAR={

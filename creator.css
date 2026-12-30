@@ -1,0 +1,61 @@
+/* Island registration card. Native dialog owns focus and keeps the world inert. */
+#cc-creator{
+  --ink:#18293d;--paper:#fff9e9;--sea:#087769;--gold:#ffcd50;
+  margin:auto;padding:0;border:3px solid var(--ink);border-radius:24px;
+  width:min(1010px,96vw);max-width:none;max-height:96vh;background:var(--paper);
+  color:var(--ink);box-shadow:0 7px var(--ink),0 24px 70px #00112888;
+  font:700 16px/1.1 'Baloo 2','Trebuchet MS',sans-serif;
+}
+#cc-creator::backdrop{background:radial-gradient(ellipse at 40% 30%,#184364c9,#0a172ced);backdrop-filter:blur(7px)}
+#cc-creator form{display:grid;grid-template-columns:39% 61%;margin:0}
+#cc-creator button,#cc-creator input{
+  appearance:none;margin:0;padding:0;border:2px solid var(--ink);color:var(--ink);
+  background:var(--paper);font:inherit;text-shadow:none;letter-spacing:0;text-transform:none;
+  box-shadow:none;transform:none;min-height:0;filter:none;cursor:pointer;
+}
+#cc-creator button:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 3px var(--ink)}
+#cc-creator :is(button,input):focus-visible{outline:3px solid #047dc5;outline-offset:3px}
+#cc-creator .cc-card{
+  position:relative;overflow:hidden;display:flex;align-items:center;flex-direction:column;
+  padding:clamp(16px,3vh,32px) 18px;color:var(--ink);border-right:3px solid var(--ink);
+  background:radial-gradient(#07746c27 1px,transparent 1.4px) 0 0/9px 9px,
+    linear-gradient(155deg,#7ee8d5,#42bfbb 70%,#29a1a5);
+}
+#cc-creator .cc-stamp,#cc-creator .cc-island{font:900 15px/1.2 'Barlow',sans-serif;letter-spacing:3px;text-transform:uppercase}
+#cc-creator .cc-stamp{padding:7px 16px;border:2px solid;border-radius:6px;transform:rotate(-3deg)}
+#cc-creator .cc-picture{position:relative;flex:1;width:100%;min-height:270px;display:grid;place-items:center;isolation:isolate}
+#cc-creator .cc-picture:before{content:'';position:absolute;width:94%;aspect-ratio:1;border-radius:50%;
+  background:linear-gradient(#fff3be,#ffcf66);box-shadow:0 0 0 6px #fffde670;z-index:-2}
+#cc-creator .cc-picture:after{content:'';position:absolute;width:54%;height:7%;bottom:6%;border-radius:50%;background:#12667166;z-index:-1}
+#cc-creator canvas{position:absolute;display:block;width:auto;height:100%;max-width:none;pointer-events:none}
+#cc-creator .cc-turns{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px}
+#cc-creator .cc-turn{border-radius:50%;width:42px;height:42px;flex:none;font:900 32px/1 sans-serif}
+#cc-creator .cc-caption{font:400 clamp(20px,2vw,27px)/1.1 'Lilita One','Trebuchet MS',sans-serif;overflow-wrap:anywhere;text-align:center}
+#cc-creator .cc-island{margin-top:12px;letter-spacing:2px;font-size:13px;text-align:center}
+#cc-creator .cc-pane{padding:clamp(14px,3vh,32px) clamp(16px,2.8vw,36px)}
+#cc-creator h1{color:var(--ink);font:400 clamp(30px,5vh,46px)/1 'Lilita One','Trebuchet MS',sans-serif;letter-spacing:-1px;margin:0 0 14px;text-shadow:none}
+#cc-creator .cc-name,#cc-creator .cc-row{display:grid;grid-template-columns:24% 76%;align-items:center}
+#cc-creator input{width:100%;height:42px;border-radius:10px;padding:0 14px;background:white;cursor:text;font-size:18px}
+#cc-creator .cc-name{margin-bottom:9px}
+#cc-creator .cc-row{min-height:clamp(47px,6.7vh,64px);border-bottom:1px solid #18293d26}
+#cc-creator .cc-value{display:block;font-size:13px;font-weight:600;color:#48616c;margin-top:2px}
+#cc-creator .cc-options{display:flex;align-items:center;gap:clamp(4px,.58vw,8px)}
+#cc-creator .cc-chip{background:var(--paint);width:29px;aspect-ratio:1;border-radius:50%;border-color:#19263c55;font:700 17px/1 sans-serif}
+#cc-creator .cc-chip[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px;border-color:#18293d}
+#cc-creator .cc-chip:focus-visible{box-shadow:0 0 0 6px #66caff}
+#cc-creator .cc-cut{border-radius:8px;padding:6px 24px;background:white}
+#cc-creator .cc-cut[aria-pressed=true]{color:white;background:var(--sea)}
+#cc-creator .cc-actions{display:flex;justify-content:space-between;align-items:center;margin-top:clamp(10px,2.4vh,22px);color:#426064}
+#cc-creator .cc-done{background:var(--gold);border-radius:12px;box-shadow:0 4px var(--ink);padding:11px 28px;font:400 22px/1 'Lilita One','Trebuchet MS',sans-serif}
+@media(max-height:650px),(max-width:880px){
+  #cc-creator{font-size:15px}
+  #cc-creator .cc-row{min-height:43px}
+  #cc-creator .cc-pane{padding:14px 20px 19px}
+  #cc-creator .cc-chip{width:26px}
+  #cc-creator .cc-options{gap:5px}
+}
+@media(max-width:780px){
+  #cc-creator form{grid-template-columns:34% 66%}
+  #cc-creator .cc-options{flex-wrap:wrap}
+  #cc-creator .cc-row{padding:6px 0}
+}
