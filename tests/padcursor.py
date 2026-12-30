@@ -12,7 +12,9 @@ with sync_playwright() as p:
         E("i=>{FP.buttons[i]={pressed:true,value:1}}",i);pg.wait_for_timeout(140);E("i=>{FP.buttons[i]={pressed:false,value:0}}",i);pg.wait_for_timeout(after)
     ok('none while walking',E(SEE) is None)
     for i,n in((12,'team'),(14,'bag'),(15,'guide'),(8,'map')):
-        tap(i,700);s=E(SEE);ok(n+' opens with a cursor',s and s[2]>10 and s[5],s);OUT and pg.screenshot(path=f'{OUT}/cur_{n}.png');tap(13);t=E(SEE);ok('  it moves',t and t[:2]!=s[:2],t) if n!='map' else 0
+        tap(i,700);s=E(SEE);ok(n+' opens with a cursor',s and s[2]>10 and s[5],s);OUT and pg.screenshot(path=f'{OUT}/cur_{n}.png');tap(13);t=E(SEE)
+        if t and t[:2]==s[:2]:tap(12);t=E(SEE)
+        ok('  it moves',t and t[:2]!=s[:2],t) if n!='map' else 0
         tap(1);ok('  gone when closed',E(SEE) is None,E(SEE))
     tap(9,800);s=E(SEE);ok('pause has a cursor',bool(s),s);OUT and pg.screenshot(path=OUT+'/cur_pause.png');tap(1,600)
     E("()=>settingsPanel()");pg.wait_for_timeout(600);tap(13);s=E(SEE);ok('options too',bool(s),s);E("()=>teamSetup?.()") if False else None

@@ -14,7 +14,7 @@ SET="""()=>{window.GP_TEST=1;const mk=(id,map,n,ax)=>({id,index:n,connected:true
 FIGHT="""async([k,n])=>{const r=makeRng('ps'+k),pool=SP.filter(c=>c&&c.rar<3&&!c.queen&&!c.titan),mk=()=>spawn(pool[Math.floor(r()*pool.length)],25,r),T=()=>Array.from({length:n},mk);S.bmode='brawl';S.party=T();mode='talk';for(const p of[P0,P1])for(let i=0;i<17;i++)BT(p,i,0);window.R=0;startBattle(S.party,T(),{biome:'meadow',bmode:'brawl'}).then(()=>window.R=1,()=>window.R=1);for(let i=0;i<200&&!BW;i++)await new Promise(q=>setTimeout(q,50));if(!BW)return null;BW.wait=0;return 1}"""
 OVER="""async()=>{if(BW&&!BW.over){BW.pause=0;BW.ko=0;BW.cine=null;B.b.over='run';bwEnd('run')}for(let i=0;i<400&&!window.R;i++){if(!$('talk').hidden&&talkNext)talkNext();closePanel();await new Promise(q=>setTimeout(q,50))}await new Promise(q=>setTimeout(q,500));return[mode,!!B,window.R]}"""
 with sync_playwright() as p:
-    b,pg=start(p,320,200);er=[];pg.on('pageerror',lambda e:er.append(str(e)[:300]));E=pg.evaluate;E("()=>{S.timing='normal'}");E(SET)
+    b,pg=start(p,560,360);er=[];pg.on('pageerror',lambda e:er.append(str(e)[:300]));E=pg.evaluate;E("()=>{S.timing='normal'}");E(SET)
     # a second controller that is not there, with RB held
     if E(FIGHT,['g',1]):
         r=E("()=>{const f=BW.f[0];BW.hard=0;RUN(()=>{},400);BT(P0,0,1);RUN(()=>{},100);BT(P0,0,0);PADS=[P0,P1];BT(P1,5,1);RUN(()=>{BW.f[1].x=6},1600);const g=f.st,id=PZ.id,x=[f.x,f.z];P0.axes[0]=-1;RUN(()=>{},900);const y=[f.x,f.z],st=f.st;P0.axes[0]=0;return[g,id.slice(0,20),st,Math.hypot(y[0]-x[0],y[1]-x[1])]}")
@@ -37,7 +37,7 @@ with sync_playwright() as p:
       if(BWK.down.has('v')&&!P0.buttons[5].pressed&&!PZ.keys.v){n++;if(n===20)stuck.push(['guard held by nobody',Math.round(ms)])}else n=0},90000);for(let i=0;i<17;i++)BT(P0,i,0);P0.axes=[0,0,0,0];return[stuck,log,Math.round(t)]}"""
     b.close()
     for k in range(N):
-        b,pg=start(p,320,200);pg.on('pageerror',lambda e:er.append(str(e)[:300]));E=pg.evaluate;E("()=>{S.timing='normal'}");E(SET)
+        b,pg=start(p,560,360);pg.on('pageerror',lambda e:er.append(str(e)[:300]));E=pg.evaluate;E("()=>{S.timing='normal'}");E(SET)
         if not E(FIGHT,[k,1+k%3]):ok('fight %d starts'%k,0);continue
         r=E(LONG,k);ok('long fight %d never locks'%k,not r[0],r)
         ok('  and it was a fight',sum(r[1].values())>60,sum(r[1].values()));b.close()
