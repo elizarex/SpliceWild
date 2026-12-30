@@ -147,8 +147,12 @@ function ixBook(n){
 {const talk=talkTo;talkTo=async function(n){
   if(room||CT.on||!S?.party?.length||early()||!ixTownfolk(n)||film||ixBusy)return talk(n);
   mode='talk';
-  const ans=await say(n.n,['A word, or shall we open the field book?'],LOOKS[n.look],['Talk','Field notes','Leave']);
+  const i=ixCaseIndex(n),records=Object.entries(ixJournal().cases||{}).filter(([,v])=>v.witness===n.id);
+  const last=records.at(-1),line=last?ixCases[last[0]][9+last[1].plan]:'A word, or shall we open the field book?';
+  const opts=['Talk','Field notes'];if(i>=0)opts.push(ixCases[i][1]);opts.push('Leave');
+  const ans=await say(n.n,[line],LOOKS[n.look],opts);
   mode='world';if(ans===0)return talk(n);if(ans===1)ixBook(n);
+  if(ans===2&&i>=0)return ixInquiry(n,i);
 }}
 async function ixStart(i,n){
   if(ixBusy||film||B||room||!isFree()||!ixStories[i]||ixJournal().done['e'+i])return;

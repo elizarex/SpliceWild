@@ -9,7 +9,12 @@ const shot=async n=>{if(process.argv[2])await page.screenshot({path:path.join(pr
 page.on('pageerror',e=>{errors.push(e.message);if(errors.length<=2)console.log(e.stack)});
 await page.route('**/three.min.js',r=>r.fulfill({path:require.resolve('three/build/three.min.js')}));
 await page.route('**fonts.g*/**',r=>r.abort());
-await page.addInitScript(()=>{window.GFX_LOW=1;window.SKIP_INTRO=1});
+await page.addInitScript(()=>{window.GFX_LOW=1;window.SKIP_INTRO=1;window.ixPlays=[];
+ const start=AudioBufferSourceNode.prototype.start;
+ AudioBufferSourceNode.prototype.start=function(...a){
+   if(this.loop&&this.buffer?.duration>15)ixPlays.push(this.loopEnd-this.loopStart);
+   return start.apply(this,a);
+ }});
 await page.goto(require('url').pathToFileURL(path.resolve('index.html')).href);
 await page.fill('#seed','demo');await page.click('#btnNew');
 await wait(()=>!!S&&mode==='talk');await E(()=>{S.text='instant'});
@@ -47,6 +52,29 @@ const gap=await E(()=>{const a=[...document.querySelectorAll('#toasts .hkp')];re
 assert.ok(gap>=0&&gap<=12);
 if(process.argv.includes('--bag'))return;await E(()=>closePanel());await page.setViewportSize({width:1095,height:906});
 const advance=async i=>{await wait(()=>!$('talk').hidden);await E(()=>{if(talkNext&&!$('choices').children.length)$('talk').click()});await page.locator('#choices button').nth(i).click()};
+assert.equal(await E(()=>ixCases.filter(q=>q.length===11&&ARMS.includes(q[0])&&swordPic(q[0],64).width).length),10);
+const tracks=await E(async()=>{
+ const ctx=new AudioContext({sampleRate:48000}),result=[];
+ try{for(const name of ['wild','trainer','queen','cup']){
+  const key=MUSIC.recordFor(name),{buffer,duration}=await MUSIC.recordLoad(ctx,key);
+  if(duration>40&&buffer.numberOfChannels===2&&Math.abs(buffer.duration-duration)<.1&&buffer.getChannelData(0).some(v=>v>.1))result.push(key);
+ }}finally{await ctx.close()}
+ return result;
+});
+console.log('recordings',tracks);assert.equal(new Set(tracks).size,4);
+await E(()=>{talkTo(ixN)});await advance(2);await advance(0);await advance(2);await wait(()=>isFree()&&!ixBusy);
+const firstCase=await E(()=>ixCaseIndex(ixN));
+await E(()=>{S.mute=false;S.music='normal';talkTo(ixN)});await advance(2);await advance(1);await shot('witness');await advance(1);
+await wait(()=>B?.wait&&ixPlays.some(t=>t>40));
+await E(()=>{B.b.over='win';finish()});
+await wait(()=>{if(!ixBusy)return true;if(!$('talk').hidden)$('talk').click();return false});
+assert.ok(await E(i=>{
+ const d=cleanSave(JSON.parse(localStorage.getItem(KEY))),m=d.ix.cases[i];
+ return m.clue===1&&m.plan===1&&m.witness===ixN.id&&d.swords.includes(ixCases[i][0])&&ixCaseIndex(ixN)!==i;
+},firstCase));
+await E(i=>ixInquiry(ixN,i),firstCase);
+assert.equal(await E(i=>S.swords.filter(k=>k===ixCases[i][0]).length,firstCase),1);
+console.log('case reward, reload, repeat protection and loop playback',await E(()=>ixPlays));
 await E(()=>{talkTo(ixN)});await advance(1);await shot('book');
 assert.equal(await page.locator('.ix-list button').count(),10);await key('Escape');
 await E(()=>{window.ixMemory=ixStart(8,ixN)});await advance(0);

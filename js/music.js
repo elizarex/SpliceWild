@@ -1,4 +1,8 @@
-/* Music. No recordings: a small step sequencer plays original tunes on instruments that are synthesized once
+function ixRecord(key,frames,data){
+  const tag=document.currentScript;
+  if(tag&&tag.src.endsWith('/'+key+'.js'))tag.take=[frames,data];
+}
+/* Music. Battle records and overworld sequencer: a small step sequencer plays original tunes on instruments that are synthesized once
    into short looping samples, the way late-1990s consoles did it.
      music(name)   switch song and stay on it (nothing happens if it is already playing), or play a stinger
                    once: win, lose, seal, hatch. music('auto') hands the choice back to musicTick
@@ -331,7 +335,7 @@ function play1(I,e,t){
 }
 /* schedule everything that starts before a given time */
 function pump(I,until){
-  const{C}=I;if(I.dead)return;
+  const{C}=I;if(I.dead||I.record)return;
   const now=I.ctx.currentTime;let k=0;for(const x of I.ends)if(x>now)I.ends[k++]=x;I.ends.length=k;
   for(;;){
     if(I.i>=C.len){if(C.q.one){I.done=I.t0+C.len*C.sd;return}if(C.q.once){I.fin=I.fin||I.t0+C.len*C.sd;return}I.i=C.from;I.t0+=(C.len-C.from)*C.sd}
@@ -364,11 +368,43 @@ function ready(){
 /* everything is quiet: no nodes, no timer */
 function rest(f){remember();close(cur,f);cur=null;curName='';if(sting){close(sting,f);sting=null}if(timer){clearInterval(timer);timer=0}}
 const beat=()=>{if(bpPaused())return;const u=AC.currentTime+.4;if(cur)pump(cur,u);if(sting)pump(sting,u);if(!warm){warm=[];const seen=new Set();for(const n of['wild','trainer','field-meadow','town','win','lose','seal','hatch',...Object.keys(SONGS)])for(const E of compile(n).ev)for(const e of E||[]){const k=e.i+(INS[e.i]?rootOf(e.m):'');if(!seen.has(k)){seen.add(k);warm.push(e)}}}else if(warm.length){let e;while(warm.length&&bank.has((e=warm.shift()).i+(INS[e.i]?rootOf(e.m):0)));if(e)bufOf(AC,e.i,e.m)}};
+// Local record scripts allow double-clicking index.html without a fetch server.
+// Decoded loops share the game's volume, pause, ducking and release graph.
+const records=new Map();
+function recordFor(name){
+  return name==='wild'?'Skywire':name==='trainer'?(typeof B!=='undefined'&&B?.opt?.story?'Afterlight':'Redline'):
+    name==='cup'?'Afterlight':'IronTide';
+}
+function recordLoad(ctx,key){
+  if(!records.has(key))records.set(key,new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src='music/'+key+'.js';
+    script.onerror=()=>reject(new Error(key));
+    script.onload=()=>{script.remove();if(!script.take)return reject(new Error(key));
+      const [n,data]=script.take;
+      ctx.decodeAudioData(Uint8Array.from(atob(data),ch=>ch.charCodeAt(0)).buffer)
+        .then(buffer=>resolve({buffer,duration:n/48000})).catch(reject)};
+    document.head.append(script);
+  }));
+  return records.get(key);
+}
+function recordStart(I,name){
+  const key=recordFor(name);I.record=key;
+  recordLoad(I.ctx,key).then(({buffer,duration})=>{
+    if(I.dead)return;
+    const source=I.ctx.createBufferSource();
+    source.buffer=buffer;source.loop=true;
+    source.loopStart=Math.max(0,Math.min(1105/48000,buffer.duration-duration));
+    source.loopEnd=Math.min(buffer.duration,source.loopStart+duration);
+    source.connect(I.out);I.live.add(source);I.nodes.push(source);
+    source.start(I.ctx.currentTime,source.loopStart);
+  }).catch(()=>{I.record=null;I.t0=I.ctx.currentTime+.03});
+}
 const HARD=/^(wild|trainer|cup|queen|under)$/;
 function start(name){
   const hard=HARD.test(name),fam=SONGS[name].f||name,same=cur&&(cur.C.q.f||curName)===fam,p=places[fam],from=curName;remember();
   close(cur,hard?.05:.5);const bar=hard?0:same?places[fam].b+1:p&&bpMusicTime()-p.t<180000?p.b:0;
-  cur=open(AC,duck,name,{fade:hard?0:from||p?.5:.12,bar});curName=name;since=bpMusicTime();if(!timer)timer=setInterval(beat,90);pump(cur,AC.currentTime+.25);
+  cur=open(AC,duck,name,{fade:hard?0:from||p?.5:.12,bar});if(hard)recordStart(cur,name);curName=name;since=bpMusicTime();if(!timer)timer=setInterval(beat,90);pump(cur,AC.currentTime+.25);
 }
 /* a short tune of its own; the song steps aside and comes back after it */
 function stinger(name){
@@ -427,5 +463,5 @@ if(typeof document!=='undefined'){
   for(const k of['pointerdown','keydown','touchend'])addEventListener(k,wake,{capture:true,passive:true});
   document.addEventListener('visibilitychange',()=>{hidden=document.hidden;if(hidden&&AC)rest(.12)});
 }
-return{music,musicStop,musicTick,musicCue,MUSIC:{SONGS,INS,DRUM,DV,MODE,LEVEL,SR,MASTER,compile,sample,drum,rootOf,warp,open,pump,close,pick:pickSong,auto(){music('auto')},get state(){return{song:curName,sting:!!sting,voices:cur?cur.live.size:0,bank:bank.size,warm:warm?warm.length:-1,timer:!!timer,duck:duck?duck.gain.value:1,vol:bus?bus.gain.value:0,places}}}};
+return{music,musicStop,musicTick,musicCue,MUSIC:{recordFor,recordLoad,SONGS,INS,DRUM,DV,MODE,LEVEL,SR,MASTER,compile,sample,drum,rootOf,warp,open,pump,close,pick:pickSong,auto(){music('auto')},get state(){return{song:curName,sting:!!sting,voices:cur?cur.live.size:0,bank:bank.size,warm:warm?warm.length:-1,timer:!!timer,duck:duck?duck.gain.value:1,vol:bus?bus.gain.value:0,places}}}};
 })();

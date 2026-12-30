@@ -39,3 +39,14 @@ Expect world signature 2261365077 1060267928 504576573 300. Record skipped save 
 The two researchers found the video descriptions. Playback was unavailable. The layout reference is the Boss's supplied still. The timings below are SpliceWild design choices.
 
 Look for a steady command column, immediate selection feedback and party information that stays readable when focus changes. The rail enters over 190 ms, the information panel over 240 ms and the party follows in a short stagger. Reduced motion skips these entrances. Check item confirmations separately with two consecutive uses. Notices should stack tightly and leave the controls reachable.
+
+## Resident cases and battle records
+
+Speak to an ordinary resident after the opening. Their named request is independent of the 100 Field notes. Town order selects the first case and the next unfinished one rotates in. The answer selects a clue and affects the opponent seed. Pick a single or double encounter, or leave and come back. After a win, verify the weapon in Bag, the returning witness line and duplicate protection. Keep ixCases indices and weapon IDs stable.
+
+Four original instrumental scores use authored notes and offline synthesis. Run python tools/score.py from the repository root with numpy, scipy and lameenc to regenerate the 48 kHz stereo masters and 256 kbps game copies. This overwrites the four WAV and MP3 exports one level above the repository. The music directory contains generated scripts so opening index.html from disk works. Game playback decodes on demand into the existing music bus. Check normal and low volume, silence, pause, return from a victory cue and missing-file fallback. A clip should loop without a second copy starting.
+
+* Skywire plays in wild fights.
+* Redline plays in trainer fights.
+* Iron Tide covers the lower world and queen fights.
+* Afterlight plays in cup and story trainer fights.

@@ -7,6 +7,9 @@ function ixJournal(){
   const d=read(raw);if(!d.ix)return d;
   const q=d.ix;d.ix={done:{},talk:{}};
   for(const [id,v] of Object.entries(q.done||{}))if(/^e([0-9]|[1-9][0-9])$/.test(id)&&(v===1||v===2))d.ix.done[id]=v;
+  d.ix.cases={};
+  for(const [i,v] of Object.entries(q.cases||{}))if(/^\d$/.test(i)&&v&&/^t[a-z]\d+$/.test(v.witness)&&
+    [0,1].includes(v.clue)&&[0,1].includes(v.plan))d.ix.cases[i]={witness:v.witness,clue:v.clue,plan:v.plan};
   for(const c of [...d.party,...d.box]){
     const k='m'+c.id,t=q.talk?.[k];
     if(t)d.ix.talk[k]={answers:gdText(t.answers,6).replace(/[^012]/g,'0'),last:gdInt(t.last,0,5,0)};

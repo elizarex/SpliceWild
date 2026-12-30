@@ -49,6 +49,16 @@ fizz|Shaken, Not Opened|sprayer|Somebody else's wedding|660|14 0 8 0|spirit:16 o
 mustard|Hot Mustard|sprayer|A stand by the stadium. He warned you|460|14 2 0 0|fx:spdDn,35 fx:burn,20|.98 .8 .12/.9 .2 .12/1 .85 .2
 firedrill|This Is Not A Drill|sprayer|Behind the glass you were told to break|820|14 10 0 0|fx:chill,40 deflect:.12|.88 .12 .1/.12 .12 .14/.85 .95 1
 eaudegoaway|Eau De Go Away|sprayer|Notes of cedar, regret and wasp|780|16 0 8 0|fx:venom,45 cruel:.2|.7 .5 .9/1 .85 .45/.7 1 .5
+ixchime|Nursery Chime|staff|A tuning fork for missing hatchlings|580|10 6 4 0|mend:4 elem:Water|.5 .84 .93/.12 .26 .44/1 .84 .23
+ixshoal|Shoal Line|bow|Rigged from a rescue kite|760|16 0 8 0|split:3 elem:Water|.18 .7 .8/.06 .22 .3/1 .62 .32
+ixseam|Fault Finder|hammer|A quarry hammer with a listening tube|950|26 6 -8 0|crack:1 fx:defDn,25|.85 .54 .18/.2 .16 .18/.35 1 .91
+ixpass|Last Transfer|gauntlet|Stamped at a station nobody remembers|670|14 6 4 0|quick:.12 wall:.04|.7 .23 .3/.17 .22 .3/1 .85 .4
+ixbud|Pip Lantern|drone|A graft of brass and living pear wood|840|10 2 8 0|drone:.22 elem:Grass|.36 .72 .26/.38 .2 .1/1 .93 .32
+ixrain|Rain Needle|spear|A lightning rod from the weather desk|920|18 2 6 0|crit:.12 fx:spdDn,20|.45 .55 .89/.13 .16 .37/.7 .95 1
+ixamp|Feedback Loop|yoyo|The last working reel at Encore|790|14 0 10 0|ramp:.09 spirit:10|.68 .25 .84/.12 .12 .15/1 .4 .65
+ixseal|Return Address|thrown|Cut from an undeliverable letter|690|16 0 6 0|split:3 open:.24|.96 .9 .72/.76 .15 .18/.25 .78 1
+ixdeep|Sounding Bell|flail|Cast from a drowned church bell|1060|24 6 -6 0|brace:.18 fx:atkDn,25|.32 .72 .65/.2 .24 .32/.97 .71 .17
+ixlaurel|Victory Lap|fan|Folded from ten discarded scorecards|980|14 0 12 0|mend:3 crit:.1|.94 .66 .18/.54 .15 .32/.95 .99 .58
 `.trim().split('\n').forEach(l=>{const[id,n,fam,o,p,st,pk,col]=l.split('|'),w={n,o,p:+p,st:{},fam};if(!FAM[fam]||SWORDS[id])throw Error(id);st.split(' ').forEach((v,i)=>{if(+v)w.st[['atk','def','spd','hp'][i]]=+v/100});w.pk=[];
   for(const q of pk.split(' ')){const[k,v]=q.split(':');if(k==='fx'){const[a,b]=v.split(',');(w.fxs=w.fxs||[]).push([a,+b]);if(!w.pk.includes('fxs'))w.pk.push('fxs')}else{if(!ARMPERK[k])throw Error(id+' '+k);w[k]=isNaN(v)?v:+v;w.pk.push(k)}}
   w.col=col.split('/').map(c=>c.split(' ').map(Number));if(FAM[fam].far)w.far=1;if(FAM[fam].reach)w.reach=FAM[fam].reach;if(fam==='sniper')w.win=(w.win||0)-26;
@@ -75,6 +85,16 @@ const bzFan=(q,o)=>{const{g,L,E}=q,n=o.n||9,R=o.R||.52,a0=o.a||1.15,P=(i,r,z=0)=
   for(let i=0;i<n;i++){const zz=i%2?.014:-.014,za=i%2?-.014:.014;for(const f of[1,-1]){const c=o.col(i,f);const e=f*.005;g.quad(P(i,R*.34,zz+e),P(i+1,R*.34,za+e),P(i+1,R*(o.edge?o.edge(i+1):1),za+e),P(i,R*(o.edge?o.edge(i):1),zz+e),o.cell||'fabric',[c,c,mixc(c,o.tip||c,.5),mixc(c,o.tip||c,.5)],{n:[(i%2?-.25:.25),.2,f*.95]})}}
   for(let i=0;i<=n;i++)L(P(i,-.02),P(i,R*.98),.008,.006,o.rc||'gold',o.rib,{n:5});E(0,.0,0,.024,.024,.026,'gold',[1,.82,.32])};
 const BZ_GEO={
+  ixchime({cyl,L,E,A,B,G}){cyl(-.4,.35,.03,.03,'board',B);for(const s of [-1,1]){L([0,.35,0],[.1*s,.44,0],.03,.025,'metal',A);L([.1*s,.44,0],[.1*s,.7,0],.025,.02,'metal',A)}E(0,.49,0,.055,.07,.055,'metal',G)},
+  ixshoal(q){BZ_GEO.wirehanger(q);for(const s of [-1,1])q.E(0,.26*s,0,.08,.13,.04,'metal',q.G)},
+  ixseam({cyl,bx,A,B,G}){cyl(-.25,.53,.032,.03,'board',B);bx(-.23,.39,.23,.61,.1,'metal',A);bx(-.05,.38,.05,.62,.11,'metal',G)},
+  ixpass({bx,E,A,B,G}){bx(-.13,-.15,.13,.11,.12,'metal',A);for(let i=-1;i<=1;i++)E(i*.09,.13,0,.05,.075,.11,'metal',G);bx(-.14,-.15,.14,-.09,.13,'metal',B)},
+  ixbud({E,L,A,B,G}){E(0,0,0,.16,.21,.16,'metal',G);for(const s of [-1,1]){L([0,.18,0],[.32*s,.25,0],.07,.01,'board',A);L([0,-.18,0],[.15*s,0,0],.04,.02,'board',B)}},
+  ixrain({cyl,E,A,B,G}){cyl(-.54,.58,.028,.021,'metal',B);cyl(.56,.88,.073,.001,'metal',A);E(0,.55,0,.09,.045,.09,'metal',G)},
+  ixamp({L,E,A,B,G}){L([0,0,0],[0,-.34,0],.008,.008,'metal',B);for(const s of [-1,1])E(0,-.34,s*.043,.128,.128,.035,'metal',A);E(0,-.34,0,.048,.048,.102,'metal',G)},
+  ixseal({bx,E,A,B}){bx(-.18,-.1,.18,.1,.02,'board',A);E(0,0,0,.055,.055,.04,'metal',B)},
+  ixdeep(q){BZ_GEO.teabag(q);q.cyl(-.55,-.38,.14,.065,'metal',q.G)},
+  ixlaurel(q){BZ_GEO.behindthefan(q);q.E(0,.06,0,.048,.05,.046,'metal',q.G)},
   /* a bronze hand that means it */
   rudegesture({E,L,cyl,A,B,GO}){cyl(-.2,-.02,.055,.062,'fabric',B);cyl(-.04,.0,.068,.068,'gold',GO);E(0,.09,0,.085,.1,.055,'plate',A);for(let i=0;i<4;i++){if(i===1)continue;const x=(i-1.5)*.042;L([x,.15,.02],[x,.185,.055],.026,.026,'plate',A);E(x,.15,.07,.026,.034,.024,'plate',mulc(A,1.08))}L([-.021,.14,0],[-.021,.3,.0],.027,.025,'plate',A);L([-.021,.3,.0],[-.021,.44,.0],.025,.021,'plate',mulc(A,1.06));E(-.021,.445,0,.022,.024,.021,'plate',mulc(A,1.1));E(-.021,.45,.013,.013,.016,.01,'plate',[1,.85,.75]);L([.075,.05,.02],[.06,.12,.075],.028,.022,'plate',A);E(.05,.13,.08,.022,.024,.02,'plate',A)},
   beehive({E,L,cyl,bx,stock,A,B,GL,glo}){stock(B,1.2);[[-.06,.09],[.0,.125],[.07,.14],[.14,.125],[.2,.095],[.25,.055]].forEach(([y,r],i)=>E(0,y,0,r,.046,r,'fur',i%2?A:mulc(A,.82)));E(0,.09,.125,.034,.04,.02,'fur',[.1,.05,.02]);cyl(.27,.46,.032,.036,'plate',B);for(let i=0;i<7;i++){const a=i*2.3,r=.17+(i%3)*.03,x=Math.sin(a)*r,y=.02+i*.05,z=Math.cos(a)*r;E(x,y,z,.02,.016,.016,'fur',[1,.82,.15]);E(x+.013,y,z,.009,.015,.015,'fur',[.08,.06,.05]);E(x,y+.018,z,.012,.004,.02,'white',[.9,.97,1])}},
