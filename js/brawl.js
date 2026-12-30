@@ -254,7 +254,7 @@ addEventListener('keydown',e=>{
   if(k in BW_DIR&&BWK.down.has('v')){bwInput();const q=bwSlot();bwPress(f,q===1?'grab':'roll');BWK.last[k]=0}else if(k in BW_DIR){const n=performance.now();if(n-(BWK.last[k]||0)<240){bwInput();bwPress(f,'dash')}BWK.last[k]=n}
   bwInput();if(k==='z'||k==='x')bwPress(f,k);if(k==='c')bwPress(f,'c'+bwSlot());if(k===' ')bwPress(f,'jump');if(k==='shift')bwPress(f,'dash');if(k==='tab')bwTag();if(k==='r')bwRing();
 },true);
-addEventListener('keyup',e=>{if(!BW)return;BWK.down.delete(e.key.toLowerCase());bwInput()},true);addEventListener('blur',()=>{BWK.down.clear();if(BW&&!BW.pause&&!BW.over)bwPause()});
+addEventListener('keyup',e=>{if(!BW)return;BWK.down.delete(e.key.toLowerCase());bwInput()},true);addEventListener('blur',()=>{if(pzKeeps())return;BWK.down.clear();if(BW&&!BW.pause&&!BW.over)bwPause()});
 function bwInput(){if(!BW)return;const[x,y]=bwDirs(),a=BW.ca,f=BW.f[0];f.in.mx=x*Math.cos(a)-y*Math.sin(a);f.in.mz=-x*Math.sin(a)-y*Math.cos(a);f.in.v=BWK.down.has('v')}
 /* ---------- changing places, rings, pause ---------- */
 function bwEnter(s,far){const f=BW.f[s],o=BW.f[1-s],old=f.x,oz=f.z,n=bwFighter(s,0,0);const a=Math.atan2(-o.x,-o.z),r=far?3.6:0;Object.assign(f,n,far?{x:clamp(o.x+Math.sin(a)*r,-BWR+1,BWR-1),z:clamp(o.z+Math.cos(a)*r,-BWR+1,BWR-1)}:{x:old,z:oz});f.y=5.5;f.vy=-3;f.inv=1.1;f.st='idle';f.c=B.b.a(s).c;f.face=bwFace(f,o);const P=arena.pose[s];Object.assign(P,{hpv:undefined,sh:0,fade:0,flash:0,s:1,sp:B.b.a(s).sp,aw:B.b.a(s).aw,idx:B.b.s[s].i});if(s&&f.c.sp>=0)S.seen[f.c.sp]=1;bwMon(s);plate(s);act(s,'pounce',700);snd('zip');cry(f.c,'call',{vol:.8});BW.combo=[0,0];if(!s)bwHud()}

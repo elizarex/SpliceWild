@@ -137,6 +137,10 @@ setInterval(()=>{if(!gpPadOn||typeof $!=='function')return;for(const b of docume
 {const n=$('line'),o=new MutationObserver(()=>{if(!gpPadOn&&!Object.keys(GP.key.fight).length)return;o.disconnect();const W=document.createTreeWalker(n,4);for(let q;q=W.nextNode();){const v=q.data.replace(/\b(Space|[ZXCVQF])\b(?!')/g,(m,k)=>gpT(k,'fight'));if(v!==q.data)q.data=v}o.takeRecords();o.observe(n,{childList:true,characterData:true,subtree:true})});o.observe(n,{childList:true,characterData:true,subtree:true})}
 /* arrow keys walk through every panel, for the keyboard as well */
 addEventListener('keydown',e=>{if(e.defaultPrevented||e.cp||$('sheet').hidden||pzTop()||gpTyping(e.target)||e.ctrlKey||e.metaKey||e.altKey)return;const d={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'}[e.key];if(d){e.preventDefault();pzMove(d)}});
+/* A controller needs no focus. When the chat beside the game takes it, nothing is let go and no fight or minigame stops:
+   Brawl, the counter and walking ask here first; what opens later is stopped below. Leaving the tab still pauses. */
+function pzKeeps(){return !document.hidden&&(gpPadOn||PZ.act>0&&performance.now()-PZ.act<15000)}
+addEventListener('blur',e=>{if(pzKeeps())e.stopImmediatePropagation()},true);
 addEventListener('blur',()=>{if(!gpPadOn)pzAllUp()});requestAnimationFrame(pzTick);
 
 /* ================= the Controls screen ================= */

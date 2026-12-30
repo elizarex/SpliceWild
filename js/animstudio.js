@@ -106,12 +106,13 @@
       view=axView(get('World'),record);
       for(const r of roles)view.set(r,chosen[r]);
       load(draft||copy(axCore.library.get('jab').json));
-      video=axVideo(get('World'),mark,keys=>{
+      video=axVideo(get('World'),mark,(keys,all)=>{
         save();play(false);
+        if(all){const o=part(role());if(o){o.tracks={};if(o.root)o.root=[]}doc.len=Math.max(50,Math.min(60000,all.len));if(all.hits.length)doc.hit=all.hits.slice()}
         const t=time,channels=new Set(keys.map(k=>k[1])),target=part(role());
         if(target)for(const k of channels)target.tracks[k]=(target.tracks[k]||[]).filter(p=>p[0]<keys[0][0]||p[0]>keys[keys.length-1][0]);
         for(const [at,k,v] of keys){time=at;key(role(),k,v)}
-        time=t;refresh();
+        time=all?0:t;refresh();
       });
     }catch(e){close();toast('Studio unavailable. '+e.message);console.error(e);return}
     get('Role').onchange=refresh;
@@ -146,8 +147,10 @@
       axInstall(j);note(j.name+' active for this session. Close Options to fight.');
     });
     click('Export',()=>{
-      const url=URL.createObjectURL(new Blob([JSON.stringify(doc)],{type:'application/json'}));
-      const link=el('a',{href:url,download:doc.name.replace(/[^a-z0-9_-]/gi,'_')+'.anim.json'});
+      const name=doc.name.replace(/[^a-z0-9_-]/gi,'_')+'.anim.json',blob=new Blob([JSON.stringify(doc)],{type:'application/json'});
+      /* the live page may only save through its own door */
+      if(typeof dl!=='undefined'&&dl){dl.save({filename:name,data:blob}).then(()=>note(name+' saved.'),()=>note('Not saved.'));return}
+      const url=URL.createObjectURL(blob),link=el('a',{href:url,download:name});
       link.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
     });
     async function read(file,map){

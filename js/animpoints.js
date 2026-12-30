@@ -5,10 +5,10 @@ function axPoints(ui,v,controls,commit){
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),box=document.createElement('div');
   canvas.style.cssText='position:absolute;cursor:crosshair;touch-action:none';
   ui.querySelector('section').before(canvas);ui.querySelector('article').append(box);
-  box.innerHTML='<button id="points">Points</button><select aria-label="Joint"></select><button id="detect">Detect</button><button id="follow">Track +12</button><button id="apply">Apply keys</button><button id="erase">Clear points</button>';
-  const pick=box.querySelector('select'),note=ui.querySelector('small');
+  box.innerHTML='<button id="points">Points</button><select aria-label="Joint"></select><button id="who" aria-pressed="false">Pick fighter</button><button id="detect">Detect take</button><select id="kind" aria-label="What to look for"><option value="auto">Auto</option><option value="drawn">Drawn</option><option value="people">People</option></select><button id="side">Faces right</button><button id="follow">Track +12</button><button id="apply">Apply keys</button><button id="erase">Clear points</button>';
+  const pick=box.querySelector('[aria-label=Joint]'),note=ui.querySelector('small');
   labels.forEach((n,i)=>pick.add(new Option(n,i)));
-  let active=false,serial=0,model,selected=null;
+  let active=false,serial=0,model;
   const frames=new Map(),stamp=()=>Math.round(v.currentTime*10000)/10000;
   function at(t){
     if(frames.has(t))return frames.get(t);
@@ -32,39 +32,55 @@ function axPoints(ui,v,controls,commit){
     for(const [i,j] of pairs)if(row[i]&&row[j]){
       ctx.beginPath();ctx.moveTo(row[i][0]*w,row[i][1]*h);ctx.lineTo(row[j][0]*w,row[j][1]*h);ctx.stroke();
     }
+    const mark_=boxing&&boxing.from?[...boxing.from,...boxing.to]:who&&Math.abs(who.t-stamp())<.05?who.b:null;if(mark_){ctx.strokeStyle='#ffc23c';ctx.setLineDash([6,4]);ctx.strokeRect(mark_[0]*w,mark_[1]*h,(mark_[2]-mark_[0])*w,(mark_[3]-mark_[1])*h);ctx.setLineDash([]);ctx.strokeStyle='#56ffea'}
     row.forEach((p,i)=>{if(p){ctx.fillStyle=i===+pick.value?'#ffde52':'white';ctx.beginPath();ctx.arc(p[0]*w,p[1]*h,5,0,7);ctx.fill();ctx.stroke()}});
   }
   function mark(e){
     const t=stamp(),row=at(t).slice();
     row[+pick.value]=[e.offsetX/canvas.width,e.offsetY/canvas.height];frames.set(t,row);paint();
   }
-  canvas.onpointerdown=e=>{controls.pause();serial++;if(e.isTrusted)canvas.setPointerCapture(e.pointerId);mark(e)};
-  canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))mark(e)};
+  const spot=e=>[e.offsetX/canvas.width,e.offsetY/canvas.height];
+  canvas.onpointerdown=e=>{controls.pause();if(boxing){serial++;boxing={from:spot(e),to:spot(e)};if(e.isTrusted)canvas.setPointerCapture(e.pointerId);return}serial++;if(e.isTrusted)canvas.setPointerCapture(e.pointerId);mark(e)};
+  canvas.onpointerup=()=>{if(!boxing||!boxing.from)return;const{from:p,to:q}=boxing,b=[Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.max(p[0],q[0]),Math.max(p[1],q[1])];if(b[2]-b[0]<.015||b[3]-b[1]<.03){note.textContent='A bit bigger: drag from one corner to the other.';boxing={};return}who={t:stamp(),b};boxing=null;seat.setAttribute('aria-pressed','false');note.textContent='Got it. Now press Detect take.';paint()};
+  canvas.onpointermove=e=>{if(boxing){if(boxing.from&&canvas.hasPointerCapture(e.pointerId)){boxing.to=spot(e);paint()}return}if(canvas.hasPointerCapture(e.pointerId))mark(e)};
   pick.onchange=paint;
   const start=()=>{active=true;controls.pause();paint()};
   box.querySelector('#points').onclick=()=>{active=!active;paint();note.textContent=active?'Select a joint and click the fighter. Mark another frame to interpolate.':''};
-  box.querySelector('#erase').onclick=()=>{serial++;frames.clear();selected=null;paint()};
+  box.querySelector('#erase').onclick=()=>{serial++;frames.clear();who=auto=null;paint()};
+  /* The whole take, by itself. The outline reader (animfind.js) knows anything that is drawn; the human model in vendor/pose
+     knows realistic people. Both run here: the video goes nowhere and nothing is fetched from anybody else. */
+  let who=null,boxing=null,face=1,auto=null;
+  const wait=f=>new Promise(r=>setTimeout(r,f||0));
+  async function still(t){if(Math.abs(v.currentTime-t)<1e-4&&v.readyState>=2&&!v.seeking)return true;return new Promise(ok=>{const end=x=>{clearTimeout(c);v.removeEventListener('seeked',yes);ok(x)},yes=()=>end(true),c=setTimeout(()=>end(false),4000);v.addEventListener('seeked',yes);v.currentTime=t})}
+  async function human(){
+    if(model)return model;
+    if(typeof Pose==='undefined')await new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/pose/pose.js';s.onload=ok;s.onerror=()=>no(Error('The human model is not here.'));document.head.append(s)});
+    const P=new Pose({locateFile:f=>'vendor/pose/'+f});let got=null;P.setOptions({modelComplexity:1,smoothLandmarks:false,staticImageMode:true,minDetectionConfidence:.25,minTrackingConfidence:.25});P.onResults(r=>{got=r.poseLandmarks||null});await P.initialize();
+    const pic=document.createElement('canvas'),q=pic.getContext('2d');
+    model={close:()=>P.close(),async look(b){const W=v.videoWidth,H=v.videoHeight,x=Math.max(0,b[0]*W),y=Math.max(0,b[1]*H),w=Math.min(W-x,(b[2]-b[0])*W),h=Math.min(H-y,(b[3]-b[1])*H),k=Math.min(2.5,512/Math.max(w,h));pic.width=Math.max(32,w*k);pic.height=Math.max(32,h*k);q.drawImage(v,x,y,w,h,0,0,pic.width,pic.height);got=null;await P.send({image:pic});if(!got)return null;
+      const p=got.map(a=>[(a.x*w+x)/W,(a.y*h+y)/H,a.visibility??1]),mid=(i,j)=>[(p[i][0]+p[j][0])/2,(p[i][1]+p[j][1])/2],one=i=>p[i][2]<.35||p[i][1]>1.02||p[i][0]<-.02||p[i][0]>1.02?null:[p[i][0],p[i][1]],o=[mid(11,12),mid(23,24),mid(7,8),one(13),one(15),one(14),one(16),one(25),one(27),one(26),one(28)];o.sure=[11,12,23,24,13,14].reduce((s,i)=>s+p[i][2],0)/6;return o}};
+    return model}
+  const seat=box.querySelector('#who'),kind=box.querySelector('#kind'),side=box.querySelector('#side');
+  const turnTo=f=>{face=f;side.textContent=f>0?'Faces right':'Faces left'};side.onclick=()=>{turnTo(-face);note.textContent='Forward is now to the '+(face>0?'right':'left')+'.'};
+  seat.onclick=()=>{start();boxing=boxing?null:{};seat.setAttribute('aria-pressed',String(!!boxing));canvas.style.cursor='crosshair';note.textContent=boxing?'Drag a box round the fighter you want.':''};
   box.querySelector('#detect').onclick=async()=>{
-    start();const token=++serial;note.textContent='Loading pose detector. Video stays on this device.';
+    start();boxing=null;seat.setAttribute('aria-pressed','false');const token=++serial,back=stamp(),a=controls.start(),b=controls.end(),len=b-a,alive=()=>token===serial;
+    if(len<.1){note.textContent='The take is too short. Set In and Out first.';return}
+    const rate=Math.min(controls.fps(),24,260/len),n=Math.max(3,Math.floor(len*rate)),W=256,H=Math.max(32,Math.round(W*v.videoHeight/v.videoWidth)),times=[],F=[];small.width=W;small.height=H;
     try{
-      if(!model){
-        const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-        const api=await import(base+'/vision_bundle.mjs');
-        const vision=await api.FilesetResolver.forVisionTasks(base+'/wasm');
-        const detector=await api.PoseLandmarker.createFromOptions(vision,{numPoses:2,baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'}});
-        if(token!==serial){detector.close();return}
-        model=detector;
-      }
-      const people=model.detect(v).landmarks;
-      if(!people.length)throw Error('No fighter detected.');
-      const target=at(stamp())[0]||selected||[.5,.5];
-      const d=p=>Math.hypot(p[11].x-target[0],p[11].y-target[1]);
-      const p=people.sort((a,b)=>d(a)-d(b))[0];
-      const mid=(i,j)=>[(p[i].x+p[j].x)/2,(p[i].y+p[j].y)/2];
-      selected=mid(11,12);
-      frames.set(stamp(),[selected,mid(23,24),...[0,13,15,14,16,25,27,26,28].map(i=>p[i].visibility<.45?null:[p[i].x,p[i].y])]);
-      paint();note.textContent='Check the joints. Place Chest on a different fighter to switch.';
-    }catch(e){note.textContent=e.message+' Mark points manually to track offline.'}
+      for(let i=0;i<n;i++){const t=Math.min(b-.001,a+(i+.5)/rate);if(!await still(t))throw Error('The video would not hold still. Try a shorter take.');if(!alive())return;g.drawImage(v,0,0,W,H);F.push(g.getImageData(0,0,W,H).data);times.push(stamp());if(i%6===0){note.textContent='Looking through the take: '+Math.round(i/n*50)+'%. Press again to start over.';paint()}}
+      const pick=who&&who.t>=a-.05&&who.t<=b+.05?who:null,target=pick&&{k:times.reduce((m,t,i)=>Math.abs(t-pick.t)<Math.abs(times[m]-pick.t)?i:m,0),x:(pick.b[0]+pick.b[2])/2,y:(pick.b[1]+pick.b[3])/2,box:pick.b},job=axFind.take(F,W,H,{target,gap:Math.round(rate*.22)});let r;
+      while(!(r=job.next()).done){note.textContent='Following the fighter: '+Math.round(50+r.value*30)+'%';await wait();if(!alive())return}r=r.value;
+      const sure=r.sure.reduce((s,q)=>s+q,0)/Math.max(1,r.seen);let how='outline',rows=r.points,seen=r.seen;const near=k=>{const q=r.boxes[k];if(!q||sure<.3&&!pick)return[0,0,1,1];const w=(q[2]-q[0])/W,h=(q[3]-q[1])/H;return[Math.max(0,q[0]/W-w*.3),Math.max(0,q[1]/H-h*.22),Math.min(1,q[2]/W+w*.3),Math.min(1,q[3]/H+h*.22)]};
+      if(kind.value==='people'||kind.value==='auto'&&sure<.6){
+        let M=null;try{note.textContent='Checking for a realistic person…';M=await human()}catch(e){if(kind.value==='people')throw Error('The human model could not start here. Use Drawn instead.');console.warn(e)}
+        if(M){let hits=0,tries=0;const all=kind.value==='people';if(!all)for(const u of[.15,.4,.6,.85]){const k=Math.floor(u*(n-1));await still(times[k]);if(!alive())return;let q=await M.look(near(k));if(!q&&r.boxes[k])q=await M.look([0,0,1,1]);tries++;if(q&&q.sure>.6)hits++}
+          if(all||hits>=3){const out=[];for(let k=0;k<n;k++){await still(times[k]);if(!alive())return;let q=await M.look(near(k));if((!q||q.sure<.45)&&near(k)[2]-near(k)[0]<.99)q=await M.look([0,0,1,1])||q;out.push(q&&q.sure>.4?q:null);if(k%3===0){note.textContent='Reading the person: '+Math.round(80+k/n*20)+'%';frames.set(times[k],q||[]);paint()}}
+            const ok=out.filter(Boolean).length;if(ok>n*.3||all){rows=out;seen=ok;how='person'}}}}
+      frames.clear();rows.forEach((P,k)=>{if(P)frames.set(times[k],[...P])});turnTo(r.faces);auto={a,b,hits:r.hits.map(k=>(times[k]-a)/len),still:r.drift<.35&&!r.cuts.length,n,how};await still(rows[0]?times[0]:back);
+      const share=Math.round(seen/n*100),q=how==='person'?'a realistic person':'a drawn fighter',cut=r.cuts.length?` There ${r.cuts.length>1?'are '+r.cuts.length+' cuts':'is a cut'} in this take: one shot at a time gives the best result.`:'';
+      note.textContent=!seen?'Nobody found. Press Pick fighter, drag a box round one, and detect again.':`Followed ${q} in ${share}% of ${n} frames, found ${r.hits.length} blow${r.hits.length===1?'':'s'}.${how==='outline'&&sure<.45&&!pick?' Not sure about it: pick the fighter with a box.':''}${cut} Look it over, then Apply keys.`;paint()
+    }catch(e){if(alive())note.textContent=e.message}
   };
   // Bounded local greyscale patch matching. Drop uncertain matches at cuts.
   const small=document.createElement('canvas'),g=small.getContext('2d',{willReadFrequently:true});
@@ -106,19 +122,12 @@ function axPoints(ui,v,controls,commit){
     note.textContent='Review the track and correct drift before applying.';
   };
   box.querySelector('#apply').onclick=()=>{
-    const a=controls.start(),b=controls.end(),keys=[];
-    for(const [t,row] of [...frames].sort((x,y)=>x[0]-y[0])){
-      if(t<a-.0001||t>b+.0001)continue;
-      for(const [i,j,k] of pairs){
-        const p=row[i],q=row[j];if(!p||!q)continue;
-        const angle=Math.atan2((q[0]-p[0])*v.videoWidth,(q[1]-p[1])*v.videoHeight*(j<=2?-1:1));
-        keys.push([Math.min(1,Math.max(0,(t-a)/(b-a))),k,angle]);
-      }
-    }
-    if(keys.length)commit(keys);
-    note.textContent=keys.length?keys.length+' angle keys applied to selected role.':'Mark both ends of a limb first.';
+    const a=controls.start(),b=controls.end(),rows=[...frames].filter(([t])=>t>=a-.0001&&t<=b+.0001).sort((x,y)=>x[0]-y[0]).map(([t,P])=>[Math.min(1,Math.max(0,(t-a)/(b-a))),P]);
+    const whole=auto&&Math.abs(auto.a-a)<.01&&Math.abs(auto.b-b)<.01?auto:null,keys=axFind.keys(rows,face,v.videoWidth/v.videoHeight,!!whole&&whole.still);
+    if(keys.length)commit(keys,whole?{len:Math.round((b-a)*1000),hits:whole.hits,whole:true}:null);
+    note.textContent=keys.length?keys.length+' keys on the selected role'+(whole?', at the speed of the video.':'.'):'Mark both ends of a limb first.';
   };
   const resize=new ResizeObserver(paint);resize.observe(v);
-  return {paint,reset(){serial++;active=false;selected=null;frames.clear();paint()},dispose(){serial++;model?.close();resize.disconnect()}};
+  return {paint,reset(){serial++;active=false;who=auto=boxing=null;frames.clear();paint()},dispose(){serial++;model?.close();resize.disconnect()}};
 }
 
