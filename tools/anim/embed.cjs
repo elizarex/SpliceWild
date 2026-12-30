@@ -1,0 +1,3 @@
+// node tools/anim/embed.cjs   Puts convert.py into js/animblend.js, so that the studio can hand it out by itself. Run it after changing convert.py.
+const fs=require('fs'),path=require('path'),R=path.join(__dirname,'../..'),py=fs.readFileSync(path.join(__dirname,'convert.py'),'utf8');
+fs.writeFileSync(path.join(R,'js/animblend.js'),'/* Made by tools/anim/embed.cjs from tools/anim/convert.py. Do not edit here. */\nconst AX_BLENDER='+JSON.stringify(py)+';\nconst axBlenderScript=()=>AX_BLENDER.replace(/^RIG = None.*$/m,()=>"RIG = json.loads("+JSON.stringify(JSON.stringify(axBoneTable))+")");\n');

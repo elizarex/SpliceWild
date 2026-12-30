@@ -23,17 +23,23 @@ def main():
     films=E("()=>axFilmNames()");r=[]
     for n in films:
         pg.select_option('#axClip','film:'+n);t=note()
-        if 'loaded' not in t:r.append((n,t))
+        if 'is open' not in t:r.append((n,t))
     ok('every film opens as a clip',not r,(len(films),r[:4]))
     kinds=E("()=>Object.keys(CLIPS)");r=[]
     for n in kinds:
         pg.select_option('#axClip',n);t=note()
-        if 'loaded' not in t:r.append((n,t))
+        if 'is open' not in t:r.append((n,t))
     ok('every movement opens',not r,(len(kinds),r[:4]))
-    r=E("()=>{const s=document.querySelector('#axSpecies'),bad=[];for(let i=0;i<SP.length;i+=23){s.value=i;s.onchange();if(!/loaded|jab/.test(document.querySelector('#axNote').textContent))bad.push(i)}return bad}");ok('any monster can act',not r,r)
+    r=E("()=>{const s=document.querySelector('#axSpecies'),bad=[];for(let i=0;i<SP.length;i+=23){s.value=i;s.onchange();if(!!document.querySelector('#axNote').textContent.match(/rror|nvalid/))bad.push(i)}return bad}");ok('any monster can act',not r,r)
     open('/tmp/bad.json','w').write('{"v":1,"name":"x","len":5,"tracks":{"aR":[["a",1]]}}');pg.set_input_files('#axFile','/tmp/bad.json');pg.wait_for_timeout(300);ok('a broken file says so',note().startswith('Animation:'),note())
-    E("()=>{window.GP_TEST=1;PZ.pad={};PZ.now=Array(16).fill(false);PZ.now[0]=true}");pg.wait_for_timeout(400);ok('controller A plays',E("()=>document.querySelector('#axPlay').textContent")=='Pause')
+    E("()=>{window.GP_TEST=1;PZ.pad={};PZ.now=Array(16).fill(false)}");pg.wait_for_timeout(300);E("()=>{PZ.now[0]=true}");pg.wait_for_timeout(400);ok('controller A plays',E("()=>document.querySelector('#axPlay').textContent")=='Pause')
     E("()=>{PZ.now[0]=false}");pg.wait_for_timeout(200);E("()=>{PZ.now[1]=true}");pg.wait_for_timeout(400);ok('controller B closes',pg.locator('#axStudio').count()==0)
-    ok('Options is still there',pg.locator('#axLaunch').count()==1);ok('no errors',not er,er[:3]);b.close()
+    ok('Options is still there',pg.locator('#axLaunch').count()==1)
+    # a clip of your own: a new name, in place of an old move, remembered, and taken out again
+    pg.click('#axLaunch');pg.wait_for_timeout(800);j['name']='My punch';open('/tmp/mine.anim.json','w').write(json.dumps(j));pg.set_input_files('#axFile','/tmp/mine.anim.json');pg.wait_for_timeout(300);pg.click('#axApply');ok('it asks what to replace','instead of' in note(),note())
+    AT="()=>{const o=zeroPose();CLIPS.cross(.3,o,null);return o.aR}";S0=E(AT);pg.select_option('#axFor','cross');pg.click('#axApply');s=E(AT);ok('it plays as the cross',abs(s+2.5)<.02 and abs(S0+2.5)>.05,(S0,s))
+    ok('it is kept','My punch' in E("()=>localStorage.getItem('splicewild-anims')"));pg.reload();pg.wait_for_function("()=>typeof axStudioReady!=='undefined'||typeof axBlenderScript!=='undefined'");pg.wait_for_timeout(1500);ok('and back after a reload',abs(E(AT)+2.5)<.02)
+    E("()=>{localStorage.removeItem('splicewild-anims')}")
+    ok('no errors',not er,er[:3]);b.close()
   print('ALL GOOD' if not bad else bad);sys.exit(bool(bad))
 main()

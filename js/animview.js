@@ -13,7 +13,7 @@ function axView(host,onKey){
   const layout={attacker:[-1.45,0,1.08,'#58edff'],target:[1.45,0,-1.08,'#ff8599'],helper:[0,-1.65,-.64,'#ffd36b']};
   const slots=new Map(),still={W:0,ear:0,tl:0,tu:0,hd:0},neutral=zeroPose();
   const point=new T.Vector3();
-  let width=1,height=1,drag=null,dead=false;
+  let width=1,height=1,drag=null,dead=false,turn=0,tilt=.23,near=1,look=null,eye=null;
 
   function model(c,role,ghost){
     const m=monModel(c),u=m.userData,[x,z,yaw]=layout[role];
@@ -103,9 +103,9 @@ function axView(host,onKey){
     overlay.height=Math.round(height*scale);
     ink.setTransform(scale,0,0,scale,0,0);
     camera.aspect=width/height;
-    const dist=Math.max(5,9.8/camera.aspect);
-    camera.position.set(0,1+dist*.23,dist);
-    camera.lookAt(0,.93,0);
+    const at=eye&&layout[eye],cx=at?at[0]*.92:0,cz=at?at[1]:0,dist=(at?Math.max(3.5,3.3/camera.aspect):Math.max(5,9.8/camera.aspect))*near,flat=dist*Math.cos(Math.atan(tilt));
+    camera.position.set(cx+Math.sin(turn)*flat*1.026,Math.max(.12,1+dist*tilt),cz+Math.cos(turn)*flat*1.026);
+    camera.lookAt(cx,at?.78:.93,cz);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     paint();
@@ -184,14 +184,17 @@ function axView(host,onKey){
   overlay.onpointerdown=e=>{
     if(drag||e.button!==0)return;
     const h=nearest(e);
-    if(!h)return;
+    /* nobody there: turn the camera instead */
+    if(!h){e.preventDefault();overlay.setPointerCapture(e.pointerId);look={id:e.pointerId,x:e.clientX,y:e.clientY,turn,tilt};overlay.style.cursor='move';return}
     e.preventDefault();
     overlay.setPointerCapture(e.pointerId);
     drag={h,id:e.pointerId,x:h.x-e.offsetX,y:h.y-e.offsetY};
     overlay.style.cursor='grabbing';
     paint();
   };
+  overlay.onwheel=e=>{e.preventDefault();near=clamp(near*Math.exp(e.deltaY*.0011),.35,1.6);resize()};
   overlay.onpointermove=e=>{
+    if(look){if(e.pointerId!==look.id)return;turn=look.turn-(e.clientX-look.x)*.008;tilt=clamp(look.tilt+(e.clientY-look.y)*.004,-.12,1.4);resize();return}
     if(!drag){
       const h=nearest(e);
       overlay.style.cursor=h?'grab':'default';
@@ -208,6 +211,7 @@ function axView(host,onKey){
     keys.forEach((k,i)=>{if(after[i]!==before[i])onKey(slot.role,k,after[i])});
   };
   function end(e){
+    if(look&&(!e||e.pointerId===look.id)){const id=look.id;look=null;if(overlay.hasPointerCapture(id))overlay.releasePointerCapture(id);overlay.style.cursor='default'}
     if(!drag||(e&&drag.id!==e.pointerId))return;
     const id=drag.id;
     drag=null;
@@ -231,5 +235,6 @@ function axView(host,onKey){
     renderer.forceContextLoss();
     panel.remove();
   }
-  return {set,draw,dispose};
+  /* one of them, close by, or the whole ring */
+  return {set,draw,dispose,focus(role){if(eye!==role){eye=role;turn=0;near=1;resize()}}};
 }

@@ -142,5 +142,5 @@ const axFind=(()=>{
     for(const[t,P]of rows){const a=angles(P,face,wide);for(const k in a)if(k!=='eW'&&k!=='kW')put(k,t,a[k]);else if(!T[k])put(k,0,1);
       if(travel&&H>.04){const f=[P[8],P[10]].filter(Boolean);if(f.length){const y=(floor-Math.max(...f.map(q=>q[1])))/H;put('y',t,y<.1?0:Math.min(1.6,y-.05))}if(P[1]){x0??=P[1][0];put('z',t,Math.max(-1.1,Math.min(1.1,(P[1][0]-x0)*wide*face/H)))}}}
     const out=[];for(const k in T){const a=T[k];/* no half turns between two frames */for(let i=1;i<a.length;i++)if(/^[al]/.test(k)&&Math.abs(a[i][1]-a[i-1][1])>4)a[i][1]=a[i-1][1];for(const[t,v]of thin(a,/^[yz]$/.test(k)?.03:.06))out.push([t,k,Math.round(v*1e3)/1e3])}return out}
-  return{take,angles,keys,frameOf,shift,stage}
+  return{take,angles,keys,thin,frameOf,shift,stage}
 })();

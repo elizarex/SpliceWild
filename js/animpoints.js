@@ -4,8 +4,12 @@ function axPoints(ui,v,controls,commit){
   const pairs=[[1,0,'rx'],[0,2,'hx'],[0,3,'aL'],[3,4,'eL'],[0,5,'aR'],[5,6,'eR'],[1,7,'lA'],[7,8,'kA'],[1,9,'lB'],[9,10,'kB']];
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),box=document.createElement('div');
   canvas.style.cssText='position:absolute;cursor:crosshair;touch-action:none';
-  ui.querySelector('section').before(canvas);ui.querySelector('article').append(box);
-  box.innerHTML='<button id="points">Points</button><select aria-label="Joint"></select><button id="who" aria-pressed="false">Pick fighter</button><button id="detect">Detect take</button><select id="kind" aria-label="What to look for"><option value="auto">Auto</option><option value="drawn">Drawn</option><option value="people">People</option></select><button id="side">Faces right</button><button id="follow">Track +12</button><button id="apply">Apply keys</button><button id="erase">Clear points</button>';
+  ui.querySelector('section').before(canvas);ui.querySelector('#byhand').append(box);
+  const steps=ui.querySelector('#steps');
+  steps.innerHTML='<button id="who" class="step" aria-pressed="false"><b>1</b>Pick the fighter</button><button id="detect" class="step"><b>2</b>Read the movement</button><button id="apply" class="step"><b>3</b>Put it on the monster</button><div><select id="kind" aria-label="What to look for"><option value="auto">Find out what it is</option><option value="drawn">Drawn: sprite, stick figure, monster</option><option value="people">A realistic person</option></select><button id="side">Faces right</button></div>';
+  box.innerHTML='<button id="points">Joints</button><select aria-label="Joint"></select><button id="follow">Follow 12 frames</button><button id="erase">Clear</button>';
+  /* the next thing to press is the bright one */
+  const lit=n=>{for(const[i,id]of['#who','#detect','#apply'].entries())steps.querySelector(id).classList.toggle('now',i+1===n)};
   const pick=box.querySelector('[aria-label=Joint]'),note=ui.querySelector('small');
   labels.forEach((n,i)=>pick.add(new Option(n,i)));
   let active=false,serial=0,model;
@@ -41,7 +45,7 @@ function axPoints(ui,v,controls,commit){
   }
   const spot=e=>[e.offsetX/canvas.width,e.offsetY/canvas.height];
   canvas.onpointerdown=e=>{controls.pause();if(boxing){serial++;boxing={from:spot(e),to:spot(e)};if(e.isTrusted)canvas.setPointerCapture(e.pointerId);return}serial++;if(e.isTrusted)canvas.setPointerCapture(e.pointerId);mark(e)};
-  canvas.onpointerup=()=>{if(!boxing||!boxing.from)return;const{from:p,to:q}=boxing,b=[Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.max(p[0],q[0]),Math.max(p[1],q[1])];if(b[2]-b[0]<.015||b[3]-b[1]<.03){note.textContent='A bit bigger: drag from one corner to the other.';boxing={};return}who={t:stamp(),b};boxing=null;seat.setAttribute('aria-pressed','false');note.textContent='Got it. Now press Detect take.';paint()};
+  canvas.onpointerup=()=>{if(!boxing||!boxing.from)return;const{from:p,to:q}=boxing,b=[Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.max(p[0],q[0]),Math.max(p[1],q[1])];if(b[2]-b[0]<.015||b[3]-b[1]<.03){note.textContent='A bit bigger: drag from one corner to the other.';boxing={};return}who={t:stamp(),b};boxing=null;seat.setAttribute('aria-pressed','false');note.textContent='Got it. Now read the movement.';lit(2);paint()};
   canvas.onpointermove=e=>{if(boxing){if(boxing.from&&canvas.hasPointerCapture(e.pointerId)){boxing.to=spot(e);paint()}return}if(canvas.hasPointerCapture(e.pointerId))mark(e)};
   pick.onchange=paint;
   const start=()=>{active=true;controls.pause();paint()};
@@ -60,10 +64,10 @@ function axPoints(ui,v,controls,commit){
     model={close:()=>P.close(),async look(b){const W=v.videoWidth,H=v.videoHeight,x=Math.max(0,b[0]*W),y=Math.max(0,b[1]*H),w=Math.min(W-x,(b[2]-b[0])*W),h=Math.min(H-y,(b[3]-b[1])*H),k=Math.min(2.5,512/Math.max(w,h));pic.width=Math.max(32,w*k);pic.height=Math.max(32,h*k);q.drawImage(v,x,y,w,h,0,0,pic.width,pic.height);got=null;await P.send({image:pic});if(!got)return null;
       const p=got.map(a=>[(a.x*w+x)/W,(a.y*h+y)/H,a.visibility??1]),mid=(i,j)=>[(p[i][0]+p[j][0])/2,(p[i][1]+p[j][1])/2],one=i=>p[i][2]<.35||p[i][1]>1.02||p[i][0]<-.02||p[i][0]>1.02?null:[p[i][0],p[i][1]],o=[mid(11,12),mid(23,24),mid(7,8),one(13),one(15),one(14),one(16),one(25),one(27),one(26),one(28)];o.sure=[11,12,23,24,13,14].reduce((s,i)=>s+p[i][2],0)/6;return o}};
     return model}
-  const seat=box.querySelector('#who'),kind=box.querySelector('#kind'),side=box.querySelector('#side');
+  const seat=steps.querySelector('#who'),kind=steps.querySelector('#kind'),side=steps.querySelector('#side');
   const turnTo=f=>{face=f;side.textContent=f>0?'Faces right':'Faces left'};side.onclick=()=>{turnTo(-face);note.textContent='Forward is now to the '+(face>0?'right':'left')+'.'};
   seat.onclick=()=>{start();boxing=boxing?null:{};seat.setAttribute('aria-pressed',String(!!boxing));canvas.style.cursor='crosshair';note.textContent=boxing?'Drag a box round the fighter you want.':''};
-  box.querySelector('#detect').onclick=async()=>{
+  steps.querySelector('#detect').onclick=async()=>{
     start();boxing=null;seat.setAttribute('aria-pressed','false');const token=++serial,back=stamp(),a=controls.start(),b=controls.end(),len=b-a,alive=()=>token===serial;
     if(len<.1){note.textContent='The take is too short. Set In and Out first.';return}
     const rate=Math.min(controls.fps(),24,260/len);let n=Math.max(3,Math.floor(len*rate));const W=256,H=Math.max(32,Math.round(W*v.videoHeight/v.videoWidth)),times=[],F=[];small.width=W;small.height=H;
@@ -75,19 +79,21 @@ const want=Array.from({length:n},(_,i)=>Math.min(b-.001,a+(i+.5)/rate)),got=Arra
         await new Promise(done=>{let id=0,last=performance.now(),ended=0;const speed=v.playbackRate,end=()=>{if(ended)return;ended=1;clearInterval(dog);v.cancelVideoFrameCallback(id);v.pause();v.playbackRate=speed;done()},dog=setInterval(()=>{tell();if(!alive()||performance.now()-last>1500||v.currentTime>=b||v.ended)end()},120);
           const see=(now,m)=>{if(ended)return;last=performance.now();const i=Math.round((m.mediaTime-a)*rate-.5);if(m.mediaTime>b+.02||!alive())return end();if(i>=0&&i<n&&!got[i])got[i]=[m.mediaTime,grab()];id=v.requestVideoFrameCallback(see)};id=v.requestVideoFrameCallback(see);v.playbackRate=1.5;v.play().catch(end)})}
       if(!alive())return;
-      for(let i=0;i<n;i++)if(!got[i]&&!(got[i-1]&&(got[i+1]||i+1>=n)&&rate>14)){if(!await still(want[i]))throw Error('The video would not hold still. Try a shorter take.');if(!alive())return;got[i]=[v.currentTime,grab()];if(i%4===0)tell()}
+      /* a seventh of a second without a frame is bridged by itself */
+      const holds=i=>{const w=Math.max(1,Math.round(rate*.14));let l=i,r=i;while(l>=0&&!got[l])l--;while(r<n&&!got[r])r++;return l>=0&&r<n&&r-l<=w+1};
+      for(let i=0;i<n;i++)if(!got[i]&&!holds(i)){if(!await still(want[i]))throw Error('The video would not hold still. Try a shorter take.');if(!alive())return;got[i]=[v.currentTime,grab()];if(i%4===0)tell()}
       for(const q of got)if(q){times.push(Math.round(q[0]*10000)/10000);F.push(q[1])}n=F.length;if(n<3)throw Error('Too few frames came out of this video.');
       const pick=who&&who.t>=a-.05&&who.t<=b+.05?who:null,target=pick&&{k:times.reduce((m,t,i)=>Math.abs(t-pick.t)<Math.abs(times[m]-pick.t)?i:m,0),x:(pick.b[0]+pick.b[2])/2,y:(pick.b[1]+pick.b[3])/2,box:pick.b},job=axFind.take(F,W,H,{target,gap:Math.round(rate*.22)});let r;
       while(!(r=job.next()).done){note.textContent='Following the fighter: '+Math.round(50+r.value*30)+'%';await wait();if(!alive())return}r=r.value;
       const sure=r.sure.reduce((s,q)=>s+q,0)/Math.max(1,r.seen);let how='outline',rows=r.points,seen=r.seen;const near=k=>{const q=r.boxes[k];if(!q||sure<.3&&!pick)return[0,0,1,1];const w=(q[2]-q[0])/W,h=(q[3]-q[1])/H;return[Math.max(0,q[0]/W-w*.3),Math.max(0,q[1]/H-h*.22),Math.min(1,q[2]/W+w*.3),Math.min(1,q[3]/H+h*.22)]};
-      if(kind.value==='people'||kind.value==='auto'&&sure<.6){
+      if(kind.value==='people'||kind.value==='auto'&&sure<(pick?.36:.46)){
         let M=null;try{note.textContent='Checking for a realistic person…';M=await human()}catch(e){if(kind.value==='people')throw Error('The human model could not start here. Use Drawn instead.');console.warn(e)}
-        if(M){let hits=0,tries=0;const all=kind.value==='people';if(!all)for(const u of[.15,.4,.6,.85]){const k=Math.floor(u*(n-1));await still(times[k]);if(!alive())return;let q=await M.look(near(k));if(!q&&r.boxes[k])q=await M.look([0,0,1,1]);tries++;if(q&&q.sure>.6)hits++}
-          if(all||hits>=3){const out=[];const each=rate>16?2:1;for(let k=0;k<n;k+=each){await still(times[k]);if(!alive())return;let q=await M.look(near(k));if((!q||q.sure<.45)&&near(k)[2]-near(k)[0]<.99)q=await M.look([0,0,1,1])||q;out[k]=q&&q.sure>.4?q:null;if(k%6===0){note.textContent='Reading the person: '+Math.round(80+k/n*20)+'%';frames.set(times[k],q||[]);paint()}}
+        if(M){let hits=0,tries=0;const all=kind.value==='people';if(!all)for(const u of[.1,.26,.42,.58,.74,.9]){const k=Math.floor(u*(n-1));await still(times[k]);if(!alive())return;let q=await M.look(near(k));if((!q||q.sure<.58)&&!pick){const w=await M.look([0,0,1,1]);if(w&&(!q||w.sure>q.sure))q=w}tries++;/* it has to be sure, and stand where the outline stands: it sees people in anything */const B=r.boxes[k];if(q&&q.sure>(pick?.68:.58)&&(!B||!pick||q[0][0]>B[0]/W-.05&&q[0][0]<B[2]/W+.05&&q[1][1]>B[1]/H-.05))hits++}
+          if(all||hits>=(pick?5:3)){const out=[];const each=rate>16?2:1;for(let k=0;k<n;k+=each){await still(times[k]);if(!alive())return;let q=await M.look(near(k));if((!q||q.sure<.45)&&near(k)[2]-near(k)[0]<.99)q=await M.look([0,0,1,1])||q;out[k]=q&&q.sure>.4?q:null;if(k%6===0){note.textContent='Reading the person: '+Math.round(80+k/n*20)+'%';frames.set(times[k],q||[]);paint()}}
             const ok=out.filter(Boolean).length*each;if(ok>n*.3||all){rows=out;seen=Math.min(n,ok);how='person'}}}}
       frames.clear();rows.forEach((P,k)=>{if(P)frames.set(times[k],[...P])});turnTo(r.faces);auto={a,b,hits:r.hits.map(k=>(times[k]-a)/len),still:r.drift<.35&&!r.cuts.length,n,how};await still(rows[0]?times[0]:back);
       const share=Math.round(seen/n*100),q=how==='person'?'a realistic person':'a drawn fighter',cut=r.cuts.length?` There ${r.cuts.length>1?'are '+r.cuts.length+' cuts':'is a cut'} in this take: one shot at a time gives the best result.`:'';
-      note.textContent=!seen?'Nobody found. Press Pick fighter, drag a box round one, and detect again.':`Followed ${q} in ${share}% of ${n} frames, found ${r.hits.length} blow${r.hits.length===1?'':'s'}.${how==='outline'&&sure<.45&&!pick?' Not sure about it: pick the fighter with a box.':''}${cut} Look it over, then Apply keys.`;paint()
+      note.textContent=!seen?'Nobody found. Pick the fighter with a box and read it again.':`Followed ${q} in ${share}% of ${n} frames, found ${r.hits.length} blow${r.hits.length===1?'':'s'}.${how==='outline'&&sure<.45&&!pick?' Not sure about it: pick the fighter with a box.':''}${cut} Now put it on the monster.`;lit(seen?3:1);paint()
     }catch(e){if(alive())note.textContent=e.message}
   };
   // Bounded local greyscale patch matching. Drop uncertain matches at cuts.
@@ -129,13 +135,13 @@ const want=Array.from({length:n},(_,i)=>Math.min(b-.001,a+(i+.5)/rate)),got=Arra
     }
     note.textContent='Review the track and correct drift before applying.';
   };
-  box.querySelector('#apply').onclick=()=>{
+  steps.querySelector('#apply').onclick=()=>{
     const a=controls.start(),b=controls.end(),rows=[...frames].filter(([t])=>t>=a-.0001&&t<=b+.0001).sort((x,y)=>x[0]-y[0]).map(([t,P])=>[Math.min(1,Math.max(0,(t-a)/(b-a))),P]);
     const whole=auto&&Math.abs(auto.a-a)<.01&&Math.abs(auto.b-b)<.01?auto:null,keys=axFind.keys(rows,face,v.videoWidth/v.videoHeight,!!whole&&whole.still);
     if(keys.length)commit(keys,whole?{len:Math.round((b-a)*1000),hits:whole.hits,whole:true}:null);
-    note.textContent=keys.length?keys.length+' keys on the selected role'+(whole?', at the speed of the video.':'.'):'Mark both ends of a limb first.';
+    note.textContent=keys.length?'It is on. '+keys.length+' keys'+(whole?', at the speed of the video. Press Play below.':'.'):'Nothing to put on yet: read the movement first.';if(keys.length)lit(0);
   };
   const resize=new ResizeObserver(paint);resize.observe(v);
-  return {paint,reset(){serial++;active=false;who=auto=boxing=null;frames.clear();paint()},dispose(){serial++;model?.close();resize.disconnect()}};
+  return {paint,steps:lit,reset(){serial++;active=false;who=auto=boxing=null;frames.clear();paint()},dispose(){serial++;model?.close();resize.disconnect()}};
 }
 
