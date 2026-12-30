@@ -118,7 +118,7 @@ function bzTick(dt){
     let ds=b.s-s0;if(ds<-R.L/2)ds+=R.L;b.ds=jump||Math.abs(ds)>4?0:ds;b.spin+=b.ds/BZ_M.WR;
     const op=b.k<0?0:clamp((b.w-.15)/.55,0,1)*clamp((BZ_DW-.1-b.w)/.6,0,1);if(b.near&&!jump&&(op>0)!==(b.open>0)&&Math.hypot(b.x-px,b.z-pz)<26)bzNoise('hiss');b.open=op}
   /* people can hear it coming from a good way off. Most of them are out of the road before it has to ask */
-  if(!(BZ.ear>BZ.t)){BZ.ear=BZ.t+.35;for(const n of nearBy().npcs)if(!n.up&&(n.t===undefined||n.t>=1)&&W.ground[W.I(n.x,n.y)]===G.PATH){const x=n.x+.5+CT.ox,z=n.y+.5+CT.oy;if(bzByRoad(R,x,z))for(const b of BZ.b)if(b.near&&(b.k<0||b.w>BZ_DW-1.5)){const dx=x-b.x,dz=z-b.z,a=dx*Math.sin(b.yaw)+dz*Math.cos(b.yaw);if(a>2&&a<22&&Math.abs(dx*Math.cos(b.yaw)-dz*Math.sin(b.yaw))<(a>8?6:3)){bzHop(n,1);break}}}}
+  if(!(BZ.ear>BZ.t)){BZ.ear=BZ.t+.35;for(const n of nearBy().npcs)if(!n.up&&W.ground[W.I(n.x,n.y)]===G.PATH){const x=n.x+.5+CT.ox,z=n.y+.5+CT.oy;if(bzByRoad(R,x,z))for(const b of BZ.b)if(b.near&&(b.k<0||b.w>BZ_DW-1.5)){const dx=x-b.x,dz=z-b.z,a=dx*Math.sin(b.yaw)+dz*Math.cos(b.yaw);if(a>2&&a<(b.blk>1?34:22)&&Math.abs(dx*Math.cos(b.yaw)-dz*Math.sin(b.yaw))<(a>8?6:3)){bzHop(n,1);break}}}}
   if(BZ.on)bzRide(R,dt,jump);bzOver(R);bzDraw(R,dt);
 }
 const bzByRoad=(R,x,z)=>{const a=2.6;return Math.abs(x-R.xw)<a||Math.abs(x-R.xe)<a||Math.abs(z-R.zn)<a||Math.abs(z-R.zs)<a||(x-R.xw<8&&x>R.xw-a||R.xe-x<8&&x<R.xe+a)&&(z-R.zn<8&&z>R.zn-a||R.zs-z<8&&z<R.zs+a)};
@@ -127,6 +127,7 @@ function bzBlocked(R,b){
   const q=b.ref,now=BZ.t;if(b.blk<.5)return;
   if(b.why===6)return;
   if(b.why===4){/* a car: let it go first. If it is itself waiting for somebody on foot, they get the horn. After that it turns off somewhere */
+    if(b.lag>3&&b.blk>.6){const S_=Math.sin(b.yaw),C_=Math.cos(b.yaw);for(const c of ctCars)if(!c.bz){const dx=c.x+CT.ox-b.x,dz=c.z+CT.oy-b.z,a=dx*S_+dz*C_;if(a>0&&a<19&&Math.abs(dx*C_-dz*S_)<4)c.bzPush=now+1.6}}
     if(b.blk>.8&&q&&q.sp<.3){q.bzGo=now+4;if(!(b.hk>now)){b.hk=now+2;bzNoise('horn');for(const n of nearBy().npcs)if(!n.up&&Math.abs(n.x+.5-q.x)<5&&Math.abs(n.y+.5-q.z)<5&&W.ground[W.I(n.x,n.y)]===G.PATH)bzHop(n)}
       if(b.blk>3&&Math.hypot(q.x-P.fx,q.z-P.fy)>14){const i=ctCars.indexOf(q);if(i>=0)ctCars.splice(i,1)}}return}
   if(!(b.hk>now)){b.hk=now+(b.why===3?1.2:3.4);bzNoise('horn');
@@ -148,12 +149,20 @@ function bzStand(x,y){S.x=x;S.y=y;Object.assign(P,{fx:x,fy:y,sx:x,sy:y,t:1,path:
 /* cars: ours are not in the list while they are being driven, and then they see a bus as they see each other */
 {const o=ctTraffic;ctTraffic=function(dt){
   bzOut();o(dt);if(!BZ_NO[CT.c]||BZ.akey[0]===undefined)return;
+  /* at the four corners a bus that is about to turn has right of way: the other roads wait at the line, and whoever is in the middle clears off */
+  const R=bzR_;for(let j=0;j<4;j++){const cx=(j===1||j===2?R.xe-1:R.xw+1)-CT.ox,cz=(j<2?R.zs-1:R.zn+1)-CT.oy;let B_=null;
+    for(const b of BZ.b)if(b.near&&b.k<0){const dx=cx+CT.ox-b.x,dz=cz+CT.oy-b.z,d=Math.hypot(dx,dz);if(d<7||d<19&&dx*Math.sin(b.yaw)+dz*Math.cos(b.yaw)>0){B_=b;break}}
+    if(B_)for(const q of ctCars){const dx=q.x-cx,dz=q.z-cz;if(Math.abs(dx)<4.6&&Math.abs(dz)<4.6){q.bzGo=BZ.t+1;q.max=Math.max(q.max,14);continue}
+      if(Math.abs(q.v?dx:dz)>3)continue;const p=-(q.v?dz:dx)*q.s-4.6-1.9;if(p<-1||p>2+q.sp*q.sp/36||Math.abs(Math.sin(B_.yaw)-(q.v?0:q.s))+Math.abs(Math.cos(B_.yaw)-(q.v?q.s:0))<.3&&Math.abs(q.v?q.x+CT.ox-B_.x:q.z+CT.oy-B_.z)<1)continue;q.sp=Math.max(0,q.sp-dt*32)}}
   for(let i=ctCars.length-1;i>=0;i--){const q=ctCars[i];for(const b of BZ.b){if(!b.near)continue;const bx=b.x-CT.ox,bz_=b.z-CT.oy;if(Math.abs(q.x-bx)>22||Math.abs(q.z-bz_)>22)continue;
-      const same=Math.abs(Math.sin(b.yaw)-(q.v?0:q.s))+Math.abs(Math.cos(b.yaw)-(q.v?q.s:0))<.3;let far=1;
-      for(const e of[-2.7,-.9,.9,2.7]){const x=bx+Math.sin(b.yaw)*e,z=bz_+Math.cos(b.yaw)*e,a=q.v?(z-q.z)*q.s:(x-q.x)*q.s,l=q.v?Math.abs(x-q.x):Math.abs(z-q.z);if(l<1.75&&a>0&&a<(q.k==='bus'?2.8:1.8)+1.6+q.sp*.42&&!(q.bzGo>BZ.t)){q.sp=Math.max(0,q.sp-dt*30)}if(Math.abs(a)<2.6&&l<1.5)far=0}
+      const same=Math.abs(Math.sin(b.yaw)-(q.v?0:q.s))+Math.abs(Math.cos(b.yaw)-(q.v?q.s:0))<.3;let far=1,hit=0;
+      for(const e of[-2.7,-.9,.9,2.7]){const x=bx+Math.sin(b.yaw)*e,z=bz_+Math.cos(b.yaw)*e,a=q.v?(z-q.z)*q.s:(x-q.x)*q.s,l=q.v?Math.abs(x-q.x):Math.abs(z-q.z);if(l<1.75&&a>0&&a<(q.k==='bus'?2.8:1.8)+1.6+q.sp*.42){hit=1;if(!(q.bzGo>BZ.t))q.sp=Math.max(0,q.sp-dt*30)}if(Math.abs(a)<2.6&&l<1.5)far=0}
+      if(hit)q.bzPush=0;
       if(!far&&Math.hypot(q.x-P.fx,q.z-P.fy)>40){ctCars.splice(i,1);break}
       /* whoever is in front of a bus finds out how fast they can go */
       if(same&&(q.v?Math.abs(q.x-bx):Math.abs(q.z-bz_))<1)q.max=Math.max(q.max,16)}}
+  /* a knot of cars in front of a late bus undoes itself, though never through a person */
+  for(const q of ctCars)if(q.bzPush>BZ.t&&q.sp<5){const clear=(x,z)=>{const a=q.v?(z-q.z)*q.s:(x-q.x)*q.s,l=q.v?Math.abs(x-q.x):Math.abs(z-q.z);return l>1.2||a<0||a>5};if(clear(P.fx+.5,P.fy+.5)&&(!P.trail||clear(P.trail.fx+.5,P.trail.fy+.5))&&nearBy().npcs.every(n=>clear(n.x+.5,n.y+.5)))q.sp=Math.min(5,q.sp+dt*30)}
   for(const b of BZ.b)if(b.near)for(const f of[0,1]){const p=BZ_PX[b.i*2+f],e=f?1.6:-1.6;p.v=Math.abs(Math.cos(b.yaw))>.7;p.s=(p.v?Math.cos(b.yaw):Math.sin(b.yaw))>0?1:-1;p.x=b.x+Math.sin(b.yaw)*e-CT.ox;p.z=b.z+Math.cos(b.yaw)*e-CT.oy;ctCars.push(p)}}}
 /* the red ones never went anywhere. They are vans now */
 CT_CAR[3]='van';
@@ -191,8 +200,8 @@ function bzDraw(R,dt){
     const n=b.next;if(u.bk!==n){u.bk=n;u.blind.geometry=BZ.blind[n]}u.beam.visible=nt>.25;const mine=BZ.on&&BZ.i===b.i,m=mine?plainMat:worldMat;if(u.body.material!==m){u.body.material=m;for(const w of u.wheels)w[1].material=m;for(const[h]of u.doors)h.children[0].material=m}
     const d=Math.hypot(x-P.fx,z-P.fy);u.cast.visible=d<34;
     /* people: one body a frame, and only when you could see a face */
-    if(d<46&&u.folk.length<4&&!made){made=1;const j=u.folk.length,p=j?personModel(LOOKS['bzp'+bzRiders(b.i)[j-1]],j+b.i*7):personModel(LOOKS['bzd'+b.i],3+b.i);bzSit(p,b.i+j);const s=j?BZ_SEAT[j-1]:[.54,.42,2.34];p.scale.multiplyScalar(.87);p.position.set(s[0],s[1]-.11,s[2]);u.tip.add(p);u.folk.push(p)}
-    for(const p of u.folk)p.visible=d<46}
+    if(d<34&&u.folk.length<4&&!made){made=1;const j=u.folk.length,p=j?personModel(LOOKS['bzp'+bzRiders(b.i)[j-1]],j+b.i*7):personModel(LOOKS['bzd'+b.i],3+b.i);bzSit(p,b.i+j);const s=j?BZ_SEAT[j-1]:[.54,.42,2.34];p.scale.multiplyScalar(.87);p.position.set(s[0],s[1]-.11,s[2]);u.tip.add(p);u.folk.push(p)}
+    for(const p of u.folk)p.visible=d<34}
   for(const s of R.stops){const x=s.x+.5-CT.ox,z=s.y+.5-CT.oy,near=Math.abs(x-P.fx)<62&&Math.abs(z-P.fy)<62;let g=s.g;if(!near){if(g)g.visible=false;continue}if(!g||!bzStops_.includes(g)){if(made)continue;made=1;g=s.g=bzStopBuild(s,x,z);bzStops_.push(g)}if(g.parent!==worldScene)worldScene.add(g);g.visible=true;g.position.set(x,g.userData.y,z)}
 }
 function bzStopBuild(s,x,z){
