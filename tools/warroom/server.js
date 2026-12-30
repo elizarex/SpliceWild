@@ -20,7 +20,7 @@ const ENGINE={
   claude:{cmd:'claude',args:({dir,pipe})=>['-p',...(pipe?['--input-format','stream-json']:[]),'--output-format','stream-json','--include-partial-messages','--verbose','--tools','Read,Grep,Glob','--strict-mcp-config','--no-session-persistence','--effort','medium',...(dir?['--add-dir',dir]:[])],...(conf.claude||{})},
   codex:{cmd:'codex',args:({pics,out})=>['exec','--json','--sandbox','read-only','--ephemeral',...pics.flatMap(p=>['-i',p]),'--color','never',...(out?['-o',out]:[]),'-'],...(conf.codex||{})}
 };
-const SEATS=readJ(path.join(HERE,'seats.json'),[]).filter(s=>s&&/^[a-z0-9]{1,16}$/.test(s.id)&&ENGINE[s.engine]&&s.name).slice(0,8),SEAT=id=>SEATS.find(s=>s.id===id);
+const SEATS=readJ(path.join(HERE,'seats.json'),[]).filter(s=>s&&/^[a-z0-9]{1,16}$/.test(s.id)&&ENGINE[s.engine]&&s.name),SEAT=id=>SEATS.find(s=>s.id===id);
 
 /* ---------- memory ---------- */
 const saved=readJ(FILE,{}),room={msgs:Array.isArray(saved.msgs)?saved.msgs:[],cards:saved.cards&&typeof saved.cards==='object'?saved.cards:{},here:Array.isArray(saved.here)?saved.here.filter(SEAT):SEATS.filter(s=>s.in).map(s=>s.id)};
@@ -74,12 +74,12 @@ function hand(s,L,secret){/* put files on a desk */
   return F}
 function ask(s,where,task,L,changed){return new Promise(res=>{
   const E=ENGINE[s.engine],secret=where!=='table',F=hand(s,L,secret),pipe=F.pipe.length>0,out=secret||s.engine!=='codex'?'':path.join(DATA,`answer-${s.id}-${Date.now()}.txt`),args=typeof E.args==='function'?E.args({pipe,dir:F.dir,pics:F.paths.map(p=>p.path),out,secret}):E.args.map(a=>a==='{out}'?out:a).filter(a=>a!==''),env={...process.env};for(const v of['CLAUDECODE','CLAUDE_CODE_ENTRYPOINT'])delete env[v];
-  const output=stream(s.engine,changed);let se='',done=0,p=null;const fin=(ok,text)=>{if(done)return;done=1;clearTimeout(tm);live.delete(s.id);if(out)fs.rmSync(out,{force:true});if(F.dir)fs.rmSync(F.dir,{recursive:true,force:true,maxRetries:4,retryDelay:150});res({ok,text})};
-  const tm=setTimeout(()=>{kill(s.id);fin(0,`No answer after ${MINUTES} minutes.`)},MINUTES*60000),lost=`The program "${E.cmd}" is not on this PC, or not in the PATH.`;
+  const output=stream(s.engine,changed);let se='',done=0,p=null,timedOut=false;const fin=(ok,text)=>{if(done)return;done=1;clearTimeout(tm);if(live.get(s.id)?.p===p&&!timedOut)live.delete(s.id);if(out)fs.rmSync(out,{force:true});if(F.dir)fs.rmSync(F.dir,{recursive:true,force:true,maxRetries:4,retryDelay:150});res({ok,text})};
+  const tm=setTimeout(()=>{timedOut=true;kill(s.id);fin(0,`No answer after ${MINUTES} minutes.`)},MINUTES*60000),lost=`The program "${E.cmd}" is not on this PC, or not in the PATH.`;
   try{p=spawn(E.cmd,args.map(quote),{cwd:ROOT,env,shell:WIN,windowsHide:true,detached:!WIN})}catch(e){return fin(0,e.message)}
   live.set(s.id,{p,since:Date.now(),where,gone:new Promise(r=>{p.on('close',r);p.on('error',r)})});
   p.stdout.setEncoding('utf8');p.stdout.on('data',d=>output.write(d));p.stderr.on('data',d=>se=(se+d).slice(-20000));p.on('error',e=>fin(0,e.code==='ENOENT'?lost:e.message));
-  p.on('close',c=>{let t='';if(out)try{t=fs.readFileSync(out,'utf8')}catch(e){}t=(t||output.finish()).trim();if(c===0&&t)return fin(1,t);const why=(se.trim()||'No assistant text received.').split('\n').slice(-6).join('\n').slice(-600);fin(0,/not (recognized|found)/i.test(why)?lost:/not logged in|please run \/login|codex login/i.test(why)?`"${E.cmd}" is not signed in. Open Command Prompt, type ${E.cmd==='codex'?'codex login':'claude'} and sign in there.`:why||`It stopped without an answer (code ${c}).`)});
+  p.on('close',c=>{if(timedOut&&live.get(s.id)?.p===p)live.delete(s.id);if(done)return;let t='';if(out)try{t=fs.readFileSync(out,'utf8')}catch(e){}const answer=output.finish();if(output.error)return fin(0,output.error);t=(t||answer).trim();if(c===0&&t)return fin(1,t);const why=(se.trim()||'No assistant text received.').split('\n').slice(-6).join('\n').slice(-600);fin(0,/not (recognized|found)/i.test(why)?lost:/not logged in|please run \/login|codex login/i.test(why)?`"${E.cmd}" is not signed in. Open Command Prompt, type ${E.cmd==='codex'?'codex login':'claude'} and sign in there.`:why||`It stopped without an answer (code ${c}).`)});
   p.stdin.on('error',()=>{});const say=prompt(s,where,task,F);p.stdin.end(pipe?JSON.stringify({type:'user',message:{role:'user',content:[...F.pipe.map(f=>({type:f.type==='application/pdf'?'document':'image',source:{type:'base64',media_type:f.type,data:f.buf.toString('base64')}})),{type:'text',text:say}]}})+'\n':say)})}
 function kill(id){const l=live.get(id);if(!l)return;try{WIN?spawn('taskkill',['/pid',String(l.p.pid),'/T','/F'],{windowsHide:true}):process.kill(-l.p.pid,'SIGTERM')}catch(e){try{l.p.kill()}catch(_){}}}
 
@@ -90,7 +90,11 @@ async function halt(){
   run.on=0;run.left=0;run.draft=null;run.chair=null;run.where='';
   const pending=[...live.values()].map(l=>l.gone);
   for(const id of live.keys())kill(id);
-  if(pending.length)await Promise.all(pending);
+  if(pending.length){
+    let timer;
+    try{await Promise.race([Promise.all(pending),new Promise(resolve=>{timer=setTimeout(resolve,6000)})])}
+    finally{clearTimeout(timer)}
+  }
   return token;
 }
 function snapshot(where){
@@ -109,6 +113,7 @@ async function turn(me,s,where,task,L){
 async function begin(where,rounds,L,force){
   const me=await halt();
   if(me!==run.no)return;
+  if(live.size){add(where,'system','The previous program has not stopped after six seconds. No new speaker started. Press Order! to retry.');return}
   const table=where==='table';
   const seats=table?SEATS.filter(s=>room.here.includes(s.id)):[SEAT(where)];
   if(!seats.length){add(where,'system','There is nobody at the table.');return}
@@ -155,7 +160,7 @@ const srv=http.createServer((q,r)=>{
   if(q.method==='GET'&&u==='/state'){look();const view=new URL(q.url,'http://localhost').searchParams.get('view')||'table';return J(r,200,{...snapshot(view),seats:SEATS.map(({id,name,job,engine})=>({id,name,job,engine})),here:room.here,cards:room.cards,table:room.msgs.slice(-200),
     priv:SEAT(view)?{[view]:priv[view]}:{},
     lastPrivate:Object.fromEntries(SEATS.map(({id})=>[id,priv[id].findLast(m=>m.who===id)?.id])),
-    busy:Object.fromEntries([...live].map(([k,l])=>[k,l.since])),on:run.on,left:Math.max(0,run.left),where:run.where,news,now:Date.now()})}
+    busy:Object.fromEntries([...live].map(([k,l])=>[k,l.since])),blocked:!!live.size&&!run.on,on:run.on,left:Math.max(0,run.left),where:run.where,news,now:Date.now()})}
   if(q.method==='GET'&&u.startsWith('/file/')){const f=files.get(u.slice(6));if(!f)return J(r,404,{});r.writeHead(200,{'content-type':PIC.test(f.type)?f.type:'application/octet-stream','cache-control':'no-store','x-content-type-options':'nosniff'});return r.end(f.buf)}
   if(q.method!=='POST')return J(r,404,{});const B=[];let size=0,big=0;q.on('data',d=>{size+=d.length;if(size>60*MB){big=1;B.length=0}else B.push(d)});q.on('end',()=>{if(big)return J(r,413,{e:'That is too much at once. 40 MB is the most.'});let o={};try{o=JSON.parse(Buffer.concat(B).toString('utf8')||'{}')}catch(e){return J(r,400,{e:'That did not arrive whole.'})}
     const seat=SEAT(o.seat);
@@ -178,7 +183,7 @@ const srv=http.createServer((q,r)=>{
       let tot=0;for(const[id,f]of[...files].reverse()){tot+=f.buf.length;if(tot>300*MB)files.delete(id)}
       if(!t&&!L.length)return J(r,400,{e:'Say something first.'});add(where,'boss',t||'Have a look at this.',L.length?{files:L.map(id=>({id,name:files.get(id).name,type:files.get(id).type}))}:{});if(where!=='table'&&!room.here.includes(where)){room.here.push(where);keep()}
       begin(where,n,L).catch(e=>{add(where,'system',e.message)});return J(r,200,{})}
-    if(u==='/stop'){const w=run.where,on=run.on;halt().then(()=>{if(on&&w)add(w,'system','You raised your hand. Everybody stopped.')});return J(r,200,{})}
+    if(u==='/stop'){const w=run.where,on=run.on;halt().then(()=>{if(live.size&&!run.on)add(w||'table','system','The program still has not stopped. Press Order! to retry.');else if(on&&w)add(w,'system','You raised your hand. Everybody stopped.')});return J(r,200,{})}
     if(u==='/sit'&&seat){room.here=room.here.filter(x=>x!==seat.id);if(o.in)room.here.push(seat.id);else kill(seat.id);keep();return J(r,200,{})}
     if(u==='/card'&&seat){const j=String(o.job||'').trim().slice(0,240);if(j)room.cards[seat.id]={state:['doing','done','stuck'].includes(o.state)?o.state:'doing',job:j,at:Date.now()};else delete room.cards[seat.id];keep();return J(r,200,{})}
     if(u==='/clear'){const w=o.where;if(run.where===w)halt();if(w==='table'){room.msgs=[];keep()}else if(SEAT(w))priv[w]=[];else return J(r,400,{});for(const[id,f]of[...files])if(f.to===w)files.delete(id);return J(r,200,{})}J(r,404,{})})});
