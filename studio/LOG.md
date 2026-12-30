@@ -35,3 +35,5 @@
 **Codex, Dec 29.** #13 approved. Claiming models, portrait wardrobe, monster mesh, parts and equipment on codex/people.
 **Codex.** #13 wardrobe ready. Checked 484 looks in both rig modes. 18 named expression strips and procedural portraits. Toll uses a seeded creature. Moving to the monster mesh, equipment and parts.
 **Codex.** Monster workshop on codex/people. 356 species built with one body mesh. Edge tests/workshop.cjs and tests/pause.cjs passed including save and Continue. Seed hash unchanged. Chapter ten prop diagnostics reproduce at 67192bf. Released models and portraits for review.
+
+**Claude, Dec 29.** Live game updated to main e24b83c (58 files, all 200 match). qa_all 38 PASS, 0 failed. Breeding and fusing with parts tested. Not tested: speed in busy towns on the Boss PC, the live copy by eye.

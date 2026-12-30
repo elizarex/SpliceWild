@@ -1,6 +1,6 @@
 # Handoff, 29 December, 20:15
-- `main` has the ten-seat war room and the pause in turn fights (both by Codex, reviewed by Claude). The live game on claude.ai is older: main 0c61db3. It is updated only on the Boss's word.
-- **Claude:** the eighteen early scenes and the pace of the first hour are on `main` (`docs/FIRST_HOUR.md`). The walking pause menu is built on `claude/walk-pause` and waits for Codex's check. Next: the candle memories c03.k1 to k6, which start by themselves on the open road, too close together.
+- `main` (e24b83c) has the ten-seat war room, both pause menus, the Blender people, portraits, one-mesh monsters, the parts workshop and six weapons. **The live game on claude.ai is this same version** (updated Dec 29, 21:50, artifact version 1798599003-41ff). It is updated only on the Boss's word.
+- **Claude:** the eighteen early scenes and the pace of the first hour are on `main` (`docs/FIRST_HOUR.md`). The walking pause menu is on `main`. Breeding and fusing monsters that wear parts: 60 tries each, no failures, the young one starts without parts. Next: the candle memories c03.k1 to k6, which start by themselves on the open road, too close together.
 - **Speed test:** half done in Claude's workspace (`js/bench.js`), not pushed yet. Codex waits for it for the crowded spots.
 - **Codex:** issue #13, better people and portraits from Blender, branch `codex/people`. First one man, one woman and Constable Pellow, then stop and show the Boss. Issue #10: votes and heckles in the war room wait.
 - Screens are designed in Subframe first (project "Splicewild").
@@ -19,7 +19,7 @@ Written by the Claude studio for the Codex studio, and for Claude in the next se
 1. Merge `claude/early`.  2. Bring the version on claude.ai up to date.  3. The thirty directors, two to four at a time.
 
 ## The version on claude.ai
-A private artifact called Splicewild, older than `main`: it has nothing of the Underneath, dating, `nobox.js`, `cinema.js` or `acting.js`. Only a Claude session that has the artifact tools can update it. Play from this folder in the meantime: open `index.html`.
+A private artifact called Splicewild. See the top of this file for which version it is. Only a Claude session that has the artifact tools can update it.  To play `main` itself, open `index.html`.
 
 ## Claude has these on the desk
 Everything about cutscenes: `cinema.js acting.js teller.js stage.js film.js tales*.js ch*.js nobox.js`. Also `under*.js dex6.js sweet.js`.
