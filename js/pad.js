@@ -18,8 +18,8 @@ function pzKnown(p){if(p.mapping==='standard'||GP.raw[p.id]||pzFam(p.id)!=='xbox
 const pzHat=(v,i)=>{if(!(v>=-1.01&&v<=1.01))return 0;const k=Math.round((v+1)*3.5);return[[7,0,1],[3,4,5],[5,6,7],[1,2,3]][i].includes(k)?1:0};
 function pzRead(p){
   const raw=p.mapping==='standard'?null:GP.raw[p.id]||pzKnown(p),b=[];let ax;
-  if(raw){for(let i=0;i<16;i++){const q=raw[i];b[i]=!q?0:q[0]===2?((p.axes[q[1]]??-1)+1)/2*(p.axes[q[1]]?1:0):q[0]===3?Math.max(0,(p.axes[q[1]]||0)*q[2]):q[0]===4?pzHat(p.axes[q[1]]??9,q[2]):q[0]===0?(p.buttons[q[1]]?p.buttons[q[1]].value||+p.buttons[q[1]].pressed:0):Math.abs((p.axes[q[1]]??0)-q[2])<(q[3]?.12:.5)?1:0}ax=[16,17,18,19].map(i=>{const q=raw[i];return q?clamp((p.axes[q[1]]||0)*Math.sign(q[2]||1),-1,1):0})}
-  else{for(let i=0;i<16;i++)b[i]=p.buttons[i]?p.buttons[i].value||+p.buttons[i].pressed:0;ax=[0,1,2,3].map(i=>p.axes[i]||0)}
+  if(raw){for(let i=0;i<16;i++){const q=raw[i];b[i]=!q?0:q[0]===2?((p.axes[q[1]]??-1)+1)/2*(p.axes[q[1]]?1:0):q[0]===3?Math.max(0,(p.axes[q[1]]||0)*q[2]):q[0]===4?pzHat(p.axes[q[1]]??9,q[2]):q[0]===0?(p.buttons[q[1]]&&!pzDud(p,q[1],performance.now())?p.buttons[q[1]].value||+p.buttons[q[1]].pressed:0):Math.abs((p.axes[q[1]]??0)-q[2])<(q[3]?.12:.5)?1:0}ax=[16,17,18,19].map(i=>{const q=raw[i];return q?clamp((p.axes[q[1]]||0)*Math.sign(q[2]||1),-1,1):0})}
+  else{for(let i=0;i<16;i++)b[i]=p.buttons[i]&&!pzDud(p,i,performance.now())?p.buttons[i].value||+p.buttons[i].pressed:0;ax=[0,1,2,3].map(i=>p.axes[i]||0)}
   const z=(x,y)=>{const l=Math.hypot(x,y);if(l<GP.dead)return[0,0];const k=Math.min(1,(l-GP.dead)/(1-GP.dead))/l;return[x*k,y*k]};return{b,ax:[...z(ax[0],ax[1]),...z(ax[2],ax[3])]}}
 /* ---------- what are you doing? ---------- */
 const pzTop=()=>[...document.querySelectorAll('dialog[open]')].pop()||document.getElementById('cp-room')||document.getElementById('cb-modes')||document.getElementById('wpause')||document.getElementById('skpause')||document.querySelector('.cpm')||null;
@@ -72,11 +72,27 @@ function pzMark(menu,ctx,now){
 }
 document.head.append(el('style',`#pzcur{all:unset;position:fixed;left:0;top:0;margin:0;z-index:2147483000;pointer-events:none;box-sizing:border-box;border-radius:8px;box-shadow:0 0 0 3px #ffc23c,0 0 0 6px #0c0a10,0 0 18px 6px rgba(255,194,60,.45);transition:transform .09s ease-out,width .09s,height .09s}#pzcur[hidden]{display:none}
 #pzcur i{position:absolute;left:-19px;top:50%;width:30px;height:26px;margin-top:-13px;background:linear-gradient(180deg,#fff,#ffd35a 45%,#c2540a 55%,#6a1c02);clip-path:polygon(0 50%,22% 40%,30% 0,46% 34%,100% 50%,46% 66%,30% 100%,22% 60%);animation:pzcur .7s ease-in-out infinite}@keyframes pzcur{50%{transform:translateX(-5px)}}@media (prefers-reduced-motion:reduce){#pzcur{transition:none}#pzcur i{animation:none}}`));
+/* ---------- which one? ----------
+   Windows often shows a controller twice, and wheels, pedals and leftovers of other programs count as controllers too. Some of
+   those hold a button down for ever. So only a press that we saw happen makes one the controller in use, and a button that is
+   down when we first see it, and stays down, is not pressed by anybody until it has come up once. */
+const pzSeen={};
+function pzWatch(q,now){
+  const k=q.index+q.id,s=pzSeen[k]||(pzSeen[k]={t0:now,b:[],dud:[],act:-1e9,push:0}),n=Math.min(q.buttons.length,20);
+  for(let i=0;i<n;i++){const v=q.buttons[i].pressed||q.buttons[i].value>.5;if(s.b[i]===undefined){s.b[i]=v;s.dud[i]=v?1:0;continue}if(v!==s.b[i]){s.b[i]=v;s.act=now;if(v)s.new=now;if(!v)s.dud[i]=0}}
+  const l=Math.max(Math.abs(q.axes[0]||0),Math.abs(q.axes[1]||0)),far=l>.6&&l<=1.001;if(s.far===undefined)s.far=far;else if(far!==s.far&&(far||l<.4)){s.far=far;s.act=now;if(far)s.new=now}return s}
+const pzDud=(q,i,now)=>{const s=pzSeen[q.index+q.id];return!!s&&!!s.dud[i]&&now-s.t0>1200};
+function pzChoose(pads,now){
+  for(const q of pads)pzWatch(q,now);for(const k in pzSeen)if(!pads.some(q=>q.index+q.id===k))delete pzSeen[k];const at=q=>pzSeen[q.index+q.id];
+  let p=pads.find(q=>q.index===PZ.ix&&q.id===PZ.id);if(p&&now-at(p).act<60)PZ.act=now;
+  if(!p)p=pads.find(q=>q.mapping==='standard')||pads[0]||null;
+  else{/* another one was pressed, and this one did not move with it: then they are two, and that one is in your hands.
+       When both move together it is one controller shown twice, and the copy that the browser has sorted is the better one */
+    const o=pads.find(q=>q!==p&&at(q).new&&now-at(q).new>90&&now-at(q).new<400&&(q.mapping==='standard'&&p.mapping!=='standard'&&!GP.raw[p.id]||Math.abs(at(p).act-at(q).new)>140&&at(p).act<at(q).new));if(o){pzAllUp();p=o;PZ.act=now;PZ.was=[]}}
+  if(p)PZ.ix=p.index;return p}
 /* ---------- every frame ---------- */
 function pzTick(now){
-  requestAnimationFrame(pzTick);let L;try{L=navigator.getGamepads?navigator.getGamepads():[]}catch(e){PZ.barred=1;return}const pads=[...L].filter(q=>q&&q.connected),busy=q=>q.buttons.some(b=>b.pressed||b.value>.5)||q.axes.slice(0,2).some(v=>Math.abs(v)>.6&&Math.abs(v)<=1);
-  /* Windows often shows one controller twice. The one in use keeps the job until it has been still for a while and another is pressed */
-  let p=pads.find(q=>q.index===PZ.ix&&q.id===PZ.id);if(p&&busy(p))PZ.act=now;if(!p||now-(PZ.act||0)>700){const o=pads.find(q=>q!==p&&q.buttons.some(b=>b.pressed||b.value>.5));if(o){if(p)pzAllUp();p=o;PZ.act=now;PZ.was=[]}else if(!p)p=pads.find(q=>q.mapping==='standard')||pads[0]||null}if(p)PZ.ix=p.index;
+  requestAnimationFrame(pzTick);let L;try{L=navigator.getGamepads?navigator.getGamepads():[]}catch(e){PZ.barred=1;return}const pads=[...L].filter(q=>q&&q.connected),p=pzChoose(pads,now);
   if(!p){pzMark();if(PZ.id){PZ.id='';pzAllUp();gpPadOff();if(typeof toast==='function')toast('The controller has gone. The keyboard still works.')}return}
   if(PZ.id!==p.id){PZ.id=p.id;PZ.fam=pzFam(p.id);PZ.was=[];const known=p.mapping==='standard'||GP.raw[p.id]||pzKnown(p);if(typeof toast==='function')toast(known?`${pzTitle[PZ.fam]} connected. The buttons are in Options, Controls.`:'This controller is new here. Teach it in Options, Controls.')}
   if(document.hidden||!document.hasFocus()&&window.top===window&&!window.GP_TEST){if(Object.keys(PZ.keys).length)pzAllUp();return}
