@@ -1,6 +1,8 @@
 /* The toll gate. Prefix tg. One town on the road is really shut: a gate as high as a house, a fence all the way round, and Toll
    sitting behind it. Put him on his back and the gate goes up for good. Lose, and you wake up in your last rest house, as after any
    other fight, and he is still there. S.sg.flag.tg_open is the only thing that is kept.
+   Once he is down there is a choice. Finish it, and he turns to stone and bursts. The five big pieces lie about until you pick them up,
+   and each is a donor in the Fusion Lab, good for its own part of a body. S.tg={bits:{head:1..},drop:[[part,x,y]..]}. All five: there he is.
    Nobody is ever shut in: while you are inside, or while that town is where you would wake up, the gate stays open.
    Words: Rocky Malloy. Story: Dez Fontaine. Bridget and Toll come from js/early.js. */
 const TG={id:'d',w:null,t:null,gates:[],ring:[],shut:0,lift:0,to:0,fall:0,g:null,near:0,busy:0,tick:0,cool:0},TG_H=2.75,TG_B=5.05,TG_W=4;/* the door, and the beam above it: he looks through between them */
@@ -68,16 +70,20 @@ function tgDraw(t,dt){
   TG.lift+=clamp(TG.to-TG.lift,-dt*2,dt*(isStill.matches?9:.42));if(TG.lift>.98&&TG.to===1&&!RS)TG.fall=Math.min(1,TG.fall+dt*.6);const u=TG.lift*TG.lift*(3-2*TG.lift);for(const d of TG.g.doors){d.position.y=u*(TG_H+.05);d.position.x=TG.lift>0&&TG.lift<1?Math.sin(t*41)*.02:0}
   TG.g.fence.visible=TG.fall<1&&(!tgOpen()||TG.busy||TG.fall>0);TG.g.fence.position.y=-TG.fall*2.4;
   /* Toll: behind the gate you are nearest to while it is shut, beside it afterwards */
-  if(RS&&RS.act.toll&&!RS.act.toll.gone||!TG.gates.length)return;const g=TG.gates.slice().sort((a,b)=>Math.abs(a.x-P.fx)-Math.abs(b.x-P.fx))[0],x=g.x+.5-g.s*(TG.shut?2.1:1.6),z=g.y+TG_W/2+(TG.shut?0:4.4);
+  tgBits(t,dt);if(RS&&(RS.act.toll||TG.busy)||!TG.gates.length||sgS().flag.tg_dead)return;const g=TG.gates.slice().sort((a,b)=>Math.abs(a.x-P.fx)-Math.abs(b.x-P.fx))[0],x=g.x+.5-g.s*(TG.shut?2.1:1.6),z=g.y+TG_W/2+(TG.shut?0:4.4);
   if(Math.hypot(x-P.fx,z-P.fy)<46){const a=Math.atan2(P.fx-x,P.fy-z),f=g.s>0?PI/2:-PI/2;let d=a-f;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;TG.a=TG.a||{};TG.a.e=ent('TG:toll',()=>monModel(tgGiant()),x,z,f+clamp(d,-.8,.8),t,0,{scale:TG.sc||1,shadow:2.2,actor:TG.a});TG.sc=TG_TALL/(TG.a.e.m.userData.top||1.4)}}
 {const o=drawStory;drawStory=function(t,dt){o(t,dt);tgDraw(t,dt)}}
+/* a picture of ours stays until the next one is asked for, however many lines are said over it */
+{const o=raAuto;raAuto=function(A,w,raw){if(RS&&RS.cam&&RS.cam.k==='tg'){RS.keep=0;return}return o(A,w,raw)}}
 /* ---------- the scene is always played in front of the gate ---------- */
 {const o=raFind;raFind=function(x,y){const g=TG.busy&&TG.at;return g&&!room?{x:g.x+.5+g.s*3.4,z:g.y+TG_W/2,th:g.s*PI/2}:o(x,y)}}
 /* more directions: ['tgcam',name]  ['tgtoll',z]  ['tggate']. Places are x to the side and z towards the camera, with the gate at z -3.4 */
-const TG_CAM={gate:[[-3.2,1.1,4.6],[.4,3.3,-3.4],46,[-2.6,1.3,3.8]],over:[[-1.3,1.6,2.9],[.1,3.6,-4.6],38,[-.9,1.9,1.7]],foot:[[1.9,.45,2.9],[-.2,2.5,-3.6],50,[2.3,.6,3.5]],talk:[[-1.5,1.35,2.6],[.75,1.05,-.4],36,[-1.3,1.3,2.2]],lift:[[2.8,.7,5.6],[0,3.2,-3.4],52,[2.2,1.3,6.6]],down:[[4.6,3.1,5.6],[-.1,1.1,-1.9],50,[3.9,2.8,5]]};
+const TG_CAM={gate:[[-3.2,1.1,4.6],[.4,3.3,-3.4],46,[-2.6,1.3,3.8]],over:[[-1.3,1.6,2.9],[.1,3.6,-4.6],38,[-.9,1.9,1.7]],foot:[[1.9,.45,2.9],[-.2,2.5,-3.6],50,[2.3,.6,3.5]],talk:[[-1.5,1.35,2.6],[.75,1.05,-.4],36,[-1.3,1.3,2.2]],lift:[[2.8,.7,5.6],[0,3.2,-3.4],52,[2.2,1.3,6.6]],talk2:[[.7,1.4,3.1],[2.6,1.02,.1],36,[.9,1.35,2.8]],over2:[[1.6,1.5,2.2],[0,.9,-1.9],40,[1.2,1.3,1.4]],far:[[5.4,2.6,7.4],[0,1.7,-1.9],50,[5.8,2.9,8]],down:[[4.6,3.1,5.6],[-.1,1.1,-1.9],50,[3.9,2.8,5]]};
 {const o=acDir;acDir=async function(s,A){const[k,a]=s;
   if(k==='tgcam'){if(!RS)return;const[p,q,f,p2]=TG_CAM[a],h=TG.at&&TG.at.h!==undefined?TG.at.h:heightAt(RS.cx,RS.cz),v=q=>{const c=raPt(q[0],q[2]);return[c.x,Math.max(h+q[1],heightAt(c.x,c.z)+.35),c.z]};RS.cam={p:v(p),p2:v(p2),q:v(q),q2:v(q),f,t:0,d:7,r:0,k:'tg',trk:null,ax:0,az:0};RS.keep=1;const c=RS.cam;cnFocus(Math.hypot(c.p[0]-c.q[0],c.p[1]-c.q[1],c.p[2]-c.q[2]));return}
-  if(k==='tgtoll'){const t=RS&&RS.act.toll;if(!t)return;const p=raPt(s[2]||0,a);t.x=p.x;t.z=p.z;t.path=[];t.mv=0;t.sc=TG.sc||2.6;t.h=TG_TALL*.95;t.yaw=raYaw(t,[0,6]);t.make=()=>monModel(tgGiant());t.key='RA:tgtoll';return}
+  if(k==='tgtoll'){const t=RS&&RS.act.toll;if(!t)return;const p=raPt(s[2]||0,a);t.x=p.x;t.z=p.z;t.path=[];t.mv=0;t.sc=TG.sc||2.6;t.h=TG_TALL*.95;t.yaw=raYaw(t,[0,6]);t.make=()=>monModel(tgGiant());/* a fresh one in every scene: a body that stood still for a whole fight has lost track of the time */t.key='RA:tgtoll'+TG.kn;t.mute=1;return}
+  if(k==='tgstone'){const t=RS&&RS.act.toll;if(!t)return;t.make=()=>monModel(tgStone());t.key='RA:tgstone'+TG.kn;t.mute=1;return}
+  if(k==='tgburst'){const t=RS&&RS.act.toll;if(t){tgBurst(t.x,t.z);t.gone=1}return}
   if(k==='tggate'){TG.to=1;snd('creak');return}return o(s,A)}}
 const TG_STILE=[['put','stile',1.1,-.5,'me'],['cam','two','stile','me']];
 const TG_SCENE={
@@ -94,14 +100,27 @@ const TG_SCENE={
   ['ask','stile',['He remembers you. He has been rolling about, to practise. I have had to move the bench.'],[
     ['Put him on his back',[['flag','tg_go',1]]],
     ['Not today',[['flag','tg_go',0]]]],[['put','stile',1.1,-.5,'me'],['put','toll',0,-5.6,'me'],['tgtoll',-5.6],['tgcam','foot'],['act','toll','stomp',1100],['shake',.08]]]],
- won:[
-  ['wait',0,[['put','stile',1.5,1.1,'me'],['put','toll',0,-1.6,'me'],['tgtoll',-1.9],['tgcam','down'],['act','toll','tgflat',60000],['lift','toll',-3.35],['shake',.24],['snd','boom'],['wait',900]]],
+ down:[
+  ['wait',0,[['put','stile',2.9,.1,'me'],['put','toll',0,-1.6,'me'],['tgtoll',-1.9],['tgcam','down'],['act','toll','tgflat',60000],['shake',.24],['snd','boom'],['wait',900]]],
   ['say','stile',['He is on his BACK. Look at his little face! That is the first time that I have seen him smile with his mouth shut.'],[['tgcam','down'],['act','stile','cheer',1300]]],
-  ['wait',0,[['lift','toll',0],['act','toll','joy',1200],['tgtoll',-2,-4.2],['tgcam','lift'],['wait',300],['tggate'],['shake',.05],['wait',2500],['snd','clang'],['shake',.12],['act','toll','stomp',900],['wait',500]]],
+  ['ask','',['He is lying there with everything showing. He thinks that this is still the game.'],[
+    ['Give him a hand up',[['flag','tg_end',1]]],
+    ['Finish it',[['flag','tg_end',2]]]],[['tgcam','down']]]],
+ won:[
+  ['wait',0,[['put','stile',1.1,-.5,'me'],['put','toll',0,-1.6,'me'],['act','toll','joy',1200],['tgtoll',-2,-4.2],['tgcam','lift'],['wait',300],['tggate'],['shake',.05],['wait',2500],['snd','clang'],['shake',.12],['act','toll','stomp',900],['wait',500]]],
   ['say','stile',['It is up, and it can stay up. I only built it to have somebody to say good morning to.','Now he says it. It takes him until about eleven.'],[['tgcam','talk'],['tone','stile','calm'],['heart','toll']]],
   ['give',{coins:260,tonic:2}],
-  ['say','',['Behind the two of you, Toll has started to eat the fence. Nobody has the heart to stop him.'],[['tgcam','lift'],['act','toll','stomp',900],['snd','thud']]]]};
-async function tgPlay(k){await sgPlay({id:'tg.'+k,do:TG_SCENE[k]})}
+  ['say','',['Behind the two of you, Toll has started to eat the fence. Nobody has the heart to stop him.'],[['tgcam','lift'],['act','toll','stomp',900],['snd','thud']]]],
+ dead:[
+  ['say','',['You do not stop.'],[['put','stile',2.9,.1,'me'],['put','toll',0,-1.6,'me'],['tgtoll',-1.9],['act','toll','tgflat',90000],['tgcam','over2'],['snd','smash'],['shake',.3],['do','lead','shrinkback',1500]]],
+  ['say','stile',['What are you doing? He is down. He is DOWN. That was the whole game.'],[['tgcam','talk2'],['face','stile','shock'],['act','stile','startle',1000]]],
+  ['wait',0,[['tgcam','down'],['tgstone'],['act','toll','tgflat',90000],['snd','creak'],['shake',.06],['wait',1500]]],
+  ['say','',['He goes grey, from the feet up. He is still smiling. It sets like that.'],[['tgcam','down']]],
+  ['wait',0,[['tgcam','far'],['snd','clang'],['shake',.1],['wait',700],['tgburst'],['snd','boom'],['shake',.5],['wait',2600]]],
+  ['say','stile',['He was a bit of hill that had got up to have a look round. That is all that he was.','I am not going to shout at you. I am going to stand here.'],[['put','stile',1.1,-.5,'me'],['tgcam','talk'],['tone','stile','sad']]],
+  ['wait',0,[['tgcam','lift'],['tggate'],['shake',.05],['wait',2400],['snd','clang'],['wait',400]]],
+  ['say','stile',['There. It goes up by itself, with nobody leaning on it.','The big bits are what the fusion people like. Take them. I would rather not have them lying about, looking at me.'],[['tgcam','talk'],['act','stile','slump',1400]]]]};
+async function tgPlay(k){TG.kn=(TG.kn||0)+1;await sgPlay({id:'tg.'+k,do:TG_SCENE[k]})}
 async function tgMeet(g){
   if(TG.busy||!TG.shut||!isFree()||sgBusy||WV.on)return;TG.busy=1;TG.at=g;TG.cool=performance.now()+2500;P.path=[];after=null;keys.clear();hold=null;riding=false;mode='talk';let won=false;const f=sgS().flag;
   try{
@@ -110,5 +129,39 @@ async function tgMeet(g){
     const lv=clamp(Math.max(...S.party.map(c=>c.lv)),6,50),r=await startBattle(S.party,[tgGiant(lv)],{trainer:1,smart:1,boss:1,noScar:1,foeName:'The gate',look:LOOKS.sg_stile,biome:W.biome(g.x,g.y)});won=r.over==='win';
     /* it is open from here on, whatever happens to the scene */
     if(won){f.tg_open=1;TG.shut=1;tgSet(0)}else TG.at=null;
-    if(!await settle(r))return;await tgPlay('won');hud()
-  }catch(e){console.error(e)}finally{TG.busy=0;TG.at=null;TG.cool=performance.now()+1200;if(won)TG.to=1;if(mode==='talk'&&$('talk').hidden)mode='world';$('hud').hidden=false;music('auto');save(true)}}
+    if(!await settle(r))return;f.tg_end=1;await tgPlay('down');if(f.tg_end===2){f.tg_dead=1;S.made.lost=[...(S.made.lost||[]),'Toll'].slice(-12);save(true)}await tgPlay(f.tg_end===2?'dead':'won');hud()
+  }catch(e){console.error(e)}finally{if(f.tg_dead&&!S.tg)tgScatter(g.x+.5+g.s*5,g.y+TG_W/2,0);TG.busy=0;TG.at=null;TG.cool=performance.now()+1200;if(won)TG.to=1;if(mode==='talk'&&$('talk').hidden)mode='world';$('hud').hidden=false;music('auto');save(true)}}
+/* ---------- what is left of him ---------- */
+const TG_PART={head:'head',torso:'body',arms:'armR',legs:'legA',tail:'tail'},TG_SAY={head:"Toll's head",torso:'The middle of Toll',arms:"Toll's fists",legs:"Toll's feet",tail:"Toll's tail"};
+const tgStone=()=>{const c=tgGiant();return{...c,g:{...c.g,tone:['steel','steel'],pat:['plain','plain']},id:'tg_stone'}};
+const tgS=()=>{const q=S.tg=S.tg&&typeof S.tg==='object'&&!Array.isArray(S.tg)?S.tg:{};if(!q.bits||typeof q.bits!=='object'||Array.isArray(q.bits))q.bits={};if(!Array.isArray(q.drop))q.drop=[];return q};
+{const o=cleanSave;cleanSave=raw=>{const d=o(raw);if(d.tg!==undefined){const q=d.tg&&typeof d.tg==='object'?d.tg:{},b={};for(const k of SLOT_KEYS)if(q.bits&&q.bits[k])b[k]=1;d.tg={bits:b,drop:(Array.isArray(q.drop)?q.drop:[]).filter(e=>Array.isArray(e)&&SLOT_KEYS.includes(e[0])&&!b[e[0]]&&Number.isInteger(e[1])&&Number.isInteger(e[2])&&e[1]>1&&e[2]>1&&e[1]<WW-2&&e[2]<WH-2).slice(0,5)}}return d}}
+/* five places that you can walk to, all different, never in a wall and never under the gate */
+function tgPlaces(x,z){
+  const g=TG.gates.slice().sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0],R=[],seen=new Set([W.I(S.x,S.y)]),q=[[S.x,S.y]];for(let h=0;h<q.length&&h<900;h++){const[a,b]=q[h],d=Math.hypot(a+.5-x,b+.5-z),i=W.I(a,b);if((a-g.x)*g.s>1&&d>1.8&&d<7.5&&!npcAt(a,b)&&W.ground[i]!==G.WATER&&!W.items.some(o=>o.x===a&&o.y===b)&&!(a===S.x&&b===S.y))R.push([a,b]);for(const[u,v]of DIRS){const X=a+u,Y=b+v,j=W.I(X,Y);if(!seen.has(j)&&!solidAt(X,Y)&&Math.hypot(X-x,Y-z)<9){seen.add(j);q.push([X,Y])}}}
+  const out=[];for(let k=0;k<5&&R.length;k++){let b=0,bs=-1;R.forEach(([a,c],i)=>{const an=Math.atan2(c+.5-z,a+.5-x),w=-PI+k*PI*2/5;let e=Math.abs(an-w)%(2*PI);if(e>PI)e=2*PI-e;const far=Math.min(9,...out.map(o=>Math.hypot(o[0]-a,o[1]-c))),s=far*2-e*1.4-Math.abs(Math.hypot(a-x,c-z)-4)*.4;if(s>bs||bs===-1&&i===0){bs=s;b=i}});out.push(R.splice(b,1)[0])}return out}
+function tgScatter(x,z,fly){const P_=tgPlaces(x,z),q=tgS();q.bits={};q.drop=P_.map(([a,b],i)=>[SLOT_KEYS[i],a,b]);/* nowhere to lie? Then they are in your bag */for(let i=P_.length;i<5;i++)q.bits[SLOT_KEYS[i]]=1;TG.fly=fly?{x,z,t:0}:null;save(true)}
+/* the small stuff: thrown, bounced and gone. It never goes below the ground, because the ground is where it stops */
+let tgRub=null;const tgRubMat=()=>tgRub.children[0].material;
+function tgBurst(x,z){
+  tgScatter(x,z,1);if(tgRub){worldScene.remove(tgRub);tgRub=null}const G_=tgRub=new THREE.Group(),r=makeRng('toll rubble'),geo=[0,1,2].map(k=>{const g=new Geo();g.at(0,0,0);const c=[[.5,.5,.52],[.42,.44,.4],[.36,.5,.28]][k];for(let i=0;i<3;i++)g.ellipsoid(r.range(-.08,.08),r.range(-.05,.05),r.range(-.08,.08),r.range(.12,.2),r.range(.1,.16),r.range(.12,.2),'rock',mulc(c,r.range(.8,1.2)),{seg:5,ring:3});return g.build()}),y=heightAt(x,z);
+  for(let i=0;i<70;i++){const m=new THREE.Mesh(geo[i%3],worldMat),a=r.range(0,6.283),v=r.range(1.5,7.5),s=r.range(.5,2.1);m.scale.setScalar(s);m.position.set(x+Math.sin(a)*.8,y+r.range(.5,3.2),z+Math.cos(a)*.8);m.userData.v=[Math.sin(a)*v,r.range(2.5,10),Math.cos(a)*v];m.userData.w=[r.range(-9,9),r.range(-9,9)];m.userData.r=.13*s;G_.add(m)}G_.t=0;G_.geo=geo;worldScene.add(G_);
+  for(let i=0;i<26;i++){const a=r.range(0,6.283),d=r.range(.3,2.6);emote(emo,x+Math.sin(a)*d,y+r.range(.3,3.4),z+Math.cos(a)*d,'puff',[.72,.7,.66],{size:r.range(.5,1.3),life:r.range(.5,1.2)})}}
+const TG_M={};
+function tgPiece(k){if(TG_M[k])return TG_M[k];const b=monBuild(tgStone()),L=b.geo.filter(q=>q.k===TG_PART[k]),q=L[0]||b.geo.find(q=>q.k==='body')||b.geo[0],g=q.g.clone();g.computeBoundingBox();/* stone, with the moss still on it */{const C=g.attributes.color,N=g.attributes.normal,s=C&&C.array.some(v=>v>1.5)?1/255:1;if(C){const n=C.itemSize,A=new Float32Array(C.count*n);for(let i=0;i<C.count;i++){const l=(C.getX(i)*.35+C.getY(i)*.5+C.getZ(i)*.15)*s,m=N&&N.getY(i)>.55&&Math.sin(g.attributes.position.getX(i)*23+g.attributes.position.getZ(i)*17)>.1,q=.2+l*.32;A[i*n]=q*(m?.62:.94);A[i*n+1]=q*(m?.98:.98);A[i*n+2]=q*(m?.44:1.08);if(n>3)A[i*n+3]=1}g.setAttribute('color',new THREE.BufferAttribute(A,n))}}const B=g.boundingBox,c=B.getCenter(new THREE.Vector3()),z=B.getSize(new THREE.Vector3());g.translate(-c.x,-B.min.y,-c.z);TG_M[k]={g,h:z.y,w:Math.max(z.x,z.y,z.z)};return TG_M[k]}
+function tgBits(t,dt){
+  if(tgRub){const G_=tgRub;G_.t+=dt;for(const m of G_.children){const u=m.userData,p=m.position;if(u.v){u.v[1]-=16*dt;p.x+=u.v[0]*dt;p.y+=u.v[1]*dt;p.z+=u.v[2]*dt;m.rotation.x+=u.w[0]*dt;m.rotation.y+=u.w[1]*dt;const h=heightAt(p.x,p.z)+u.r;if(p.y<h){p.y=h;if(u.v[1]<-2.4){u.v[1]*=-.36;u.v[0]*=.6;u.v[2]*=.6;u.w[0]*=.5}else u.v=null}}else if(G_.t>5)m.scale.multiplyScalar(Math.exp(-dt*2.6))}if(G_.t>8.5){worldScene.remove(G_);for(const g of G_.geo)g.dispose();tgRub=null}}
+  const D=S.tg&&S.tg.drop||[];TG.bm=TG.bm||{};for(const k in TG.bm)if(!D.some(d=>d[0]===k)){worldScene.remove(TG.bm[k]);delete TG.bm[k]}
+  if(TG.fly)TG.fly.t+=dt;for(const[k,x,y]of D){let m=TG.bm[k];const q=tgPiece(k),s=clamp((k==='torso'?2.1:1.6)/q.w,.4,4);if(!m){m=TG.bm[k]=new THREE.Group();const a=new THREE.Mesh(q.g,worldMat),c=new THREE.Mesh(q.g,castProps);c.onBeforeRender=castTick;c.renderOrder=.5;m.add(a,c);m.scale.setScalar(s)}if(m.parent!==worldScene)worldScene.add(m);m.visible=Math.hypot(x-P.fx,y-P.fy)<48;
+    const X=x+.5,Z=y+.5,gy=heightAt(X,Z),f=TG.fly,u=f?clamp01(f.t/1.15):1;if(u<1){m.position.set(f.x+(X-f.x)*u,(heightAt(f.x,f.z)+1.6)*(1-u)+gy*u+Math.sin(u*PI)*4.2,f.z+(Z-f.z)*u);m.rotation.set((1-u)*9,(1-u)*7,0)}else{m.position.set(X,gy+.02,Z);m.rotation.set(0,hashStr(k)%6,0);if(Math.random()<dt*(isStill.matches?2:7))glow.add({x:X+(Math.random()-.5)*1.3,y:gy+.2+Math.random()*1.3,z:Z+(Math.random()-.5)*1.3,vy:.7,life:.8,size:.42,cell:'star',col:[1,.88,.45]})}}
+  if(TG.fly&&TG.fly.t>1.3)TG.fly=null}
+function tgPick(){const q=S.tg,i=q&&q.drop?q.drop.findIndex(d=>d[1]===S.x&&d[2]===S.y):-1;if(i<0)return 0;const k=q.drop[i][0];q.drop.splice(i,1);q.bits[k]=1;snd('up');P.cue=['cheer',900];const n=Object.keys(q.bits).length;toast(`You pick up ${k==='torso'?'the middle of Toll':TG_SAY[k]}. ${n===5?'That is all of him. The Fusion Lab takes five.':'The Fusion Lab can use it.'}`,5200);save(true);return 1}
+{const o=arrive;arrive=function(){const r=o();if(!room&&tgHere()&&!CT.on&&S.tg&&S.tg.drop&&S.tg.drop.length)tgPick();return r}}
+/* ---------- in the Fusion Lab: a piece gives its own part of a body and nothing else ---------- */
+const tgBit=k=>{const c=tgGiant(),lv=clamp(Math.max(5,...S.party.map(m=>m.lv)),5,50),q=spawn(SP[c.sp],lv,makeRng('toll bit'));return{...q,g:{...c.g},id:'tgbit_'+k,nick:TG_SAY[k],bit:k,w:null}};
+function tgPicks(D){const real=D.map((c,i)=>c.bit?-1:i).filter(i=>i>=0),p={};if(!real.length)SLOT_KEYS.forEach(k=>p[k]=Math.max(0,D.findIndex(c=>c.bit===k)));else{const a=real.length>1?autoPick(real.map(i=>D[i])):{};for(const k of SLOT_KEYS)p[k]=real.length>1?real[a[k]]:real[0]}D.forEach((c,i)=>{if(c.bit)p[c.bit]=i});return p}
+{const o=choose;choose=function(title,color,except,back,cb){o(title,color,except,back,cb);if(title!=='Pick a donor'||!S.tg)return;const L=SLOT_KEYS.filter(k=>S.tg.bits&&S.tg.bits[k]&&!except.some(c=>c.bit===k));if(!L.length)return;
+  $('pbody').append(el('h3','What is left of Toll'),el('p.tiny','Each piece gives its own part of a body.'),el('div.grid',L.map(k=>{const c=tgBit(k);return monPick(c,{on:()=>cb(c)})})))}}
+{const o=fusionPanel;fusionPanel=function(st){st=st&&st.D?st:{D:[],pick:{},mut:false};o(st);const D=st.D,bits=D.filter(c=>c.bit).length;if(!bits)return;[...$('pbody').querySelectorAll('.part')].forEach((q,j)=>[...q.querySelectorAll('button')].forEach((b,i)=>{if(D[i]&&D[i].bit&&D[i].bit!==SLOT_KEYS[j])b.hidden=true}));
+  if(bits===D.length&&bits<5){const b=[...$('pbody').querySelectorAll('button.coral')].pop();if(b){b.disabled=true;b.after(el('p.tiny','Not out of pieces alone. It needs somebody to hold them together.'))}}}}
+{const o=doFuse;doFuse=async function(st){const D=st.D,B_=D.filter(c=>c.bit),n=S.made.fused,p=o(st);if(B_.length&&S.made.fused>n){for(const c of B_)delete tgS().bits[c.bit];S.made.lost=(S.made.lost||[]).filter(x=>!B_.some(c=>c.nick===x));if(B_.length===D.length){const c=S.box[0];if(c){c.nick='Toll';c.g.sz=[1.45,1.45]}sgS().flag.tg_back=1;S.made.lost=S.made.lost.filter(x=>x!=='Toll')}save()}return p}}

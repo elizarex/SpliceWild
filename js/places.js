@@ -78,7 +78,7 @@ function revealPanel(title,color,c,notes,text,more){
 const fuseFee=n=>80+(n-2)*50;
 function fusionPanel(st){
   if(!st||!st.D)st={D:[],pick:{},mut:false};const{D}=st,n=D.length,re=()=>fusionPanel(st),col='#6a4fc2';
-  const setD=l=>{st.D=l;st.pick=l.length>1?autoPick(l):{};fusionPanel(st)};
+  const setD=l=>{st.D=l;st.pick=l.length>1?(typeof tgPicks==='function'?tgPicks:autoPick)(l):{};fusionPanel(st)};
   const add=()=>choose('Pick a donor',col,D,re,c=>setD([...D,c]));let pv=null,sure=false;if(n>1)pv=fuse(D,st.pick,makeRng(D.map(d=>d.id).join('')+JSON.stringify(st.pick)),0);const idle=n>1?D.filter((_,i)=>!SLOT_KEYS.some(k=>st.pick[k]===i)):[];
   openPanel('Fusion Lab',col,()=>[
     el('p','Pick two to five donors, then choose who gives each body part. Every donor is used up, for good. More donors means more traits to combine and slightly better stats.'),

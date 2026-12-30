@@ -25,6 +25,17 @@ with sync_playwright() as p:
     E("()=>{const g=TG.gates[0];place(g.x+g.s*9,g.y+1);S.dir=g.s>0?1:2;VW.yaw=VW.to=0}");pg.wait_for_timeout(2500);pic('map')
     for a in(1.57,-1.57):E("a=>{VW.yaw=VW.to=a}",a);pg.wait_for_timeout(700);pic('map')
     E("()=>{VW.yaw=VW.to=0}");E("()=>{S.sg.flag.tg_open=0;travel(TG.t)}");pg.wait_for_timeout(500);ok('travelling there stops outside',E("()=>!W.townAt(S.x,S.y)&&Math.abs(S.x-TG.gates[0].x)<10"),E("()=>[S.x,S.y]"))
+    def pieces(w):
+        D=E("()=>S.tg.drop.map(d=>[...d,solidAt(d[1],d[2]),!!W.townAt(d[1],d[2])])");ok(w+'five pieces lie about, where you can walk',len(D)==5 and not any(d[3] for d in D) and len({(d[1],d[2]) for d in D})==5,D)
+        pg.wait_for_timeout(2500);E("()=>{const g=TG.gates.find(g=>Math.abs(g.x-S.tg.drop[0][1])<20);place(g.x+g.s*9,g.y+1);VW.yaw=VW.to=g.s>0?1.57:-1.57}");pg.wait_for_timeout(1500);pic('pieces')
+        y=E("()=>Object.entries(TG.bm).map(([k,m])=>[k,+(m.position.y-heightAt(m.position.x,m.position.z)).toFixed(2)])");ok(w+'on the ground, not in it and not over it',len(y)==5 and all(abs(q[1])<.06 for q in y),y)
+        for k,x,z,*_ in D:E("([x,z])=>{place(x,z);arrive()}",[x,z]);pg.wait_for_timeout(120)
+        r=E("()=>[Object.keys(S.tg.bits).length,S.tg.drop.length]");ok(w+'all of them picked up',r==[5,0],r)
+        E("()=>{closePanel();mode='world';S.coins=5000;fusionPanel({D:[S.party[1]],pick:{},mut:false});const b=[...$('pbody').querySelectorAll('button')].find(b=>/donor/i.test(b.textContent));b.click()}");n=E("()=>[...$('pbody').querySelectorAll('.pick')].filter(b=>/Toll/.test(b.textContent)).length");ok(w+'the Fusion Lab offers them',n==5,n);pic('lab')
+        E("()=>[...$('pbody').querySelectorAll('.pick')].find(b=>/fists/.test(b.textContent)).click()");pg.wait_for_timeout(400);pic('lab');r=E("()=>[...$('pbody').querySelectorAll('.part')].map(q=>[...q.querySelectorAll('button')].filter(b=>!b.hidden).length)");ok(w+'fists only give arms',r==[1,1,2,1,1],r)
+        E("()=>{const b=[...$('pbody').querySelectorAll('button.coral')].pop();b.click();b.click()}");pg.wait_for_timeout(2600);r=E("()=>[!!S.tg.bits.arms,S.party.some(c=>c.sp<0&&c.g.arms[0]===tgGiant().g.arms[0]),S.made.lost.some(x=>/fists/.test(x)),S.party.length]");ok(w+'and are used up',r==[False,True,False,2],r)
+        E("()=>{for(const k of SLOT_KEYS)S.tg.bits[k]=1;closePanel();const D=SLOT_KEYS.map(tgBit);const st={D,pick:tgPicks(D),mut:false};fusionPanel(st);doFuse(st)}");pg.wait_for_timeout(2600);r=E("()=>[S.box[0]&&S.box[0].nick,Object.keys(S.tg.bits).length]");ok(w+'all five make him again',r==['Toll',0],r);pic('back')
+        r=E("()=>{const s=JSON.parse(JSON.stringify(S));s.tg={bits:{head:1,x:2},drop:[['arms',50,50],['arms','a',1],['head',9,9]]};return cleanSave(s).tg}");ok(w+'a save keeps the pieces, and only those',r=={'bits':{'head':1},'drop':[['arms',50,50]]},r);E("()=>{closePanel();S.box=[];S.party=S.party.slice(0,1).concat([spawn(SP[7],22,makeRng('u'))]);delete S.tg;const f=S.sg.flag;delete f.tg_dead;delete f.tg_back;mode='world'}")
     # the first time, on foot
     E("()=>{const g=TG.gates[0];place(g.x+g.s*8,g.y+1);P.path=findPath(g.x+g.s*3,g.y+1).p}")
     ok('walking up to it starts the scene',until("()=>TG.busy===1",20))
@@ -54,11 +65,17 @@ with sync_playwright() as p:
                     if E("()=>!!(B&&B.wait)"):E("()=>{const b=$('acts').querySelector('button:not(:disabled)');b&&b.click()}")
                     pg.keyboard.press('Space');pg.wait_for_timeout(120)
             if win:
+                kill=mode=='classic';ok(w+'he is on his back, and you are asked',until("()=>!!RS&&RS.ev.id==='tg.down'&&!$('talk').hidden&&$('choices').children.length===2&&/hand up/.test($('choices').textContent)",40));mode=='classic' and pic('down');ok(w+'and he really lies there',E("()=>{const r=RS.act.toll.e.m.userData.rig;return r.clip&&r.clip.n==='tgflat'}"))
+                E("k=>$('choices').children[k].click()",1 if kill else 0)
+                for i in range(18 if kill else 0):
+                    pg.wait_for_timeout(700);pic('dead')
+                    if E("()=>TG.lift>.9"):break
+                    if i%3==2:pg.keyboard.press('Space')
                 for i in range(7):
                     pg.wait_for_timeout(900);mode=='classic' and pic('won')
                     if E("()=>TG.lift>.9"):break
             done=settled();E("()=>closePanel()");s=E("()=>[mode,!!TG.shut,W.townAt(S.x,S.y)&&W.townAt(S.x,S.y).id,S.coins,S.party.every(c=>c.hp>0),!!B,TG.lift]")
-            if win:ok(w+'the gate is up',done and not s[1] and s[3]>=1000,s);f=E(FLOOD);ok(w+'and you can walk in',f[0]>100,f)
+            if win:ok(w+'the gate is up',done and not s[1] and s[3]>=1000,s);kill and pieces(w);f=E(FLOOD);ok(w+'and you can walk in',f[0]>100,f)
             else:ok(w+'you wake up in your rest house, and it is still shut',done and s[1] and s[2]=='a' and s[3]==900 and s[4],s)
     pg.wait_for_timeout(2500);E("()=>{const g=TG.gates[0];place(g.x+g.s*7,g.y+1);VW.yaw=VW.to=0}");pg.wait_for_timeout(1800);pic('open')
     E("()=>{const g=TG.gates[0];P.path=findPath(g.x-g.s*4,g.y+1).p}");ok('through the gate',until("()=>!!S.visited.d",25),E("()=>[S.x,S.y]"))
