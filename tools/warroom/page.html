@@ -60,10 +60,39 @@ dialog{border:4px solid #000;border-radius:0;background:#fff;color:inherit;paddi
 #pair{color:#000;border:2px solid #000;border-radius:24px;background:#fff;font-size:16px;font-weight:800;padding:5px}
 #pair:disabled{opacity:.6}
 @media(max-height:740px),(max-width:900px){#room{overflow:auto;grid-template-rows:220px 420px}#paper{padding:10px}.teams{gap:6px}.bench header span{display:none}}
+/* Keep the original tall portraits framed even in very wide, shallow seats. */
+.portrait .face:before{content:'';position:absolute;inset:-20px;background:var(--portrait) center/cover;filter:blur(12px) brightness(.6)}
+#room .portrait .face img{object-fit:contain;object-position:center;transform:none}
+#room .portrait:not(.forward) .face img{transform:scale(1.12);transform-origin:50% 44%}
+#room .portrait.square:not(.forward) .face img{transform:scale(1.06)}
+#room .portrait.forward{overflow:visible;z-index:12}
+#room .forward .face{inset:auto 0 42px;height:max(100%,min(35vh,335px));width:100%;background:black;box-shadow:0 0 0 3px #111,0 0 0 7px white,0 14px 34px #0009}
+#room #top .forward .face{top:0;bottom:auto;height:calc(100% - 54px)}
+#room .forward .call{display:none}
+#room .forward .bub.on{
+  inset:auto;bottom:calc(42px + min(16vh,150px));width:max-content;max-width:min(300px,31vw);
+  max-height:none;overflow:visible;padding:12px 16px;border:3px solid black;border-radius:22px;
+  font-size:clamp(14px,1.15vw,18px);line-height:1.15;box-shadow:4px 5px #000;transform:none;
+  overflow-wrap:anywhere;transition:none;pointer-events:none;
+}
+#room #top .forward .bub.on{top:12%;bottom:auto}
+#room .east.forward .bub.on{left:calc(100% + 27px)}
+#room .west.forward .bub.on{right:calc(100% + 27px)}
+#room .forward .bub.on:before,#room .forward .bub.on:after{content:'';position:absolute;top:50%;width:0;height:0;border:solid transparent;border-width:10px 0 10px 23px;border-left-color:black;background:none;border-radius:0;left:100%;right:auto;bottom:auto}
+#room .forward .bub.on:after{margin-left:-6px;border-left-color:white}
+#room .east.forward .bub.on:before,#room .east.forward .bub.on:after{left:auto;right:100%;transform:rotate(180deg)}
+#room .east.forward .bub.on:after{margin-right:-6px}
+#go.expensive,#pair.expensive{background:#ae0015;color:white;box-shadow:inset 0 0 0 2px #ff6877}
+form:has(#go.expensive){grid-template-columns:auto auto minmax(0,1fr) auto auto}
+#opt{grid-column:1/-1}
+#warning{align-self:center;text-align:center;color:#ff747c;max-width:95px;font-size:15px;font-weight:800;line-height:1.1}
+#go.expensive{padding-inline:12px}
+#room .portrait .bub:not(.on){display:none}
+@media(min-width:901px) and (min-height:680px){#room{overflow:visible;grid-template-rows:minmax(0,.95fr) minmax(0,1.55fr)}}
 </style></head><body>
 <div id="room"></div>
 <aside><nav role="tablist"><button role="tab" data-t="talk">Talk</button><button role="tab" data-t="dec">Decided</button><button role="tab" data-t="proj">Project</button></nav><div id="floor"><button id="stop" type="button">ORDER!</button><strong id="speaker"></strong><span id="budget"></span> <button type="button" id="refill" hidden>+12 answers</button><small id="queue"></small></div><div id="watch"><b>Public table · Live</b><span id="observing"></span><small id="activity"></small><button type="button" id="pair">Watch both · 3 answers</button></div><div id="paper"></div><div class="foot" id="foot"></div></aside>
-<form id="f"><button type="button" id="mic" title="Talk (press again to stop)" aria-label="Talk with your voice"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/></svg></button><button type="button" id="clip">Show a file</button><div id="mid"><div id="bits"></div><textarea id="t" aria-label="What you say"></textarea></div><button class="send" id="go">Send</button>
+<form id="f"><button type="button" id="mic" title="Talk (press again to stop)" aria-label="Talk with your voice"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/></svg></button><button type="button" id="clip">Show a file</button><div id="mid"><div id="bits"></div><textarea id="t" aria-label="What you say"></textarea></div><small id="warning" role="status" hidden></small><button class="send" id="go" aria-describedby="warning"><span id="sendLabel">Send</span></button>
 <div id="opt"><label id="rl">Then let them talk for <select id="n"><option value="0" selected>0 rounds</option><option value="1">1 round</option><option value="2">2 rounds</option><option value="4">4 rounds</option></select></label><span id="cost"></span><label><input type="checkbox" id="tts">Read answers out loud</label><span id="err" role="alert"></span></div></form><input type="file" id="pick" multiple hidden>
 <dialog id="d"><h2></h2><p></p><label>What are they on?<textarea id="dj"></textarea></label><select id="ds" aria-label="State"><option value="doing">Doing</option><option value="done">Done</option><option value="stuck">Stuck</option></select><div class="r"><button class="y" id="dsave">Save card</button><button id="dask">Tell them now</button><button id="dsit"></button><button id="dx">Close</button></div></dialog>
 <script>
@@ -77,6 +106,9 @@ function pan(s){
   const a=el('img','a'),b=el('img','b');a.alt=b.alt='';a.onerror=()=>{a.remove();b.remove();f.append(el('div','init',s.name[0]))};b.onerror=()=>b.remove();a.src=`/face/${s.id}.webp`;b.src=`/face/${s.id}_talk.webp`;
   f.append(a,b);f.onclick=()=>choose(to===s.id?'table':s.id);t.append(el('b','',s.name),el('span'),el('i'));t.onclick=()=>card(s.id);const call=el('button','call','You, speak');call.type='button';call.setAttribute('aria-label','Give '+s.name+' the floor');
   call.onclick=()=>{if(!S.here.includes(s.id))return api('/sit',{seat:s.id,in:true}).then(poll).catch(e=>err(e.message));wipe();return api('/floor',{seat:s.id}).then(poll).catch(e=>err(e.message))};
+  p.classList.add('portrait', ['vera','leo','mei','raj'].includes(s.id)?'square':'tall');
+  p.classList.add(s.engine==='claude'?'east':'west');
+  f.style.setProperty('--portrait','url(/face/'+s.id+'.webp)');
   p.append(f,t,u.e,call);
   p.ondragover=e=>{e.preventDefault();e.stopPropagation();p.classList.add('drop')};p.ondragleave=()=>p.classList.remove('drop');p.ondrop=e=>{e.preventDefault();e.stopPropagation();p.classList.remove('drop');const L=[...e.dataTransfer.files];choose(s.id);take(L)};return p}
 function bossPan(){
@@ -96,7 +128,12 @@ $('room').ondragover=e=>e.preventDefault();$('room').ondrop=e=>{e.preventDefault
 const pack=()=>packs[to]=packs[to]||[],nm=i=>i==='table'?'everyone':(S.seats.find(s=>s.id===i)||{}).name||i;
 function choose(w){if(w===to){$('t').focus();return}hush();wipe();/* the words stay with the one they were meant for */drafts[to]=$('t').value;to=w;$('t').value=drafts[to]||'';tab='talk';err('');draw(1);poll();$('t').focus()}
 function words(){const P=to!=='table',n=Math.min(S.limit-S.used,P?1:S.here.length*(S.here.length>1?+$('n').value+1:1));$('who').className=P?'priv':'';$('who').textContent=P?`A private word with ${nm(to)}`:S.here.length?`Slopcom Studios · CEO`:'Nobody is here. Click a face.';
-  $('t').placeholder=P?`Say something to ${nm(to)} only.`:'Say something to the table. Click a face for a private word. Drop pictures and clips on a face to show them.';$('rl').hidden=P;$('cost').textContent=`${n} ${n===1?'answer':'answers'} at most`;$('go').textContent=S.on?'Interrupt':P?`Tell ${nm(to).split(' ')[0]}`:'Tell everyone'}
+  $('t').placeholder=P?`Say something to ${nm(to)} only.`:'Say something to the table. Click a face for a private word. Drop pictures and clips on a face to show them.';$('rl').hidden=P;$('cost').textContent=`${n} ${n===1?'answer':'answers'} at most`;const left=S.limit-S.used,high=n*2>left;
+  $('warning').hidden=!high;
+  $('warning').textContent=high?'Up to '+n+' of '+left+' left':'';
+  $('go').classList.toggle('expensive',high);
+  $('pair').classList.toggle('expensive',left>=3&&left<6);
+  $('sendLabel').textContent=S.on?'Interrupt':P?`Tell ${nm(to).split(' ')[0]}`:'Tell everyone'}
 $('n').onchange=words;
 
 /* ================= drawing what the server says ================= */
@@ -109,11 +146,12 @@ function news(){
     if(id!==to&&last&&!seenId[last]){seenId[last]=1;if(!first)unread[id]=1}
   }
   for(const w of['table',...S.seats.map(s=>s.id)])for(const m of(w==='table'?S.table:S.priv[w]||[])){if(seenId[m.id])continue;seenId[m.id]=1;if(first||m.who==='system')continue;if(w!==to){if(m.who!=='boss')unread[w]=1;continue}
-    pop(m.who,short(m.text),Math.min(16000,2600+m.text.length*48));if(m.who==='boss')continue;const s=$('s_'+m.who);if(s)s.dataset.till=Date.now()+Math.min(6500,900+m.text.length*28);if($('tts').checked)say(m.who,m.text)}first=0}
+    pop(m.who,short(m.text),Math.min(16000,2600+m.text.length*48));if(m.who==='boss')continue;const s=$('s_'+m.who);if(s){for(const other of S.seats)if(other.id!==m.who){$('s_'+other.id).dataset.till=0;bub[other.id].e.className='bub'}s.dataset.till=Date.now()+Math.min(6500,900+m.text.length*28);}if($('tts').checked)say(m.who,m.text)}first=0}
 async function show(f,img){try{urls[f.id]=urls[f.id]||URL.createObjectURL(await(await fetch('/file/'+f.id,{headers:{'x-room':KEY}})).blob());img.src=urls[f.id]}catch(e){img.remove()}}
 let sig='';function draw(force){
   if(!S)return;const now=Date.now(),draft=S.draft?.where===to?S.draft:null;delete unread[to];if(now>bub.boss.t)bub.boss.e.className='bub';for(const s of S.seats){const b=$('s_'+s.id),speaking=draft?.who===s.id,busy=speaking&&!draft.text,here=S.here.includes(s.id)||to===s.id,talk=speaking?!!draft.text:!S.on&&+b.dataset.till>now;const call=b.querySelector('.call');call.hidden=to!=='table'||speaking||S.used>=S.limit;call.textContent=here?'You, speak':'+ Seat';call.setAttribute('aria-label',here?'Give '+s.name+' the floor':'Seat '+s.name+' without asking a question');b.classList.toggle('away',!here);b.classList.toggle('dimmed',to!=='table'&&to!==s.id);b.classList.toggle('picked',to===s.id);b.classList.toggle('think',!!busy);b.classList.toggle('talk',talk);const f=b.firstChild;f.setAttribute('aria-pressed',to===s.id);f.setAttribute('aria-label',`${s.name}, ${s.job}. ${busy?'Thinking':here?'Listening':'Away'}. Click for a private word`);f.title=`${s.name}: ${s.job}. ${here?'':'Not at the table. '}Click for a private word.`;
-    const u=bub[s.id];if(speaking&&draft.text){pop(s.id,draft.text.length>106?'…'+draft.text.slice(-103):draft.text,500);u.e.classList.add('writing')}else if(busy){u.e.className='bub on dots';u.e.textContent='(?)';u.t=0}else if(u.e.classList.contains('writing')||u.e.classList.contains('dots')||now>u.t)u.e.className='bub';
+    const u=bub[s.id];if(draft&&!speaking){u.e.className='bub';b.dataset.till=0}else if(speaking&&draft.text){pop(s.id,draft.text.length>106?'…'+draft.text.slice(-103):draft.text,500);u.e.classList.add('writing')}else if(busy){u.e.className='bub on dots';u.e.textContent='(?)';u.t=0}else if(u.e.classList.contains('writing')||u.e.classList.contains('dots')||now>u.t)u.e.className='bub';
+    b.classList.toggle('forward',!!(speaking||talk||u.e.classList.contains('on')));
     const c=S.cards[s.id],g=b.children[1];g.title='Give a job, or send out of the room';g.children[1].textContent=busy?'Thinking':c?`${{doing:'Doing',done:'Done',stuck:'Stuck'}[c.state]}: ${c.job}`:s.job;g.children[2].textContent=unread[s.id]?'NEW':'';g.children[2].hidden=!unread[s.id]}
   $('watch').hidden=to!=='table'||tab!=='talk';
   const leads=['claude','codex'].every(id=>S.here.includes(id));
