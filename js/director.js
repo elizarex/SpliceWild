@@ -76,7 +76,7 @@ const SHOT={
 const crewSpot=s=>{const{a,u,n}=axes(s);return tallView()?{x:a.x-u[0]*1.0-n[0]*.75,z:a.z-u[1]*1.0-n[1]*.75}:{x:a.x-u[0]*1.75-n[0]*.95,z:a.z-u[1]*1.75-n[1]*.95}};
 /* cut to a shot, or glide there over a few hundred milliseconds */
 function cut(k,s=0,o={}){
-  if(cam.k===k&&cam.s===s&&!o.again)return;const now=performance.now();cam.from=o.move&&!isStill.matches?{p:cam.pos.clone(),l:cam.look.clone(),f:cam.fov,s:cam.shift}:null;cam.mv=(o.move||0)*(S&&S.fast?.6:1);cam.k=k;cam.s=s;cam.t0=now;if(o.dim!==undefined)dim(o.dim,o.tint);
+  if(cam.k===k&&cam.s===s&&!o.again)return;const now=bpNow();cam.from=o.move&&!isStill.matches?{p:cam.pos.clone(),l:cam.look.clone(),f:cam.fov,s:cam.shift}:null;cam.mv=(o.move||0)*(S&&S.fast?.6:1);cam.k=k;cam.s=s;cam.t0=now;if(o.dim!==undefined)dim(o.dim,o.tint);
 }
 /* the lights: 1 is daylight, lower is darker, tint colors the dark */
 function dim(v,tint=[.8,.86,1],snap){cam.dimTo=v;cam.tint=tint;if(snap)cam.dim=v}
@@ -98,7 +98,7 @@ function runCam(now,dt,C,asp){
 let holdAt=0,holdEat=false;
 addEventListener('keydown',e=>{
   if(!e.repeat){holdEat=false;return}if(![' ','Enter','e','E'].includes(e.key)||typeof film!=='undefined'&&film&&!bdStageOn)return;const box=$('talk');
-  if(!box.hidden&&talkNext){holdEat=true;const n=performance.now();if(n-holdAt>105){holdAt=n;talkNext()}}
+  if(!box.hidden&&talkNext){holdEat=true;const n=bpNow();if(n-holdAt>105){holdAt=n;talkNext()}}
   if(holdEat){e.preventDefault();e.stopImmediatePropagation()}
 },true);
 addEventListener('keyup',()=>{holdEat=false},true);

@@ -355,7 +355,7 @@ let bus=null,duck=null,cur=null,curName='',sting=null,stingEnd=0,timer=0,want=''
 const prefs=()=>S||(typeof pending!=='undefined'&&pending)||null;
 const volume=()=>{const p=prefs();return p&&p.mute?0:VOL[p&&p.music]??1};
 const barOf=I=>{const C=I.C,k=Math.round((I.ctx.currentTime-I.t0)/C.sd);let q=k<C.from?0:(k-C.from)%(C.len-C.from);if(q<0)q=0;return Math.floor(q/C.n)};
-const remember=()=>{if(cur&&!cur.C.q.one&&!cur.C.q.once)places[cur.C.q.f||curName]={b:barOf(cur),t:performance.now()}};
+const remember=()=>{if(cur&&!cur.C.q.one&&!cur.C.q.once)places[cur.C.q.f||curName]={b:barOf(cur),t:bpMusicTime()}};
 function ready(){
   if(!AC||AC.state!=='running')return false;
   if(!bus){bus=AC.createGain();duck=AC.createGain();bus.gain.value=0;duck.connect(bus);bus.connect(aOut());lastVol=-1}
@@ -363,20 +363,20 @@ function ready(){
 }
 /* everything is quiet: no nodes, no timer */
 function rest(f){remember();close(cur,f);cur=null;curName='';if(sting){close(sting,f);sting=null}if(timer){clearInterval(timer);timer=0}}
-const beat=()=>{const u=AC.currentTime+.4;if(cur)pump(cur,u);if(sting)pump(sting,u);if(!warm){warm=[];const seen=new Set();for(const n of['wild','trainer','field-meadow','town','win','lose','seal','hatch',...Object.keys(SONGS)])for(const E of compile(n).ev)for(const e of E||[]){const k=e.i+(INS[e.i]?rootOf(e.m):'');if(!seen.has(k)){seen.add(k);warm.push(e)}}}else if(warm.length){let e;while(warm.length&&bank.has((e=warm.shift()).i+(INS[e.i]?rootOf(e.m):0)));if(e)bufOf(AC,e.i,e.m)}};
+const beat=()=>{if(bpPaused())return;const u=AC.currentTime+.4;if(cur)pump(cur,u);if(sting)pump(sting,u);if(!warm){warm=[];const seen=new Set();for(const n of['wild','trainer','field-meadow','town','win','lose','seal','hatch',...Object.keys(SONGS)])for(const E of compile(n).ev)for(const e of E||[]){const k=e.i+(INS[e.i]?rootOf(e.m):'');if(!seen.has(k)){seen.add(k);warm.push(e)}}}else if(warm.length){let e;while(warm.length&&bank.has((e=warm.shift()).i+(INS[e.i]?rootOf(e.m):0)));if(e)bufOf(AC,e.i,e.m)}};
 const HARD=/^(wild|trainer|cup|queen|under)$/;
 function start(name){
   const hard=HARD.test(name),fam=SONGS[name].f||name,same=cur&&(cur.C.q.f||curName)===fam,p=places[fam],from=curName;remember();
-  close(cur,hard?.05:.5);const bar=hard?0:same?places[fam].b+1:p&&performance.now()-p.t<180000?p.b:0;
-  cur=open(AC,duck,name,{fade:hard?0:from||p?.5:.12,bar});curName=name;since=performance.now();if(!timer)timer=setInterval(beat,90);pump(cur,AC.currentTime+.25);
+  close(cur,hard?.05:.5);const bar=hard?0:same?places[fam].b+1:p&&bpMusicTime()-p.t<180000?p.b:0;
+  cur=open(AC,duck,name,{fade:hard?0:from||p?.5:.12,bar});curName=name;since=bpMusicTime();if(!timer)timer=setInterval(beat,90);pump(cur,AC.currentTime+.25);
 }
 /* a short tune of its own; the song steps aside and comes back after it */
 function stinger(name){
   if(!ready()||!volume()||hidden)return;const C=compile(name);if(sting)close(sting,.05);remember();close(cur,.3);cur=null;curName='';
-  sting=open(AC,duck,name,{at:AC.currentTime+C.q.one});stingEnd=performance.now()+(C.q.one+C.len*C.sd)*1000-250;if(!timer)timer=setInterval(beat,90);
+  sting=open(AC,duck,name,{at:AC.currentTime+C.q.one});stingEnd=bpMusicTime()+(C.q.one+C.len*C.sd)*1000-250;if(!timer)timer=setInterval(beat,90);
 }
 function go(name){
-  if(sting){if(performance.now()<stingEnd&&!HARD.test(name))return;close(sting,HARD.test(name)?.05:.6);sting=null}
+  if(sting){if(bpMusicTime()<stingEnd&&!HARD.test(name))return;close(sting,HARD.test(name)?.05:.6);sting=null}
   if(name!==curName)start(name);
 }
 function music(name){
@@ -391,7 +391,7 @@ function pickSong(){
   if(!S||!W||mode==='title'){after=null;return'title'}
   if(after){
     if(typeof B!=='undefined'&&B&&B===ended&&!after.win)return'';   /* beaten: let it be quiet until the picture changes */
-    if(after.win&&!after.story&&S.steps===after.steps&&performance.now()-after.t<60000)return'spoils';
+    if(after.win&&!after.story&&S.steps===after.steps&&bpMusicTime()-after.t<60000)return'spoils';
     if(!(typeof B!=='undefined'&&B&&B===ended))after=null;else return'';
   }
   if(S.made&&S.made.brutal&&S.end!=='hold')return'curse';
@@ -400,7 +400,7 @@ function pickSong(){
   return(t?t.city?'city':'town':'field-'+(BIOMES[W.biome(S.x,S.y)].mu||W.biome(S.x,S.y)))+(night?'-night':'');
 }
 function musicTick(){
-  if(!AC)return;const now=performance.now(),v=volume();
+  if(!AC)return;const now=bpMusicTime(),v=volume();
   if(!v||hidden){if(cur||sting)rest(.15);return}
   if(!ready())return;
   if(v!==lastVol){lastVol=v;bus.gain.setTargetAtTime(v*MASTER,AC.currentTime,.05)}
@@ -417,13 +417,13 @@ function musicTick(){
 }
 function musicCue(k,x){
   const n=k==='lock'?x===3&&arena.hoop&&'seal':(k==='win'||k==='lose')&&k;if(!n||!B||B===ended||!arena.on)return;if(n!=='seal'&&B.b.over!==n)return;   /* only when the whole battle is decided */
-  if(n==='seal'){ended=B;after={win:1,steps:S.steps,t:performance.now()};stinger(n);return}
-  const o=B.opt||{};ended=B;after={win:n==='win',steps:S.steps,t:performance.now(),story:o.story};if(o.story&&o.boss&&n==='win'){rest(1.2);return}   /* nobody cheers under the dome */
+  if(n==='seal'){ended=B;after={win:1,steps:S.steps,t:bpMusicTime()};stinger(n);return}
+  const o=B.opt||{};ended=B;after={win:n==='win',steps:S.steps,t:bpMusicTime(),story:o.story};if(o.story&&o.boss&&n==='win'){rest(1.2);return}   /* nobody cheers under the dome */
   stinger(n);
 }
 if(typeof document!=='undefined'){
   /* browsers only allow sound after a tap or a key */
-  const wake=()=>{if(!volume())return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();THR.load(),CLP.load()}catch(e){}};
+  const wake=()=>{if(bpPaused()||!volume())return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();THR.load(),CLP.load()}catch(e){}};
   for(const k of['pointerdown','keydown','touchend'])addEventListener(k,wake,{capture:true,passive:true});
   document.addEventListener('visibilitychange',()=>{hidden=document.hidden;if(hidden&&AC)rest(.12)});
 }

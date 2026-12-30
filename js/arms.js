@@ -127,7 +127,7 @@ const ARM_SND={pistol:'gun',auto:'gunlite',shotgun:'blast',sniper:'crackshot',la
 const armTrail=(p,c,k=1,o={})=>arena.glow.add({...p,life:.16,size:.3*k,grow:-1,cell:'glow',col:c,...o});
 /* one frame of one shot: q 0 at the muzzle, 1 at the target */
 function armShot(w,id,a,z,q,i=0,k=1){
-  if(q<=0||q>=1)return;const c=w.col[2],at=(u,j=0)=>({x:a.x+(z.x-a.x)*u,y:a.y+(z.y-a.y)*u+j,z:a.z+(z.z-a.z)*u}),{n}=axes(0),side=(p,d)=>({x:p.x+n[0]*d,y:p.y,z:p.z+n[1]*d}),P=at(q),now=performance.now();
+  if(q<=0||q>=1)return;const c=w.col[2],at=(u,j=0)=>({x:a.x+(z.x-a.x)*u,y:a.y+(z.y-a.y)*u+j,z:a.z+(z.z-a.z)*u}),{n}=axes(0),side=(p,d)=>({x:p.x+n[0]*d,y:p.y,z:p.z+n[1]*d}),P=at(q),now=bpNow();
   switch(w.fam){
     case'pistol':if(id==='bubbler'){for(let j=0;j<4;j++){const p=side(at(Math.max(0,q-j*.09),Math.sin(q*9+j*2)*.16),Math.cos(q*7+j*2.3)*.2);arena.glow.add({...p,life:.05,max:.05,size:(.34+.1*(j%3))*k,cell:'orb',col:[.5,.85,1]})}break}
       if(id==='flaregun'){armTrail(P,[1,.45,.15],1.9*k);arena.smk.add({...P,vy:.3,life:.6,size:.3,grow:.8,cell:'smoke',col:[1,.75,.7],a:.7});break}/* falls through */
@@ -144,7 +144,7 @@ function armShot(w,id,a,z,q,i=0,k=1){
 /* the weapon itself, out of the hand and in the air */
 const armFlys={};
 function armFly(id,p,rot,k=1){
-  let m=armFlys[id];if(!m){m=armFlys[id]=new THREE.Mesh(swordGeo(id),plainMat);m.matrixAutoUpdate=true}if(m.parent!==stage.scene)stage.scene.add(m);m.visible=true;m.position.set(p.x,p.y,p.z);m.rotation.set(.3,0,rot);m.scale.setScalar(1.15*k);clearTimeout(m.t);m.t=setTimeout(()=>{m.visible=false;if(m.parent)m.parent.remove(m)},90);
+  let m=armFlys[id];if(!m){m=armFlys[id]=new THREE.Mesh(swordGeo(id),plainMat);m.matrixAutoUpdate=true}if(m.parent!==stage.scene)stage.scene.add(m);m.visible=true;m.position.set(p.x,p.y,p.z);m.rotation.set(.3,0,rot);m.scale.setScalar(1.15*k);bpClear(m.t);m.t=bpTimer(()=>{m.visible=false;if(m.parent)m.parent.remove(m)},90);
 }
 const armFrom=s=>{const w=armOf(s),m=muzzle(s);if(w&&w.fam==='drone'){const b=body(s);return{x:b.x+axes(s).n[0]*-.5,y:b.y+.55,z:b.z+axes(s).n[1]*-.5}}return m};
 const armFlash=(s,a,w,k=1)=>{if(['staff','thrown','yoyo','bow'].includes(w.fam)){SPK.put('star',front(a,.2),.35*k,w.elem||'gold');return}SPK.put('star',front(a,.2),(['shotgun','launcher','sniper'].includes(w.fam)?1:.6)*k,w.elem||'gold');for(let i=0;i<3;i++)arena.smk.add({x:a.x,y:a.y,z:a.z,vx:(Math.random()-.5)*.6,vy:.5,vz:(Math.random()-.5)*.6,life:.5,size:.25,grow:.7,cell:'smoke',col:[.96,.95,.92],a:.6});if(['pistol','auto','shotgun','sniper'].includes(w.fam)&&w.elem!=='Water')arena.sol.add({x:a.x,y:a.y+.1,z:a.z,vx:(Math.random()-.5)*2,vy:2.4,vz:1.2,g:9,life:.6,size:.12,cell:'shard',col:[1,.78,.3],spin:14})};
@@ -155,9 +155,9 @@ async function armBeat(m,i,hits,n,pf){
   /* some of the beats are for loading, not for shooting */
   if((f==='launcher'||f==='shotgun'&&false)&&!end){act(0,'aim',700);snd('pump');armFlash(0,a,{...w,fam:'staff'},.8);return}
   if(f==='bow'&&i===0&&n>1){act(0,'aim',900,{at:.1});snd('creak');return}
-  act(0,ARM_FAR[f]||'fire',f==='auto'?210:f==='sniper'?800:380,{at:ARM_FAR[f]?.2:.02});snd(id==='bubbler'?'bubble':id==='megaphone'?'shout':ARM_SND[f]||'gun');if(f==='shotgun'&&!end)setTimeout(()=>B&&snd('pump'),260);armFlash(0,a,w,K_);if(end)arena.lines=.14;const z=body(1),ms=f==='sniper'?90:f==='launcher'?330:f==='thrown'||f==='yoyo'?170:f==='bow'?120:110;
+  act(0,ARM_FAR[f]||'fire',f==='auto'?210:f==='sniper'?800:380,{at:ARM_FAR[f]?.2:.02});snd(id==='bubbler'?'bubble':id==='megaphone'?'shout':ARM_SND[f]||'gun');if(f==='shotgun'&&!end)bpTimer(()=>B&&snd('pump'),260);armFlash(0,a,w,K_);if(end)arena.lines=.14;const z=body(1),ms=f==='sniper'?90:f==='launcher'?330:f==='thrown'||f==='yoyo'?170:f==='bow'?120:110;
   await tween(ms,q=>armShot(w,id,a,z,q,i,K_),1);if(!B)return;
-  const e=hits/n,big=f==='shotgun'||f==='sniper'||f==='launcher';act(1,end||big?'knock':pickOf(['flinch','startle']),end||big?900:300,{at:.04});snd(f==='launcher'?'boom':end||big?'big':'hit2');jolt(0,1,{stop:end||big?.075:.022,vib:end||big?.09:.03+e*.03,kick:end||big?.18:.05+e*.05,punch:end||big?.8:.25,shake:end||big?.16:.04});burst.t=performance.now();boom(front(body(1),.45),armPal(w,t),f==='launcher'?1.3:end||big?.95:.36+e*.2,{});
+  const e=hits/n,big=f==='shotgun'||f==='sniper'||f==='launcher';act(1,end||big?'knock':pickOf(['flinch','startle']),end||big?900:300,{at:.04});snd(f==='launcher'?'boom':end||big?'big':'hit2');jolt(0,1,{stop:end||big?.075:.022,vib:end||big?.09:.03+e*.03,kick:end||big?.18:.05+e*.05,punch:end||big?.8:.25,shake:end||big?.16:.04});burst.t=bpNow();boom(front(body(1),.45),armPal(w,t),f==='launcher'?1.3:end||big?.95:.36+e*.2,{});
   if(f==='thrown'||f==='yoyo')tween(170,q=>armShot(w,id,z,a,q,i+1,K_),1);
 }
 /* the finishing volley, from either side */
@@ -169,7 +169,7 @@ async function armVolley(s,m,ms,o){
 /* what a close weapon leaves in the air when it lands */
 function armTouch(s,at,t,end,i){
   const w=armOf(s);if(!w)return;const id=actor(s).c.w,f=w.fam,c=w.col[2],a=body(s),pal=armPal(w,t);
-  if(f==='whip'){const p=armFrom(s);for(let k=0;k<3;k++)setTimeout(()=>B&&zap(p,{x:at.x,y:at.y+.1*k,z:at.z},css3(w.col[id==='livewire'?2:0]),{life:.1,w:2,j:.35-k*.1,n:12}),k*26);SPK.put('star',at,.7,pal)}
+  if(f==='whip'){const p=armFrom(s);for(let k=0;k<3;k++)bpTimer(()=>B&&zap(p,{x:at.x,y:at.y+.1*k,z:at.z},css3(w.col[id==='livewire'?2:0]),{life:.1,w:2,j:.35-k*.1,n:12}),k*26);SPK.put('star',at,.7,pal)}
   if(f==='waver'){SPK.put('slash',at,end?1.7:1.15,id==='redwaver'?'Fire':id==='bluewaver'?'Cyber':id==='twinwaver'?'Mental':id==='prismwaver'?PAL_KEYS[i%6]:'Melee',{rot:(i%2?2.4:-.7)+i*.8,tall:.7});for(let k=0;k<(isStill.matches?2:6);k++){const r=Math.random()*6.283;arena.glow.add({...at,vx:Math.cos(r)*3,vy:Math.sin(r)*3+1,vz:(Math.random()-.5)*2,g:8,life:.35,size:.12,cell:'spark',col:mixc(c,WHITE,.5)})}}
   if(f==='hammer'){const p=body(1-s);dustWall(p.x,p.z,end?1.2:.6,1-s);SPK.put('ring',{x:p.x,y:.4,z:p.z+.4},end?1.5:.9,pal);if(id==='squeaky')snd('squeak')}
   if(f==='saw')for(let k=0;k<(isStill.matches?3:14);k++){const r=Math.random()*1.4-.2,{u}=axes(s);arena.glow.add({...at,vx:-u[0]*(2+Math.random()*4),vz:-u[1]*(2+Math.random()*4),vy:1+r*3,g:10,life:.4,size:.09,cell:'spark',col:k%3?[1,.8,.35]:WHITE})}

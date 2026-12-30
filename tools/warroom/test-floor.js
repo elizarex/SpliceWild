@@ -18,6 +18,14 @@ const delta=text=>({type:'stream_event',event:{type:'content_block_delta',delta:
 const events=[delta('one'),delta(' two'),{type:'assistant',message:{content:[{type:'text',text:'one two'}]}},{type:'result',result:'one two'}];
 for(const ch of events.map(e=>JSON.stringify(e)).join('\n'))tokens.write(ch);
 assert.equal(tokens.finish(),'one two');assert.deepEqual(frames,['one','one two','one two']);
+for(const engine of ['claude','codex']){
+ const seen=[],pass=stream(engine,t=>seen.push(t)),fail=stream(engine,()=>{});
+ const message='Usage limit, resets at 8pm';
+ const rows=engine==='claude'?[...Array.from('PASS',delta),{type:'result',result:'PASS'}]:[{type:'item.completed',item:{type:'agent_message',text:'PASS'}}];
+ pass.write(rows.map(e=>JSON.stringify(e)).join('\n'));assert.equal(pass.finish(),'PASS');assert.deepEqual(seen,[]);
+ fail.write(JSON.stringify(engine==='claude'?{type:'result',is_error:true,result:message}:{type:'turn.failed',error:{message}}));
+ assert.equal(fail.finish(),'');assert.equal(fail.error,message);
+}
 const data=fs.mkdtempSync(path.join(os.tmpdir(),'floor-'));
 const secrets=seats.map(s=>({id:s.id,q:randomUUID(),file:randomUUID(),pic:randomUUID(),pdf:randomUUID(),answer:randomUUID()}));
 const markers=secrets.flatMap(({id,...rest})=>Object.values(rest).flatMap(t=>[t,Buffer.from(t).toString('base64')]));
@@ -25,10 +33,10 @@ function clean(value){assert(!markers.some(m=>String(value).includes(m)),'privat
 function checkDisk(){for(const f of fs.readdirSync(data,{recursive:true})){
  const p=path.join(data,f);if(fs.statSync(p).isFile())clean(fs.readFileSync(p));
 }}
-let active=null,stops=0;
+let active=null,stops=0,stuck=false;
 const calls=[];
 function spawn(cmd,args){
- if(cmd==='taskkill'){stops++;active?.kill();return}
+ if(cmd==='taskkill'){stops++;if(!stuck)active?.kill();return}
  assert(!active,'two speakers');clean(args);
  const p=active=new EventEmitter();
  for(const k of ['stdin','stdout','stderr'])p[k]=new PassThrough();
@@ -61,10 +69,13 @@ function boot(){
  const disk={...fs,writeFileSync(p,d,...a){clean(p);clean(d);assert(!p.includes(path.sep+'desk'+path.sep));fs.writeFileSync(p,d,...a)}};
  const load=k=>k==='child_process'?{spawn,execFile:(_cmd,_args,_opt,cb)=>cb(null,'')}:k==='fs'?disk:require(k);
  const proc={platform:'win32',env:{ROOM_DATA:data}};
- return new Function('require','__dirname','process',source+'\nreturn {srv,hosts,KEY,priv,room,files,run}')(load,dir,proc);
+ return new Function('require','__dirname','process',source+'\nreturn {srv,hosts,KEY,priv,room,files,run,SEATS}')(load,dir,proc);
 }
 const delay=n=>new Promise(r=>setTimeout(r,n));
 (async()=>{
+ const ten=seats.slice();while(ten.length<10)ten.push({...seats[0],id:'extra'+ten.length});
+ fs.writeFileSync(path.join(dir,'seats.json'),JSON.stringify(ten));assert.equal(boot().SEATS.length,10);
+ fs.writeFileSync(path.join(dir,'seats.json'),JSON.stringify(seats));
  const a=boot();await new Promise(r=>a.srv.listen(0,'127.0.0.1',r));
  const host='127.0.0.1:'+a.srv.address().port;a.hosts.add(host);
  async function api(route,o,status=200){
@@ -98,19 +109,34 @@ const delay=n=>new Promise(r=>setTimeout(r,n));
    await api('say',{to:'claude',text:'hold-open'});await until(()=>a.run.draft?.text);
    await api('stop',{});await idle();assert.equal(stops,1);
    await api('say',{to:'codex',text:'hold-open'});await until(()=>a.run.draft?.text);
-   await api('say',{to:'table',text:'Marge, please begin.',rounds:4});
+   await api('say',{to:'table',text:'Marge, please begin.',rounds:4},409);
    await idle();assert.equal(stops,2);assert.equal(a.run.used,12);assert.equal(calls.length,12);
-   assert.equal(a.room.msgs.find(m=>m.who!=='boss').who,'marge');
+
    await api('floor',{seat:'claude'},409);await api('say',{to:'table',text:'extra'},409);
    await api('refill',{});await api('refill',{},409);
    await api('floor',{seat:'nadia'});await idle();assert.equal(a.room.msgs.at(-1).who,'nadia');
-   await api('say',{to:'table',text:'Everyone, please.',rounds:0});await idle();
-   assert.equal(new Set(a.room.msgs.slice(-6).map(m=>m.who)).size,6);
+   await api('say',{to:'table',text:'Marge, please begin.',rounds:0});await idle();
+   assert.equal(new Set(a.room.msgs.slice(-10).map(m=>m.who)).size,10);
+   assert.equal(a.room.msgs.at(-10).who,'marge');
+   await api('say',{to:'table',text:'Budget test',exchange:true},409);
+   await api('floor',{seat:'otis'});await idle();await api('refill',{});
+   const offset=calls.length;
+   await api('say',{to:'table',text:'Discuss the public table',exchange:true});await idle();
+   assert.deepEqual(a.room.msgs.slice(-3).map(m=>m.who),['claude','codex','claude']);
+   assert(calls[offset+1].includes('CLAUDE: A public reply.')&&calls[offset+2].includes('CODEX: A public reply.'));
+   assert(calls[offset+1].includes('Claude took the floor.'));
+   for(const entry of calls.slice(offset))clean(entry);
    clean(JSON.stringify(a.room));checkDisk();
+   stuck=true;
+   await api('say',{to:'claude',text:'hold-open'});await until(()=>a.run.draft?.text);
+   const n=calls.length;
+   await api('floor',{seat:'codex'});await delay(6300);
+   assert.equal(calls.length,n);assert.match(a.room.msgs.at(-1).text,/six seconds/);
+   assert((await api('state')).blocked);stuck=false;await api('stop',{});await idle();
    const b=boot();clean(JSON.stringify([b.room,b.priv]));
    for(const seat of seats)await api('clear',{where:seat.id});
    assert.equal(a.files.size,0);
-   console.log('PASS: six seats, both CLI streams, isolated drafts and files, disk, stop, interruption, floor, budget, refill, reload');
+   console.log('PASS: ten seats and public exchange, both CLI streams, isolated drafts and files, disk, stop, interruption, floor, budget, refill, reload');
  }finally{
    a.srv.close();
    for(const p of [dir,data])fs.rmSync(p,{recursive:true,force:true});

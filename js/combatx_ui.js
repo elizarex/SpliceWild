@@ -33,7 +33,7 @@ function cxAssistBtn(){
   o(dt);const w=BW;if(!w||w.cine||w.over||w.ko)return;const C=stage.cam;
   /* arms getting tired: a blue ring that closes */
   for(const f of w.f){if(!(f.gg>8))continue;const p=project(C,f.x,f.y+topOf(f.s)*.55,f.z);if(p.w>1)continue;const u=f.gg/100,r=lowH*.062;X.save();X.globalAlpha=.4+u*.6;X.lineWidth=3;X.strokeStyle='#0b0820';X.beginPath();X.arc(p.x,p.y,r,0,7);X.stroke();X.lineWidth=2;X.strokeStyle=u>.7?'#ff7ad8':'#6ac8ff';X.beginPath();X.arc(p.x,p.y,r,-PI/2,-PI/2+u*2*PI);X.stroke();X.restore()}
-  const say=(s,y,c)=>{X.save();X.font='italic 700 15px "Chakra Petch","Arial Narrow",sans-serif';X.textAlign='center';X.fillStyle='#0b0820';for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1],[1,1]])X.fillText(s,lowW/2+a,y+b);X.fillStyle=c;X.fillText(s,lowW/2,y);X.restore()},y=lowH*.72,bl=Math.floor(performance.now()/110)%2;
+  const say=(s,y,c)=>{X.save();X.font='italic 700 15px "Chakra Petch","Arial Narrow",sans-serif';X.textAlign='center';X.fillStyle='#0b0820';for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1],[1,1]])X.fillText(s,lowW/2+a,y+b);X.fillStyle=c;X.fillText(s,lowW/2,y);X.restore()},y=lowH*.72,bl=Math.floor(bpNow()/110)%2;
   if(w.f[1].st==='broke')say(cxbDuoOk(0)>=0?'Z  FOLLOW-UP     F  TOGETHER':'Z  FOLLOW-UP',y,bl?'#fff':'#ffd84a');else if(w.f[0].st==='broke')say('MASH TO GET UP',y,bl?'#fff':'#9ff0ff');else if(cxbCanRev(0)&&w.f[0].got>1)say('C  REVERSAL',y,bl?'#fff':'#ffb04a')}}
 /* ---------- the page in the Guide ---------- */
 function cxGuide(){

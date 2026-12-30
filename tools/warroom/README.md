@@ -18,6 +18,12 @@ Designed in Subframe: https://app.subframe.com/036220df91f5, canvas "Studio tool
 
 **A clip** becomes a sheet of twelve pictures with the time on each. That happens in your browser. They cannot hear it or see it move.
 
+## Two studio teams
+
+The CEO sits between Claude and Codex. Below them are four Creative seats and four Engineering seats. **+ Seat** invites someone without calling a program. Click a name to change the job or remove a seat. Click a face for a private word. **Everybody!** returns to the public table without sending a saved draft.
+
+Type a public topic and press **Watch both** for a three-answer exchange (Claude, Codex, Claude). Both leads must be seated. The public script updates as words arrive. Each program reads completed public turns and recent public floor actions when called. Neither watches the desktop or receives a private transcript. **Order!** can stop the exchange.
+
 ## Live floor preview
 
 Open [the control design](https://app.subframe.com/036220df91f5/canvas/95744ca0-8b03-4bee-a4f5-e3bc52f9a9ea/edit?componentId=a69769ea-0316-4fbb-95a2-56ae4df31ba6). Claude and Codex start seated. Zero rounds gives the table one pass, one speaker at a time. Each additional round allows another pass. A private word or **You, speak** calls just one person. **Order!** cancels without asking another question.
