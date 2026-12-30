@@ -91,7 +91,7 @@
     }
   },true);
   addEventListener('keyup',e=>{if(e.key.toLowerCase()==='v')held=null},true);
-  addEventListener('blur',()=>{held=null});
+  addEventListener('blur',()=>{if(!pzKeeps())held=null});
   CXP.qtArm=function(ask,end,due,m){
     if(!active(this)||!ready(this,this.a(0)))return;
     const a=this.a(0),foe=this.a(1),big=charged(foe,m,false);

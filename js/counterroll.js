@@ -106,7 +106,8 @@ let crCanBreak,crBreak;
   };
 
   const partner=s=>B.b.tf?.style==='tag'?B.b.cxBench(s):-1;
-  const cost=s=>B.b.tf?.style==='strikers'?0:partner(s)>=0?65:50;
+  // After eight in a row it is half price: nobody should have to watch a long string.
+  const cost=s=>B.b.tf?.style==='strikers'?0:Math.round((partner(s)>=0?65:50)*(BW.f[s].got>=8?.5:1));
   function crCombo(s){
     const f=BW.f[s];
     // A single assist adds two juggle points without starting a hit string.

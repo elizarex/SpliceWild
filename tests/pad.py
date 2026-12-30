@@ -44,7 +44,7 @@ with sync_playwright() as p:
     ok('it is remembered',E("()=>JSON.parse(localStorage.getItem('splicewild-controls')).key.walk.j")==' ');E("()=>{GP.key.walk={};GP.pad={};gpSave()}")
     # a fight in each system
     for bm in('classic','death','brawl'):
-        E("m=>{for(let i=0;i<8&&!$('talk').hidden&&talkNext;i++)talkNext();S.bmode=m;S.party=[spawn(SP[20],40),spawn(SP[60],40)];healAll();mode='talk';window.R=0;startBattle(S.party,[spawn(SP[30],12)],{biome:'meadow'}).then(r=>R=r,e=>R='ERR '+e)}",bm);pg.wait_for_timeout(3800);c=E("()=>pzCtx()");hp0=E("()=>B&&B.b.a(1).c.hp")
+        E("m=>{for(let i=0;i<8&&!$('talk').hidden&&talkNext;i++)talkNext();S.bmode=m;S.party=[spawn(SP[20],40),spawn(SP[60],40)];healAll();mode='talk';window.R=0;startBattle(S.party,[spawn(SP[30],12)],{biome:'meadow'}).then(r=>R=r,e=>R='ERR '+e)}",bm);pg.wait_for_timeout(1500);pg.wait_for_function("()=>BW&&BW.t>.5&&!(BW.wait>0)||B&&B.wait",timeout=60000);pg.wait_for_timeout(400);c=E("()=>pzCtx()");hp0=E("()=>B&&B.b.a(1).c.hp")
         if bm=='brawl':
             ok('brawl is read as a fight',c=='fight',c);x0=E("()=>[BW.f[0].x,BW.f[0].z]");stick(1,0,600);ok('  the stick moves the fighter',E("()=>BW?[BW.f[0].x,BW.f[0].z]:0")!=x0);y=0
             for q in range(6):

@@ -12,6 +12,7 @@
 | Rooms, shops, cities | `rooms.js places.js megacity.js cityrooms.js skyway.js city*.js halls.js hl*.js` |
 | Food, camp, pubs | `foods.js kitchen.js cookgames.js camp.js nightlife.js nlrooms.js nltext.js` |
 | Trains, cars, race | `metro.js redline.js roadrace.js wheels.js` |
+| The city bus: route, timetable, riding | `bus.js bus_model.js bus_text.js` |
 | Story | `saga.js ch*.js stage.js film.js tales*.js strings.js lore.js bonds.js dread.js rivalarc.js` |
 | People and their timetables | `cast*.js sched.js folk.js circuit.js` |
 | The Underneath (post-game) | `under.js undertext.js undermem.js underend.js` |
