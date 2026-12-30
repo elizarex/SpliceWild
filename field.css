@@ -21,17 +21,19 @@ body #hud #menu button,body #hud #ix-notes,body #battle #acts .cmds button,body 
 body #hud #menu button{min-height:35px;padding-block:5px}
 body #hud #ix-notes{position:absolute;pointer-events:auto;left:18px;top:119px;padding:8px 19px;background:linear-gradient(#097680,#06435d);border-color:#74fff6}
 body #hud #menu button:is(:hover,:focus-visible),body #hud #ix-notes:is(:hover,:focus-visible),
-body #battle #acts button:not(:disabled):is(:hover,:focus-visible),body #fdcamp .cpm button:is(:hover,:focus),
+body #battle #acts button:not(:disabled):is(.cur,:focus-visible),body #battle #acts:not(.keys) button:not(:disabled):hover,body #fdcamp .cpm button:is(:hover,:focus),
 .ix-book button:is(:hover,:focus-visible,[aria-pressed=true]),.ix-arcade button:is(:hover,:focus-visible),
 #battle .ix-strip button:not(.ix-tile):not(:disabled):is(:hover,:focus-visible){
  color:#101b30!important;text-shadow:none!important;background:linear-gradient(#fff598,#ffb31b)!important;border-color:white;box-shadow:0 0 0 2px #ffb31b}
-#battle #acts button:is(:hover,:focus-visible):not(:disabled) :is(b,span,small){color:#101b30;text-shadow:none}
+#battle #acts button:is(.cur,:focus-visible):not(:disabled) :is(b,span,small):not(.cost),#battle #acts:not(.keys) button:hover:not(:disabled) :is(b,span,small):not(.cost){color:#101b30;text-shadow:none}
 #battle .ix-strip{position:absolute;left:2%;top:23%;display:grid;gap:5px;z-index:3}
 #battle .ix-strip[hidden]{display:none}
 #battle .ix-strip>div,#battle .ix-member{display:flex;align-items:center;gap:6px;padding:5px 9px;background:#061229ed;color:#abf5ff;border-left:4px solid var(--ix-sun);border-radius:5px}
 #battle .ix-strip button,#battle .ix-member button{padding:6px 10px;font-size:14px}
 body #battle #acts .ix-orders{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-height:32vh;overflow:auto}
 #battle #acts .ix-orders .ix-member{font-size:14px;flex-wrap:wrap}
+#battle #acts .ix-orders button{position:relative}
+#battle #acts .ix-orders .hkpt{display:none}
 #battle .ix-strip{top:max(106px,14%);left:12px;gap:4px;justify-items:start}
 #battle .ix-strip>div{padding:0;background:none;border:0;gap:0}
 #battle .ix-strip .ix-tile{box-sizing:border-box;display:grid;width:fit-content;height:auto;min-height:0;padding:3px 6px;gap:0;align-content:center;justify-items:center;

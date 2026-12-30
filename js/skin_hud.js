@@ -24,23 +24,42 @@ function hkBench(p){const T=B.b.s[0];if(T.team.length<2||B.opt.spectate)return;c
 
 /* ---------- the command list ---------- */
 const hkTip=el('p',{id:'hktip',hidden:true});$('cmd').append(hkTip);
-const hkRows=()=>[...$('acts').querySelectorAll('.moves>button,.cmds button')].filter(b=>!b.disabled&&b.offsetParent!==null);
+const HK_B='.moves>button,.cmds button,.ix-orders button',hkRows=()=>[...$('acts').querySelectorAll(HK_B)].filter(b=>!b.disabled&&b.offsetParent!==null);
+/* hkX: the column up and down keep to. hkAt: when this list came up. hkPt: where the mouse last really was. hkMem: the row last used in a list */
+let hkX=null,hkAt=0,hkPt='',hkMem={};
+const hkKey=b=>b.closest('.moves')?'m'+[...$('acts').querySelectorAll('.moves>button')].indexOf(b):b.textContent.trim().split(/[ :]/)[0];
 const HK_SAY={guard:'Halves the next hit and gives energy back.',throw:'Try to seal it in a ring. Easier when it is worn down.',swap:'Send in somebody else from the team.',change:'Send in somebody else from the team.',bag:'Use something you are carrying.',run:'Leave the fight.',back:'Back to the list.',awaken:'Spend a full spirit bar and fight awakened for three turns.',speed:'How fast the fight plays.',light:'A light blow. 1 AP.',medium:'A medium blow. 2 AP.',heavy:'A heavy blow. 3 AP.',combo:'Spend the reserve on several deathblows in a row.',finish:'Stop here and save the AP you have left.',unleash:'Let them go, in that order.',undo:'Take the last one off.',queen:'Beat the court first.',resume:'Back to the fight.'};
 function hkSel(b){
-  const A=$('acts');for(const q of A.querySelectorAll('.cur'))if(q!==b)q.classList.remove('cur');if(!b){hkTip.hidden=true;return}b.classList.add('cur');
+  const A=$('acts');/* one arrow only: it leaves the last row when it moves on */for(const q of A.querySelectorAll('.hkpt'))if(q.parentNode!==b)q.remove();for(const q of A.querySelectorAll('.cur'))if(q!==b)q.classList.remove('cur');if(!b){hkTip.hidden=true;return}b.classList.add('cur');
   if(!b.querySelector('.hkpt'))b.append(el('i.hkpt',{'aria-hidden':'true'}));
-  const t=b.closest('.moves')?[...b.querySelectorAll('small')].map(x=>x.textContent).filter(x=>!/^(Strong|Weak) here$/.test(x)).join('. '):b.title||HK_SAY[b.textContent.trim().split(/[ :]/)[0].toLowerCase()]||'';hkTip.textContent=t;hkTip.hidden=!t}
+  const t=b.closest('.moves')?[...b.querySelectorAll('small')].map(x=>x.textContent).filter(x=>!/^(Strong|Weak) here$/.test(x)).join('. '):b.closest('.ix-orders')&&b.textContent.trim()!=='Back'?b.title:b.title||HK_SAY[b.textContent.trim().split(/[ :]/)[0].toLowerCase()]||'';hkTip.textContent=t;hkTip.hidden=!t}
 function hkDress(){
   const A=$('acts'),has_=q=>!!A.querySelector(q);if(!A.childElementCount){hkTip.hidden=true;delete A.dataset.h;return}
-  A.dataset.h=has_('.ringpick')?'Pick a ring':has_('.dbk')?'Strike':has_(':scope>.moves>.dbr')?'Line up':has_('.mv')||has_('.dbl')?'Your move':has_(':scope>.moves canvas')?'Who is next':has_(':scope>p.tiny')?'Paused':'Bag';
+  hkAt=performance.now();hkX=null;
+  A.dataset.h=has_('.ringpick')?'Pick a ring':has_('.ix-orders')?'Team-mates':has_('.dbk')?'Strike':has_(':scope>.moves>.dbr')?'Line up':has_('.mv')||has_('.dbl')?'Your move':has_(':scope>.moves canvas')?'Who is next':has_(':scope>p.tiny')?'Paused':'Bag';
   A.classList.toggle('hkpause',A.dataset.h==='Paused');
-  if(has_('.beat')||has_('.seal')||has_('.bwh')||has_('.dbk')||A.classList.contains('hkpause')){hkTip.hidden=true;return}hkSel(hkRows()[0])}
+  if(has_('.beat')||has_('.seal')||has_('.bwh')||has_('.dbk')||A.classList.contains('hkpause')){hkTip.hidden=true;return}
+  const R=hkRows(),k=B&&hkMem.B===B&&hkMem.id===B.b.a(0).c.id?hkMem[A.dataset.h]:null;hkSel(k&&R.find(b=>hkKey(b)===k)||R[0])}
 new MutationObserver(hkDress).observe($('acts'),{childList:true});
-for(const ev of['pointerover','focusin'])$('acts').addEventListener(ev,e=>{const b=e.target.closest('.moves>button,.cmds button');if(b&&!b.disabled&&!b.closest('.dbk')&&!b.classList.contains('cur'))hkSel(b)});
-/* up and down walk through the list, Enter picks */
+const hkPoint=e=>{const b=e.target.closest&&e.target.closest(HK_B);if(b&&$('acts').contains(b)&&!b.disabled&&!b.closest('.dbk')&&!b.classList.contains('cur')){const t=document.activeElement;if(t&&t!==b&&$('acts').contains(t))t.blur();hkX=null;hkSel(b)}};
+$('acts').addEventListener('focusin',hkPoint);
+/* a list that opens under a mouse at rest does not take the cursor away from the keys */
+$('acts').addEventListener('pointerover',e=>{if(!$('acts').classList.contains('keys')||e.clientX+','+e.clientY!==hkPt)hkPoint(e)});
+addEventListener('pointermove',e=>{const at=e.clientX+','+e.clientY,A=$('acts');if(at===hkPt)return;hkPt=at;if(A.classList.contains('keys')){A.classList.remove('keys');hkPoint(e)}});
+$('acts').addEventListener('click',e=>{const b=e.target.closest(HK_B),h=$('acts').dataset.h;if(!b||!B||!/^(Your move|Line up)$/.test(h))return;const id=B.b.a(0).c.id;if(hkMem.B!==B||hkMem.id!==id)hkMem={B,id};hkMem[h]=hkKey(b)},true);
+/* the arrows go where they point: up and down by row, keeping the column, left and right along the row. Both wrap */
+function hkGo(key){
+  const R=hkRows();if(!R.length)return;const c=R.find(b=>b.classList.contains('cur'))||R[0],q=new Map(R.map(b=>[b,b.getBoundingClientRect()])),p=q.get(c),my=r=>r.top+r.height/2,d=/Down|Right/.test(key)?1:-1;let n;
+  if(/Left|Right/.test(key)){hkX=null;const row=R.filter(b=>Math.abs(my(q.get(b))-my(p))<12).sort((a,b)=>q.get(a).left-q.get(b).left);n=row[(row.indexOf(c)+d+row.length)%row.length]}
+  else{if(hkX===null)hkX=p.left;const off=b=>(my(q.get(b))-my(p))*d,on=R.filter(b=>off(b)>=12),L=on.length?on:R.filter(b=>off(b)<=-12),m=Math.min(...L.map(off));n=L.filter(b=>off(b)-m<12).sort((a,b)=>Math.abs(q.get(a).left-hkX)-Math.abs(q.get(b).left-hkX))[0]||c}
+  $('acts').classList.add('keys');hkSel(n);n.focus({focusVisible:true})}
+/* Enter or Space picks the lit row, whether or not it has the focus. Not in the first moment, for those who are still tapping */
 addEventListener('keydown',e=>{
-  if(mode!=='battle'||!B||!B.wait||BW||!$('sheet').hidden||e.ctrlKey||e.metaKey||e.altKey||!/^Arrow/.test(e.key))return;const R=hkRows();if(!R.length)return;e.preventDefault();
-  const c=R.find(b=>b.classList.contains('cur')),f=document.activeElement===c,i=R.indexOf(c),d=/Down|Right/.test(e.key)?1:-1,n=c&&!f&&i===0&&d>0&&R.length>1?R[1]:R[(i+d+R.length)%R.length];n.focus({focusVisible:true});hkSel(n)});
+  if(mode!=='battle'||!B||!B.wait||BW||!$('sheet').hidden||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(/^Arrow(Up|Down|Left|Right)$/.test(e.key)){if(hkRows().length){e.preventDefault();hkGo(e.key)}return}
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  const c=hkRows().find(b=>b.classList.contains('cur')),t=document.activeElement;if(!c||t===c||t&&t.matches('button,input')&&!$('acts').contains(t))return;
+  e.preventDefault();if(!e.repeat&&performance.now()-hkAt>300)c.click()});
 
 /* ---------- pills ---------- */
 const HK_KIND=[[/reached level|level \d+!/i,'gold','Level up'],[/learned|worked out|teaches|new move|knows? .* now/i,'blue','New move'],[/sealed|tamed|hatch|joins? (you|the team)|leads the team|heart/i,'green','Team'],
