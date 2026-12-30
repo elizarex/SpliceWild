@@ -50,12 +50,34 @@ function pzOk(){
   if(mode==='battle'&&B&&B.wait&&!pzTop()){const c=$('acts').querySelector('button.cur:not(:disabled)')||$('acts').querySelector('button:not(:disabled)');if(c)c.click();return}
   if(a&&gpTyping(a)){a.blur();return pzMove('d')}const e=pzHit('Enter');if(!e.defaultPrevented&&!pzHit(' ').defaultPrevented)pzMove('d')}
 const PZ_NAMES=['Marnie','Wilf','Odette','Bram','Juno','Tully','Ines','Rook','Fern','Casper','Nadia','Otis','Pip','Selma','Hugo','Wren'];
+/* ---------- the controller's own cursor ----------
+   The browser only draws its focus ring while the game has the focus, and not at all when a page opens with nothing chosen.
+   So this one is ours: it sits on whatever A will press, over every window, and picks a first thing by itself. */
+let pzCur=null,pzCurT=0,pzCurTop=null;
+function pzMark(menu,ctx,now){
+  const hide=()=>{if(pzCur&&!pzCur.hidden){pzCur.hidden=true;try{pzCur.hidePopover()}catch(e){}pzCurTop=null}};
+  if(!menu||!gpPadOn)return hide();
+  let e=null;const top=pzTop(),box=pzBox();
+  if(ctx==='cmd'){e=$('acts').querySelector('button.cur');if(!e||e.querySelector('.hkpt'))return hide()}
+  else{
+    const a=document.activeElement;if(a&&a!==box&&a!==document.body&&box.contains(a)&&a.getClientRects().length&&!a.matches('dialog,[tabindex="-1"]:not(button)'))e=a;
+    else{e=[...box.querySelectorAll('.cur')].find(q=>q.getClientRects().length)||null;
+      if(!e&&now>pzCurT){pzCurT=now+150;const L=pzThings(box);e=L.find(q=>q.matches('.on,.sun,.coral,.chosen,.at,[aria-pressed=true]'))||L[0]||null;if(e&&!gpTyping(e))e.focus({focusVisible:true,preventScroll:true})}}
+  }
+  if(!e){if(!pzCur||pzCur.hidden||now>pzCurT-1)hide();return}
+  if(!pzCur){pzCur=el('div',{id:'pzcur'},el('i'));pzCur.setAttribute('popover','manual');pzCur.setAttribute('aria-hidden','true');pzCur.hidden=true;document.body.append(pzCur)}
+  if(pzCur.hidden||pzCurTop!==(top||document.body)){pzCurTop=top||document.body;try{pzCur.hidePopover()}catch(q){}pzCur.hidden=false;try{pzCur.showPopover()}catch(q){}}
+  const r=e.getBoundingClientRect(),s=`translate(${Math.round(r.left)}px,${Math.round(r.top)}px)`;
+  if(pzCur.at!==s+r.width+r.height){pzCur.at=s+r.width+r.height;pzCur.style.transform=s;pzCur.style.width=Math.round(r.width)+'px';pzCur.style.height=Math.round(r.height)+'px'}
+}
+document.head.append(el('style',`#pzcur{all:unset;position:fixed;left:0;top:0;margin:0;z-index:2147483000;pointer-events:none;box-sizing:border-box;border-radius:8px;box-shadow:0 0 0 3px #ffc23c,0 0 0 6px #0c0a10,0 0 18px 6px rgba(255,194,60,.45);transition:transform .09s ease-out,width .09s,height .09s}#pzcur[hidden]{display:none}
+#pzcur i{position:absolute;left:-19px;top:50%;width:30px;height:26px;margin-top:-13px;background:linear-gradient(180deg,#fff,#ffd35a 45%,#c2540a 55%,#6a1c02);clip-path:polygon(0 50%,22% 40%,30% 0,46% 34%,100% 50%,46% 66%,30% 100%,22% 60%);animation:pzcur .7s ease-in-out infinite}@keyframes pzcur{50%{transform:translateX(-5px)}}@media (prefers-reduced-motion:reduce){#pzcur{transition:none}#pzcur i{animation:none}}`));
 /* ---------- every frame ---------- */
 function pzTick(now){
   requestAnimationFrame(pzTick);let L;try{L=navigator.getGamepads?navigator.getGamepads():[]}catch(e){PZ.barred=1;return}const pads=[...L].filter(q=>q&&q.connected),busy=q=>q.buttons.some(b=>b.pressed||b.value>.5)||q.axes.slice(0,2).some(v=>Math.abs(v)>.6&&Math.abs(v)<=1);
   /* Windows often shows one controller twice. The one in use keeps the job until it has been still for a while and another is pressed */
   let p=pads.find(q=>q.index===PZ.ix&&q.id===PZ.id);if(p&&busy(p))PZ.act=now;if(!p||now-(PZ.act||0)>700){const o=pads.find(q=>q!==p&&q.buttons.some(b=>b.pressed||b.value>.5));if(o){if(p)pzAllUp();p=o;PZ.act=now;PZ.was=[]}else if(!p)p=pads.find(q=>q.mapping==='standard')||pads[0]||null}if(p)PZ.ix=p.index;
-  if(!p){if(PZ.id){PZ.id='';pzAllUp();gpPadOff();if(typeof toast==='function')toast('The controller has gone. The keyboard still works.')}return}
+  if(!p){pzMark();if(PZ.id){PZ.id='';pzAllUp();gpPadOff();if(typeof toast==='function')toast('The controller has gone. The keyboard still works.')}return}
   if(PZ.id!==p.id){PZ.id=p.id;PZ.fam=pzFam(p.id);PZ.was=[];const known=p.mapping==='standard'||GP.raw[p.id]||pzKnown(p);if(typeof toast==='function')toast(known?`${pzTitle[PZ.fam]} connected. The buttons are in Options, Controls.`:'This controller is new here. Teach it in Options, Controls.')}
   if(document.hidden||!document.hasFocus()&&window.top===window&&!window.GP_TEST){if(Object.keys(PZ.keys).length)pzAllUp();return}
   if(!document.hasFocus()&&!window.GP_TEST&&now>(PZ.fc||0)&&p.buttons.some(b=>b.pressed)){PZ.fc=now+1500;try{window.focus()}catch(e){}}
@@ -63,12 +85,14 @@ function pzTick(now){
   const r=pzRead(p),b=PZ.now=r.b.map(v=>v>.4),was=PZ.was,dt=Math.min(.05,(now-PZ.last)/1000||.016);PZ.last=now;PZ.ax=r.ax;const hit=i=>i>=0&&b[i]&&!was[i];PZ.was=b;
   {const n=$('cp-live');if(n&&now>(PZ.lv||0)){PZ.lv=now+60;const w=b.map((v,i)=>v?pzLabel(i):'').filter(Boolean),s=v=>(v<0?'-':'+')+Math.abs(v).toFixed(1);n.textContent=`${w.join(' ')||'Press anything'}   Sticks ${r.ax.map(s).join(' ')}`}}
   if(PZ.ear){for(let i=0;i<16;i++)if(hit(i)){const f=PZ.ear;PZ.ear=null;f(i);break}return}
-  if(b.some((v,i)=>v&&!was[i])||Math.hypot(r.ax[0],r.ax[1])>.5)gpPadUse();if(!gpPadOn)return;
-  const ctx=pzCtx();if(ctx!==PZ.ctx){pzAllUp();PZ.ctx=ctx;PZ.dir='';PZ.lock=b.slice()}
+  if(document.getElementById('axStudio'))return pzMark();/* the studio reads PZ.now itself */
+  const woke=!gpPadOn;if(b.some((v,i)=>v&&!was[i])||Math.hypot(r.ax[0],r.ax[1])>.5)gpPadUse();if(!gpPadOn)return;
+  const ctx=pzCtx();if(ctx!==PZ.ctx){pzAllUp();PZ.ctx=ctx;PZ.dir='';PZ.lock=woke?null:b.slice()}/* the press that wakes the controller counts */
   /* a button that opened something does not also press the thing it opened */
   if(PZ.lock)for(let i=0;i<16;i++)if(!b[i])PZ.lock[i]=false;const on=i=>i>=0&&b[i]&&!(PZ.lock&&PZ.lock[i]);
   let[x,y]=r.ax;const dp=[(b[15]?1:0)-(b[14]?1:0),(b[13]?1:0)-(b[12]?1:0)],menu=ctx==='menu'||ctx==='cmd';if(menu||ctx==='games'||GP.dpad)if(dp[0]||dp[1]){x=dp[0];y=dp[1]}
   const D=GP.inv?-1:1;
+  pzMark(menu,ctx,now);
   if(menu){
     const d=Math.max(Math.abs(x),Math.abs(y))<.5?'':Math.abs(x)>Math.abs(y)?(x<0?'l':'r'):y<0?'u':'d';if(d!==PZ.repD){PZ.repD=d;PZ.rep=now+340;if(d)pzStep(d)}else if(d&&now>PZ.rep){PZ.rep=now+95;pzStep(d)}
     const box=pzBox(),sc=[...box.querySelectorAll('#pbody,.cc-page:not([hidden]),.wr-grid,#pbody>.cols>div')].find(e=>e.scrollHeight>e.clientHeight+4);if(sc&&Math.abs(r.ax[3])>.1)sc.scrollTop+=r.ax[3]*900*dt;

@@ -48,7 +48,7 @@
       if(roll()>=.13+.2*love+(low?.22:0))return;
     }
     const v=roll();
-    if(gdStart(s,i,forced||v<.18?'perfect':v<.42?'late':'normal')===false)return;
+    if(gdStart(s,i,forced?(v<.5?'perfect':'normal'):'late')===false)return;
     r.pending={forced};
     r.turn=b.turn;
   }
@@ -58,7 +58,8 @@
     if(!p)return;
     r.pending=null;
     if(B.skip||(!BW&&r.turn!==B.b.turn))return;
-    if(p.forced)r.cover=null;
+    // Only Cover puts up a real shield. By chance the blow gets through, so say so.
+    if(p.forced)r.cover=null;else pop(s,'Too late!','#ffd45c',.8);
     if(BW)r.next=BW.t+3;
     gdHit(s);
   }

@@ -1,4 +1,4 @@
-﻿// Register after the old rig, IK and all battle modes. Keep the existing
+// Register after the old rig, IK and all battle modes. Keep the existing
 // timing, including clips that begin part way through a wind-up.
 {
   const old=monModel;

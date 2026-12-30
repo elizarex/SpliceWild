@@ -35,7 +35,7 @@ run(['data','lines','creature','dex','voidex','dex3','dex4','world','arsenal','b
 run(head('deathblow','/* ---------- screen')+head('combatx','/* ---------- saved'));
 run(read('relay').split('\n').filter(l=>/^const ix(Bench|Valid)=/.test(l)).join('\n'));
 run(head('turntag','// Both menus')+'\n}');
-run("let menu=noop,plate=noop,addEventListener=noop,CX_PLAY={},specAct=noop,cxGuide=noop;");
+run("let pop=noop,menu=noop,plate=noop,addEventListener=noop,CX_PLAY={},specAct=noop,cxGuide=noop;");
 run(read('counterturn'));
 run(head('clash','/* ---------- what you see')+head('bloodrush','/* will it cut'));
 run(`
@@ -96,7 +96,9 @@ const before=['classic','death'].map(m=>run("simulate('"+m+"')"));
 run(read('guardrule'));
 cues.length=0;
 assert.deepEqual(run('brawlHits()'),damage);
-assert.deepEqual(cues.map(c=>c.join('/')),['start/0/1/perfect','hit/0','start/1/1/perfect','hit/1']);
+// Cover holds, now and then perfectly. A chance jump is always late, because the rules let that blow through.
+const held=c=>c.map(x=>x==='normal'?'perfect':x);
+assert.deepEqual(cues.map(c=>held(c).join('/')),['start/0/1/perfect','hit/0','start/1/1/perfect','hit/1']);
 console.log('Brawl fractional damage and shields matched.');
 for(const [i,mode] of ['classic','death'].entries()){
   cues.length=0;
@@ -133,7 +135,7 @@ for(const bm of ['classic','death','brawl'])for(const s of [0,1]){
   assert.equal(cues.length,0);
   const snapshot=JSON.stringify(b.s);
   hit();hit();
-  assert.deepEqual([...cues],[['start',s,2,'perfect'],['hit',s]]);
+  assert.deepEqual([...cues].map(held),[['start',s,2,'perfect'],['hit',s]]);
   assert.equal(JSON.stringify(b.s),snapshot);
 
   cues.length=0;
@@ -143,7 +145,7 @@ for(const bm of ['classic','death','brawl'])for(const s of [0,1]){
     if(s===0)dgGo();else{arena.filmed=true;play([attack,impact]);arena.filmed=false}
     assert.equal(cues.length,1);
     stHit(s);jolt(at,s);
-    assert.deepEqual([...cues],[['start',s,2,'perfect'],['hit',s]]);
+    assert.deepEqual([...cues].map(held),[['start',s,2,'perfect'],['hit',s]]);
   }
   cues.length=0;
   arena.interrupted=true;
@@ -159,7 +161,7 @@ for(const bm of ['classic','death','brawl'])for(const s of [0,1]){
   for(const cue of cues)if(cue[0]==='start'){
     assert.equal(cue[1],s);assert.equal(cue[2],1);variants.add(cue[3]);
   }
-  assert.equal([...variants].sort().join(),'late,normal,perfect');
+  assert.equal([...variants].sort().join(),'late');
   assert(cues.length>0&&cues.length<500);
   const ordinary=cues.length;
   lead.c.hp=1;

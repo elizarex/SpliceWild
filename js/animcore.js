@@ -1,4 +1,4 @@
-﻿/* Animation exchange v1. Compile once, accumulate into the caller's pose.
+/* Animation exchange v1. Compile once, accumulate into the caller's pose.
    All clocks belong to the caller. No geometry, timers or sample arrays here. */
 const axCore=(()=>{
   const keys=Object.keys(zeroPose()),pairs={aR:'aL',oR:'oL',lA:'lB',kA:'kB',oA:'oB',eR:'eL'};

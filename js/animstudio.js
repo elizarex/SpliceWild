@@ -184,10 +184,10 @@
     function tick(now){
       if(playing&&last){time+=(now-last)*Number(get('Rate').value)/doc.len;if(time>=1){if(get('Loop').checked)time%=1;else{time=1;play(false)}}draw()}
       last=now;
-      const pad=navigator.getGamepads?.()[0];
+      const pad=PZ.pad&&PZ.now;
       if(pad){
         let next=0;
-        for(const i of [0,1,14,15])if(pad.buttons[i]?.pressed)next|=1<<i;
+        for(const i of [0,1,14,15])if(pad[i])next|=1<<i;
         const down=next&~buttons;buttons=next;
         if(down&2){close();return}
         if(down&1)play(!playing);
