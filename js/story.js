@@ -74,32 +74,41 @@ function puffAt(x,y,n=8){if(isStill.matches)return;const h=heightAt(x+.5,y+.5);f
 /* a clear line of tiles away from the player, for things to charge along */
 function runway(x,y,not){let best=null;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){if(not&&a===not[0]&&b===not[1])continue;let n=0;while(n<7&&!solidAt(x+a*(n+1),y+b*(n+1)))n++;if(!best||n>best.n)best={a,b,n}}return best}
 const runRoom=l=>runway(S.x,S.y,Math.abs(l.dx-S.x)>Math.abs(l.dy+1-S.y)?[Math.sign(l.dx-S.x),0]:[0,-1]);
-async function ambush(){
+function edStarterKit(){
+  if(S.story!==1)return;
+  S.story=2;S.bag.ring=(S.bag.ring||0)+8;S.bag.tonic=(S.bag.tonic||0)+3;save(true);
+}
+async function ambush(resume=null){
   if(S.story!==1||mode!=='world')return;P.path=[];after=null;keys.clear();hold=null;mode='talk';$('hud').hidden=true;$('toasts').replaceChildren();await wait(180);
   const l=storyB('lab'),R=runRoom(l),n=Math.max(1,R.n),X=S.x,Y=S.y;
   const pool=SP.filter(s=>s.rar===0&&['quad','brute','biped','anthro'].includes(s.ph.torso)&&!s.queen),sp=pool.find(s=>s.ph.torso==='brute')||pool.find(s=>s.types[0]==='Normie')||pool[0]||SP[0],c=spawn(sp,4,makeRng(S.seed+'ambush'));c.b={...c.b,hp:Math.round(c.b.hp*.8)};c.hp=maxHp(c);
   sceneZoom=1;const M={id:'foe',m:c,fx:X+R.a*n,fy:Y+R.b*n,scale:1.35,yaw:0};storyCast=[M];
+  let T,pick;
+  if(resume){
+    pick=resume;T={id:"prof",l:TANSY,fx:l.dx,fy:l.dy+1,yaw:0};storyCast.push(T);faceTo(T,X,Y);
+  }else{
   S.dir=R.a?(R.a>0?2:1):R.b>0?0:3;cry(c,'angry',{vol:.6});P.cue=['look',700];await wait(650);await say('Something behind you',['It breathes in. It takes a very long time to breathe in.'],null);
   P.cue=['startle',700];snd('alert');M.cue=['roar',900];cry(c,'angry');await wait(800);
   await glide(M,X+R.a*1.15,Y+R.b*1.15,190*n+80);puffAt(M.fx,M.fy);snd('thud');P.cue=['stumble',1500];if(!isStill.matches)camKick=.35;await wait(500);M.cue=['roar',1100];cry(c,'call');await wait(600);
   await say('You',['No monster. No sword. One clean shirt, tucked in.','This is it. Eaten outside a laboratory, on time for once.'],HERO);
   M.cue=['overhead',1500];cry(c,'angry');await wait(480);
   /* the door bangs open */
-  const T={id:'prof',l:TANSY,fx:l.dx,fy:l.dy+1,yaw:0};storyCast.push(T);snd('door');snd('alert');T.cue=['point',700];const sx=X+R.a*.75,sy=Y+R.b*.75;
+  T={id:'prof',l:TANSY,fx:l.dx,fy:l.dy+1,yaw:0};storyCast.push(T);snd('door');snd('alert');T.cue=['point',700];const sx=X+R.a*.75,sy=Y+R.b*.75;
   const L1=say('Professor Tansy',['NOT ON MY DOORSTEP!'],TANSY);await glide(T,X-R.a*.1+(R.b?.85:0),Y-R.b*.1+(R.a?.85:0),360,.35);await glide(T,sx,sy,130);puffAt(T.fx,T.fy,10);T.cue=['kick',420];
   snd('boom');M.cue=['knock',1100];cry(c,'hurt');if(!isStill.matches)camKick=.5;const bx=Math.min(n,4);await glide(M,X+R.a*bx,Y+R.b*bx,420,1.1);puffAt(M.fx,M.fy,12);snd('thud');M.cue=['stumble',1500];M.yaw=Math.atan2(X-M.fx,Y-M.fy+.001);await L1;
   T.cue=['facepalm',1100];faceTo(T,X,Y);S.dir=R.a?(R.a>0?2:1):R.b>0?0:3;P.cue=['gasp',900];mode='talk';
   await say('Professor Tansy',['Are you bitten? Chewed? Lightly licked?','You are the one from across the square! You are early. Nobody is ever early. It threw me.',"I left my own monsters inside, and that one is getting up. There are three asleep in my hat. Take one. Quickly, dear."],TANSY);
-  S.hatRush=1;const pick=await chooseStarter();T.cue=['cheer',1000];
+  S.hatRush=1;pick=await chooseStarter();T.cue=['cheer',1000];
+  }
   await say('Professor Tansy',[`${nameOf(pick)}! Good. It bites. Today that is a feature.`,'A big square closes in on a small one. Hit when they meet, and keep hitting. That is the whole secret.','Go on. I will be right behind you. Well behind you.'],TANSY);
   M.cue=['roar',900];cry(c,'angry');await glide(M,X+R.a*1.6,Y+R.b*1.6,420);
   let won=false,tries=0;while(!won){
     c.hp=Math.max(1,Math.round(maxHp(c)*(tries?.6:1)));pick.hp=maxHp(pick);const r=await startBattle(S.party,[c],{biome:'meadow',story:1});won=r.over==='win';tries++;mode='talk';
     if(!won){pick.hp=maxHp(pick);await say('Professor Tansy',['Up, up! It is only winded, and so are you. I have rubbed something on it. Do not ask what.','Again. Watch the squares. Hit when they meet.'],TANSY)}}
   M.cue=['startle',500];cry(c,'faint',{vol:.6});await glide(M,X+R.a*Math.max(3,n),Y+R.b*Math.max(3,n),620,.3);puffAt(M.fx,M.fy);storyCast=storyCast.filter(q=>q!==M);snd('win');P.cue=['cheer',1500];T.cue=['dance',1800];
-  S.story=2;pick.hp=maxHp(pick);save(true);await wait(700);
+  pick.hp=maxHp(pick);edStarterKit();await wait(700);
   await say('Professor Tansy',[`It ran! From YOU! And from ${nameOf(pick)}, but I am giving you half.`,'Keep it. Anyone who sticks with you through that has already decided.','Take these too. Soul rings and tonics. Wear a wild one down, throw a ring, push three locks shut. Too fast and the red bar fills.'],TANSY);
-  S.bag.ring=(S.bag.ring||0)+8;S.bag.tonic=(S.bag.tonic||0)+3;snd('up');toast('You get 8 Soul Rings and 3 Tonics.');await say('Professor Tansy',['Come by the lab whenever you like. And go and see your mother. News travels fast here and she is faster.'],TANSY);
+  snd('up');toast('You get 8 Soul Rings and 3 Tonics.');await say('Professor Tansy',['Come by the lab whenever you like. And go and see your mother. News travels fast here and she is faster.'],TANSY);
   await glide(T,l.dx,l.dy+1,620);snd('door');storyCast=[];sceneZoom=0;mode='world';$('hud').hidden=false;hud();checkGoals();save(true);
 }
 function chooseStarter(){return new Promise(res=>{
@@ -109,7 +118,7 @@ function chooseStarter(){return new Promise(res=>{
 /* the short way in, for anyone who has been here before */
 async function meetProfessor(){
   mode='talk';$('hud').hidden=true;await say('Professor Tansy',[`You made it to ${W.name}! Nobody has mapped this island. It grows a new one every time somebody asks.`,'Three monsters have been sleeping in my hat. One should go with you.'],TANSY);
-  const c=await chooseStarter();S.story=2;S.bag.ring=(S.bag.ring||0)+8;S.bag.tonic=(S.bag.tonic||0)+3;
+  const c=await chooseStarter();edStarterKit();
   await say('Professor Tansy',[`${nameOf(c)}! A fine choice. It has been chewing the brim anyway.`,'Soul rings and tonics, for the tall grass. Wear one down, throw a ring, push three locks shut. Too fast and the red bar fills.','In a fight, a big square closes in on a small one. Hit when they meet, and keep hitting. That is the whole secret.'],TANSY);mode='world';$('hud').hidden=false;hud();save(true);
 }
 

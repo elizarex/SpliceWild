@@ -150,7 +150,7 @@ function ixBook(n){
   const i=ixCaseIndex(n),records=Object.entries(ixJournal().cases||{}).filter(([,v])=>v.witness===n.id);
   const last=records.at(-1),line=last?ixCases[last[0]][9+last[1].plan]:'A word, or shall we open the field book?';
   const opts=['Talk','Field notes'];if(i>=0)opts.push(ixCases[i][1]);opts.push('Leave');
-  const ans=await say(n.n,[line],LOOKS[n.look],opts);
+  const ans=await edWitness(n,[line],opts);
   mode='world';if(ans===0)return talk(n);if(ans===1)ixBook(n);
   if(ans===2&&i>=0)return ixInquiry(n,i);
 }}
@@ -168,21 +168,21 @@ async function ixStart(i,n){
       won=true;
     }else if(k===3||k===4){
       const game=chapter*2+k-3;
-      await say(n.n,[story[1],story[2]],LOOKS[n.look]);
+      await edWitness(n,[story[1],story[2]]);
       won=await ixArcade(game);
-      await say(n.n,[won?story[3]:'We can try again. I kept your place.'],LOOKS[n.look]);
+      await edWitness(n,[won?story[3]:'We can try again. I kept your place.']);
     }else{
       const rng=makeRng(S.seed+'/field/'+i),species=SP.filter(m=>m&&m.rar<3&&!m.queen&&!m.titan);
       const pair=k===5||k===1&&fit.length>1,tag=k===6;
       const foes=Array.from({length:pair||tag||k===2?2:1},(_,j)=>spawn(rng.pick(species),clamp(c.lv+(chapter%3)-1-j,2,50),rng));
       if(k<3)await ixFilm(n,c,foes[0],story);
-      else await say(n.n,[story[1],story[2]],LOOKS[n.look]);
+      else await edWitness(n,[story[1],story[2]]);
       const result=await startBattle(S.party,foes,{trainer:1,foeName:n.n,look:LOOKS[n.look],biome:W.biome(S.x,S.y),
         classic:pair||k===7,ixPair:pair,ixTag:tag,ixField:k===7,smart:chapter>4});
       won=await settle(result);
       if(!won)return;
       mode='talk';$('hud').hidden=true;
-      if(k<3)await ixFilm(n,c,foes[0],story,true);else await say(n.n,[story[3]],LOOKS[n.look]);
+      if(k<3)await ixFilm(n,c,foes[0],story,true);else await edWitness(n,[story[3]]);
     }
     if(won){
       ixJournal().done['e'+i]=outcome;addLove(c,k>=8?14:8);
