@@ -38,8 +38,8 @@ const {pathToFileURL}=require('node:url'),path=require('node:path');
         for(let j=0;j<2;j++){
           CLIPS[n]=j?current:f;
           const m=monModel(c),r=m.userData.rig;r.seed=0;m.rotation.y=.7;
-          m.userData.tick(.4,0,true);r.play(n,700,{at:t,keep:1});m.userData.tick(.401,0,true);
-          x.drawImage(snap(m,140,{y:.7,d:4.5}),X+134+j*138,Y-12);
+          m.userData.tick(.4,0,true);r.play(n,700,{keep:1});for(let frame=1;frame<=24;frame++)m.userData.tick(.4+t*.7*frame/24,0,true);
+          x.drawImage(snap(m,112,{y:1,d:5.3}),X+144+j*138,Y+2);
           freeModel(m);
         }
         i++;
