@@ -2,7 +2,19 @@
    personSnap keeps its name and gives back a 192 pixel canvas; a look can carry p:{} to pin down age, build and damage. */
 const FACE_N=192,portraits=new Map();
 const rgba=(c,a=1)=>`rgba(${c.map(v=>Math.round(clamp01(v)*255)).join()},${a})`;
+// One neutral proof. Keep the painted version for missing or loading art.
+const ptPellowArt=new Image();
+ptPellowArt.src='img/portraits/pellow.webp';
+let ptPellowCanvas;
 function personSnap(l,face=''){
+  if(ptPellowArt.naturalWidth&&l.shirt==='#24304e'&&pmStudyLook(l)==='pellow'){
+    if(!ptPellowCanvas){
+      ptPellowCanvas=document.createElement('canvas');
+      ptPellowCanvas.width=ptPellowCanvas.height=FACE_N;
+      ptPellowCanvas.getContext('2d').drawImage(ptPellowArt,0,0,FACE_N,FACE_N);
+    }
+    return ptPellowCanvas;
+  }
   const k=JSON.stringify(l)+(face?'t':'')+dread();let v=portraits.get(k);if(v)return v;
   v=l.skin==='#c9a06a'?paintBag(l):paintPortrait(l,!!face);portraits.set(k,v);if(portraits.size>160)portraits.delete(portraits.keys().next().value);return v;
 }

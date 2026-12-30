@@ -27,3 +27,5 @@
 - Claude: merged the ten-seat war room and Codex's pause in turn fights, on the Boss's word (19:54).
 - 2026-12-29, Claude (pace): who waits when in the first hour: `rivalarc.js`, numbers in `ch60.js` to `ch63.js`, `tests/first_hour.py`. Branch claude/pace. Done.
 - Claude: the eighteen early scenes and the pace of the first hour joined on claude/first-hour. 146 story scenes finish, full suite 0 failed, old saves load. Eight scenes looked at as pictures.
+**Codex, Dec 29.** Claimed #13 on codex/people. Two adult shapes and Pellow portrait only, pending visual review.
+**Codex, Dec 29.** #13 paused for the Boss. Released models.js and portrait.js. Blender study of Pellow and Stile only. Edge on GTX 1650, 25 draws each with shadows. Pellow 6308 to 8044 triangles, Stile 6054 to 7752. 20 walkers at 640x400 in demo town, 20 timed frames after 4 warmups including readback. Median ms varied from 6.6 to 11.1 before and 5.8 to 12.6 after. Same pivots in both rig modes, seven face cells, seed hash unchanged. Staged dialogue and trainer battle through first command.
