@@ -11,11 +11,11 @@ const WHITE=[1,1,1];
 const GLC=document.getElementById('gl');
 let R3=null;try{R3=new THREE.WebGLRenderer({canvas:GLC,antialias:false,alpha:false,powerPreference:'high-performance'});R3.autoClear=false;R3.info.autoReset=false}catch(e){console.warn('WebGL is not available')}
 const GL2=!!(R3&&R3.capabilities.isWebGL2);
-const U={uRes:{value:new THREE.Vector2(320,240)},uTime:{value:0},uSun:{value:new THREE.Vector3(-.45,.85,.6).normalize()},uAmb:{value:new THREE.Vector3(.56,.56,.66)},uSunC:{value:new THREE.Vector3(.62,.58,.48)},uFog:{value:new THREE.Vector2(30,60)},uFogC:{value:new THREE.Color(0x88bbee)},uFocus:{value:new THREE.Vector4(0,0,0,0)},uNight:{value:0},uDim:{value:new THREE.Vector3(1,1,1)},uWarp:{value:0},uSort:{value:1},uPx:{value:1},uRimC:{value:new THREE.Vector3(.5,.6,.8)},uHdr:{value:0},uEnv:{value:null}};
+const U={uRes:{value:new THREE.Vector2(320,240)},uTime:{value:0},uSun:{value:new THREE.Vector3(-.45,.85,.6).normalize()},uAmb:{value:new THREE.Vector3(.56,.56,.66)},uSunC:{value:new THREE.Vector3(.62,.58,.48)},uFog:{value:new THREE.Vector2(30,60)},uFogC:{value:new THREE.Color(0x88bbee)},uFocus:{value:new THREE.Vector4(0,0,0,0)},uNight:{value:0},uDim:{value:new THREE.Vector3(1,1,1)},uWarp:{value:0},uSort:{value:1},uPx:{value:1},uRimC:{value:new THREE.Vector3(.5,.6,.8)},uHdr:{value:0},uEnv:{value:null},uToon:{value:0}};
 const VS=`
 attribute vec3 color; attribute float sway,gloss; attribute vec4 cen; uniform float uSort;
 uniform vec2 uFog; uniform float uTime,uNight,uHdr; uniform vec3 uSun,uAmb,uSunC; uniform vec2 uScroll;
-varying vec3 vC,vN,vP; varying vec2 vT; varying float vF,vD,vA,vG;
+varying vec3 vC,vN,vP,vB,vS; varying vec2 vT; varying float vF,vD,vA,vG,vL; uniform float uToon;
 void main(){
   vec4 wp=modelMatrix*vec4(position,1.);
   if(sway>0.){float q=sin(uTime*1.7+wp.x*.9+wp.z*.7)+.5*sin(uTime*2.9+wp.x*2.1); wp.x+=q*sway; wp.z+=q*sway*.35;}
@@ -24,6 +24,8 @@ void main(){
   float d=max(0.,dot(n,uSun)*.82+.18);                                       /* light wraps a little past the edge */
   vec3 lit=color*(uAmb*mix(vec3(.4,.43,.62),vec3(.84,.92,1.08),n.y*.5+.5)+uSunC*max(0.,dot(n,uSun)*.95+.05)*1.62);      /* lit once per vertex, sky above, bounce below */
   vC=sway<-1.5?mix(lit,vec3(1.5,1.12,.5)*(1.+uHdr*1.15),uNight):sway<-.5?color*(1.+uHdr*.9*smoothstep(.95,1.35,max(color.r,max(color.g,color.b)))):lit;        /* -1 always glows, -2 glows at night. uHdr: a picture that can hold more than white gets real lamps (cinema.js) */
+  /* the anime light: the colour without its light, how far it faces the sun, and the light it would have in full */
+  vL=sway<-.5?9.:dot(n,uSun); vB=color; vS=uAmb*vec3(.80,.86,1.)+uSunC*1.28;
   vT=uv+uScroll; vA=clamp(1.-(-sway-1.)/.4,0.,1.);                           /* smoke fades through its sway value */
   float f=clamp((p.w-uFog.x)/(uFog.y-uFog.x),0.,1.); vF=sway<-.5&&sway>-1.5?0.:f*f*(3.-2.*f);
   vN=normalize((viewMatrix*vec4(n,0.)).xyz); vP=vp.xyz; vG=gloss; vD=p.w;
@@ -34,7 +36,7 @@ void main(){
 const BAYER=`float b2(vec2 a){a=floor(a);return fract(a.x/2.+a.y*a.y*.75);} float b4(vec2 a){return b2(.5*a)*.25+b2(a);}`;
 const FS=`precision highp float;
 uniform sampler2D map,uEnv; uniform vec3 uFogC,uRimC; uniform vec4 uFocus; uniform float uFade,uFlash,uStip,uDimK,uPx,uRim,uLum; uniform vec3 uDim; uniform vec2 uFace;
-varying vec3 vC,vN,vP; varying vec2 vT; varying float vF,vD,vG; ${BAYER}
+varying vec3 vC,vN,vP,vB,vS; varying vec2 vT; varying float vF,vD,vG,vL; uniform float uToon; ${BAYER}
 void main(){
   vec2 q=vT; if(uFace.x+uFace.y>0.&&q.x>.25&&q.x<.5&&q.y<.3333) q=vec2(q.x-.25+uFace.x*.25,q.y+uFace.y*.3333);   /* swap the painted face */
   vec4 t=texture2D(map,q); float a=clamp((t.a-.5)/max(fwidth(t.a),.02)+.5,0.,1.);
@@ -43,8 +45,14 @@ void main(){
   if(k<.999) a*=clamp(k+(b4(gl_FragCoord.xy)-.47)*.3,0.,1.);
   if(a<.06) discard;
   vec3 N=normalize(vN),V=normalize(-vP); vec3 c=t.rgb*uLum*vC;
+  /* two flat tones with a clean edge; the shadow turns violet instead of black; a few printed dots where they meet; an ink line where a form turns away */
+  if(uToon>.5&&vL<5.){float w=max(fwidth(vL),.012),e=smoothstep(.08-w,.08+w,vL),dp=smoothstep(-.62-w,-.62+w,vL); vec3 b=t.rgb*uLum*vB; b=mix(vec3(dot(b,vec3(.299,.587,.114))),b,1.16);
+    vec3 full=b*vS*mix(1.,1.07,smoothstep(.72-w,.72+w,vL)),sh=b*vS*vec3(.60,.50,.76)+vec3(.012,.0,.035)*vS,deep=b*vS*vec3(.44,.34,.62);
+    vec2 g=mat2(.866,.5,-.5,.866)*gl_FragCoord.xy/max(uPx,1.); float k2=1.-smoothstep(0.,.22,.08-vL); if(vL<.08) sh=mix(sh,full,step(length(fract(g/4.)-.5),.38*k2)*.7);
+    c=mix(mix(deep,sh,dp),full,e);
+    if(uStip<.5) c*=mix(vec3(.20,.13,.24),vec3(1.),smoothstep(.10,.24,abs(dot(N,V))));}
   if(vG>.01){vec3 r=reflect(-V,N); vec2 e=r.xy/(2.*sqrt(r.x*r.x+r.y*r.y+(r.z+1.)*(r.z+1.))+1e-4)+.5; vec3 m=texture2D(uEnv,e).rgb; c=mix(c,c*(.35+m*1.5)+m*m*m*.42*(.4+.6*dot(vC,vec3(.333))),min(1.,vG));}
-  float rim=pow(1.-max(0.,abs(dot(N,V))),2.6)*(.55+.45*N.y); c+=uRimC*rim*uRim*(.45+t.rgb*.55);
+  float rim=pow(1.-max(0.,abs(dot(N,V))),2.6)*(.55+.45*N.y); if(uToon>.5) rim=uStip>.5?rim*.5:step(.30,rim)*step(rim,.62)*.55*step(.0,vL); c+=uRimC*rim*uRim*(.45+t.rgb*.55);
   c=mix(mix(c,uFogC,vF)*mix(vec3(1.),uDim,uDimK),vec3(1.),uFlash);
   gl_FragColor=vec4(c,a);
 }`;

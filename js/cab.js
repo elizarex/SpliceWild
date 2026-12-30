@@ -87,3 +87,7 @@ function cbModes(done){
 }
 /* leaving a big screen */
 function cbWipe(box){if(cbCalm())return;const sc=getComputedStyle(box).getPropertyValue('--sc').trim()||'#f07a1c';for(let i=0;i<3;i++){const g=el('div.cb-ghost',{'aria-hidden':'true',style:`left:-20vw;top:0;width:140vw;height:100vh;background:${i?sc:'#1b1922'};clip-path:polygon(14vw 0,100% 0,calc(100% - 14vw) 100%,0 100%)`});document.body.append(g);const n=g.animate([{transform:'none',opacity:i?.4/i:.96},{transform:'translateX(-120vw)',opacity:0}],{duration:190+i*45,easing:'cubic-bezier(.5,0,.8,.4)',fill:'both'});n.onfinish=n.oncancel=()=>g.remove()}}
+
+/* ---------- the anime light (js/ps1.js), a matter of taste, so it is kept with the machine and not with the save ---------- */
+function toonSet(v,quiet){U.uToon.value=v?1:0;if(!quiet)try{localStorage.setItem('splicewild-anime',v?'1':'0')}catch(e){}}
+{let v='1';try{v=localStorage.getItem('splicewild-anime')??'1'}catch(e){}toonSet(v!=='0',1)}
