@@ -1,7 +1,7 @@
 /* Chapter sixty-three: three ribbons to five. People have started to copy you, and something has started to keep your things.
    Words: Rocky Malloy. Story: Dez Fontaine. Cast and props: js/early.js. Pays off: the photograph, Toll's joke, the constable. */
 CHAPTER({id:'c63',events:[
-{id:'c63.spoon',on:'mark',at:'ra_c63.spoon',npc:{who:'spoon',spot:'stadium',hint:'Somebody outside the stadium is signing your name. He has got better handwriting than you.'},if:{rib:[3,6]},gap:35,
+{id:'c63.spoon',on:'mark',at:'ra_c63.spoon',npc:{who:'spoon',spot:'stadium',hint:'Somebody outside the stadium is signing your name. He has got better handwriting than you.'},if:{rib:[3,7]},gap:130,
  cast:{spoon:[.8,-.2],me:[-.95,.25],lead:[-1.7,-.3]},do:[
   ['say','spoon',['One at a time! No pushing! Yes, it is me! "To Doris, keep your feet moving." There you are, Doris.'],[['tone','spoon','proud'],['cam','low','spoon'],['do','spoon','brag',1500]]],
   ['say','',['He has your hat. He has your jacket. He has a dog on a string, with two cardboard horns.'],[['cam','two','spoon','me'],['do','me','doubletake',1600]]],
@@ -24,7 +24,7 @@ CHAPTER({id:'c63',events:[
   ['say','spoon',['?ev_spoon=1|Four o\'clock. I shall not let you down. I shall not let me down.','?ev_spoon=2|I am going to have a card printed. "Wilmot Spoon." Just that. No gravel.','?ev_spoon=3|I shall keep the hat for best. I will tell people that I was given it by somebody. They will ask me who. And I shall SMILE.'],[['cam','ots','spoon','me'],['do','spoon','bow',1200]]],
   ['say','',['The dog with the horns has gone up to {lead}. It sniffs. Then it lies down flat, and it does not get up again until {lead} has looked away.'],[['cam','lead','lead'],['do','lead','look',1700],['snd','heart']]]]},
 
-{id:'c63.strike',on:'mark',at:'ra_c63.strike',npc:{who:'stile',spot:'town',hint:'All of the monsters in town have sat down in the road. They have got signs.'},if:{rib:[3,6]},gap:45,
+{id:'c63.strike',on:'mark',at:'ra_c63.strike',npc:{who:'stile',spot:'town',hint:'All of the monsters in town have sat down in the road. They have got signs.'},if:{rib:[3,7]},gap:140,
  cast:{stile:[-.1,.75],dumpling:[.55,-.6],picket1:[1.55,-.45],picket2:[2.3,.15],me:[-1.5,.45],lead:[-2.2,-.1]},do:[
   ['say','stile',['There you are! You speak a bit of monster. They have been at it since breakfast. The milk has not come. The MILK CART has not come. It is sitting over there.'],[['prop','sign',.95,-.95,-.1],['prop','sign',1.95,-.8,.15],['prop','hay',2.3,-.3,.2],['cam','wide'],['do','stile','facepalm',1200]]],
   ['wait',0,[['cam','low','dumpling'],['do','dumpling','stomp',900],['snd','growl'],['do','picket1','nod',900],['do','picket2','cheer',900],['wait',500]]],
@@ -45,7 +45,7 @@ CHAPTER({id:'c63',events:[
   ['say','stile',['Toll came down to see. He is standing at the back. He has got a sign, too.','It says "A stick".'],[['cam','ots','stile','me'],['do','stile','laughfit',1500]]],
   ['give',{ring:3}]]},
 
-{id:'c63.bell',on:'mark',at:'ra_c63.bell',npc:{who:'peal',spot:'rest',hint:'Agnes Peal rings the bell at noon. She would like to talk to somebody about who rings it at three.'},if:{rib:[3,6],has:['c01.rhyme']},gap:55,do:[
+{id:'c63.bell',on:'mark',at:'ra_c63.bell',npc:{who:'peal',spot:'rest',hint:'Agnes Peal rings the bell at noon. She would like to talk to somebody about who rings it at three.'},if:{rib:[3,7],has:['c01.rhyme']},gap:140,do:[
   ['say','peal',['Sit with your back to the wall. I do. You get into the way of it.'],[['tone','peal','old'],['cam','two','peal','me'],['mood','calm']]],
   ['say','peal',['Agnes Peal. I ring the bell. Twelve at noon, one at one. My mother rang it before me. There is a rope, and there is a door, and there is one key. And here it is.'],[['cam','face','peal','me'],['do','peal','offer',1500]]],
   ['say','peal',['Every night this month, at three in the morning, somebody has rung it. Seven times. Then there is a gap. Then once more, ever so quiet, like somebody who was not sure that they were allowed.'],[['mood','dread'],['cam','face','peal','me',{mv:'push'}],['snd','drone']]],
@@ -63,7 +63,7 @@ CHAPTER({id:'c63',events:[
   ['give',{revive:1,gring:2,coins:150}],
   ['say','peal',['You are a good listener. You did not once look at the door. I looked at it eleven times.'],[['cam','two','peal','me'],['act','peal','nod',900]]]]},
 
-{id:'c63.photo',on:'mark',at:'ra_c63.photo',npc:{who:'blink',spot:'shop',hint:'Perrin Blink has given up flowers. He has one picture left, and he wants you to have it.'},if:{rib:[4,7],has:['c61.photo']},gap:60,
+{id:'c63.photo',on:'mark',at:'ra_c63.photo',npc:{who:'blink',spot:'shop',hint:'Perrin Blink has given up flowers. He has one picture left, and he wants you to have it.'},if:{rib:[4,7],has:['c61.photo']},gap:140,
  cast:{blink:[.85,.15],me:[-.8,.25],lead:[-1.6,-.4]},do:[
   ['say','blink',['He was in the flowers.'],[['tone','blink','sad'],['prop','camera',1.75,-.55,-.9],['cam','face','blink','me']]],
   ['say','blink',['A daisy. This close. And in the drop of water, on the daisy, there he was. Upside down. So small.','I was not even frightened. I said, "Oh, hello."'],[['cam','two','blink','me'],['do','blink','shrug',1100]]],
@@ -81,7 +81,7 @@ CHAPTER({id:'c63',events:[
   ['say','blink',['One more? No smears. I have looked. There is nobody behind you today.','I looked in front of you, too.'],[['mood','calm'],['cam','two','blink','me'],['do','blink','count',1500]]],
   ['wait',0,[['cam','low','me'],['do','me','wave',1200],['wait',500],['snd','stab'],['puff','me']]]]},
 
-{id:'c63.museum',on:'mark',at:'ra_c63.museum',npc:{who:'otto',spot:'shop',hint:'Otto has opened a museum. It is about you. He did not ask.'},if:{rib:[4,7],has:['c50.coin']},gap:60,
+{id:'c63.museum',on:'mark',at:'ra_c63.museum',npc:{who:'otto',spot:'shop',hint:'Otto has opened a museum. It is about you. He did not ask.'},if:{rib:[4,7],has:['c50.coin']},gap:140,
  cast:{otto:[1.05,.25],me:[-1.1,.35],lead:[-1.9,-.1]},do:[
   ['say','otto',['Do come in. One is outdoors, I know. The building fell through. Try to imagine a ceiling.'],[['prop','case',-.35,-.95,0],['prop','case',.55,-1.1,1],['prop','case',1.45,-.95,2],['cam','wide'],['do','otto','bow',1200]]],
   ['say','otto',['The Museum of You. I bought most of it from a man with a barrow. I have never been so moved by rubbish.','Case one. A sock. Yours. Worn on the day of the first ribbon. Do you see? One feels that one is THERE.'],[['cam','two','otto','me'],['do','otto','brag',1400]]],

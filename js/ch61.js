@@ -1,7 +1,7 @@
 /* Chapter sixty-one: one ribbon. Being a little bit famous, which is worse than not at all.
    Words: Rocky Malloy. Story: Dez Fontaine. Cast and props: js/early.js. Threads: the golden beast comes back, the man in the photograph is nearer. */
 CHAPTER({id:'c61',events:[
-{id:'c61.butter',on:'mark',at:'ra_c61.butter',npc:{who:'rind',spot:'shop',hint:'Madame Rind has made a statue of you. It is a warm day.'},if:{rib:[1,4]},gap:30,
+{id:'c61.butter',on:'mark',at:'ra_c61.butter',npc:{who:'rind',spot:'shop',hint:'Madame Rind has made a statue of you. It is a warm day.'},if:{rib:[1,5]},gap:130,
  cast:{rind:[.95,.3],me:[-1,.35],lead:[-1.8,-.1]},do:[
   ['say','rind',['Do not look! It is a surprise! All right, look! LOOK!'],[['prop','butter',.1,-.7,0,0],['tone','rind','proud'],['cam','two','rind','me'],['do','rind','bigpoint',1200]]],
   ['say','',['It is you. It is you, in butter. It is life size, and it has one hand up, and somebody has taken a good deal of trouble over the hat.'],[['cam','wide'],['snd','gong'],['do','me','take',1300]]],
@@ -21,7 +21,7 @@ CHAPTER({id:'c61',events:[
   ['give',{tonic:1,ring:2}],
   ['say','',['{lead} is shining. It is shining all over. It slides a little when it stops.'],[['cam','lead','lead'],['do','lead','skidstop',900]]]]},
 
-{id:'c61.bridge',on:'road',if:{rib:[1,3]},gap:70,pri:46,do:[
+{id:'c61.bridge',on:'road',if:{rib:[1,4]},gap:110,pri:46,do:[
   ['say','stile',['You cannot come through. It is not me. It is him.'],[['prop','tollbar',.4,-.9],['tone','stile','sad'],['cam','two','stile','me'],['act','stile','shrug',1100]]],
   ['wait',0,[['snd','thud'],['shake',.07],['in','toll',[5.5,-2],[1.5,-1.35],{}],['cam','low','toll'],['snd','growl'],['do','toll','stomp',1000],['wait',400]]],
   ['say','stile',['This is Toll. I built the gate, and one morning he was sitting on the other side of it. He will not take money. I have tried him with money. He ate it, and he was sad.','He wants a joke. If he laughs, you go through. In four months nobody has gone through.'],[['cam','face','stile','toll'],['turn','stile','toll']]],
@@ -39,7 +39,7 @@ CHAPTER({id:'c61',events:[
   ['wait',0,[['strike'],['prop','tollbar',.4,-.9,1],['snd','creak'],['cam','back','me']]],
   ['say','stile',['The gate is up. It is up for good, I think. I only built it to have somebody to say good morning to.','Now he says it. It takes him until about eleven.'],[['tone','stile','calm'],['cam','two','stile','toll'],['heart','toll']]]]},
 
-{id:'c61.gold',on:'mark',at:'ra_c61.gold',npc:{who:'even',spot:'shop',hint:'Even Tuesday is sitting on a kerb. She has got gold on her hands, and it is not paint.'},if:{rib:[1,4],has:['ev_gold']},gap:45,
+{id:'c61.gold',on:'mark',at:'ra_c61.gold',npc:{who:'even',spot:'shop',hint:'Even Tuesday is sitting on a kerb. She has got gold on her hands, and it is not paint.'},if:{rib:[1,5],has:['ev_gold']},gap:140,
  cast:{even:[.6,.2],odd:[2,-.5],me:[-.8,.3]},do:[
   ['say','even',['Go on. Say it. You are allowed.'],[['tone','even','sad'],['cam','face','even','me'],['do','even','slump',1300]]],
   ['say','even',['It was only paint. I mixed it myself. Then on Tuesday I went to wash the brush, and it would not come off. And I looked at the beast, and it will not come off the BEAST.'],[['cam','two','even','me']]],
@@ -58,7 +58,7 @@ CHAPTER({id:'c61',events:[
   ['say','even',['We are giving up paint. We are going into hats. Nobody was ever haunted by a hat.'],[['cam','ots','even','me'],['act','even','shrug',1100]]],
   ['say','',['There is a gold toenail on the kerb, when they have gone. Nobody seems to want it.'],[['out','odd',[6,.4],{go:1}],['out','even',[6,1],{go:1}],['cam','back','me']]],['give',{gring:1}]]},
 
-{id:'c61.photo',on:'mark',at:'ra_c61.photo',npc:{who:'blink',spot:'rest',hint:'Perrin Blink wants to take the picture again. He says that the light was wrong. He is not sleeping well.'},if:{rib:[1,4],has:['ev_photo']},gap:50,do:[
+{id:'c61.photo',on:'mark',at:'ra_c61.photo',npc:{who:'blink',spot:'rest',hint:'Perrin Blink wants to take the picture again. He says that the light was wrong. He is not sleeping well.'},if:{rib:[1,5],has:['ev_photo']},gap:140,do:[
   ['say','blink',['Have you still got it? The picture. Good. No. Do not take it out.'],[['tone','blink','scared'],['prop','camera',1.25,.45,-1.3],['cam','two','blink','me']]],
   ['say','blink',['I threw away the plates. I bought new ones. I have washed the lens. I have taken two hundred pictures since then. Weddings. A cow.','He is in the one of the cow.'],[['cam','face','blink','me'],['do','blink','gulp',900,{beat:400}]]],
   ['say','blink',['Not near the cow. A long way off. In a field. Waving. He is not waving at the cow.'],[['cam','ots','blink','me']]],
