@@ -37,3 +37,5 @@
 **Codex.** Monster workshop on codex/people. 356 species built with one body mesh. Edge tests/workshop.cjs and tests/pause.cjs passed including save and Continue. Seed hash unchanged. Chapter ten prop diagnostics reproduce at 67192bf. Released models and portraits for review.
 **Codex, Dec 29.** Taking character creation, wardrobe preview and standalone ccOpen() hook for Claude on codex/character-creation.
 **Codex, Dec 29.** Returning character creation on codex/character-creation. Claude can call `await ccOpen()` between opening film segments once S exists. Returns the saved player name (S.hl.hero.name). New Game and Continue have no creator call here. Edge passed free creation, storage retry, a 40-coin tailor change and reload.
+
+**Claude, Dec 29.** Reviewed and merged #17 on the Boss word. claude/tansy-film: the night before (js/nightform.js), creator joined to New Game, tailor reset keeps name and skin, no lock-out without storage, qa_all fills in the creator.

@@ -26,6 +26,7 @@ class Game:
         while time.time()-t<lim and time.time()-T0<LIMIT:
             s.pg.wait_for_timeout(50)
             if s.pg.is_visible('.pick') and s.E("()=>!!S&&!S.party.length"):s.pg.click('.pick >> nth=1');continue
+            if s.E("()=>typeof ccPending!=='undefined'&&!!ccPending"):s.pg.fill('#cc-name','Robin');s.pg.click('.cc-done');s.films=getattr(s,'films',0);continue
             r=s.E("""([k,win])=>{const v=$('talk');if(!v.hidden){const q=[...document.querySelectorAll('#choices button')];q.length?q[Math.min(k,q.length-1)].click():v.click();return 1}
               if(mode==='battle'&&B&&B.b){if(!B.b.over){if(win)B.b.s[1].team.forEach(t=>t.c.hp=Math.min(t.c.hp,1));const q=[...document.querySelectorAll('#acts button')].filter(x=>!x.disabled&&x.offsetParent);if(q.length)q[0].click()}return 1}
               if(film&&film.skip!=null)return 2;return 0}""",[pick,win])
@@ -52,7 +53,7 @@ def opening(p):
     g=Game(p,skip=False);E=g.E
     try:g.pg.wait_for_function('()=>!!film',timeout=20000);n=E('()=>[film.shots.length,Math.round(film.end)]');check(n[0]>5,'morning film plays',n)
     except Exception as e:out('FAIL','morning film plays',g.where())
-    g.pg.wait_for_timeout(2500);g.quick();check(g.drive(FREE,lim=25),'film ends and hands over control',g.where())
+    g.pg.wait_for_timeout(2500);g.quick();check(g.drive(FREE,lim=60),'film ends and hands over control',g.where());check(E("()=>typeof ccOpen!=='function'||S.hl.hero.name==='Robin'"),'the creator came in between and kept the name')
     x=E("()=>S.x");y=E("()=>S.y");g.pg.keyboard.down('ArrowRight');g.pg.wait_for_timeout(500);g.pg.keyboard.up('ArrowRight');g.pg.keyboard.down('ArrowDown');g.pg.wait_for_timeout(600);g.pg.keyboard.up('ArrowDown');check(E("([x,y])=>S.x!==x||S.y!==y",[x,y]),'player can walk')
     g.drive(FREE,lim=20);E("()=>{if(room)closeRoom();const l=storyB('lab');let y=l.dy+4;while(y>l.dy+1&&!(W.dist[W.I(l.dx,y)]>=0))y--;place(l.dx,y);ambush();0}");ok=g.drive("()=>S.story===2&&mode==='world'",lim=80);check(ok and E("()=>S.party.length===1"),'first battle won, first monster kept',g.where())
     g.clean();reload(g,'save and reload after the opening');g.clean();g.close()
