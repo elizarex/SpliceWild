@@ -64,7 +64,7 @@ const SKM={
     P_=el('div',{id:'skpause',role:'dialog','aria-modal':'true','aria-label':'Paused'},el('div.bd',el('h2','Pause'),el('p',g?tx(g[2]):'Every goal is done.'),el('div.st',B_('Carry on',off,'.coral'),B_('Options',()=>{off();settingsPanel()}),B_('Save',()=>{off();save(true);toast('Saved.')}),B_('Title screen',()=>{off();save(true);toTitle()}))));
     document.body.append(P_);P_.querySelector('button').focus()};
   addEventListener('keydown',e=>{
-    if(P_){if(e.key==='Tab')return;if(e.key==='Enter'||e.key===' '){e.stopImmediatePropagation();return}e.preventDefault();e.stopImmediatePropagation();if(e.key==='Escape'){if(!e.repeat)off();return}
-      const d={ArrowUp:-1,w:-1,ArrowDown:1,s:1}[e.key];if(d){const L=[...P_.querySelectorAll('button')];L[(L.indexOf(document.activeElement)+d+L.length)%L.length].focus()}return}
+    if(P_){if(P_.skKey&&P_.skKey(e)){e.preventDefault();e.stopImmediatePropagation();return}if(e.key==='Enter'||e.key===' '){e.stopImmediatePropagation();return}e.preventDefault();e.stopImmediatePropagation();if(e.key==='Escape'){if(!e.repeat)off();return}
+      const d=e.key==='Tab'?e.shiftKey?-1:1:{ArrowUp:-1,w:-1,ArrowDown:1,s:1}[e.key];if(d){const L=[...P_.querySelectorAll('button')];L[(L.indexOf(document.activeElement)+d+L.length)%L.length].focus()}return}
     if(e.key==='Escape'&&!e.repeat&&free()){e.preventDefault();e.stopImmediatePropagation();skPause()}},true);
 }

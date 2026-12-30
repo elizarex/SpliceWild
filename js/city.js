@@ -125,7 +125,7 @@ function mtAside(x,y,now_){
   const s=DIRS.map(([a,b])=>[n.x+a,n.y+b]).find(([a,b])=>R.inb(a,b)&&!R.solid[R.I(a,b)]&&!(a===S.x&&b===S.y)&&!mtTramAt(a,b));if(!s)return false;R.solid[R.I(n.x,n.y)]=R.fix[R.I(n.x,n.y)];n.sx=n.x;n.sy=n.y;[n.x,n.y]=s;n.t=0;R.solid[R.I(...s)]=1;n.path=null;n.dir=DIRS.findIndex(([a,b])=>a===n.x-n.sx&&b===n.y-n.sy);n.bark=Math.random()<.3?{t:r1(['Sorry!','After you.','Oops.','Mind yourself.']),u:t+1500}:n.bark;return true;
 }
 /* the shared start of all of these rooms */
-function mtSet(R,o){Object.assign(R,{doors:[],wins:[],lamps:[],smoke:[],fronts:[],...o});R.tick=(t,dt)=>{S.clock+=dt;mtLife(R,dt);if(R.tick2)R.tick2(t,dt);if(!isStill.matches){const k=nightness();if(k>.15)for(const[x,y,z,c,s]of R.lamps)glow.add({x,y,z,life:.05,max:.02,size:(s||2.6),col:mulc(c||[.62,.5,.26],k)});for(const[x,y,z]of R.smoke)if(Math.random()<dt*3)glow.add({x:x+(Math.random()-.5)*.3,y,z,vy:.8,vx:.3,life:2.6,size:.7,grow:.5,cell:'puff',col:[.16,.16,.18]})}};R.over=now=>mtOver(R,now)}
+function mtSet(R,o){Object.assign(R,{doors:[],wins:[],lamps:[],smoke:[],fronts:[],...o});R.tick=(t,dt)=>{if(mode!=='pause')S.clock+=dt;mtLife(R,dt);if(R.tick2)R.tick2(t,dt);if(!isStill.matches){const k=nightness();if(k>.15)for(const[x,y,z,c,s]of R.lamps)glow.add({x,y,z,life:.05,max:.02,size:(s||2.6),col:mulc(c||[.62,.5,.26],k)});for(const[x,y,z]of R.smoke)if(Math.random()<dt*3)glow.add({x:x+(Math.random()-.5)*.3,y,z,vy:.8,vx:.3,life:2.6,size:.7,grow:.5,cell:'puff',col:[.16,.16,.18]})}};R.over=now=>mtOver(R,now)}
 /* called once the furniture is in */
 function mtReady(R){R.fix=R.solid.slice();for(const n of R.npcs){R.fix[R.I(n.x,n.y)]=1;n.fixd=1}mtCast(R,1)}
 

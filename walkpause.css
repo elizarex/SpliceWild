@@ -1,0 +1,15 @@
+/* The pause while walking. The rest is in battlepause.css: one em is 20px on the 1920 x 1080 canvas. */
+#wpause{position:fixed;inset:0;z-index:38;overflow:hidden;cursor:var(--cur);color:var(--ink);--ink:#f1f0ea;background:rgba(5,4,8,.59);backdrop-filter:blur(1em);font:600 min(1.041667vw,1.851852vh)/1.25 var(--body)}
+#wpause .bp-rail{gap:0;grid-auto-rows:auto;align-content:space-between}
+#wpause .bp-rail button{cursor:var(--cur);width:100%}
+.bp-pause .bp-rail button:is(:focus,:focus-visible){outline:0!important}
+#wpause .bp-versus strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wp-you{display:flex;gap:1.6em;flex:none}.wp-you i{font-style:normal;font-size:1.1em;color:var(--ink-dim)}
+.wp-goal{overflow:hidden;border:.1em solid var(--gold);border-radius:.75em;background:var(--k1);box-shadow:var(--drop)}
+.wp-goal>.sk-raise{--c:#a87a10;--d:var(--gold-d);padding:.6em 1.2em}
+.wp-goal>div:last-child{padding:.9em 1.2em 1em}
+.wp-goal p{margin:0;font:600 1.1em/1.36 var(--body)}
+.wp-goal p.wp-now{margin-top:.35em;font-size:.95em;color:#ffd25a}
+.bp-pause .bp-team{grid-auto-columns:minmax(0,15.6em)}
+/* both pauses, here and in a fight: the bright hover of the ordinary buttons would swallow the words */
+.bp-pause .bp-rail button.sk-raise:hover{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 78%,#fff) 0,var(--c) 14%,color-mix(in srgb,var(--c) 45%,var(--d)) 52%,var(--d) 100%)!important;color:var(--ink)!important;filter:none!important;transform:none!important}

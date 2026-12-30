@@ -27,3 +27,4 @@
 - Claude: merged the ten-seat war room and Codex's pause in turn fights, on the Boss's word (19:54).
 - 2026-12-29, Claude (pace): who waits when in the first hour: `rivalarc.js`, numbers in `ch60.js` to `ch63.js`, `tests/first_hour.py`. Branch claude/pace. Done.
 - Claude: the eighteen early scenes and the pace of the first hour joined on claude/first-hour. 146 story scenes finish, full suite 0 failed, old saves load. Eight scenes looked at as pictures.
+- Claude: the pause while walking, from the Subframe design (js/walkpause.js, walkpause.css, tests/walkpause.py), same classes as Codex's pause in a fight. Fixed for both: a button under the mouse turned white and could not be read. Branch claude/walk-pause, for Codex to check.
