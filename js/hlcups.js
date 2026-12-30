@@ -109,7 +109,7 @@ const HL_CUPS=[
 {id:'tag',n:'the Tag Gauntlet',pl:'subway',rule:'tag',fee:70,size:6,kind:'tag',ti:'The Last Train Home',rs:'Five in a row with no rest. The train does not count as rest.',pz:()=>{hlGive('mutagen');hlGive('catalyst')}},
 {id:'king',n:'King of the Hill',pl:'carpark',rule:'king',fee:50,size:0,kind:'king',ti:'King of Level Nine',rs:'Stay up there. The pot grows. So do they.',pz:()=>0},
 {id:'spin',n:'the Big Spin',pl:'wash',rule:'spin',fee:50,size:8,kind:'bracket',ti:'Permanently Pressed',rs:'Every round, somebody turns the dial, and the house rule changes.',pz:()=>hlGive('gring',2)},
-{id:'party',n:'the Office Party',pl:'office',rule:'fair',fee:40,size:8,kind:'bracket',ti:'Regional Manager',rs:'Everybody at one level, classic rules, and somebody has photocopied something regrettable.',o:{classic:1},pz:()=>hlGive('tonic',6)}];
+{id:'party',n:'the Office Party',pl:'office',rule:'fair',fee:40,size:8,kind:'bracket',ti:'Regional Manager',rs:'Everybody at one level. Somebody has photocopied something regrettable.',pz:()=>hlGive('tonic',6)}];
 /* the bills. Day d in a city: one cup from six in the evening, and on two days in three a matinee between ten and four */
 function hlTonight(c,d=hlDay()){const i=Math.max(0,HL_CITIES.indexOf(c)),N=HL_CUPS.length,a=HL_CUPS[(d*2+i*5)%N],b=HL_CUPS[(d*2+i*5+4)%N],an=k=>HL_PL[k.pl].an,o=[{cup:a,late:1,an:an(a)}];if((d+i)%3)o.push({cup:b,late:0,an:an(b)});return o}
 const hlOpen=(u,h=mtHour())=>u?(u.late?h>=18||h<5:h>=10&&h<16)?u:null:null;

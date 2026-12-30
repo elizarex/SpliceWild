@@ -164,7 +164,7 @@ const HL_RULE={
   train:{t:'Every third turn a train comes through, and takes a bit of everybody with it.',beat:15,hurt:.06,nth:3,say:'The 22:40 comes through. It does not slow down.',fx:()=>{if(HL.train)HL.train.t=0;snd('train');arena.shake=isStill.matches?0:.3}},
   props:{t:'Nobody fights on this stage empty-handed. Whoever has no weapon is lent one from the props cupboard.'},
   fair:{t:'House rule: all sizes, one level. Everybody is brought to the same level for the bout.'},
-  quiet:{t:'Office hours are over, but Mrs Pym is not. Classic rules only: no smashing, no shouting.',o:{classic:1}},
+  quiet:{t:'Office hours are over, but Mrs Pym is not. Keep the noise down. She can hear you through the carpet.'},
   boss:{t:'It is a crypt. The last one of theirs gets up again when it is hurt.',o:{boss:1}},
   mirror:{t:'Exhibit nine is a mirror. You fight a copy of your own team.'},
   one:{t:'One goes in. One comes out. Pick your one monster.'},

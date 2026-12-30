@@ -46,7 +46,7 @@ Object.assign(Battle.prototype,{
 });
 
 /* ---------- screen ---------- */
-const bmode=opt=>opt&&(opt.spectate||opt.classic)?'classic':['death','brawl'].includes(S&&S.bmode)?S.bmode:'classic';
+const bmode=opt=>opt?.spectate?'classic':['death','brawl'].includes(S&&S.bmode)?S.bmode:'classic';
 const isDeath=()=>!!B&&B.mode==='death';
 const DBKEY={z:'Z',x:'X',c:'C'};
 const dbSeqEl=(s,done=0)=>el('span.dseq',[...s].map((k,i)=>el('i.k'+k+(i<done?'.hot':''),DBKEY[k])));

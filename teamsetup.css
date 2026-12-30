@@ -1,0 +1,34 @@
+/* Same controls in the Options book and the pre-fight pause. */
+.tf-options,.tf-list{display:grid;gap:.7em;min-width:0}
+.tf-styles,.tf-row,.tf-buttons{display:flex;align-items:stretch;gap:.55em;flex-wrap:wrap}
+.tf-row{align-items:center;justify-content:space-between}
+.tf-buttons{flex:1 1 17em;max-width:24em}
+.tf-options button{flex:1 1 auto}
+.tf-styles button{flex:1 1 10em;text-align:left}
+.tf-styles small,.tf-slot small{display:block;font:600 .88em/1.3 var(--body);margin-top:.25em;color:inherit}
+.tf-note{font-size:.93em;line-height:1.35}
+#sheet .tf-options button{padding:.45em .75em;min-height:2.3em}
+.tf-setup{box-sizing:border-box;margin:auto;width:min(94vw,64em);max-height:94vh;padding:0;
+  border:2px solid var(--steel);border-radius:1em;background:var(--k1);color:#f1f0ea;
+  box-shadow:var(--drop);font:600 clamp(14px,min(1.65vw,2.7vh),20px)/1.28 var(--body)}
+.tf-setup::backdrop{background:rgba(5,4,8,.76);backdrop-filter:blur(8px)}
+.tf-setup header,.tf-setup footer{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.85em 1.35em}
+.tf-setup header{background:linear-gradient(115deg,var(--red),var(--red-d) 55%,var(--k1));text-shadow:var(--txt)}
+.tf-setup .sk-title{font-size:1.45em;margin:0}
+.tf-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:1.5em;padding:1.25em}
+.tf-grid section{min-width:0}
+.tf-list{margin-top:.55em;gap:.45em}
+.tf-slot{display:grid;align-items:center;grid-template-columns:1em 3.4em minmax(0,1fr) auto auto;gap:.45em;padding:.35em .6em;border-radius:.6em}
+.tf-slot:first-child{outline:2px solid var(--gold)}
+.tf-slot strong,.tf-grid section>b{color:#ffd25a}
+.tf-slot canvas{width:100%;height:auto}
+.tf-slot b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tf-slot small,.tf-note,.tf-setup footer span{color:#c7c6d1}
+.tf-setup button{font:700 1em/1.2 var(--body);color:#fff;text-shadow:var(--txt);padding:.5em .65em;min-height:2.25em;border:1px solid #080509;
+  background:linear-gradient(#55576c,#171522);border-radius:.5em;box-shadow:var(--edge),var(--drop);cursor:var(--cur)}
+.tf-setup button.sun{background:linear-gradient(#ffe18a,#e89912);color:#241300;text-shadow:none}
+.tf-slot button{font-size:1.15em;min-width:2em;padding:.25em}
+.tf-setup button:focus-visible{outline:2px solid white;outline-offset:2px}
+.tf-setup footer{background:var(--k2);border-top:1px solid #484253}
+.tf-setup .tf-start{background:linear-gradient(var(--green),var(--green-d));padding:.6em 1.6em;white-space:nowrap;font-size:1.12em}
+@media(max-width:800px){.tf-grid{grid-template-columns:1fr}}
