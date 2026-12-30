@@ -139,7 +139,7 @@ function drawWorld(now,dt){
   if(typeof landFrame==='function')landFrame(px,pz,camY,t,dt);if(snapM&&!snapM.me&&ents.get('me'))ents.get('me').o.visible=false;else ents.get('me').o.visible=!whHide();draw(worldScene,cam3);if(snapAsk)takeSnap();
   /* labels */
   X.clearRect(0,0,lowW,lowH);if(snapM)return;
-  S.clock=(S.clock||0)+dt;
+  if(mode!=='pause')S.clock=(S.clock||0)+dt;
   for(const n of nb.npcs)if(n.trainer&&!S.beat[n.id]&&near(n.x,n.y,13)){const al=n.alert&&now-n.alert<900,q=project(cam3,n.x+.5,heightAt(n.x+.5,n.y+.6)+1.3,n.y+.6);label(al?'!':'Lv'+n.lv,q.x,q.y-14,al?'#ffcf2e':'#c02440',al?'#200':'#fff')}
   for(const r of roam)if(r.seen&&now-r.seen<750){const q=project(cam3,r.fx+.5,heightAt(r.fx+.5,r.fy+.6)+1.35,r.fy+.6);label(r.kind==='shy'?'?!':'!',q.x,q.y-12,r.kind==='bold'?'#c02440':'#ffcf2e',r.kind==='bold'?'#fff':'#200')}
   wildLabels(px,pz,py);if(!early())questLabels();storyLabels(px,pz,py);

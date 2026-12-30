@@ -19,6 +19,7 @@ addEventListener('DOMContentLoaded',()=>{
       el('section.bp-rail',el('h2.sk-title','Pause'),L),
       el('section.bp-info',el('div.bp-versus',el('strong',$('place').textContent+(UN.on?'':', '+(dayName()==='day'?'daytime':dayName()))),el('div.wp-you',el('i',`Trainer level ${tl().lv}`),el('span',`${S.coins} coins`))),goal(),team()))),
       el('footer',el('kbd','W  S'),'Choose',el('kbd','Enter'),'Do it',el('kbd','Esc'),'Back to the game'));
+    /* the letter on a button works while the menu is open */box.skKey=e=>{const b=!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&L.find(b=>{const k=b.querySelector('kbd');return k&&k.textContent.length===1&&k.textContent.toLowerCase()===e.key.toLowerCase()});if(b)b.click();return!!b};
     pick(L[0]);L[0].focus({preventScroll:true})};
   window.skPause=()=>{old();const b=document.getElementById('skpause');if(b)dress(b)};
 });
