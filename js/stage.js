@@ -10,6 +10,7 @@
    cond: flag  !flag  flag=2  rel.ash>6  won.ash>0  met.ash>1  rib>4  love, joined with &
    Directions:
      ['cam',kind,a,b,{mv,f,d}]  kinds: two ots face low wide high back lead side   mv: push pull arc crane still. Without one the camera follows the talk by itself
+     {own:1}: only this one, seen from where they are facing (with 'back': over their own shoulder)
      ['put',who,x,z,towards]  ['in',who,[from],[to],{run,go,glide}]  ['walk',who,[x,z] or who,{run,go,glide}]  ['out',who,[x,z],{run,go}]     go: do not wait for it
      ['turn',who,towards: who, [x,z] or an angle]  ['look',who,at]  ['act',who,clip,ms]  ['face',who,face]  ['lift',who,height]  ['hide',who]
      ['hit',a,b,clip,answer]  ['clash',a,b,blows]  ['throw',a,b,item]  ['shake',n]  ['puff',who]  ['heart',who]
@@ -44,16 +45,18 @@ const raLook=w=>({ash:'ash',man:'vane',me:'me'})[w]||(LOOKS['rv_'+w]?'rv_'+w:LOO
 /* ---------- finding room ---------- */
 const raOwn=new Set;   /* tiles that people of ours stand on, and that a scene may use */
 const raFree=(x,z)=>{const X=Math.floor(x),Z=Math.floor(z);if(X===S.x&&Z===S.y||raOwn.has(X+','+Z))return room?room.inb(X,Z):W.inb(X,Z);if(solidAt(X,Z)){return false}return room?X>0&&Z>0&&X<=room.w&&Z<=room.h:true};
-const RA_HIGH={stall:2.9,statue:3,clocktower:9,lanterns:2.6};
+const RA_LEAF=[[.38,0],[-.38,0],[0,.38],[0,-.38]],RA_HIGH={stall:2.9,statue:3,clocktower:9,lanterns:2.6};
 /* how high something solid stands at a point, for the camera */
 function raTall(x,z){
   const X=Math.floor(x),Z=Math.floor(z);if(room){if(Z<1)return 2.4;if(!room.inb(X,Z)||X<1||X>room.w||Z>room.h)return 0;return room.tallB&&room.tallB[room.I(X,Z)]?1.7:room.solid[room.I(X,Z)]?.8:0}
   if(!W.inb(X,Z))return 99;const g=heightAt(x,z),i=W.I(X,Z);
   /* a stall has a roof, and the roof sticks out */
   for(const d of nearBy().decor){const h=RA_HIGH[d.k];if(h&&x>d.x-.55&&x<d.x+d.w+.55&&z>d.y-.7&&z<d.y+d.h+.7)return g+h}
+  /* and so do the leaves of a tree */
+  for(const[a,b]of RA_LEAF){const u=Math.floor(x+a),v=Math.floor(z+b);if((u!==X||v!==Z)&&W.inb(u,v)){const o=W.obj[W.I(u,v)];if(o>=1&&o<=3)return g+3}}
   if(!W.solid[i])return g;
   for(const b of nearBy().buildings)if(X>=b.x&&X<b.x+b.w&&Z>=b.y-1&&Z<b.y+b.h)return(b.by??heightAt(b.dx+.5,b.dy+1.5))+(b.H?b.H+2.4:b.k==='league'?14:b.k==='stadium'?5:4);
-  const o=W.obj[i];return o>=1&&o<=3?g+3.2:o===7?g:W.npcs.some(n=>n.x===X&&n.y===Z)?g:g+1.5;
+  const o=W.obj[i];return o>=1&&o<=3?g+3.2:o===7?Math.hypot(x-X-.5,z-Z-.5)<.24?g+2.9:g/* a lamp post is thin, but it is there */:W.npcs.some(n=>n.x===X&&n.y===Z)?g:g+1.5;
 }
 const raRot=(q,a,b)=>{const c=Math.cos(q),s=Math.sin(q);return[a*c+b*s,-a*s+b*c]},raPt=(a,b)=>{const[x,z]=raRot(RS.th,a,b);return{x:RS.cx+x,z:RS.cz+z}};
 /* the best spot near here: flat, empty, and with nothing between the camera and the people */
@@ -101,8 +104,8 @@ function raDraw(t,dt){
   const R=RS;if(!R||R.paused)return;raMove(dt);const c=cam3.position,hide=(k,o)=>{const e=ents.get(k);if(e){e.o.position.y=-999;used.add(k)}};
   for(const k of ents.keys())if(k==='me'||k==='meax'||S.party[0]&&k.startsWith('lead'+S.party[0].id))hide(k);
   const L=Object.values(R.act).filter(a=>!a.gone),nm=new Set(Object.values(R.act).map(a=>a.n));
-  for(const n of(room||nearBy()).npcs){const x=(n.fx??n.x)+.5,z=(n.fy??n.y)+.6;if(R.hid.has(n.id)||nm.has(n.n)||Math.hypot(x-c.x,z-c.z)<2.8||L.some(a=>Math.hypot(a.x-x,a.z-z)<.8))hide('n'+n.id)}
-  if(room)room.mons.forEach((m,i)=>{const x=m.fx+.5,z=m.fy+.55;if(Math.hypot(x-c.x,z-c.z)<3.2||L.some(a=>Math.hypot(a.x-x,a.z-z)<.8))hide('m'+i)});
+  for(const n of(room||nearBy()).npcs){const x=(n.fx??n.x)+.5,z=(n.fy??n.y)+.6;if(R.hid.has(n.id)||nm.has(n.n)||Math.hypot(x-c.x,z-c.z)<2.8||L.some(a=>Math.hypot(a.x-x,a.z-z)<1.25))hide('n'+n.id)}
+  if(room)room.mons.forEach((m,i)=>{const x=m.fx+.5,z=m.fy+.55;if(Math.hypot(x-c.x,z-c.z)<3.2||L.some(a=>Math.hypot(a.x-x,a.z-z)<1.25))hide('m'+i)});
   for(const a of L){const lk=a.look&&R.act[a.look]||(R.sp&&R.sp!==a?R.sp:R.ls);a.e=ent(a.key,a.make,a.x-(a.kz?Math.sin(a.yaw)*a.kz:0),a.z-(a.kz?Math.cos(a.yaw)*a.kz:0),(typeof acYaw==='function'?acYaw:(q,y)=>y)(a,a.yaw+(a===R.sp&&!a.mv&&!a.cue&&R.cam&&R.cam.k!=='back'?clamp(turnTo(a.yaw,Math.atan2(c.x-a.x,c.z-a.z)),-.42,.42):0),dt),t,a.mv&&!(a.acW>0)?1:0,{scale:a.sc||1,shadow:a.c?.95:.62,actor:a});const g=a.e.m.userData.rig;
     if(a.c&&!a.sc){const tp=a.e.m.userData.top||1.2,sz=a.c.g.sz?a.c.g.sz[0]:1;a.sc=clamp(1.12/tp,.55,1.25)*clamp(sz,.85,1.7);a.h=Math.min(2.6,tp*a.sc)}
     if(a.lift){a.e.o.position.y+=a.lift+Math.sin(t*1.7)*.03;if(a.e.o.children[1])a.e.o.children[1].visible=a.lift<.7}
@@ -170,7 +173,7 @@ const raBlow=async(a,b,clip,ans)=>{if(!a||!b)return;const ms=560,tor=a.c?monBuil
   if(ans==='guard'||ans==='parry'||ans==='dodge'){b.cue=[ans,420];snd(ans==='dodge'?'whirl':'block')}else{b.cue=[ans||'flinch',ans==='knock'?900:ans==='ko'?1500:420];snd(ans==='knock'||ans==='ko'?'thud':'hit2');RS.jolt=ans==='knock'||ans==='ko'?.16:.07;b.kz=.3;emote(emo,(a.x+b.x)/2,raHY(b)-.15,(a.z+b.z)/2+.1,'puff',[1,.96,.8],{size:.42,life:.3})}await raWait(ms*.42)};
 async function raDirs(D){
   for(const s of D||[]){const R=RS;if(!R)return;const[k,a,b,c,d]=s,A=typeof a==='string'?R.act[a]:null;
-    if(k==='cam'){R.sync&&await R.sync;raShot(a,raAt(b||'me'),raAt(c||''),d||{});R.keep=1}
+    if(k==='cam'){R.sync&&await R.sync;const oc=c&&typeof c==='object'/* the options may come without a second person */;raShot(a,raAt(b||'me'),raAt(oc?'':c||''),(oc?c:d)||{});R.keep=1}
     else if(k==='put'){const p=raPt(b,c),q=raActor(a,p.x,p.z);if(q)q.yaw=raYaw(q,d??'me')}
     else if(k==='in'||k==='walk'||k==='out'){const o=(k==='in'?d:c)||{};let q=A;if(k==='in'){const f=raPt(...b);q=raActor(a);if(!q)continue;const s0=raSnap(f.x,f.z,a);q.x=s0.x;q.z=s0.z;q.leave=0}if(!q)continue;const to=k==='in'?c:b;let e;if(typeof to==='string'){const T=R.act[to];if(!T)continue;const l=raLen(q.x-T.x,q.z-T.z);e={x:T.x+(q.x-T.x)/l*.95,z:T.z+(q.z-T.z)/l*.95};q.end=to}else{e=raPt(...to);if(k!=='out')q.end=o.to??(a==='me'||a==='lead'?R.sp?R.sp.id:'lead':'me')}
       if(k!=='out')e=raSnap(e.x,e.z,a);q.gx=e.x;q.gz=e.z;q.path=raPath(q.x,q.z,e.x,e.z);q.run=o.run;q.glide=o.glide;q.back=o.back;q.leave=k==='out'?1:0;if(o.to!=null)q.end=o.to;if(!o.go)await raStill(q)}
