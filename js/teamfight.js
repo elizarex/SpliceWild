@@ -4,7 +4,7 @@
   const start=startBattle;
   startBattle=async function(p,f,o={}){
     if(o.spectate||!(o.ixPair||o.ixTag))return start(p,f,o);
-    const order=await tfSetup(p,o);
+    const order=await tfSetup(p,o,f);
     return start(order,f,{...o,tf:Object.freeze({...tfPrefs()})});
   };
   const hurt=CXP.hurt,heal=CXP.heal,downs=CXP.downs,turn=CXP.turnOf;

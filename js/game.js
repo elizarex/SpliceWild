@@ -95,9 +95,9 @@ const DIRS=[[0,1],[-1,0],[1,0],[0,-1]],keys=new Set(),KEYDIR={ArrowDown:0,s:0,S:
 let keymap={},hold=null,after=null,sneakTog=false;
 const isFree=()=>mode==='world'&&$('sheet').hidden&&$('talk').hidden;
 addEventListener('keydown',e=>{
-  if(e.target.matches&&e.target.matches('input,textarea')){if(e.key==='Escape'){e.preventDefault();e.target.blur();closePanel()}return}
+  if(e.target.matches&&e.target.matches('input,textarea')){if(e.key==='Escape'){e.preventDefault();e.target.blur();if(!e.repeat)pnBack()}return}
   if(!$('talk').hidden&&talkNext&&[' ','Enter','e','E'].includes(e.key)&&!e.target.closest('#choices')){e.preventDefault();if(!e.repeat)talkNext();return}
-  if(e.key==='Escape'){closePanel();return}
+  if(e.key==='Escape'){if(!e.repeat)pnBack();return}
   if(press){if([' ','Enter','x','X','e','E','j','J'].includes(e.key)){e.preventDefault();if(!e.repeat)hitKey('h',e.timeStamp);return}if(['c','C','q','Q','k','K','Shift'].includes(e.key)){e.preventDefault();if(!e.repeat)hitKey('c',e.timeStamp);return}}
   if(e.key==='Shift'&&mode==='world')keys.add('run');
   if(mode==='battle'&&B&&B.wait&&/^[1-4]$/.test(e.key)){const b=$('acts').querySelectorAll('.moves button')[+e.key-1];if(b&&!b.disabled)b.click();return}

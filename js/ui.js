@@ -32,9 +32,13 @@ function openPanel(title,color,build,onClose){
   if($('sheet').hidden)lastFocus=document.activeElement;
   $('ptitle').textContent=title;$('panel').style.setProperty('--c',color||'var(--sun)');$('panel').style.setProperty('--ct',['var(--sun)','#fff'].includes(color||'var(--sun)')?'var(--ink)':'#fff');
   const b=$('pbody');b.replaceChildren(...[build()].flat(4).filter(k=>k!=null&&k!==false));$('sheet').hidden=false;b.scrollTop=0;$('pclose').hidden=false;panelClose=onClose||null;
+  const n=pnBackBtn()?'Back':'Close';$('pclose').textContent=n;$('pclose').setAttribute('aria-label',n);
 }
+/* a page that was opened from another page has its own way back: the corner button, Escape and the controller take that one first */
+const pnBackBtn=()=>[...$('pbody').querySelectorAll('button:not(:disabled)')].find(b=>b.dataset.back||b.textContent.trim()==='Back');
+function pnBack(){if($('sheet').hidden||$('pclose').hidden)return;const b=pnBackBtn();b?b.click():closePanel()}
 function closePanel(){if($('sheet').hidden||$('pclose').hidden)return;$('sheet').hidden=true;$('pbody').replaceChildren();const f=panelClose;panelClose=null;if(f)f();if(lastFocus&&lastFocus.focus&&document.contains(lastFocus)&&lastFocus!==document.body)lastFocus.blur();save()}
-$('pclose').onclick=()=>{snd('tap');closePanel()};
+$('pclose').onclick=()=>{snd('tap');pnBack()};
 $('sheet').addEventListener('pointerdown',e=>{if(e.target===$('sheet'))closePanel()});
 document.addEventListener('click',e=>{if(e.target.closest('button'))snd('tap')},true);
 

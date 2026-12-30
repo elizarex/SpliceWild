@@ -44,44 +44,60 @@ function tfOptions(q=tfPrefs(),change=()=>{if(!B){S.tf=tfClean(q);save()}}){
   draw();return box;
 }
 
-async function tfSetup(pTeam,opt={}){
+/* The order screen: your team down the left, theirs down the right, one choice in the middle. */
+async function tfSetup(pTeam,opt={},foes=[]){
   const q=tfPrefs();
   if(B||opt.spectate||!(opt.ixPair||opt.ixTag))return pTeam;
   const fit=pTeam.filter(c=>c.hp>0);
   if(fit.length<2)return pTeam;
-  const lineup=fit.slice(),list=el('div.tf-list',{'aria-live':'polite'}),note=el('span');
-  const portraits=new Map(fit.map(c=>[c,pic(c,128)]));
+  const lineup=fit.slice(),rivals=[].concat(foes||[]).filter(c=>c&&c.g&&c.mv);
+  const portraits=new Map([...fit,...rivals].map(c=>[c,pic(c,256)]));
+  const you=el('div.tf-side.you',{role:'group','aria-label':'Your team'});
+  const face=(tag,props,c,i,info)=>el(tag,props,portraits.get(c),
+    el('span.tf-plate',el('strong',String(i+1)),el('span',el('b',nameOf(c)),el('small',info))));
   function draw(){
-    const ask=q.order==='ask';
-    note.textContent=ask?'This line-up lasts one fight. Your settings are saved.':'Using Team page order. Choose Ask to move fighters.';
-    list.replaceChildren(...(ask?lineup:fit).map((c,i)=>{
-      const move=(step,label,arrow)=>el('button',{type:'button',disabled:!lineup[i+step],
-        'aria-label':'Move '+nameOf(c)+' '+label,onclick:()=>{
-          lineup.splice(i,1);lineup.splice(i+step,0,c);draw();
-          const buttons=list.children[i+step].querySelectorAll('button');
-          const same=buttons[step<0?0:1];
-          (same.disabled?list.children[i+step].querySelector('button:enabled'):same).focus();
-        }},arrow);
-      return el('div.tf-slot.sk-well',el('strong',String(i+1)),portraits.get(c),
-        el('div',el('b',nameOf(c)),el('small','Lv '+c.lv+'   '+c.hp+'/'+maxHp(c)+' HP')),
-        ask?[move(-1,'up','↑'),move(1,'down','↓')]:null);
-    }));
+    you.replaceChildren(...lineup.map((c,i)=>face('button.tf-face',{type:'button',
+      'aria-label':nameOf(c)+', number '+(i+1)+(i?'. Send in first':''),onclick:()=>{
+        if(!i)return;
+        lineup.splice(i,1);lineup.unshift(c);
+        if(q.order!=='ask'){q.order='ask';rules()}
+        draw();
+        you.firstChild.focus({preventScroll:true});cbSlide(you.firstChild,0,70,0,200,0);
+      }},c,i,'Lv '+c.lv+'  '+c.hp+'/'+maxHp(c)+' HP')));
   }
-  draw();
-  const start=el('button.tf-start.sk-raise',{type:'button'},'Start fight');
-  const dialog=el('dialog.tf-setup',{'aria-labelledby':'tf-title'},
-    el('header',el('h2.sk-title',{id:'tf-title'},'Team fights'),
-      el('strong',({death:'Deathblow',brawl:'Brawl'})[S.bmode]||'Classic')),
-    el('div.tf-grid',tfOptions(q,key=>{if(key==='order')draw()}),el('section',el('b','Fighting order'),list)),
-    el('footer',note,start));
+  const them=el('div.tf-side.them',{role:'group','aria-label':'Their team'},
+    rivals.map((c,i)=>face('div.tf-face',{},c,i,'Lv '+c.lv)));
+  let options;
+  function rules(){
+    const next=tfOptions(q,key=>{
+      if(key==='order'&&q.order==='team'){lineup.splice(0,lineup.length,...fit);draw()}
+    });
+    options?.replaceWith(next);options=next;
+  }
+  draw();rules();
+  const start=el('button.tf-start',{type:'button'},'Start fight');
+  const more=el('button.tf-more',{type:'button','aria-expanded':'false',onclick:()=>{
+    const open=dialog.classList.toggle('rules');
+    more.setAttribute('aria-expanded',String(open));more.textContent=open?'Fewer rules':'More rules';
+  }},'More rules');
+  const dialog=el('dialog.tf-setup',{'aria-labelledby':'tf-title'},you,
+    el('div.tf-mid',
+      el('div.tf-head',el('h2',{id:'tf-title'},'Team fights'),
+        el('strong',({death:'Deathblow',brawl:'Brawl'})[S.bmode]||'Classic')),
+      el('div.tf-vs',{'aria-hidden':'true'},'VS'),options,more,
+      el('p','Press one of your fighters to send it in first. The order lasts one fight.'),start),them);
   const prior=mode;
   mode='talk';keys.clear();
   try{
     document.body.append(dialog);dialog.showModal();start.focus();
+    cbSlide(you,-innerWidth*.25,0,0,260,0);cbSlide(them,innerWidth*.25,0,0,260,0);
     await new Promise(resolve=>{
       start.onclick=resolve;
       dialog.oncancel=e=>{e.preventDefault();start.focus()};
-      dialog.onkeydown=e=>{e.stopPropagation();if(e.repeat&&['Enter',' '].includes(e.key))e.preventDefault()};
+      dialog.onkeydown=e=>{e.stopPropagation();
+        const d={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'}[e.key];
+        if(d){e.preventDefault();pzMove(d);return}
+        if(e.repeat&&['Enter',' '].includes(e.key))e.preventDefault()};
     });
     S.tf=tfClean(q);save();
     if(q.order==='team')return pTeam;
