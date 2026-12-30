@@ -398,23 +398,47 @@ const PFACES=['face','face_shut','face_happy','face_shock','face_angry','face_ta
 const folkGeo=new Map();
 /* acting.js sets this while it casts somebody for a scene: the pack and the long hair are then cut loose, so that they can swing */
 let acSplit=0;
-// Only these two named looks take part in the art review.
-function pmStudyLook(l){
-  if(typeof PEOPLE_MESH==='undefined')return '';
-  for(const name of ['pellow','stile']){
-    const look=LOOKS['sg_'+name];
-    if(look&&(look===l||JSON.stringify(look)===JSON.stringify(l)))return name;
+// A wardrobe is selected once per cached look. Offsets align the cuffs with
+// the existing shoulder and hip pivots, including long-haired men.
+function pmOutfit(l){
+  if(typeof PEOPLE_MESH==='undefined'||!l?.shirt||l.skin==='#c9a06a')return null;
+  const p=l.p||{},kid=p.kid||l===LOOKS.st_kid||l===LOOKS.rv_pim||l===LOOKS.sg_nell;
+  const old=!kid&&p.age>=.68,fem=p.fem??!!l.long,broad=!kid&&(l.beard||p.w>.45);
+  const id=l.shirt==='#24304e'&&l.hat==='#1c2540'&&l.beard?'pellow':
+    l.shirt==='#8a4a3a'&&l.hair==='#6a3a20'&&l.long&&!l.apron?'stile':'';
+  const base=id||(l.long?'stile':'pellow'),v=hashStr(l.hair+l.shirt)%3;
+  const body=[id?id+'body':kid?'child':old?'elder':broad?'broad':fem?'woman':'lean'];
+  if(l.apron)body.push('apron');
+  else if(!id&&!l.nobag&&!l.bunny)body.push('straps');
+  const head=id?[id+'head']:[kid||fem?'soft':'jaw'];
+  if(!id){
+    if(l.beard&&!kid)head.push('beard');
+    if(l.hat&&!l.bunny)head.push(fem||p.hat==='beanie'?'beret':'cap');
+    else if(old)head.push('grey');
+    else if(l.long&&!l.rock)head.push('fringe');
+    else head.push(v===1?'sweep':'crop');
+    if(!l.hat&&!l.rock&&!old&&(p.hair==='messy'||kid||v===2))head.push('tuft');
+    if(p.hair==='tied'&&!l.hat)head.push('bun');
   }
-  return '';
+  const sh=hex(l.shirt),hr=hex(l.hair),sk=hex(l.skin),bag=hex(l.bag);
+  const colors={skin:mixc(sk,WHITE,.09),shade:mulc(sk,.8),hair:mulc(hr,1.14),
+    lock:mulc(hr,.68),shine:mixc(mulc(hr,1.16),hex('#ffb86c'),.28),
+    mint:id?hex('#35e5cc'):mixc(bag,WHITE,.28),tie:hex('#ff4154'),
+    shirt:id?mixc(sh,hex(id==='stile'?'#ff592e':'#365ee7'),.45):sh,
+    light:mixc(sh,WHITE,.28),dark:mulc(sh,.72),hat:l.hat&&(id?mixc(hex(l.hat),hex('#3058d4'),.4):hex(l.hat)),
+    pants:hex(l.pants),bag,packshade:mulc(bag,.65),apron:l.apron&&hex(l.apron),
+    gold:hex('#ffbf51'),brass:hex('#ac6123'),ivory:hex('#ffe9c2'),ink:hex('#160f21'),
+    boot:id?hex('#482c29'):mixc(mulc(bag,.5),[.2,.15,.18],.5)};
+  return {id,base,kid,old,fem,head,body,colors};
 }
-function pmStudyPart(G,id,colors){
+function pmStudyPart(G,id,colors,dx=0){
   const pieces=PEOPLE_MESH[id];
   if(!pieces)return false;
   G.style('fur',{});
   for(const [slot,p,n,indices] of pieces){
     for(const i of indices){
       const j=i*3;
-      G.v([p[j]/10000,p[j+1]/10000,p[j+2]/10000],
+      G.v([p[j]/10000+dx,p[j+1]/10000,p[j+2]/10000],
           [n[j]/127,n[j+1]/127,n[j+2]/127],G.map('fur',.5,.5),colors[slot]);
     }
   }
@@ -423,23 +447,36 @@ function pmStudyPart(G,id,colors){
 function personModel(l,seed=1){
   const gk=JSON.stringify(l)+seed+(acSplit?'/':''),kept=folkGeo.get(gk),shapes=kept||[];let gi=0;if(!kept){if(folkGeo.size>160)folkGeo.delete(folkGeo.keys().next().value);folkGeo.set(gk,shapes)}
   /* pv is where the part turns, in the space of the whole body; par is where its host turns */
-  const g=new THREE.Group(),rt=new THREE.Group(),mesh=(pv,f,host=rt,par=[0,0,0])=>{if(!shapes[gi]){const G=new Geo();G.exact=1;G.at(-pv[0],-pv[1],-pv[2]);f(G);shapes[gi]=G.build()}const m=new THREE.Mesh(shapes[gi++],plainMat);m.position.set(pv[0]-par[0],pv[1]-par[1],pv[2]-par[2]);host.add(m);return m};g.add(rt);
+  const g=new THREE.Group(),rt=new THREE.Group(),mesh=(pv,f,host=rt,par=[0,0,0])=>{if(!shapes[gi]){const G=new Geo();G.exact=1;G.at(-pv[0],-pv[1],-pv[2]);f(G);
+    // Children's head, face cells and attached locks share one enlargement.
+    // Leave the neck origin and the scene's own height scaling alone.
+    if(study?.kid&&pv[1]>=.95){
+      for(let i=0;i<G.p.length;i+=3){
+        G.p[i]=(G.p[i]+pv[0])*1.13-pv[0];
+        G.p[i+1]=(G.p[i+1]+pv[1]-.95)*1.1+.95-pv[1];
+        G.p[i+2]=(G.p[i+2]+pv[2])*1.13-pv[2];
+      }
+    }
+    shapes[gi]=G.build()}const m=new THREE.Mesh(shapes[gi++],plainMat);m.position.set(pv[0]-par[0],pv[1]-par[1],pv[2]-par[2]);host.add(m);return m};g.add(rt);
   const c=k=>hex(l[k]),fem=!!l.long,big=l.beard?1.1:1,sh=c('shirt'),sk=c('skin'),hr=c('hair'),pt=c('pants'),bag=c('bag'),sd=mulc(sh,.72),sl=mixc(sh,WHITE,.28),hd=mulc(hr,.78),hl=mixc(mulc(hr,1.16),WHITE,.06),shoe=mixc(mulc(bag,.5),[.2,.15,.18],.5),W1=[.96,.94,.9],bun=l.bunny,F='fur',E=(G,...a)=>G.ellipsoid(...a);
   const sw=(fem?.128:.148)*big,cw=(fem?.108:.122)*big,hw=(fem?.12:.112)*big,HP=.57,NK=.955,HY=1.115;
-  const study=kept?'':pmStudyLook(l);
-  const colors=study&&{skin:mixc(sk,WHITE,.09),shade:mulc(sk,.8),
-    hair:mulc(hr,1.14),lock:mulc(hr,.68),shine:mixc(hl,hex('#ffb86c'),.28),
-    mint:hex('#35e5cc'),tie:hex('#ff4154'),
-    shirt:mixc(sh,hex(fem?'#ff592e':'#365ee7'),.45),light:sl,dark:sd,
-    hat:l.hat&&mixc(c('hat'),hex('#3058d4'),.4),pants:pt,bag,
-    gold:hex('#ffbf51'),brass:hex('#ac6123'),ivory:hex('#ffe9c2'),ink:hex('#160f21'),boot:hex('#482c29')};
-  const part=(G,k,s=0)=>study&&pmStudyPart(G,study+(s<0?'L':s>0?'R':'')+k,colors);
+  const study=kept?null:pmOutfit(l);
+  const part=(G,k,s=0)=>{
+    if(!study||bun&&['hand','body','head'].includes(k))return false;
+    const names=k==='body'?study.body:k==='head'?study.head:k==='hair'?['stilehair']:
+      k==='pack'?['pack']:[study.base+(s<0?'L':'R')+k];
+    if(!names.every(name=>PEOPLE_MESH[name]?.length))return false;
+    const arm=k==='arm'||k==='hand',offset=arm?sw*.96-(fem?.12288:.156288):
+      (.062*big-(fem?.062:.0682))*(k==='thigh'?1:1.08);
+    for(const name of names)pmStudyPart(G,name,study.colors,s*offset);
+    return true;
+  };
   const backG=G=>{if(part(G,'hair'))return;const v=hashStr(l.hair+l.shirt)%3,y1=v===1?.94:.84;for(let i=0;i<9;i++){const a=PI+(i-4)*.4,S=Math.sin(a),K=Math.cos(a);tube(G,[[S*.13,HY+.08,K*.13-.01,.042],[S*.162,HY-.03,K*.155-.012,.044],[S*.158,(HY+y1)/2-.02,K*.15-.02,.04],[S*.15+(i%2)*.01,y1+(i%3)*.025,K*.165-.02,.004]],F,i%2?hl:hr,{n:5})}};
-  const packG=(G,b2)=>{G.rbox(-.095,HP+.05,-.235,.095,HP+.32,-.1,.035,F,bag,{back:1,k:1});G.rbox(-.098,HP+.22,-.242,.098,HP+.33,-.1,.03,F,b2,{k:1,back:1});G.rbox(-.06,HP+.07,-.262,.06,HP+.17,-.225,.015,F,b2,{k:1,back:1});G.box(-.012,HP+.18,-.254,.012,HP+.25,-.24,'metal',[.9,.9,.95],{back:1});G.limb([-.12,HP+.355,-.165],[.12,HP+.355,-.165],.038,.038,F,mixc(bag,W1,.45),{n:7,cap:1});};
+  const packG=(G,b2)=>{if(part(G,"pack"))return;G.rbox(-.095,HP+.05,-.235,.095,HP+.32,-.1,.035,F,bag,{back:1,k:1});G.rbox(-.098,HP+.22,-.242,.098,HP+.33,-.1,.03,F,b2,{k:1,back:1});G.rbox(-.06,HP+.07,-.262,.06,HP+.17,-.225,.015,F,b2,{k:1,back:1});G.box(-.012,HP+.18,-.254,.012,HP+.25,-.24,'metal',[.9,.9,.95],{back:1});G.limb([-.12,HP+.355,-.165],[.12,HP+.355,-.165],.038,.038,F,mixc(bag,W1,.45),{n:7,cap:1});};
   /* torso: hips, waist, chest and shoulders; an open jacket over a shirt */
   mesh([0,0,0],G=>{
     if(part(G,'body')){
-      if(!acSplit)packG(G,mulc(bag,.72));
+      if(!l.nobag&&!l.apron&&!acSplit)packG(G,mulc(bag,.72));
       return;
     }
     loft(G,[[HP-.075,hw*.86,.088],[HP-.02,hw*1.04,.104],[HP+.05,hw*.98,.096]],F,pt,{seg:10,ring:3});
@@ -457,6 +494,7 @@ function personModel(l,seed=1){
   /* the head: a real skull and jaw, a small nose, ears */
   const NP=[0,NK-.005,0],head=mesh(NP,G=>{
     if(part(G,'head')){
+      if(l.rock&&!l.hat)rockHair(G,(x,y,z,X,Y,Z,r,q)=>G.limb([x,y,z],[X,Y,Z],r,0,F,q?hl:hr,{n:5,flatten:.7}),HY,hr,hl,hd,F);
       if(fem&&!acSplit)backG(G);
       return;
     }
