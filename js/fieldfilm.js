@@ -51,11 +51,11 @@ async function ixFilm(n,c,other,story,after=false){
   };
   const lead=companion(c,-.81,.84),rival=companion(other,after?.94:.64,-.75);
   const play=(a,action)=>()=>a.m.userData.rig.play(action,1150);
-  function step(a,x,z,yaw,u){
-    const t=isStill.matches?1:u*u*(3-2*u);
-    a.walk=isStill.matches||u>.94?0:Math.sin(PI*u)*.82;
-    a.g.position.set(x[0]+(x[1]-x[0])*t,.048*Math.abs(Math.sin(PI*t*3)),z[0]+(z[1]-z[0])*t);
-    a.m.rotation.y=yaw[0]+(yaw[1]-yaw[0])*t;
+  function step(a,x0,x1,z0,z1,yaw0,yaw1,u){
+    const still=isStill.matches,t=still?1:u*u*(3-2*u);
+    a.walk=still||u>.94?0:Math.sin(PI*u)*.82;
+    a.g.position.set(x0+(x1-x0)*t,.048*Math.abs(Math.sin(PI*t*3)),z0+(z1-z0)*t);
+    a.m.rotation.y=yaw0+(yaw1-yaw0)*t;
   }
   const wide={cn:'raw',d:4,p:[s*1.55,style===2?3.4:1.98,6.4],p2:[-.32*s,1.33,5.8],
     q:[0,1.24,-1],q2:[0,.7,.16],f:41};
@@ -66,23 +66,23 @@ async function ixFilm(n,c,other,story,after=false){
   F.shots=after?[
     {...insert,say:ending},
     {...wide,p:[.5,1.46,5.8],p2:[-1.1,1.2,5.6],q:[0,.65,.3],go:play(witness,'bow'),
-      each:(_,u)=>step(rival,[.94,1.32],[.54,.34],[-.75,2.82],u)},
+      each:(_,u)=>step(rival,.94,1.32,.54,.34,-.75,2.82,u)},
     {...reaction,say:nameOf(c)+' checks your face before celebrating.',go:play(lead,'joy'),
-      each:(_,u)=>step(lead,[-.81,-1.09],[.54,.38],[.84,-2.8],u)}
+      each:(_,u)=>step(lead,-.81,-1.09,.54,.38,.84,-2.8,u)}
   ]:[
     {...wide,say:title,go:play(hero,'wave')},
     {cn:'raw',d:6,p:[2.52,1.3,1.95],p2:[1.92,1.12,1.87],q:[1.76,.91,-.22],
       say:n.n+' • '+problem,go:play(witness,'point')},
     {...wide,d:2.2,p:[0,1.6,3.6],p2:[.1,1.21,3],q:[.32,.55,.64],q2:[0,.37,1],
       go:play(rival,style===2?'shiver':'look'),each:(_,u)=>{
-        step(rival,[.64,style===2?1.14:.91],[.54,.65],[-.75,-1.13],u);
-        if(style===1)step(lead,[-.81,-.58],[.54,.93],[.84,1.05],u);
+        step(rival,.64,style===2?1.14:.91,.54,.65,-.75,-1.13,u);
+        if(style===1)step(lead,-.81,-.58,.54,.93,.84,1.05,u);
       }},
     {...insert,say:clue,go:()=>{lead.walk=rival.walk=0}},
     {...reaction,say:nameOf(c)+' waits for your signal.',go:play(lead,'nod'),
-      each:(_,u)=>step(lead,[style===1?-.58:-.81,-.87],[style===1?.93:.54,.54],[1,-2.64],u)},
+      each:(_,u)=>step(lead,style===1?-.58:-.81,-.87,style===1?.93:.54,.54,1,-2.64,u)},
     {...wide,d:2.5,p:[-.4,1,4.7],q:[0,.6,.4],snd:'gong',go:play(hero,'point'),
-      each:(_,u)=>step(lead,[-.87,-.45],[.54,.41],[-2.64,-4.85],u)}
+      each:(_,u)=>step(lead,-.87,-.45,.54,.41,-2.64,-4.85,u)}
   ];
   for(const shot of F.shots){
     const go=shot.go;

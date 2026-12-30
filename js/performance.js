@@ -17,7 +17,8 @@
     const sp=AK.sp;
     if(!sp||sp.ln!==AK.line||!sp.act||!sp.act.g||!sp.act.g.visible)return null;
     if(speaking)return sp.act===a?a:null;
-    if(listeners.has(AK.line))return listeners.get(AK.line)===a?sp.act:null;
+    const listener=listeners.get(AK.line);
+    if(listener!==undefined)return listener===a?sp.act:null;
     const p=sp.act.g.position;
     let best=null,dist=5;
     for(const b of film.cast){
@@ -57,19 +58,27 @@
     // Never restart midway through a beat after a directed action.
     if(b.blocked)return;
     if(r.clip||r.hold||A.pre||A.still||A.flat||A.moving||A.v>.2||A.busy||
-       A.lk||A.lie>A.t||A.rx.some(q=>q.t<=A.t)||speaking!==b.speaking||
+       A.lk||A.lie>A.t||speaking!==b.speaking||
        (stage?(!RS||!RS.words||RS.skip||a.fix||a.look||a.mv||a.cue||b.other.gone):
         (!a.g.visible||!b.other.g.visible||A.look0!=null))){
       b.blocked=true;
       return;
     }
 
+    for(let i=0;i<A.rx.length;i++){
+      if(A.rx[i].t<=A.t){b.blocked=true;return}
+    }
     const t=age*(AK.quiet?.79:1),k=(AK.quiet?.55:1)*(r.person?1:.52);
     const force=line.shout||line.ex,soft=line.sad||line.dots;
     // Breath before the first stress. The sternum settles before the chin.
     const delay=speaking?0:.19+((r.seed||0)%5)*.035;
     const u=t-delay;
     if(u<=0)return;
+    // Only the height correction can outlast the shoulder release.
+    if(u>=1.28){
+      if(b.pitch&&t<1.85)o.hx+=k*(b.pitch*arc(t,0,.27,1.85));
+      return;
+    }
     const gather=arc(u,0,.14,.34),land=arc(u,.13,.39,.95);
     const release=arc(u,.44,.78,1.28);
     const intent=speaking?(force?1.25:soft?.48:.85):(force?-.85:line.q?1:.58);

@@ -45,3 +45,4 @@
 **Codex, Dec 30.** Redline on title and Breakaway in wild and trainer battles. Edge observed the 62.3s title and 60.952s battle loops. Field suite, syntax, story and world hash passed. Boss audition remains outside the game.
 **Codex, Dec 30.** Taking event QA and cinematic direction via shared hooks on codex/event-direction. Existing scene ownership stays in place.
 **Codex, Dec 30.** Returning event QA and direction on codex/event-direction. 438 chapter runs, field films, venue, side, night, life, checkpoint and memory tests passed. Both endings passed. Four historical fixtures absent, five alternate archives loaded. See docs/EVENT_REVIEW.md.
+**Codex, Dec 30.** Boss requested optimization and merge. Returning shared camera, acting, field movement and set construction after comparison tests on codex/event-direction. Story checks and world hash unchanged.

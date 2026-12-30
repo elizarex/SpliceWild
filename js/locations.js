@@ -24,8 +24,18 @@ function loFilmSite(scene,id,after,bio){
   }
   set.at(0,0,0);
   const colour=[16,8,0].map(b=>((tint>>b)&255)/255);
-  for(let x=-10;x<10;x++)for(let z=-10;z<7;z++)
-    set.quad([x,0,z+1],[x+1,0,z+1],[x+1,0,z],[x,0,z],tile,colour,{n:[0,1,0]});
+  // Every floor tile uses the same atlas corners. Keep Geo.quad's triangle order.
+  const up=[0,1,0],bl=set.map(tile,0,1),br=set.map(tile,1,1),tr=set.map(tile,1,0),tl=set.map(tile,0,0);
+  set.style(tile);
+  for(let x=-10;x<10;x++){
+    let a=[x,0,-10],b=[x+1,0,-10];
+    for(let z=-10;z<7;z++){
+      const d=a,c=b;
+      a=[x,0,z+1];b=[x+1,0,z+1];
+      set.v(a,up,bl,colour);set.v(b,up,br,colour);set.v(c,up,tr,colour);
+      set.v(a,up,bl,colour);set.v(c,up,tr,colour);set.v(d,up,tl,colour);
+    }
+  }
   function decor(k,x,z,s=1){
     set.at(x,0,z,s);DECOR[k](set,id);
   }
@@ -108,12 +118,13 @@ function loFilmSite(scene,id,after,bio){
   const ground=new THREE.Mesh(set.build(),plainMat),prop=new THREE.Mesh(detail.build(),plainMat);
   scene.add(ground,prop);
   const low=[0,1,12,22,82].includes(id),height=low?.07:.3;
+  const lifts=[11,50,70,80].includes(id),rocks=[2,10,41,51,60,70].includes(id);
   function reveal(u){
-    const pulse=Math.sin(PI*u);
+    const pulse=id===31||lifts?Math.sin(PI*u):0;
     prop.position.set(id===1?-.42*(1-u):id===21?.4*(1-u):0,
-      id===31?.3-.25*pulse:[11,50,70,80].includes(id)?.16*pulse:0,1.23);
+      id===31?.3-.25*pulse:lifts?.16*pulse:0,1.23);
     prop.rotation.y=id===52?(after?1.5:-.8*u):id===72?.18*Math.sin(8*PI*u):0;
-    prop.rotation.z=id===21?-2*PI*u:[2,10,41,51,60,70].includes(id)?.16*Math.sin(4*PI*u):0;
+    prop.rotation.z=id===21?-2*PI*u:rocks?.16*Math.sin(4*PI*u):0;
   }
   reveal(after?1:0);
   return {low,height,reveal,side,dispose(){

@@ -53,13 +53,13 @@
   function fit(c,subjects,plan,dt){
     if(!subjects.length)return;
     let factor=1;
-    const top=cnVw.tt+.035,bottom=1-cnVw.tb-.038;
+    const top=cnVw.tt+.035,bottom=1-cnVw.tb-.038,tanHalf=Math.tan(c.fov*PI/360);
     for(const a of subjects){
       const w=cnWho(a);
-      v.set(...w.e).project(c);
-      if(!Number.isFinite(v.x+v.y)||v.z>=1||v.z<=-1)continue;
-      const radius=Math.min(.13,w.hd*.32/(Math.max(.2,c.position.distanceTo(v.set(...w.e)))*Math.tan(c.fov*PI/360)));
+      const distance=c.position.distanceTo(v.set(...w.e));
       v.project(c);
+      if(!Number.isFinite(v.x+v.y)||v.z>=1||v.z<=-1)continue;
+      const radius=Math.min(.13,w.hd*.32/(Math.max(.2,distance)*tanHalf));
       factor=Math.max(factor,(Math.abs(v.x)+radius/c.aspect)/.89);
       const space=v.y>=0?1-2*top:2*bottom-1;
       if(space>.19)factor=Math.max(factor,(Math.abs(v.y)+radius)/space);
@@ -67,7 +67,7 @@
     const want=clamp(factor,1,1.34);
     const previous=plan.edFit??want;
     plan.edFit=cnStill()?want:previous+(want-previous)*(1-Math.exp(-dt*(want>previous?14:3)));
-    return 360/PI*Math.atan(Math.tan(c.fov*PI/360)*plan.edFit);
+    return 360/PI*Math.atan(tanHalf*plan.edFit);
   }
   raCam=function(dt){
     stage(dt);
