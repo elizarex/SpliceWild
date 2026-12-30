@@ -1,39 +1,75 @@
-// Preview in seconds. Smooth asymmetric envelopes, separate limb phase and contact.
+// Reaction study only. Each body has a different recovery sequence.
 function rsPose(t,zone,weight,o,r){
-  const quad=r.low4, human=r.person, air=zone==='Air',floor=zone==='Floor',wall=zone==='Wall',low=zone==='Low',high=zone==='High';
-  const amp=[.63,.84,1][weight], hold=[4,7,11][weight]/60;
-  const u=(t-hold)*(quad?1.06:human?.96:1);
+  const four=r.rsFour;
   const ramp=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
-  const wave=(start,peak,end,v=u)=>ramp((v-start)/(peak-start))*(1-ramp((v-peak)/(end-peak)));
-  const snap=amp*ramp(t/.038)*(1-ramp(u/.18));
-  const span=[.41,.57,.76][weight];
-  const hips=amp*wave(0,.145,span), chest=amp*wave(.014,.185,span+.03);
-  const neck=amp*wave(.046,.235,span+.065), hand=amp*wave(.075,.265,span+.12);
-  const take=air?wave(0,.26,.56):0,plant=air?wave(.42,.58,.95):0;
-  const fall=floor?ramp(u/.32)*(1-ramp((u-.52)/.48)):0;
-  const brace=floor?wave(.48,.79,1.02):wall?wave(.155,.32,.7):0;
-  const sink=(low?hips:0)+plant+.45*brace;
-  const recover=wave(span*.51,span*.85,span+.21)*amp;
-  const turn=high||air?-.52:low?.26:wall?-.36:.49;
-  const guard=quad?0:1;
-  o.rx+=turn*(.35*snap+chest)-.21*take+.26*plant-(quad?.18:1.37)*fall+.5*brace-.34*turn*recover;
-  o.ry+=.49*hips-.31*hand+.28*brace;
-  o.rz+=(low?-.37:.18)*chest-.19*recover-(quad?1.45:.26)*fall;
-  o.hx+=(high?-.64:.33)*(neck+.5*snap)-.32*hand+.46*fall+.28*take;
-  o.hy+=.5*neck-.38*recover;o.hz-=.22*hand;
-  o.hip+=.63*hips-.4*recover;o.s-=.055*snap+.12*sink;
-  o.z-=.085*snap+(wall?.41:.29)*hips+.19*fall-.23*brace;
-  o.lA-=.46*hips+.92*sink+1.02*take+.4*fall;
-  o.lB+=.25*hips-.38*sink-.48*hand-.46*fall;
-  o.kA= .25+.87*sink+1.24*take+.47*fall+.36*hand;
-  o.kB= .22+.52*sink+.47*take+.91*fall+.28*hips;
-  o.kW=Math.min(1,.65*snap+hips+take+sink+fall+hand);
-  o.aR-=guard*(.72+.42*chest-.89*hand+.77*brace);
-  o.aL-=guard*(.94-.63*hips+.58*hand+.24*plant);
-  o.oR+=.24*guard+.92*hand+.22*brace;o.oL+=.19*guard+.51*hips;
-  o.eR=1.48-.98*hand+.31*recover-.36*brace;
-  o.eL=1.19+.52*snap-.64*neck+.52*recover;
-  o.eW=guard;
-  o.wing+=.42*hand;o.tail-=.62*hand-.47*recover;o.jaw+=snap;
-  if(snap+chest>.24)o.face='hurt';
+  const hold=[4,7,11][weight]/60;
+  const hit=ramp(t/.03),u=Math.max(0,t-hold);
+  const beat=(a,b,c,v=u)=>ramp((v-a)/(b-a))*(1-ramp((v-b)/(c-b)));
+  const jab=beat(-.31,-.145,-.015,t);
+  const strike=ramp((t+.145)/.145)*(1-ramp(u/.27));
+  const ready=beat(.1,.29,.62);
+  const high=zone==='High',low=zone==='Low',air=zone==='Air',wall=zone==='Wall',floor=zone==='Floor';
+  const pow=[.68,.86,1][weight];
+  const shock=pow*hit*(1-ramp(u/.16));
+  const drive=pow*beat(0,.15,.56),lag=pow*beat(.055,.245,.67);
+  const land=air?beat(.32,.49,.78):0;
+  const fall=floor?ramp(u/.26)*(1-ramp((u-.47)/.82)):0;
+  const lift=air?beat(0,.21,.45):0;
+  const push=floor?beat(.43,.68,.9):wall?beat(.14,.29,.54):0;
+  const gather=beat(.24,.43,.77);
+  const breath=Math.sin(r.t*6+r.seed)*.035;
+  o.hx+=breath;o.tail+=Math.sin(r.t*7)*.21;
+  if(!four){
+    o.ry-=.29;o.rx+=.13;o.aR-=1;o.aL-=1.2;
+    o.oR+=.44;o.oL+=.38;o.eR=1.5;o.eL=1.28;o.eW=1;
+    o.lA-=.57;o.lB+=.18;o.kA=.65;o.kB=.4;o.kW=1;o.oA=.25;o.oB=.23;
+  }else{
+    o.rx+=.09;o.hx-=.16;o.lA-=.12;o.lB+=.16;
+  }
+  if(r.rsAttack){
+    o.ry+=.49*jab+.57*strike+.21*ready;
+    o.rx-=.29*jab-(low?.61:.3)*strike+.18*ready;
+    o.hx+=.3*jab-.34*strike;
+    o.s-=.17*jab+.14*ready;o.long+=.14*strike;
+    if(four){
+      o.rx+=(air?-.48:floor?.19:.12)*strike;
+      o.hx+=(air?-.12:.75)*strike;o.jaw+=strike*.5;
+      o.ry+=(floor?.76:.14)*strike;
+      o.rz+=(air?-.3:.15)*strike;
+      o.tail+=.87*jab-.87*strike+.46*ready;
+      o.lA-=.85*strike-.55*ready;o.lB+=.83*strike-.43*ready;
+      o.kW=strike;o.kA=.99;o.kB=.44;
+    }else{
+      o.hx-=.42*strike;
+      o.rx-=(low?.12:.24)*strike;
+      o.s-=low?.26*strike:0;
+      o.ry-=(wall?.79:.08)*strike;
+      o.aR+=1.24*jab-.48*strike;o.eR-=1.41*strike;o.oR-=.39*strike;
+      o.aL-=(high?.75:.3)*strike;o.eL-=1.2*strike;o.lB-=1.02*strike;o.kB+=.88*strike;
+      o.hip+=jab-strike;
+    }
+    return;
+  }
+  const fold=(high||air||wall?-.56:low?.26:.59);
+  const sink=(low?drive:0)+land+push*.6;
+  o.rx+=fold*(shock*.46+drive)+.37*sink-.26*lift;
+  o.ry+=.53*drive-.37*lag;o.rz+=(low?-.35:.17)*lag;
+  o.hx+=(high?-.74:.39)*(shock+.8*lag)-.36*drive+.24*land;
+  o.hy+=.67*lag-.23*gather;o.jaw+=shock;o.s-=.1*shock+.2*sink;
+  if(four){
+    o.rx+=.17*gather-.24*fall;o.rz-=1.56*fall;
+    o.hx+=.36*push-.29*lift;o.tail+=.88*drive-1.25*lag+.65*gather;
+    o.lA-=.85*drive+.45*fall-.58*gather;
+    o.lB+=.65*lag-.73*gather-.6*fall;
+    o.kW=Math.min(1,drive+lag+land+fall);
+    o.kA=1.16*drive+.32*land;o.kB=.89*lag+.68*land;
+    if(r.ears)r.rsEar=.62*drive-.94*lag+.45*gather;
+  }else{
+    o.rx-=1.85*fall-.46*push;o.hx+=.5*fall;
+    o.aR+=1.53*lag-.63*push;o.aL-=.49*shock-1.16*drive+.69*gather;
+    o.oR+=.89*drive;o.oL+=.55*lag;o.eR-=1.25*lag;o.eL-=.99*drive;
+    o.hip+=.74*drive-.51*lag;o.lA-=.88*sink+.71*lift;
+    o.lB-=.88*lag+.62*fall;o.kA+=.86*sink+.81*lift;o.kB+=1.08*lag;
+  }
+  if(shock+drive>.18)o.face='hurt';
 }
