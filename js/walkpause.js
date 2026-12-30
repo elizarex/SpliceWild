@@ -9,22 +9,21 @@ addEventListener('DOMContentLoaded',()=>{
   /* what the corner of the screen says is right in every place, so read it there: town, room, city, the Underneath */
   const goal=()=>{const g=$('goal'),b=g.querySelector('b'),more=[...g.children].filter(e=>e!==b),say=[...g.childNodes].filter(n=>n!==b&&!more.includes(n)).map(n=>n.textContent).join(' ').trim();
     return el('div.wp-goal',el('div.sk-raise',el('strong',b?b.textContent:'Every goal done')),el('div',say?el('p',say):null,more.map(e=>el('p.wp-now',e.textContent.replace(/^!\s*/,'')))))};
-  const team=()=>el('div.bp-team',S.party.map((c,i)=>{const hp=c.hp??maxHp(c),low=hp<=maxHp(c)/2;
-    return el('div.bp-card'+(i?'':'.active')+(low?'.low':''),pic(c,128),el('b',nameOf(c)),el('span',`Level ${c.lv}, ${hp<=0?'out':low?'bruised':i?'fine':S.party.length>3?'leads':'leads the team'}`),bpBar({...c,hp}))}));
+  /* the card: what is next, and who walks in front */
+  const lead=()=>{const c=S.party[0];if(!c)return [];const hp=Math.max(0,c.hp??maxHp(c)),mx=maxHp(c),p=pic(c,512);p.className='cb-mon';
+    return [p,el('div.cb-ink',{style:'left:2em;bottom:2em;width:18.6em'},el('b',nameOf(c)),el('p',`Level ${c.lv}, ${hp?S.party.length>1?'leads the team':'the whole team':'out cold'}`),el('div.cb-bar',el('i'+(hp<=0?'.out':hp<=mx/2?'.low':''),{style:`width:${hp/mx*100}%`})),el('small',`HP ${Math.ceil(hp)} / ${mx}`))]};
   const dress=box=>{
-    const L=[...box.querySelectorAll('.st button')].map(tag),pick=b=>{for(const o of L)o.classList.toggle('chosen',o===b)};if(!L.length)return;
+    const L=[...box.querySelectorAll('.st button')].map(tag),g=goal();if(!L.length)return;
     const resume=L[0];
-    if(S.party.length)for(const [label,show] of [['Team (T)',teamPanel],['Bag (B)',bagPanel],['Clothes (C)',()=>wrRoom(0)]]){
+    if(S.party.length)for(const [label,show] of [['Fight mode (F)',()=>cbModes()],['Clothes (C)',()=>wrRoom(0)],['Bag (B)',bagPanel],['Team (T)',teamPanel]]){
       const button=tag(el('button',{onclick:()=>{resume.click();show()}},label));
       L.splice(1,0,button);
     }
-    for(const b of L){b.addEventListener('focus',()=>pick(b));b.addEventListener('pointermove',()=>document.activeElement!==b&&b.focus({preventScroll:true}))}
-    /* its own name from here on: the old rules in skin_menu.css are for the old menu */box.id='wpause';box.className='bp-pause';
-    box.replaceChildren(el('div.bp-band',el('div.bp-grid',
-      el('section.bp-rail',el('h2.sk-title','Pause'),L),
-      el('section.bp-info',el('div.bp-versus',el('strong',$('place').textContent+(UN.on?'':', '+(dayName()==='day'?'daytime':dayName()))),el('div.wp-you',el('i',`Trainer level ${tl().lv}`),el('span',`${S.coins} coins`))),goal(),team()))),
-      el('footer',el('kbd','W  S'),'Choose',el('kbd','Enter'),'Do it',el('kbd','Esc'),'Back to the game'));
+    /* its own name from here on: the old rules in skin_menu.css are for the old menu */box.id='wpause';box.className='';
+    for(const b of L){const w=el('b');while(b.firstChild&&!(b.firstChild.tagName))w.append(b.firstChild);b.classList.remove('sk-raise');b.prepend(w)}
+    const say=g.querySelector('p:not(.wp-now)'),near=g.querySelector('.wp-now'),line=$('place').textContent+(UN.on?'.':', '+(dayName()==='day'?'daytime':dayName())+'.')+` Trainer level ${tl().lv}.`;
+    const F=cbFill(box,{title:'Pause',line,bars:L,coins:S.coins,foot:[['Arrows','Choose'],['Enter','Confirm'],['Esc','Back to the game']],card:()=>[g.querySelector('strong').textContent,say?say.textContent:'Nothing is waiting. Enjoy it.',near?el('div.cb-ink',{style:'left:2em;right:9em;top:2em;padding:.8em 1.2em'},el('p',near.textContent)):'',...lead()]});
     /* the letter on a button works while the menu is open */box.skKey=e=>{const b=!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&L.find(b=>{const k=b.querySelector('kbd');return k&&k.textContent.length===1&&k.textContent.toLowerCase()===e.key.toLowerCase()});if(b)b.click();return!!b};
-    pick(L[0]);L[0].focus({preventScroll:true})};
+    F.pick(0,1);L[0].focus({preventScroll:true});F.enter()};
   window.skPause=()=>{old();const b=document.getElementById('skpause');if(b)dress(b)};
 });

@@ -12,7 +12,7 @@ function wrRoom(shop,done){
   const info=()=>{const o=cur.o,own=mine(o?o.id:'');purse.textContent=S.coins+' coins';
     card.replaceChildren(el('div.wr-line',el('b',o?o.n:'Your own jacket'),el('span',!o?'Always yours':own?'Yours':o.price+' coins')),el('p',o?o.say:'The one you arrived in. Colours by the piece, at the counter.'),
       o?el('div.wr-line',el('div.wr-ways',o.ways.map((w,i)=>el('button'+(i===cur.way?'.on':''),{type:'button','aria-label':'Colours '+(i+1),'aria-pressed':String(i===cur.way),style:`background:linear-gradient(135deg,${w[0]} 50%,${w[1]} 50%)`,onclick:()=>{cur={...cur,way:i};info();draw()}}))),
-        o.k&&o.k!=='none'?el('button.wr-hat',{type:'button','aria-pressed':String(!!cur.hat),onclick:()=>{cur={...cur,hat:cur.hat?0:1};info();draw()}},cur.hat?'Headwear on':'Headwear off'):null):null);
+        o.k&&o.k!=='none'?el('button.wr-hat',{type:'button','aria-pressed':String(!!cur.hat),onclick:()=>{cur={...cur,hat:cur.hat?0:1};info();draw()}},cur.hat?'Headwear on':'Headwear off'):null):'');
     const w=worn();go.disabled=w||!own&&S.coins<o.price;go.textContent=w?'You are wearing it':own?'Wear it':S.coins<o.price?`${o.price-S.coins} coins short`:'Buy it and wear it'};
   const cards=()=>[...grid.children],pick=(id,focus)=>{const w=wrFit(),o=OF_BY[id]||null;cur=o&&w.o===o?w:{o,way:0,hat:1};for(const b of cards()){const on=b.dataset.id===id;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;if(on&&focus){b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'})}}info();draw()};
   const list=()=>{const L=ids.filter(id=>cat==='all'||id&&OF_BY[id].cat===cat);
