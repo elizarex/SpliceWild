@@ -16,16 +16,16 @@ function ptRender(l,state='calm'){
   const im=x.createImageData(N,N),pixels=im.data,z=new Float32Array(N*N).fill(-1);
   const bg=mixc(hex(l.shirt),[.86,.94,1],.69);
   const pieces=[...a.body,a.base+'Larm',a.base+'Rarm',...a.head];
-  if(l.long)pieces.push('stilehair');
+  if(l.long)pieces.push(a.back);
   if(l.rock)pieces.push('tuft');
   const turn=.18,scale=l.rock||a.kid?605:661;
   for(const piece of pieces){
     if(!PEOPLE_MESH[piece])return null;
     for(const [slot,p,n,ids] of PEOPLE_MESH[piece]){
-      const col=a.colors[slot];if(!col)continue;
+      const col=a.colors[slot];if(!col||pmTrim(a,piece,slot))continue;
       const pos=[];
       for(let j=0;j<p.length;j+=3){
-        const X=p[j]/10000,Z=p[j+2]/10000;
+        const X=p[j]/10000*(a.kid&&!a.head.includes(piece)&&piece!==a.back ? .72 : 1),Z=p[j+2]/10000;
         pos.push([192+scale*(X*.984-turn*Z),194-scale*(p[j+1]/10000-1.1),Z*.984+turn*X,
           (-.51*n[j]+.62*n[j+1]+.59*n[j+2])/127]);
       }
@@ -55,13 +55,13 @@ function ptRender(l,state='calm'){
     }
   }
   x.putImageData(im,0,0);
-  x.translate(192-scale*.025,194-scale*.02);x.scale(scale/661,scale/661);
+  x.translate(192-scale*.025,a.kid?192:194-scale*.02);x.scale(scale/661,scale/661);
   const ink='#23182c',joy=state==='happy',sad=state==='upset',talk=state==='talk';
   const oval=(u,v,w,h,col)=>{x.fillStyle=col;x.beginPath();x.ellipse(u,v,w,h,0,0,7);x.fill()};
   const line=(path,col=ink,size=3)=>{x.strokeStyle=col;x.lineWidth=size;x.lineCap='round';x.stroke(new Path2D(path))};
   const iris=l.p?.iris|| (a.id==='pellow'?'#28b8df':l.shirt);
   for(const side of [-1,1]){
-    x.save();x.translate(side*37,0);x.scale(side*(side<0?.91:1),a.kid?1.13:a.old?.8:1);
+    x.save();x.translate(side*37,0);x.scale(side*(side<0?.91:1),a.kid?1.14:a.crown?.69:a.old?.8:1);
     if(joy)line('M-21 3 Q0 -23 22 2',ink,6);
     else{
       oval(0,0,22,16,'#fffdf7');oval(0,0,14,17,ink);oval(0,2,11,13,iris);
@@ -69,18 +69,25 @@ function ptRender(l,state='calm'){
       line('M-22 -2 Q-6 -27 23 -11 L26 -12',ink,5);
       if(a.fem)line('M17 -13 L26 -19');
     }
-    line(sad?'M-20 -31 L17 -20':joy?'M-18 -22 Q0 -35 19 -23':'M-21 -22 L7 -30 L19 -28',a.id==='pellow'?l.hair:ink,a.kid?3:5);
+    if(a.crown&&!sad&&!joy&&side>0)x.translate(0,-9);
+    line(sad?'M-20 -31 L17 -20':joy||a.kid?'M-18 -22 Q0 -35 19 -23':'M-21 -22 L7 -30 L19 -28',a.prof?'#877690':a.id==='pellow'?l.hair:ink,a.kid?3:a.crown?9:5);
+    if(a.prof){
+      line('M-26 4 Q-24 47 5 36 Q28 32 27 4 Z M27 4 L49 -6 M23 12 l13 6 M22 18 l10 9',ink,2.6);
+      line('M-13 27 Q0 36 14 26 M-21 34 Q-13 43 -14 58','#8b5145',2);
+    }
     if(a.old)line('M-9 20 Q10 25 22 16','#965949',2);
     else for(let i=1;i<=3;i++)line('M'+(i*5)+' 22l-3 4','#cc785f',1.5);
     x.restore();
   }
   if(l.p?.scar)line('M54 10 l-9 24','#a54e48',3);
-  line('M-2 14 l-4 11 6 2','#915141',2);
-  x.translate(0,l.beard?52:49);
+  if(a.prof)line('M-14 5 Q0 -1 14 5');
+  line(a.kid?'M-2 19 l4 1':'M-2 14 l-4 11 6 2','#915141',2);
+  x.translate(0,a.kid?34:l.beard?52:49);
+  if(a.kid)x.scale(.78,.78);
   if(talk||joy){
     oval(0,1,joy?21:12,l.beard?6:11,ink);oval(0,l.beard?3:6,joy?13:8,l.beard?2:4,'#ff8494');
     if(joy)line('M-14 -3 Q0 -1 14 -3','white',4);
-  }else line(sad?'M-13 5 Q1 -6 14 5':'M-16 0 Q0 7 17 -2');
+  }else line(sad?'M-13 5 Q1 -6 14 5':a.crown?'M-20 1 Q5 6 24 -7 l3 4':'M-16 0 Q0 7 17 -2');
   return c;
 }
 const ptSheets=new Map();

@@ -408,21 +408,24 @@ let acSplit=0;
 function pmOutfit(l){
   if(typeof PEOPLE_MESH==='undefined'||!l?.shirt||l.skin==='#c9a06a')return null;
   const p=l.p||{},kid=p.kid||l===LOOKS.st_kid||l===LOOKS.rv_pim||l===LOOKS.sg_nell;
-  const old=!kid&&p.age>=.68,fem=p.fem??!!l.long,broad=!kid&&(l.beard||p.w>.45);
+  const crown=p.hat==='crown'&&p.hair==='tied',prof=p.hat==='brim'&&p.hair==='long'&&p.age>=.68;
+  const old=!kid&&p.age>=.68,fem=!crown&&(p.fem??!!l.long),broad=!kid&&(l.beard||p.w>.45);
   const id=l.shirt==='#24304e'&&l.hat==='#1c2540'&&l.beard?'pellow':
     l.shirt==='#8a4a3a'&&l.hair==='#6a3a20'&&l.long&&!l.apron?'stile':'';
   const base=id||(l.long?'stile':'pellow'),v=hashStr(l.hair+l.shirt)%3;
   const body=[id?id+'body':kid?'child':old?'elder':broad?'broad':fem?'woman':'lean'];
   if(l.apron)body.push('apron');
   else if(!id&&!l.nobag&&!l.bunny)body.push('straps');
-  const head=id?[id+'head']:[kid||fem?'soft':'jaw'];
-  if(!id){
+  const head=id?[id+'head']:[kid?'young':fem?'soft':'jaw'];
+  if(prof)head.push('professor');
+  else if(crown)head.push('coronet');
+  else if(!id){
     if(l.beard&&!kid)head.push('beard');
-    if(l.hat&&!l.bunny)head.push(fem||p.hat==='beanie'?'beret':'cap');
+    if(l.hat&&!l.bunny)head.push(p.hat==='beanie'?'knit':fem&&p.hat!=='cap'?'beret':'cap');
     else if(old)head.push('grey');
     else if(l.long&&!l.rock)head.push('fringe');
     else head.push(v===1?'sweep':'crop');
-    if(!l.hat&&!l.rock&&!old&&(p.hair==='messy'||kid||v===2))head.push('tuft');
+    if(!l.hat&&!l.rock&&!old&&!(kid&&l.long)&&(p.hair==='messy'||kid||v===2))head.push('tuft');
     if(p.hair==='tied'&&!l.hat)head.push('bun');
   }
   const sh=hex(l.shirt),hr=hex(l.hair),sk=hex(l.skin),bag=hex(l.bag);
@@ -434,17 +437,22 @@ function pmOutfit(l){
     pants:hex(l.pants),bag,packshade:mulc(bag,.65),apron:l.apron&&hex(l.apron),
     gold:hex('#ffbf51'),brass:hex('#ac6123'),ivory:hex('#ffe9c2'),ink:hex('#160f21'),
     boot:id?hex('#482c29'):mixc(mulc(bag,.5),[.2,.15,.18],.5)};
-  return {id,base,kid,old,fem,head,body,colors};
+  if(prof||crown)Object.assign(colors,{hair:hex('#faf9ff'),lock:hex('#b4accd'),shine:WHITE});
+  return {id,base,kid,old,fem,head,body,colors,prof,crown,back:crown?'queue':'stilehair'};
 }
-function pmStudyPart(G,id,colors,dx=0){
+function pmTrim(a,name,slot){
+  return !a.id&&slot==='gold'&&/(arm|hand)$/.test(name);
+}
+function pmStudyPart(G,id,a,dx=0){
   const pieces=PEOPLE_MESH[id];
   if(!pieces)return false;
   G.style('fur',{});
   for(const [slot,p,n,indices] of pieces){
+    if(pmTrim(a,id,slot))continue;
     for(const i of indices){
       const j=i*3;
       G.v([p[j]/10000+dx,p[j+1]/10000,p[j+2]/10000],
-          [n[j]/127,n[j+1]/127,n[j+2]/127],G.map('fur',.5,.5),colors[slot]);
+          [n[j]/127,n[j+1]/127,n[j+2]/127],G.map('fur',.5,.5),a.colors[slot]);
     }
   }
   return true;
@@ -468,12 +476,12 @@ function personModel(l,seed=1){
   const study=kept?null:pmOutfit(l);
   const part=(G,k,s=0)=>{
     if(!study||bun&&['hand','body','head'].includes(k))return false;
-    const names=k==='body'?study.body:k==='head'?study.head:k==='hair'?['stilehair']:
+    const names=k==='body'?study.body:k==='head'?study.head:k==='hair'?[study.back]:
       k==='pack'?['pack']:[study.base+(s<0?'L':'R')+k];
     if(!names.every(name=>PEOPLE_MESH[name]?.length))return false;
     const arm=k==='arm'||k==='hand',offset=arm?sw*.96-(fem?.12288:.156288):
       (.062*big-(fem?.062:.0682))*(k==='thigh'?1:1.08);
-    for(const name of names)pmStudyPart(G,name,study.colors,s*offset);
+    for(const name of names)pmStudyPart(G,name,study,s*offset);
     return true;
   };
   const backG=G=>{if(part(G,'hair'))return;const v=hashStr(l.hair+l.shirt)%3,y1=v===1?.94:.84;for(let i=0;i<9;i++){const a=PI+(i-4)*.4,S=Math.sin(a),K=Math.cos(a);tube(G,[[S*.13,HY+.08,K*.13-.01,.042],[S*.162,HY-.03,K*.155-.012,.044],[S*.158,(HY+y1)/2-.02,K*.15-.02,.04],[S*.15+(i%2)*.01,y1+(i%3)*.025,K*.165-.02,.004]],F,i%2?hl:hr,{n:5})}};
