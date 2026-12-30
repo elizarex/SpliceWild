@@ -63,7 +63,7 @@ with sync_playwright() as p:
             E("()=>{const q=B&&B.b;if(q)for(const s of q.s[1].team)s.c.hp=1}");tap(0,60,120)
         ok('  the fight ends',E("()=>!!R"),str(E("()=>JSON.stringify(R&&R.over||R)"))[:80]);E("()=>{mode='world'}");pg.wait_for_timeout(700)
     # the ways in which a real Xbox pad misbehaves
-    E("()=>{const o=FP;window.FP2={...o,index:1,buttons:o.buttons.map(b=>({...b})),axes:[0,0,0,0],timestamp:0};navigator.getGamepads=()=>{FP2.timestamp=performance.now()+(Math.random()-.5);o.timestamp=performance.now();return[o,FP2]};window.SW=0;let l=PZ.ix;const t=()=>{if(PZ.ix!==l){SW++;l=PZ.ix}requestAnimationFrame(t)};t()}");pg.wait_for_timeout(900);ok('one pad shown twice does not flicker',E("()=>SW")==0,E("()=>SW"))
+    E("()=>{const o=FP;window.FP2={...o,index:1,buttons:o.buttons.map(b=>({...b})),axes:[0,0,0,0],timestamp:0};navigator.getGamepads=()=>{FP2.timestamp=performance.now()+(Math.random()-.5);o.timestamp=performance.now();return[o,FP2]};window.SWPS=0;let l=PZ.ix;const t=()=>{if(PZ.ix!==l){SWPS++;l=PZ.ix}requestAnimationFrame(t)};t()}");pg.wait_for_timeout(900);ok('one pad shown twice does not flicker',E("()=>SWPS")==0,E("()=>SWPS"))
     E("()=>{FP2.buttons[0]={pressed:true,value:1}}");pg.wait_for_timeout(250);ok('  the twin that is pressed takes over',E("()=>PZ.ix")==1);E("()=>{navigator.getGamepads=()=>[FP]}");pg.wait_for_timeout(200)
     E("()=>{FP.mapping='';FP.id='Xbox Wireless Controller (Vendor: 045e Product: 0b13)';FP.axes=[0,0,0,0,0,0,0,0,0,1.28]}");pg.wait_for_timeout(200)
     ok('an unsorted Xbox pad rests quietly',E("()=>!PZ.now.some(Boolean)"));got=[]
