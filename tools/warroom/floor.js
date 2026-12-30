@@ -1,7 +1,8 @@
 'use strict';
 // Only assistant text is public. Never forward thinking, tools, stderr or raw JSON.
 function stream(engine,changed){
-  let pending='',full='',partial='',final='',answer='',bad=false;
+  let pending='',full='',partial='',final='',answer='',bad=false,reason='';
+  const show=t=>{if(!/^(?:P|PA|PAS|PASS\W*)?$/i.test(t.trim()))changed(t)};
   function line(row){
     let e;
     try{e=JSON.parse(row)}catch{return}
@@ -9,22 +10,23 @@ function stream(engine,changed){
     if(engine==='codex'){
       if(e.type==='item.completed'&&e.item?.type==='agent_message'&&typeof e.item.text==='string'){
         full+=(full?'\n':'')+e.item.text;
-        changed(full);
+        show(full);
       }
-      if(e.type==='turn.failed')bad=true;
+      if(e.type==='turn.failed'){bad=true;reason=String(e.error?.message||e.message||'')}
       return;
     }
     if(e.type==='stream_event'){
       const x=e.event;
       if(x?.type==='content_block_delta'&&x.delta?.type==='text_delta'){
         partial+=x.delta.text;
-        changed(full+partial);
+        show(full+partial);
       }
     }else if(e.type==='assistant'&&Array.isArray(e.message?.content)){
       const t=e.message.content.filter(b=>b.type==='text').map(b=>b.text).join('');
-      if(t){full+=t+'\n';partial='';changed(full.trimEnd())}
+      if(t){full+=t+'\n';partial='';show(full.trimEnd())}
     }else if(e.type==='result'){
       bad=!!e.is_error;
+      if(bad)reason=String(e.result||e.error?.message||e.errors?.join?.(' ')||'');
       if(typeof e.result==='string')final=e.result;
     }
   }
@@ -36,6 +38,7 @@ function stream(engine,changed){
       for(const row of lines)line(row);
       if(pending.length>4000000){bad=true;pending=''}
     },
+    get error(){return reason.slice(0,600)},
     finish(){if(pending)line(pending);answer=final||full;return bad?'':answer.trim()}
   };
 }
