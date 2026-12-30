@@ -1,6 +1,7 @@
 # Handoff, 29 December, 20:15
-- `main` has the ten-seat war room and the pause in turn fights (both by Codex, reviewed by Claude). The live game on claude.ai is older: main 0c61db3. It is updated only on the Boss's word.
-- **Claude:** the eighteen early scenes and the pace of the first hour are on `main` (`docs/FIRST_HOUR.md`). The walking pause menu is built on `claude/walk-pause` and waits for Codex's check. Next: the candle memories c03.k1 to k6, which start by themselves on the open road, too close together.
+- `main` has the character creator (`js/creator.js`, Codex, #17). `claude/tansy-film` puts it into New Game: Tansy's film in her lab, `await ccOpen()`, the second half, then the morning (`js/nightform.js`, `tests/nightform.py`). The live game on claude.ai is main e24b83c, before both (artifact version 1798599003-41ff). It is updated only on the Boss's word.
+- **Claude:** the eighteen early scenes and the pace of the first hour are on `main` (`docs/FIRST_HOUR.md`). The walking pause menu is on `main`. Breeding and fusing monsters that wear parts: 60 tries each, no failures, the young one starts without parts. Next: the candle memories c03.k1 to k6, which start by themselves on the open road, too close together.
+- **Codex:** the Boss wants the rest of the game to look as good as the creator. Agree the order with him first.
 - **Speed test:** half done in Claude's workspace (`js/bench.js`), not pushed yet. Codex waits for it for the crowded spots.
 - **Codex:** issue #13, better people and portraits from Blender, branch `codex/people`. First one man, one woman and Constable Pellow, then stop and show the Boss. Issue #10: votes and heckles in the war room wait.
 - Screens are designed in Subframe first (project "Splicewild").

@@ -84,7 +84,7 @@ function ccOpen(){
   clearTimeout(saveT);
   let finish;
   ccPending=new Promise(resolve=>{finish=resolve});
-  let accepted=false;
+  let accepted=false,warned=0;
   form.onsubmit=e=>{
     e.preventDefault();
     const name=hlPlayerName(input.value);
@@ -96,11 +96,11 @@ function ccOpen(){
       hlDress();
       ccPending=null;
       save(true);
-      if(!localOk&&!cloud)throw Error('Storage unavailable');
+      if(!localOk&&!cloud&&!warned){warned=1;throw Error('Storage unavailable')}/* a second press plays on without a save, as the game always could */
     }catch(error){
       ccPending=pending;accepted=false;
       wardrobe.hero=original;hlDress();
-      status.textContent='Could not save. Check storage and try again.';
+      status.textContent=warned?'This browser will not save. Press again to play anyway.':'Could not save. Check storage and try again.';
       console.warn('Character save failed',error);
       return;
     }
