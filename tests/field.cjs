@@ -16,6 +16,7 @@ await page.addInitScript(()=>{window.GFX_LOW=1;window.SKIP_INTRO=1;window.ixPlay
    return start.apply(this,a);
  }});
 await page.goto(require('url').pathToFileURL(path.resolve('index.html')).href);
+await page.click('#seed');await wait(()=>ixPlays.some(t=>Math.abs(t-62.3)<.02));
 await page.fill('#seed','demo');await page.click('#btnNew');
 await wait(()=>!!S&&mode==='talk');await E(()=>{S.text='instant'});
 await wait(()=>{if(mode==='world'&&!film)return true;if(!$('talk').hidden)$('talk').click();else document.querySelector('.pick')?.click();return false});
@@ -55,17 +56,17 @@ const advance=async i=>{await wait(()=>!$('talk').hidden);await E(()=>{if(talkNe
 assert.equal(await E(()=>ixCases.filter(q=>q.length===11&&ARMS.includes(q[0])&&swordPic(q[0],64).width).length),10);
 const tracks=await E(async()=>{
  const ctx=new AudioContext({sampleRate:48000}),result=[];
- try{for(const name of ['wild','trainer','queen','cup']){
+ try{for(const name of ['title','wild','trainer','queen','cup']){
   const key=MUSIC.recordFor(name),{buffer,duration}=await MUSIC.recordLoad(ctx,key);
   if(duration>40&&buffer.numberOfChannels===2&&Math.abs(buffer.duration-duration)<.1&&buffer.getChannelData(0).some(v=>v>.1))result.push(key);
  }}finally{await ctx.close()}
  return result;
 });
-console.log('recordings',tracks);assert.equal(new Set(tracks).size,4);
+console.log('recordings',tracks);assert.deepEqual(tracks,['RedlineTitle','Breakaway','Breakaway','IronTide','Afterlight']);
 await E(()=>{talkTo(ixN)});await advance(2);await advance(0);await advance(2);await wait(()=>isFree()&&!ixBusy);
 const firstCase=await E(()=>ixCaseIndex(ixN));
 await E(()=>{S.mute=false;S.music='normal';talkTo(ixN)});await advance(2);await advance(1);await shot('witness');await advance(1);
-await wait(()=>B?.wait&&ixPlays.some(t=>t>40));
+await wait(()=>B?.wait&&ixPlays.some(t=>Math.abs(t-60.952)<.02));
 await E(()=>{B.b.over='win';finish()});
 await wait(()=>{if(!ixBusy)return true;if(!$('talk').hidden)$('talk').click();return false});
 assert.ok(await E(i=>{

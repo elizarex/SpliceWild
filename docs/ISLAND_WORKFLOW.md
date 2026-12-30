@@ -1,4 +1,4 @@
-﻿# Island expansion review
+# Island expansion review
 
 Start each pass on a topic branch from current main. Pick one player journey, record the seed and window size, and capture the starting view. Keep the same camera for comparison.
 
@@ -44,9 +44,10 @@ Look for a steady command column, immediate selection feedback and party informa
 
 Speak to an ordinary resident after the opening. Their named request is independent of the 100 Field notes. Town order selects the first case and the next unfinished one rotates in. The answer selects a clue and affects the opponent seed. Pick a single or double encounter, or leave and come back. After a win, verify the weapon in Bag, the returning witness line and duplicate protection. Keep ixCases indices and weapon IDs stable.
 
-Four original instrumental scores use authored notes and offline synthesis. Run python tools/score.py from the repository root with numpy, scipy and lameenc to regenerate the 48 kHz stereo masters and 256 kbps game copies. This overwrites the four WAV and MP3 exports one level above the repository. The music directory contains generated scripts so opening index.html from disk works. Game playback decodes on demand into the existing music bus. Check normal and low volume, silence, pause, return from a victory cue and missing-file fallback. A clip should loop without a second copy starting.
+RedlineTitle and Breakaway are generated recordings packaged as 320 kbps stereo MP3 data. The title starts after the first interaction permits audio. The four earlier scores use authored notes and offline synthesis. Run python tools/score.py from the repository root with numpy, scipy and lameenc to regenerate the 48 kHz stereo masters and 256 kbps game copies. This overwrites the four WAV and MP3 exports one level above the repository. The music directory contains generated scripts so opening index.html from disk works. Game playback decodes on demand into the existing music bus. Check normal and low volume, silence, pause, return from a victory cue and missing-file fallback. A clip should loop without a second copy starting.
 
-* Skywire plays in wild fights.
-* Redline plays in trainer fights.
+* RedlineTitle plays the approved Redline recording on the title screen.
+* Breakaway plays in wild and trainer fights, including ordinary story trainers.
+* Skywire and the earlier synthesized Redline remain available as alternates.
 * Iron Tide covers the lower world and queen fights.
-* Afterlight plays in cup and story trainer fights.
+* Afterlight plays in the cup and stadium.

@@ -372,8 +372,9 @@ const beat=()=>{if(bpPaused())return;const u=AC.currentTime+.4;if(cur)pump(cur,u
 // Decoded loops share the game's volume, pause, ducking and release graph.
 const records=new Map();
 function recordFor(name){
-  return name==='wild'?'Skywire':name==='trainer'?(typeof B!=='undefined'&&B?.opt?.story?'Afterlight':'Redline'):
-    name==='cup'?'Afterlight':'IronTide';
+  if(name==='title')return 'RedlineTitle';
+  if(name==='wild'||name==='trainer')return 'Breakaway';
+  return name==='cup'?'Afterlight':'IronTide';
 }
 function recordLoad(ctx,key){
   if(!records.has(key))records.set(key,new Promise((resolve,reject)=>{
@@ -404,7 +405,7 @@ const HARD=/^(wild|trainer|cup|queen|under)$/;
 function start(name){
   const hard=HARD.test(name),fam=SONGS[name].f||name,same=cur&&(cur.C.q.f||curName)===fam,p=places[fam],from=curName;remember();
   close(cur,hard?.05:.5);const bar=hard?0:same?places[fam].b+1:p&&bpMusicTime()-p.t<180000?p.b:0;
-  cur=open(AC,duck,name,{fade:hard?0:from||p?.5:.12,bar});if(hard)recordStart(cur,name);curName=name;since=bpMusicTime();if(!timer)timer=setInterval(beat,90);pump(cur,AC.currentTime+.25);
+  cur=open(AC,duck,name,{fade:hard?0:from||p?.5:.12,bar});if(hard||name==='title')recordStart(cur,name);curName=name;since=bpMusicTime();if(!timer)timer=setInterval(beat,90);pump(cur,AC.currentTime+.25);
 }
 /* a short tune of its own; the song steps aside and comes back after it */
 function stinger(name){
