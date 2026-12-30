@@ -20,6 +20,7 @@
         ';padding:3px 8px;background:#10182c;color:#a0efff;font:bold 13px system-ui;white-space:nowrap;border-radius:4px'});
       p.append(g);
     }
+    if(typeof clMeter==='function'&&clMeter(g,b,a,open(b,a)))return;
     g.textContent=(open(b,a)?'OPEN':a.qtCrush>=b.turn?'CRUSHED':'Guard')+' '+meter(a)+'/3';
     g.style.color=open(b,a)||!meter(a)?'#ffba89':'#a0efff';
   }

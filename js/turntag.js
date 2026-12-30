@@ -98,6 +98,7 @@
       return {a:'assist',i,kind:toss?'throw':health(lead)<.35&&!lead.shield?'shield':'hit'};
     }
   }
+  CXP.tfPlan=function(s){return team(this)?plan(this,s):undefined};
   CXP.ai=function(s=1){
     if(team(this)){
       if(this.s[s].tfPending)return this.s[s].tfPending;
