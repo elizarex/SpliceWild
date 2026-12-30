@@ -51,7 +51,7 @@ async function enTalk(R){
   if(S.got.axe){
     if(!stDone('u'))return enFinale(R);
     const k=await stSay(w,[S.enBest?`${S.enBest} percent. I have had it embroidered on a jacket.`:'You again! Get up here!',`Jett rang. He wants to know if ${enName()} would play him again. He said please. I made him say it twice.`],L,['Battle Jett again','Just listening']);
-    if(k===0){const r=await enPlay(R);const best=r.p>(S.enBest||0);if(best)S.enBest=r.p;const c=60+r.p*2+(r.won?80:0);S.coins+=c;hud();save();await stSay(JETT,r.won?['Good. No, good. That was better than good.','I went home and I practised. I had not practised in six years. It is horrible. I love it.']:['HA! Still got it! Same time tomorrow?'],'jett');toast(`${r.p}%${best?', a new best':''}. ${c} coins.`)}return}
+    if(k===0){const r=await enPlay(R);if(r.quit)return;const best=r.p>(S.enBest||0);if(best)S.enBest=r.p;const c=60+r.p*2+(r.won?80:0);S.coins+=c;hud();save();await stSay(JETT,r.won?['Good. No, good. That was better than good.','I went home and I practised. I had not practised in six years. It is horrible. I love it.']:['HA! Still got it! Same time tomorrow?'],'jett');toast(`${r.p}%${best?', a new best':''}. ${c} coins.`)}return}
   if(S.jett){const k=await stSay(w,['He is still out there. He is walking up and down next to his van. He has kicked it twice.','The back door is behind the piano. Take somebody big.'],L,['Go out to the parking lot','Not yet']);if(k===0)enterRoom(mtB('tale','u',-1,'lot',{n:'Parking lot'}));return}
   const k=await stSay(w,['Tonight! Live! The BATTLE of the BANDS! And I have got half of it.','The other band has gone. All four of them, just now. They stood up in the dressing room, and they walked out in step.','So it is Jett Halloran against nobody, and nobody is a very hard act to follow. Tell me that you have a band.'],L,['"I have a band."','"I have some monsters."','I need a minute']);if(k!==0&&k!==1)return;
   if(!S.band){const O=['Eleven Legs','The Soggy Worms',`${nm} and the Others`],q=await say(w,[k===1?'That is what a band IS, love.':'Good. What are you called? I have to shout it.'],LOOKS[L],O);mode='world';S.band=O[Math.max(0,q)]}
@@ -132,4 +132,4 @@ async function lotTalk(R){
   await say(JETT,['Hey. Hear that? They are still clapping, in there.','...That is odd. That is really in time.'],LOOKS.jett);mode='world';toast('Thunderhead and 1200 coins. Equip her from the bag.',5200);
   if(!stDone('u')){enterRoom(stB('main','u'));setTimeout(()=>{if(room&&room.city!=='x'&&room.n==='Encore'&&isFree())enFinale(room)},1500)}else{enterRoom(mtB('tale','u',-1,'lot',{n:'Parking lot'}))}
 }
-{const i=GOALS.findIndex(g=>g[0]==='st_u');GOALS.splice(i+1,0,['axe','Take Thunderhead from Jett Halloran','Beat him on the stage at Encore. Then beat him in the parking lot.',{gring:2},()=>S.got.axe])}
+{GOALS.push(['axe','Take Thunderhead from Jett Halloran','Beat him on the stage at Encore. Then beat him in the parking lot.',{gring:2},()=>S.got.axe])}

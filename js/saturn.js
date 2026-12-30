@@ -1,5 +1,5 @@
 /* The hard look: bodies for the void species, armour and light on everyone else, people with proper legs,
-   and real cast shadows drawn as a checkerboard, the way consoles without transparency did it. */
+   and projected shadows with a single translucent layer per depth. */
 
 /* ---------- shadows: every model is drawn a second time, squashed onto the land along the sun ---------- */
 U.uHgt={value:null};U.uHs={value:new THREE.Vector2(1,1)};
@@ -9,7 +9,8 @@ float hx(vec2 p){return texture2D(uHgt,(clamp(p,vec2(0.),uHs-1.)+.5)/uHs).r;}
 float land(vec2 p){if(uFlat>-900.) return uFlat; vec2 i=floor(p),f=p-i; return mix(mix(hx(i),hx(i+vec2(1.,0.)),f.x),mix(hx(i+vec2(0.,1.)),hx(i+vec2(1.,1.)),f.x),f.y);}
 void main(){vec4 w=modelMatrix*vec4(position,1.); float g=land(w.xz),h=max(0.,w.y-g); w.xz-=uSun.xz/uSun.y*min(h,9.)*.72; w.y=land(w.xz)+.045; vT=uv; vS=sway; vec4 p=projectionMatrix*viewMatrix*w; vF=clamp((p.w-uFog.x)/(uFog.y-uFog.x),0.,1.); if(uFlat>900.) p=vec4(2.,2.,2.,1.); gl_Position=p;}`,
   fragmentShader:`precision highp float; uniform sampler2D map; uniform float uKeep,uNight; varying vec2 vT; varying float vF,vS;
-void main(){if(mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<.5||vF>.55) discard; if(uKeep>.5&&(vS>.0005||texture2D(map,vT).a<.5)) discard; gl_FragColor=vec4(.015,.015,.05,1.);}`});
+void main(){if(vF>.55) discard; if(uKeep>.5&&(vS>.0005||texture2D(map,vT).a<.5)) discard; gl_FragColor=vec4(.015,.02,.08,mix(.25,.095,uNight)*(1.-smoothstep(.3,.55,vF)));}`,
+  transparent:true,depthWrite:true,depthFunc:THREE.LessDepth});
 castMat.polygonOffset=true;castMat.polygonOffsetFactor=-3;castMat.polygonOffsetUnits=-6;
 const castProps=castMat.clone();castProps.uniforms={...castMat.uniforms,uKeep:{value:1}};
 function castTick(r,scene){const v=scene===worldScene?-999:scene===snapScene||scene===titleScene&&0?999:0;if(this.material.uniforms.uFlat.value!==v){this.material.uniforms.uFlat.value=v}this.material.uniformsNeedUpdate=true}

@@ -13,6 +13,11 @@ addEventListener('DOMContentLoaded',()=>{
     return el('div.bp-card'+(i?'':'.active')+(low?'.low':''),pic(c,128),el('b',nameOf(c)),el('span',`Level ${c.lv}, ${hp<=0?'out':low?'bruised':i?'fine':S.party.length>3?'leads':'leads the team'}`),bpBar({...c,hp}))}));
   const dress=box=>{
     const L=[...box.querySelectorAll('.st button')].map(tag),pick=b=>{for(const o of L)o.classList.toggle('chosen',o===b)};if(!L.length)return;
+    const resume=L[0];
+    if(S.party.length)for(const [label,show] of [['Team (T)',teamPanel],['Bag (B)',bagPanel]]){
+      const button=tag(el('button',{onclick:()=>{resume.click();show()}},label));
+      L.splice(1,0,button);
+    }
     for(const b of L){b.addEventListener('focus',()=>pick(b));b.addEventListener('pointermove',()=>document.activeElement!==b&&b.focus({preventScroll:true}))}
     /* its own name from here on: the old rules in skin_menu.css are for the old menu */box.id='wpause';box.className='bp-pause';
     box.replaceChildren(el('div.bp-band',el('div.bp-grid',

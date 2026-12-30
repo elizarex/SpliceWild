@@ -1,0 +1,128 @@
+@keyframes ixRail{from{translate:-3em 0;opacity:0}}
+@keyframes ixLine{from{translate:3em 0;opacity:0}}
+@keyframes ixRise{from{translate:0 1.4em;opacity:0}}
+/* Signal blue, ink, gold and a cut corner on each command. */
+:root{--ix-ink:#081126;--ix-line:#73caf4;--ix-sun:#ffcf4a;--ix-face:Arial,Helvetica,sans-serif}
+:root:not(#_#_#_){
+--body:Arial,Helvetica,sans-serif;--slant:Arial,Helvetica,sans-serif;
+body :is(#hud,#battle,#sheet,#talk,#fdcamp,#wpause,#cc-creator,#title,.bp-pause,.ix-book,.ix-arcade,#film) :is(button,input,h1,h2,h3,p,small,strong,span,div,b,label){
+ font-family:var(--ix-face)!important;font-weight:700;letter-spacing:.01em}
+body #hud :is(#where,#goal),body #sheet #panel,body #talk,body #fdcamp .cpm{
+ background:linear-gradient(112deg,#10244af7,#061026ef 76%);border:2px solid #84c8ff;border-left:5px solid var(--ix-sun);
+ border-radius:5px 20px 5px 12px;outline:0;box-shadow:0 4px 0 #030715,0 8px 22px #0007}
+body #hud :is(#place,#goal b),#sheet #ptitle,body #fdcamp .cpm h2{
+ color:#fff;font-style:italic;font-weight:900;text-shadow:1px 2px #081126;
+ background:linear-gradient(165deg,#477ceb,#203b92 65%,#152757);letter-spacing:.025em}
+body #hud #goal b{background:linear-gradient(115deg,#8f5200,#4a310f);color:#ffe493}
+body #hud #menu button,body #hud #ix-notes,body #battle #acts .cmds button,body #fdcamp .cpm button,.ix-book button,.ix-arcade button,#battle .ix-strip button,#battle .ix-member button{
+ background:linear-gradient(174deg,#35559d,#193165 52%,#0c1941 53%,#142854);color:white;
+ font:italic 800 15px/1.2 Arial,sans-serif;text-shadow:1px 2px #061026;border-radius:12px 3px;border:1.5px solid #8abdfa;
+ box-shadow:0 3px 0 #030a1c;outline:none;cursor:pointer}
+body #hud #menu button{min-height:35px;padding-block:5px}
+body #hud #ix-notes{position:absolute;pointer-events:auto;left:18px;top:119px;padding:8px 19px;background:linear-gradient(#097680,#06435d);border-color:#74fff6}
+body #hud #menu button:is(:hover,:focus-visible),body #hud #ix-notes:is(:hover,:focus-visible),
+body #battle #acts button:not(:disabled):is(:hover,:focus-visible),body #fdcamp .cpm button:is(:hover,:focus),
+.ix-book button:is(:hover,:focus-visible,[aria-pressed=true]),.ix-arcade button:is(:hover,:focus-visible),
+#battle .ix-strip button:not(.ix-tile):not(:disabled):is(:hover,:focus-visible){
+ color:#101b30!important;text-shadow:none!important;background:linear-gradient(#fff598,#ffb31b)!important;border-color:white;box-shadow:0 0 0 2px #ffb31b}
+#battle #acts button:is(:hover,:focus-visible):not(:disabled) :is(b,span,small){color:#101b30;text-shadow:none}
+#battle .ix-strip{position:absolute;left:2%;top:23%;display:grid;gap:5px;z-index:3}
+#battle .ix-strip[hidden]{display:none}
+#battle .ix-strip>div,#battle .ix-member{display:flex;align-items:center;gap:6px;padding:5px 9px;background:#061229ed;color:#abf5ff;border-left:4px solid var(--ix-sun);border-radius:5px}
+#battle .ix-strip button,#battle .ix-member button{padding:6px 10px;font-size:14px}
+body #battle #acts .ix-orders{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-height:32vh;overflow:auto}
+#battle #acts .ix-orders .ix-member{font-size:14px;flex-wrap:wrap}
+#battle .ix-strip{top:max(106px,14%);left:12px;gap:4px;justify-items:start}
+#battle .ix-strip>div{padding:0;background:none;border:0;gap:0}
+#battle .ix-strip .ix-tile{box-sizing:border-box;display:grid;width:fit-content;height:auto;min-height:0;padding:3px 6px;gap:0;align-content:center;justify-items:center;
+ background:#030305ed;color:white;border:1px solid #979aa4;border-radius:2px;box-shadow:0 2px 3px #0008;font-style:normal;text-shadow:none}
+#battle .ix-strip .ix-tile b{display:block;font-size:12px;max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#battle .ix-strip .ix-tile small{font-size:11px;color:#9efa69}
+#battle .ix-strip>div:not(:hover,:focus-within)>button:not(.ix-tile){display:none}
+#battle .ix-strip>div>button:not(.ix-tile){min-height:34px;padding:4px 8px;border-radius:2px;font-size:13px;background:#060608;color:white}
+#battle .ix-strip>div>button:not(:disabled):is(:hover,:focus-visible){background:#91222a;outline:2px solid gold}
+#battle .ix-strip>div>button:disabled{opacity:1;color:#999}
+body #sheet{--tb:100px}
+body #sheet #panel>header{height:var(--tb);padding:0}
+body #sheet #panel :is(#ptitle,#pclose,.skcoin){top:11px}
+body #toasts{grid-auto-rows:max-content;align-content:start}
+body:has(#sheet:not([hidden])) #toasts{top:auto;bottom:60px;height:max-content;gap:7px}
+body #toasts .hkp{display:block;justify-self:end;width:fit-content;max-width:100%;min-height:0;height:auto;padding:4px 8px;line-height:18px;overflow-wrap:anywhere;background:#030408f5;border:1px solid #555a71;border-left:3px solid var(--l);border-radius:3px;box-shadow:0 2px 3px #0007}
+body #toasts .hkp :is(.hksp,b,em:empty){display:none}
+body #toasts .hkp :is(em,p){display:inline;margin:0;padding:0;font:700 14px/18px Arial;white-space:normal;color:white}
+body #toasts .hkp em:not(:empty){padding-right:4px;color:var(--l)}
+body #sheet #pbody>.tabs{flex:0 0 auto;min-height:0;height:auto;align-items:center;padding-block:4px}
+body #sheet #panel #ptitle{margin:0;font-size:20px;line-height:1.15;padding:2px 8px;width:fit-content;min-width:8em;height:auto;min-height:0}
+body #sheet #panel :is(#pclose,.tabs button){min-height:30px;height:auto;line-height:1.2;padding:5px 10px;font-size:15px}
+body #sheet #pbody{min-height:0;overflow:auto}
+body #sheet #pbody .list{align-content:start;grid-auto-rows:max-content}
+body #wpause{background:linear-gradient(#03062def 0%,#050957f2 12%,#255aff 12.4%,#030717ba 13%,#06081dad 87%,#2454ff 87.5%,#060a50fa 88%,#010320 100%);backdrop-filter:blur(3px)}
+#wpause .bp-band{top:0;height:100%;display:grid;align-items:center;transform:none;border:0;box-shadow:none;background:none;padding:0}
+#wpause .bp-grid{width:78em;grid-template-columns:19em 1fr;gap:3em}
+#wpause .bp-rail{align-content:center;gap:.16em}
+#wpause .sk-title{position:absolute;top:3.5%;left:8%;width:8em;border-radius:2em;background:linear-gradient(#151c72,#040533 60%,#113adc);border:2px solid #335bff;text-align:center;font:900 italic 2.3em/1.25 Arial;color:white;text-transform:uppercase;height:1.4em}
+#wpause .bp-rail button.sk-raise{position:relative;background:linear-gradient(165deg,#222331e8,#030308ee 60%);border:.08em solid #696878;border-radius:.7em 0 .55em 0;box-shadow:inset 0 .1em #fff4,0 .1em #000;color:#e5e6ef;height:1.75em;font:800 1.36em Arial;transition:translate .11s}
+#wpause .bp-rail button.sk-raise:is(.chosen,:hover,:focus){background:linear-gradient(#c01e26,#44040a 55%,#a8070b)!important;border-color:#ff7564;translate:.55em 0;color:white!important}
+#wpause .bp-rail button.chosen:before{content:"";position:absolute;left:-1.3em;width:1.6em;height:1em;background:#ffce40;clip-path:polygon(0 25%,55% 25%,55% 0,100% 50%,55% 100%,55% 75%,0 75%)}
+#wpause .bp-info{align-content:center;gap:1.6em}
+#wpause .bp-versus{background:transparent;border:0;border-bottom:.13em solid #ff8828;border-radius:0;color:#ff9b43}
+#wpause .wp-goal>div{padding:.28em .6em}
+#wpause .wp-goal{background:#01041aca;border:1px solid #376bc5;border-radius:0}
+#wpause .wp-goal>.sk-raise{padding:.22em .6em;background:linear-gradient(90deg,#0d2684,transparent);color:#fff}
+#wpause .bp-team{justify-content:center;gap:.4em}
+#wpause .bp-card{background:linear-gradient(transparent 46%,#000e 47%);border:0;border-radius:0;box-shadow:none;gap:.32em;padding:.45em}
+#wpause .bp-card canvas{width:min(9em,100%);height:auto;border:none;border-radius:0;background:none;filter:drop-shadow(0 .45em .25em #000b)}
+#wpause .bp-card b{width:100%;font-size:1.25em;text-align:center;border-block:1px solid #979799;padding:.22em 0;background:linear-gradient(#28282f,#030305)}
+#wpause .bp-card span{color:#ffe060}
+#wpause footer{height:5.4em;background:none;color:#79cfff;font:bold 1.18em Arial}
+body #sheet #panel{border:2px solid #214dcc;border-radius:4px;background:#030626;box-shadow:0 0 16px #000c}
+body #sheet #panel:before,body #sheet #panel:after{display:none}
+body #sheet{overflow:clip;background:#02051a;--b1:#03062b;--b2:#0d208b;--ls:#09123c;--ac:#72ceff}
+body #sheet #pbody .item{padding:4px 10px;min-height:0;height:auto;border-radius:0;border-bottom:1px solid #455073;background:#020416aa}
+body #sheet #pbody .item:is(:hover,:focus-within){background:linear-gradient(90deg,#780910,#130621);box-shadow:inset 4px 0 #ffba43}
+body #sheet .skhelp p{color:#80cfff;background:none;box-shadow:none;border:none}
+@media(prefers-reduced-motion:no-preference){
+ #wpause .bp-rail,#sheet #pbody>.list{animation:ixRail .19s ease-out}
+ #wpause .bp-info{animation:ixLine .24s ease-out}
+ #wpause .bp-card{animation:ixRise .22s ease-out backwards}
+ #wpause .bp-card:nth-child(2){animation-delay:45ms}
+ #wpause .bp-card:nth-child(n+3){animation-delay:90ms}
+}
+#hud #menu button[data-key]{padding-right:33px}
+#hud #menu button::after{font:800 12px/20px Arial}
+#hud #menu button{border-top:2px solid #9bd4ff}
+#hud #menu button:nth-child(1){border-left:4px solid #ff5a50}
+#hud #menu button:nth-child(2){border-left:4px solid #27e3b8}
+#hud #menu button:nth-child(3){border-left:4px solid #c7a0ff}
+#hud #menu button:nth-child(4){border-left:4px solid #87bfff}
+#hud #menu button:nth-child(5){border-left:4px solid #ffce65}
+#battle #acts .cmds button{font-size:14px;padding-block:3px}
+#hud #where,#hud #goal{border-top:1px solid #558cdd}
+#hud #goal b{padding-block:8px}
+#hud #place{padding-block:6px}
+}
+.ix-arcade,.ix-book{margin:auto;width:min(94vw,950px);max-height:94vh;overflow:auto;padding:22px;
+ background:linear-gradient(140deg,#1b3769,#061028 58%);border:2px solid #81c4ff;color:white;
+ border-radius:24px 5px;box-shadow:0 14px 60px #020717cc;font:700 17px Arial,sans-serif}
+.ix-arcade::backdrop,.ix-book::backdrop{background:#030b1ac9}
+.ix-arcade header,.ix-book header{display:flex;gap:15px;align-items:center;justify-content:space-between;color:var(--ix-sun)}
+.ix-arcade strong,.ix-book strong{font:italic 900 28px Arial,sans-serif!important;color:white}
+.ix-arcade canvas{display:block;position:static;width:100%;height:auto;max-height:61vh;margin:14px auto;cursor:crosshair;border:1px solid #486390}
+.ix-arcade button,.ix-book button{padding:8px 14px}
+.ix-arcade p{display:inline-block;color:#edfbff;margin:8px 18px 8px 0}
+.ix-pages{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0}
+.ix-pages button{font-size:14px;padding:7px 4px}
+.ix-body{display:grid;grid-template-columns:42% 58%;align-items:start}
+.ix-list{display:grid;gap:5px}
+.ix-list button{text-align:left;font-size:15px;padding:7px 12px}
+.ix-detail{padding:clamp(14px,3vw,34px);line-height:1.45}
+.ix-detail h2{font-size:clamp(24px,3vw,36px);font-style:italic;line-height:1.03;margin:12px 0;color:white}
+.ix-detail small{color:#81e8ff}
+.ix-detail p{color:#eef6ff;margin:14px 0}
+.ix-detail .ix-start{margin-top:12px}
+.ix-detail .ix-start{padding:13px 24px;background:#ffcf4a;color:#091935;text-shadow:none;font-size:19px}
+.ix-play{position:absolute;inset:4% 5% auto;display:flex;align-items:center;justify-content:space-between;pointer-events:auto;gap:15px}
+.ix-score{background:#091935e8;color:#fff;padding:12px 20px;border-left:5px solid var(--ix-sun)}
+@media(max-height:700px){.ix-book{padding:13px}.ix-list button{padding:5px 12px}.ix-detail{padding:12px 20px}.ix-pages{margin:9px 0}
+body #hud #ix-notes{top:104px;padding:5px 12px;font-size:13px}}
+@media(max-width:1000px){body #hud #menu button{font-size:13px;padding-inline:6px 23px}#battle .ix-strip{top:25%;font-size:12px}#battle .ix-strip button{padding:5px}}

@@ -1,7 +1,9 @@
 /* Whose hand it was. If you have met Cassius Vane, he comes to the last room as well, and this time the threads can be followed all the way back. */
 const SG_SEEN={q:['"You were so BRAVE in Hush," he says. "I held your hand the whole way. You did not notice. That is all right."'],r:['"And you were so clever, with the lamps. I put the clues where you would like them."'],s:['"You kept the fires in. I was so proud. I was frightened that you would be cold."'],t:['"At the gate, I did not sleep all night. I was making sure that you nearly lost."'],u:['"And they all stood up for you. I made them. But I would have stood up anyway."']};
 async function theStrings(vale){
-  if(!S.vane||S.got.strings||!S.party.length)return;const lead=S.party[0],nm=nameOf(lead),V=LOOKS.vane,seen=Object.keys(SG_SEEN).filter(k=>(S.vseen||{})[k]);musicStop();mode='talk';snd('joint');
+  if(!S.vane||S.got.strings)return;
+  if(S.party.length<2){await vale(['Bring another monster with you. Someone has to stand beside you when your first one crosses the floor.']);return false}
+  const lead=S.party[0],nm=nameOf(lead),V=LOOKS.vane,seen=Object.keys(SG_SEEN).filter(k=>(S.vseen||{})[k]);musicStop();mode='talk';snd('joint');
   await vale(['Who is THAT? Who let him in? There are nine hundred and eighty-four stairs, how did he...','He is not walking. Look at his feet. They are not touching.']);
   const threads=(x,z)=>(A,F)=>{const g=new Geo();g.at(0,0,0);for(const[a,y]of[[-.3,.75],[.3,.75],[0,1.3],[-.14,.4],[.14,.4]])for(let i=0;i<6;i++){const u=i/6,v=(i+1)/6,p=u=>[-1.3+a+(x+1.3-a)*u,y+(.5-y)*u+Math.sin(u*PI)*.5,z*u];g.limb(p(u),p(v),.012,.012,'white',[1,.18,.22],{n:3,s:-1})}const m=new THREE.Mesh(g.build(),plainMat);F.scene.add(m);F.junk.push(m)};
   await stFilm('ember',[[.12,.04,.05],[.26,.18,.24],[.95,.42,.34],5,22],[
@@ -17,7 +19,9 @@ async function theStrings(vale){
   await say(nm,['If there is nothing to save you from,','what am I FOR?'],null);await say('',[`${nm} walks across to the other side of the floor. It turns round. It is shaking so hard that you can hear its teeth.`,'It has decided that it had better be the bad thing itself.'],null);
   for(;;){
     healAll();mode='talk';const c=JSON.parse(JSON.stringify(lead));c.id='sg'+Date.now();c.nick=nm;c.lv=Math.min(50,lead.lv+3);delete c.scars;c.hp=maxHp(c);const r=await startBattle(S.party.slice(1),[c],{trainer:1,boss:1,story:1,smart:1,noScar:1,foeName:nm,look:V,biome:'ember'});healAll();mode='talk';if(r.over==='win')break;
-    await say('',[`It stops at once. It comes running over to see if you are hurt. Then it remembers, and it backs away, and it waits for you to get up.`],null)}
+    await say('',[`It stops at once. It comes running over to see if you are hurt. Then it remembers, and it backs away, and it waits for you to get up.`],null);
+    if(await say('', ['Get up again?'],null,['Get up','Come back later'])===1)return false;
+  }
   await say('',[`${nm} sits down. It pushes the ends of the threads across the floor to you. It does not look at you. It is waiting to be put outside.`],null);
   const O=['"I can look after myself now."','"You did a terrible thing."','"You were never for anything. You were only ever here."'],off=new Set();music('lullaby');
   for(;;){const ix=[0,1,2].filter(i=>!off.has(i)),k=ix[await say('',['What do you say to it?'],null,ix.map(i=>O[i]))];if(k===2)break;off.add(k);snd('fade');await say('',[k===0?`It nods. It had thought so. It gets up to go, and it does not seem to know which way out is. You try again.`:`It nods. It knows. It has known since the first one. It pulls the threads a little closer, because there is nothing else to hold. You try again.`],null)}
@@ -43,4 +47,7 @@ LORE.farewell2=[
 {const old=mtCameo;mtCameo=(R,b,who)=>{old(R,b,who);if(S.got.strings&&S.end==='hold'&&b.k==='dist'&&b.city==='c'&&b.d===4&&!R.solid[R.I(20,6)]){who(20,6,'Cassius',[''],{look:'vane',act:async()=>{const L=S.party[0];await stSay('Cassius',[r1(['This is Biscuit. He is older than I left him. He knew me straight away. He bit me.','I went to the shop. It took me a year and a half. I got the milk.','I have been asked to do Redline again. As a rider. I said that I would think about it. I have thought about it. My mother says no.']),L?`${nameOf(L)} brings me things. A stick. A shoe. I have told it that we are square. It keeps bringing them.`:'It is very quiet, in my own head. I leave the radio on.'],'vane');if(L)addLove(L,2)}});const d=spawn(SP[0],5,makeRng('biscuit'));d.nick='Biscuit';R.mons.push({c:d,x:21,y:6,fx:21,fy:6,sx:21,sy:6,t:1,w:1,yaw:0,pen:1})}}}
 /* where to go next */
 const ST_GOAL=[['q','Take the Night Mail to Hush','A new line runs from the central station of the first big city. The first stop is very quiet. Keep it that way.',{gring:1}],['r','Solve the Lanternwick murder','The next stop on the Night Mail. Everybody saw it. None of the ones who saw it can talk.',{catalyst:1}],['s','Meet the ferry at Saltgrave','It is always due at dusk. Bring gloves.',{gring:2}],['t','Hold the gate at Palisade','Put your monsters on the posts, and hold on until dawn.',{mutagen:1}],['u','Play the last show at Encore','The end of the line. Can you play anything? You can now.',{catalyst:2}]];
-{const i=GOALS.findIndex(g=>g[0]==='comfort');GOALS.splice(i,0,...ST_GOAL.map(([k,n,t,rw])=>['st_'+k,n,()=>stReady(k)?t:`${t} The line is still being built: it opens when you hold ${STO[k].need} ribbon${STO[k].need>1?'s':''}.`,rw,()=>stDone(k)]))}
+{const i=GOALS.findIndex(g=>g[0]==='comfort');GOALS.splice(i,0,...ST_GOAL.map(([k,n,t,rw])=>['st_'+k,n,()=>stReady(k)?t:`${t} The line is still being built: it opens when you hold ${STO[k].need} ribbon${STO[k].need>1?'s':''}.`,rw,()=>stDone(k)]));
+  const guitar=GOALS.findIndex(g=>g[0]==='axe');
+  if(guitar>=0){const [goal]=GOALS.splice(guitar,1);GOALS.splice(GOALS.findIndex(g=>g[0]==='st_u')+1,0,goal)}
+}

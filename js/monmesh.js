@@ -55,7 +55,7 @@ function mmBind(root,b,mat,nodes){
   const body=new THREE.Mesh(geo,mat);
   body.frustumCulled=false;body.onBeforeRender=update;root.add(body);
   const shade=new THREE.ShaderMaterial({vertexShader:castMat.vertexShader,fragmentShader:castMat.fragmentShader,
-    uniforms:{...castMat.uniforms,uFlat:{value:0}},side:castMat.side,polygonOffset:true,
+    uniforms:{...castMat.uniforms,uFlat:{value:0}},side:castMat.side,transparent:true,depthFunc:castMat.depthFunc,polygonOffset:true,
     polygonOffsetFactor:castMat.polygonOffsetFactor,polygonOffsetUnits:castMat.polygonOffsetUnits});
   bind(shade);
   const shadow=new THREE.Mesh(geo,shade);

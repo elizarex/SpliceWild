@@ -91,18 +91,20 @@ const UM=[
     umSoft(x,m.x-c,UM_F,m.h,{dir:m.dir||1,arm:m.up>.05?1:0,up:.5,reach:1.5+m.up*1.7,tilt:(m.tl||0)+(m.tl2||0)*1.45,eye:m.bl})}}
 ];
 function umWalk(G,dt,v,max){const m=G.me,k=(G.K.r?1:0)-(G.K.l?1:0);m.vx=(m.vx||0)+(k*v-(m.vx||0))*Math.min(1,dt*5);m.x=clamp(m.x+m.vx*dt,90,max||G.S.w-90);if(k)m.dir=k;m.st=(m.st||0)+Math.abs(m.vx)*dt;m.tl=Math.sin(m.st*.07)*.07*Math.min(1,Math.abs(m.vx)/60);if(k&&Math.floor(m.st/64)!==m.sf){m.sf=Math.floor(m.st/64);snd('step')}}
+// A detached memory must release its pending caller and keyboard handlers.
+function unMemoryInterrupted(g,box){return unMG!==g||!box.isConnected}
 function unShadow(i){return new Promise(res=>{
   const S_=UM[i],cv=el('canvas',{width:UM_W,height:UM_H}),cap=el('p'),keys_=el('div.k'),box=el('div',{id:'unmem',role:'dialog','aria-label':'A memory: '+S_.n},cv,cap,keys_,el('div.e','Esc: step back out'));document.body.append(box);requestAnimationFrame(()=>box.classList.add('on'));const x=cv.getContext('2d');
   const G=unMG={S:S_,t:0,lt:0,cam:0,K:{},H:{},me:{x:200,h:110,bl:1,dir:1},st:0,shk:0,over:0,say(t){cap.style.opacity=0;G.lt=0;setTimeout(()=>{cap.textContent=t;cap.style.opacity=1},260)},key(h){if(G.kh===h)return;G.kh=h;keys_.replaceChildren(...(h?(()=>{const[a,b]=h.split(':'),L=b.split('|'),N={s:'Space',z:'Z',x:'X',c:'C',l:'←',r:'→'};if(a==='lr')return[el('kbd','←'),el('kbd','→'),b];return[...a].flatMap((k,i)=>[el('kbd',N[k]),(L[i]||'')+(i<a.length-1?'   ':'')])})():[]))},end(){done(true)}};
   const dn=e=>{e.stopImmediatePropagation();e.preventDefault();if(e.key==='Escape'&&!e.repeat)return done(false);const k=UM_K[e.key];if(!k)return;if(!e.repeat)G.H[k]=1;G.K[k]=1},up=e=>{const k=UM_K[e.key];if(k)G.K[k]=0};
   const clk=()=>{G.H.s=1};addEventListener('keydown',dn,true);addEventListener('keyup',up,true);cv.addEventListener('pointerdown',clk);
-  const done=ok=>{if(G.over)return;G.over=1;box.classList.remove('on');setTimeout(()=>{removeEventListener('keydown',dn,true);removeEventListener('keyup',up,true);box.remove();unMG=null;keys.clear();res(ok)},900)};
+  const done=ok=>{if(G.over)return;G.over=1;box.classList.remove('on');setTimeout(()=>{removeEventListener('keydown',dn,true);removeEventListener('keyup',up,true);box.remove();if(unMG===G){unMG=null;keys.clear()}res(ok)},900)};
   let last=performance.now();musicStop();S_.go(G);
   G.step=dt=>{G.t+=dt;G.lt+=dt;const m=G.me;m.bt=(m.bt??2)-dt;m.bl=m.bt<.12?.12:1;if(m.bt<0)m.bt=1.6+Math.random()*3.4;S_.tick(G,dt);G.H={};G.cam+=(clamp(G.look??m.x-UM_W*.42,0,Math.max(0,S_.w-UM_W))-G.cam)*Math.min(1,dt*(G.look?.7:3));G.shk=Math.max(0,G.shk-dt)};
   const draw_=()=>{x.setTransform(1,0,0,1,0,0);const g=x.createLinearGradient(0,0,0,UM_H);g.addColorStop(0,S_.c[0]);g.addColorStop(.78,S_.c[1]);g.addColorStop(1,S_.c[0]);x.fillStyle=g;x.fillRect(0,0,UM_W,UM_H);umGlow(x,UM_W*.5,UM_F-60,760,S_.c[2],.16);if(G.shk&&!isStill.matches)x.translate((Math.random()-.5)*14*G.shk,(Math.random()-.5)*10*G.shk);S_.draw(G,x);x.fillStyle=INK;x.fillRect(-20,UM_F,UM_W+40,UM_H-UM_F+20);x.setTransform(1,0,0,1,0,0);
     const v=x.createRadialGradient(UM_W/2,UM_H*.46,UM_H*.34,UM_W/2,UM_H*.46,UM_W*.62);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.82)');x.fillStyle=v;x.fillRect(0,0,UM_W,UM_H);if(!isStill.matches){x.globalAlpha=.05;for(let i=0;i<26;i++){x.fillStyle=i%2?'#fff':'#000';x.fillRect(Math.random()*UM_W,Math.random()*UM_H,1.6,30+Math.random()*90)}x.globalAlpha=1}
     if(G.t<4.4){x.globalAlpha=clamp(Math.min(G.t,4.4-G.t),0,1);x.font='italic 600 46px Georgia,serif';x.textAlign='center';x.fillStyle='#f6e8cc';x.fillText(S_.n,UM_W/2,150);x.globalAlpha=1}x.textAlign='left'};
-  const fr=n=>{if(!unMG||unMG!==G||!box.isConnected)return;const dt=Math.min(.05,(n-last)/1000);last=n;if(!G.over&&!G.pause)G.step(dt);draw_();requestAnimationFrame(fr)};G.draw=draw_;requestAnimationFrame(fr);
+  const fr=n=>{if(unMemoryInterrupted(G,box))return done(false);const dt=Math.min(.05,(n-last)/1000);last=n;if(!G.over&&!G.pause)G.step(dt);draw_();requestAnimationFrame(fr)};G.draw=draw_;requestAnimationFrame(fr);
 })}
 const UN_AFTER=[
   ['You are standing in front of a door, with your arms round a suitcase.','You put the suitcase down. You straighten its label.'],

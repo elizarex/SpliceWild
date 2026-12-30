@@ -27,7 +27,7 @@ const fdDay=()=>typeof mtDay==='function'?mtDay():Math.floor((S.clock||0)/600+.1
 const fdFx=(k,q=1)=>{const f=DISHES[k].fx,m=FD_K[q],o=[];if(f.heal)o.push(`heals ${Math.min(100,Math.round(f.heal*m*100))}%`);if(f.love)o.push(`friendship +${Math.round(f.love*m)}`);if(f.buff)o.push(f.buff[0]==='sp'?`starts fights with ${Math.round(f.buff[1]*m*300)}% more spirit, for ${f.buff[2]} fights`:`${FD_SN[f.buff[0]].toLowerCase()} +${Math.round(f.buff[1]*m*100)}% for ${f.buff[2]} fights`);return o.join(', ')};
 
 /* ---------- eating ---------- */
-const fdFav=c=>{const L=Object.keys(DISHES).filter(k=>k!=='feast');return L[hashStr(c.id+'dish')%L.length]},fdBuffOf=c=>{if(!S||!S.fd||!S.fd.buff||!c)return null;const b=S.fd.buff[c.id];return b&&b.n>0?b:null};
+const fdFav=c=>{const L=Object.keys(DISHES).filter(k=>k!=='feast'&&!DISHES[k].field);return L[hashStr(c.id+'dish')%L.length]},fdBuffOf=c=>{if(!S||!S.fd||!S.fd.buff||!c)return null;const b=S.fd.buff[c.id];return b&&b.n>0?b:null};
 const fdBuffTx=b=>`${b.d&&DISHES[b.d]?DISHES[b.d].n+': ':''}${b.s==='sp'?`spirit +${Math.round(b.v*300)}%`:`${FD_SN[b.s].toLowerCase()} +${Math.round(b.v*100)}%`}, ${b.n} fight${b.n>1?'s':''} left`;
 /* one mouthful at a time. share: this many share the one plate */
 function fdFeedFx(c,k,q,share=1){const f=DISHES[k].fx,fav=fdFav(c)===k,m=FD_K[q]*(fav?1.6:1),d=share>1?.55:1;if(fav)fdS().fk[c.id]=1;const n=addLove(c,f.love*m*d);

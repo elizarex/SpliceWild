@@ -4,7 +4,7 @@ const arena={on:false,shake:0,pose:[{},{}],txt:[],focus:null,t0:0};
 const isStill=matchMedia('(prefers-reduced-motion:reduce)');
 function startBattle(pTeam,fTeam,opt){stHint('');
   return new Promise(async res=>{
-    const bm=bmode(opt),b=new Battle(pTeam,fTeam,{species:SP,odds:captureOdds(),...opt,bm});
+    const bm=opt.ixTag?'brawl':opt.ixPair?'classic':bmode(opt),b=new Battle(pTeam,fTeam,{species:SP,odds:captureOdds(),...opt,bm});
     B={b,opt,res,log:[],mode:bm};
     if(opt.trainer||opt.stadium)bpTimer(()=>snd('gong'),500);
     dbQ=[];dbAsk=null;arena.dbOn=0;arena.db=null;for(const c of fTeam)if(c.sp>=0)S.seen[c.sp]=1;
