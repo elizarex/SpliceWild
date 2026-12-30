@@ -6,7 +6,7 @@ function mkBattler(c){return{c,st:{atk:0,def:0,spd:0},en:6,status:null,shield:0,
 const stageMul=n=>n>=0?1+n*.35:1/(1-n*.35);
 const eff=(b,k)=>stat(b.c,k)*stageMul(b.st[k])*(k==='spd'&&b.status==='chill'?.5:1)*(k==='atk'&&b.status==='burn'?.85:1)*(b.aw?{atk:1.35,def:1.25,spd:1.25}[k]:1);
 const costOf=(b,m)=>b.aw?Math.ceil(m.c/2):m.c;
-const swordOf=b=>b.c.w&&SWORDS[b.c.w]||{};
+const swordOf=b=>!b.wOff&&b.c.w&&SWORDS[b.c.w]||{};/* wOff: knocked out of the hand, weapondrop.js */
 /* how a combo turns into damage: something for trying, full value for finishing, extra for precision */
 const comboMult=(r,sw={})=>r.hits===0?.12:(r.hits===r.n?.5:.4)+.5*r.hits/r.n+(r.hits===r.n?.15:0)+r.perfect/r.n*(.06+(sw.perfect||0));
 const EN_MAX=10;
