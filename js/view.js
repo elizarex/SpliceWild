@@ -75,7 +75,7 @@ function snapUi(){
     el('button.big.sun',{onclick:e=>{e.currentTarget.blur();snapAsk=true}},'Take photo',el('small','Space')),el('button',{onclick:()=>{closeSnap();albumPanel()}},'Album'),el('button',{onclick:closeSnap},'Back',el('small','Esc')));
   M.box.querySelector('.sinfo').textContent=`Drag to look, WASD to move, Q and E for height, wheel to zoom. ${Math.round(42/M.fov*10)/10}x`;
 }
-addEventListener('keydown',e=>{if(!snapM)return;const k=e.key.toLowerCase();e.stopImmediatePropagation();if(k==='escape'||k==='p'){e.preventDefault();return closeSnap()}if(k===' '||k==='enter'){e.preventDefault();if(!e.repeat)snapAsk=true;return}if(/^(arrow.*|[wasdqe])$/.test(k)){e.preventDefault();snapM.keys.add(k)}},true);
+addEventListener('keydown',e=>{if(!snapM)return;const k=e.key.toLowerCase();e.stopImmediatePropagation();if(k==='r'&&typeof mvToggle==='function'){e.preventDefault();if(!e.repeat)mvToggle();return}if(k==='escape'||k==='p'){e.preventDefault();return closeSnap()}if(k===' '||k==='enter'){e.preventDefault();if(!e.repeat)snapAsk=true;return}if(/^(arrow.*|[wasdqe])$/.test(k)){e.preventDefault();snapM.keys.add(k)}},true);
 addEventListener('keyup',e=>{if(snapM)snapM.keys.delete(e.key.toLowerCase())},true);
 /* the photographer floats round the player, up to twelve tiles away */
 function snapCamera(px,pz,y,dt){
