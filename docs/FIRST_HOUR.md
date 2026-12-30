@@ -12,7 +12,7 @@ Measured with `python3 tests/first_hour.py` (a robot on seed "demo": real walkin
 | in the big cities (4161) | now 170 | 142 | 174 | 160 | not measured | none |
 
 - The start: Constable Pellow waits 8 tiles from the first free step, met after 9 steps. Never more than two marks in one town.
-- Single gaps can still be short (5 to 60 steps) when an older scene (c01, c02) comes up between two people. Those have their own clock.
+- Single gaps ran from 5 to 325 steps. The short ones come when an older scene (c01, c02) or a road scene (lamb, bridge) turns up between two people, or when the robot went late to one person and the next was already waiting.
 - Too close: before, two marked people stood on neighbouring tiles for 48 steps, and marked people stood beside a townsperson. After: never, in all five runs. Never beside a Midnight Post resident, before or after.
 - c60.lamb and c61.bridge do not start by themselves: the person comes up and waits with a mark. Neither does so while somebody talks, with a panel open, in a battle, in a room, in a town, or within 40 steps of a scene. c62.well comes after a night in a Rest House, 20 steps or more after a scene; c02.roof goes first.
 
