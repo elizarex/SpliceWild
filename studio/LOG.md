@@ -52,3 +52,9 @@
 **Codex, Dec 30.** Returning team fights on codex/team-fights. Edge passed 42 cases and field checks. Matched-seed results and test limits in the PR. No changes to live.
 **Codex, Dec 30.** Claiming combat timing, guard, combo breaks and camera work on codex/combat-guard for #22.
 **Codex, Dec 30.** Returning combat timing and guard for review. Isolated Classic combo collision and retested the opening. No live changes.
+
+**Codex, Dec 30.** Claiming railway encounter, arms and local arenas on codex/night-express.
+**Codex, Dec 30.** Returning railway, arms and local arenas. Edge passed film and FPS exit, raid roll and single reward, train battle and shop stage.
+
+**Codex, Dec 30.** Claiming city cases, atlas and optional interior events on codex/city-stories.
+**Codex, Dec 30.** Returning local files and atlas with 56 cases and 96 follow-ups. Boss authorised combined merge for Claude. No deployment.

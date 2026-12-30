@@ -1,0 +1,39 @@
+﻿/* Let the room frame the conversation. Only Local file and the atlas opt in. */
+#sheet#sheet:has(.csCard,#csAtlas){
+  background:linear-gradient(transparent 42%,#030b1d42)!important;
+  backdrop-filter:none!important;padding:0!important;align-items:end!important;
+  --tb:0px;--bb:0px;
+}
+#sheet#sheet:has(.csCard,#csAtlas):before,#sheet#sheet:has(.csCard,#csAtlas):after,
+#sheet#sheet:has(.csCard,#csAtlas) :is(header,.skhelp,.skpic,.skword,.skcoin),
+#sheet#sheet:has(.csCard,#csAtlas) #panel:before,#sheet#sheet:has(.csCard,#csAtlas) #panel:after{display:none!important}
+#sheet#sheet:has(.csCard,#csAtlas) #panel{
+  display:block!important;align-self:end;max-height:94vh;height:auto;width:min(950px,95vw);
+  background:none!important;border:0;box-shadow:none;overflow:visible;margin:0 0 4vh;padding:0;
+}
+#sheet#sheet #panel #pbody:has(.csCard,#csAtlas){
+  background:none!important;box-shadow:none;max-height:88vh;height:auto;
+  padding:0!important;zoom:1;overflow:auto;animation:none;
+}
+#sheet#sheet .csCard,#sheet#sheet #csAtlas{
+  color:white;position:relative;padding:16px 52px 16px 20px;
+  border:1px solid #b7e7ff6b;border-left:4px solid var(--case,#69def4);
+  background:linear-gradient(105deg,#06152de8,#08172ec7 65%,#091629ad);
+  border-radius:6px 24px 6px 6px;backdrop-filter:blur(6px);
+  font:600 clamp(15px,1.2vw,18px)/1.35 Arial,sans-serif;
+}
+#sheet#sheet .csCard{display:grid;grid-template-columns:clamp(76px,14vw,152px) 1fr;gap:16px;align-items:center}
+#sheet#sheet .csCard canvas.csHead{width:100%;height:auto;filter:drop-shadow(0 4px 6px #02091d);border-radius:50%;background:#a9def222}
+#sheet#sheet .csCard b{color:var(--case);font:bold 21px Arial}
+#sheet#sheet .csCard small{color:#d0e2ee;display:block;font:700 13px Arial;margin:2px 0 9px}
+#sheet#sheet .csCard p{font:inherit;color:white;margin:3px 0;text-shadow:0 1px 3px black}
+#sheet#sheet #panel #pbody :is(.csCard,#csAtlas) button{
+  background:#0611279e!important;color:#fff!important;border:1px solid #8daeca;
+  border-radius:4px 12px 4px 4px;box-shadow:none;font:bold 15px Arial;
+  padding:8px 13px;min-height:0;height:auto;margin:9px 6px 0 0;width:auto;
+}
+#sheet#sheet #panel #pbody :is(.csCard,#csAtlas) button:is(:hover,:focus-visible){background:#075681!important;border-color:#89ecff}
+#sheet#sheet .csExit{position:absolute;top:3px;right:5px}
+#sheet#sheet #csAtlas{max-height:75vh;overflow:auto}
+#sheet#sheet #csAtlas summary{color:#fff}
+@media(max-width:620px){#sheet#sheet .csCard{gap:8px;padding:12px 36px 12px 6px;grid-template-columns:60px 1fr}}
