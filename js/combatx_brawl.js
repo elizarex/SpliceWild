@@ -5,7 +5,7 @@ const CXB_FOLLOW=.62;
 Object.assign(BW_ATK,{charge:{u:.09,a:.12,r:.42,rc:1.5,k:.4,kb:8,up:6,hv:1,clip:3,cx:1},wallk:{u:.05,a:.34,r:.2,rc:1.3,k:.34,kb:6.5,up:3.4,hv:1,air:1,clip:6}});
 Object.assign(BW_STYLE,{charge:['palm','axe','spinkick'],wallk:['fly','fly']});
 BW_TELL.charge=.74;BW_TC.charge='#ff4ad8';BW_TELL.wallk=.16;BW_TC.wallk='#ff4a3a';
-const cxbX=()=>BW.x=BW.x||{ac:[3,9],duo:[0,0],rev:[0,0],bkI:[0,0],pop:[0,0],shy:0};
+const cxbX=()=>BW.x=BW.x||{ac:[3,B?.b.tf?3:9],duo:[0,0],rev:[0,0],bkI:[0,0],pop:[0,0],shy:0};
 const cxbA=s=>B.b.a(s),cxbLow=s=>cxbA(s).c.hp<=maxHp(cxbA(s).c)*.3;
 /* ---------- guts, flow, broken ---------- */
 function cxbGuts(v,n){const x=cxbX(),A=cxbA(v),f=BW.f[v];if(A.bk||A.c.hp<=0||BW.t<x.bkI[v]||f.st==='ko')return;if(cxbIn(v)==='ice')n*=1.35;A.gt=clamp((A.gt||0)+n,0,100);f.gtT=1.7;if(A.gt>=100)f.toBreak=1}
@@ -26,10 +26,11 @@ function cxbDuo(s){
 /* ---------- somebody from the bench ---------- */
 function cxbAssist(s,slot,choice){
   const x=cxbX(),b=B.b,f=BW.f[s],v=1-s;if(BW.cine||BW.over||BW.ko||BW.busy||BW.wait>0||cxAl)return false;const i=slot??b.cxBench(s);if(i<0){if(!s)bwSay('Nobody left on the bench.');return false}if(x.ac[s]>BW.t){if(!s){snd('miss');bwSay(`${nameOf(b.s[s].team[i].c)} needs ${Math.ceil(x.ac[s]-BW.t)} more seconds.`)}return false}
-  x.ac[s]=BW.t+15;const al=b.s[s].team[i],kind=choice||b.cxKind(s,i);act(s,'point',420);if(!s)cxTip('assist');
+  x.ac[s]=BW.t+15;const al=b.s[s].team[i],kind=choice||b.cxKind(s,i);if(!b.tf||f.st==='idle')act(s,'point',420);if(!s)cxTip('assist');
   cxLeap(s,i,kind,()=>{if(!BW||BW.over)return;if(kind==='shield'){const A=cxbA(s);A.shield=Math.max(A.shield,Math.round(maxHp(A.c)*.12));arena.pose[s].sh=A.shield;plate(s);callOut(s,'COVERED','#8cf4ff');return}
-    const o=BW.f[v],D=cxbA(v);if(o.st==='ko'||o.st==='cine')return;if(o.inv>0||o.st==='roll'){callOut(v,'DODGED','#8cf4ff');snd('zip');return}const t=typesOf(al.c)[0],p=stBody(v);if(o.guard){cxbGuard(v,42);bwParried(v,s,true,p);return}
-    bwHurt(v,b.raw(al,D,{n:'Assist',p:52,t:[t],fx:[],d:'slam',acc:100,c:0}).d*.4*(s?BW.hard:1));o.st='air';o.t=0;o.atk=null;o.tl=null;o.stun=.4;o.vy=5.4;const a=Math.atan2(o.x-f.x,o.z-f.z);o.vx=Math.sin(a)*2.4;o.vz=Math.cos(a)*2.4;o.got+=2;o.gotT=1.1;act(v,roleOf(v,'launched'),900,{st:'air',keep:1});snd('big');fxBurst(p,.95,tcol(t),.22);fxShards(p,[Math.sin(a),Math.cos(a)],18,{col:tcol(t)});BW.stop=.07;arena.shake=isStill.matches?0:.16;cxbGuts(v,18)});return true}
+    const o=BW.f[v],D=cxbA(v);if(o.st==='ko'||o.st==='cine')return;if(o.inv>0||o.st==='roll'){callOut(v,'DODGED','#8cf4ff');snd('zip');return}const t=typesOf(al.c)[0],p=stBody(v);if(kind==='throw'&&o.y>.1){callOut(v,'MISSED','#8cf4ff');return}
+    if(o.guard&&kind!=='throw'){cxbGuard(v,42);bwParried(v,s,true,p);return}
+    bwHurt(v,b.raw(al,D,{n:'Assist',p:52,t:[t],fx:[],d:'slam',acc:100,c:0}).d*.4*(s?BW.hard:1));o.st='air';o.t=0;o.atk=null;o.tl=null;o.stun=.4;o.vy=kind==='throw'?7:5.4;const a=Math.atan2(o.x-f.x,o.z-f.z),push=kind==='throw'?-6:2.4;o.vx=Math.sin(a)*push;o.vz=Math.cos(a)*push;o.got+=2;o.gotT=1.1;act(v,roleOf(v,'launched'),900,{st:'air',keep:1});snd('big');fxBurst(p,.95,tcol(t),.22);fxShards(p,[Math.sin(a),Math.cos(a)],18,{col:tcol(t)});BW.stop=.07;arena.shake=isStill.matches?0:.16;cxbGuts(v,18)});return true}
 /* ---------- guard has an end ---------- */
 function cxbGuard(v,n){const f=BW.f[v],w=armOf(v);f.gg=clamp((f.gg||0)+n*(w&&w.fam==='shield'?.6:1),0,100);f.ggT=.7;if(f.gg>55&&!v)cxTip('ggauge');if(f.gg>=100){f.gg=0;snd('snap');cxbBreak(v,'GUARD CRUSHED')}}
 /* ---------- a blow lands: what it does to everything else ---------- */
@@ -138,7 +139,7 @@ const cxbPlan=(o,f)=>{const R=rigOf(f.s);return R&&R.persona};
   if(f.st==='broke'){if(P(3+sk*4))bwPress(f,'z');return}if(cxbCanRev(s)&&f.got>1&&P(sk*1.3)){cxbReversal(f);return}
   if(f.st==='chg'){if(I.x&&f.ai.ch-dt<=0)I.x=0;f.ai.ch-=dt;return}if(f.bot&&f.st!=='chg'&&!f.ai.hx)I.x=0;
   if(D.bk&&v.st==='broke'&&bwCan(f)&&!f.ai.gt){f.ai.plan.length=0;if(v.bkT<1.75-sk*.5||P(2)){if(cxbDuoOk(s)>=0&&Math.random()<.7){if(cxbDuo(s))return}if(cxbFollow(s))return}I.v=false;return}
-  if(B.b.s[s].team.length>1&&x.ac[s]<=BW.t&&!cxAl&&(s?!['down','ko'].includes(v.st)&&v.inv<=0:1)&&P(.16+sk*.3))cxbAssist(s);
+  if(B.b.s[s].team.length>1&&(B.b.tf?.style!=='strikers'||B.b.s[s].tfCalls>0)&&x.ac[s]<=BW.t&&!cxAl&&(s?!['down','ko'].includes(v.st)&&v.inv<=0:1)&&P(.16+sk*.3))cxbAssist(s);
   if(bwCan(f)&&f.y<.05&&!f.guard&&f.ai.gt<=0&&!f.ai.plan.length&&f.stun<=0){
     if((v.st==='down'||d>4.6)&&(x.shy||0)<BW.t&&P(.12)){x.shy=BW.t+9;cxbTaunt(f);return}
     if(d<2.6&&(v.guard?P(1.6*sk):P(.16*sk+.03))&&!bwGun(s)){if(s===1)bwAttack(f,'charge');else{bwAttack(f,'h',1);I.x=1;f.ai.ch=.75;f.ai.hx=1;setTimeout(()=>f.ai.hx=0,0)}return}

@@ -58,7 +58,12 @@ Object.assign(CXP,{
 {const o=CXP.hurt;CXP.hurt=function(side,n,why){const b=this.a(side),d=o.call(this,side,n,why);if(!cxBrawl(this)&&d>0){const f=d/maxHp(b.c),q={hit:8+f*62+(this.cxX>1.2?9:0),flop:2,chain:1.5+f*62,riposte:20+f*40,counter:16,arm:6}[why]||0;if(q)this.cxGuts(side,q)}return d}}
 {const o=CXP.useMove;CXP.useMove=function*(side,m,opt={}){
   if(cxBrawl(this))return yield*o.call(this,side,m,opt);
-  const D=this.a(1-side),h0=D.c.hp;this.cxX=m.p&&D.c.hp>0?effectiveness(m.t,typesOf(D.c)):1;const g=o.call(this,side,m,opt);let n=g.next(),res=null,kind='';while(!n.done){kind=n.value.kind;res=yield n.value;n=g.next(res)}
+  const D=this.a(1-side),h0=D.c.hp;this.cxX=m.p&&D.c.hp>0?effectiveness(m.t,typesOf(D.c)):1;const g=o.call(this,side,m,opt);let n=g.next(),res=null,kind='';
+  while(!n.done){
+    const reply=yield n.value;
+    if(n.value.kind!=='qtBreak'){kind=n.value.kind;res=reply}
+    n=g.next(reply)
+  }
   const hurt=h0-D.c.hp;
   if(res&&side===0&&kind!=='def'){if(res.hits===res.n&&res.perfect*2>=res.n)this.cxFlow(0,1);if(m.p&&hurt>0&&res.hits===res.n)this.cxFlow(1,-1);if(!res.hits)this.cxFlow(0,-1)}
   if(kind==='def'&&res){if(res.k===0){this.cxFlow(0,1);if(res.counter>0)this.cxFlow(1,-1)}else if(!res.block){this.cxFlow(0,-1);if(hurt>0)this.cxFlow(1,1)}}
@@ -284,9 +289,11 @@ defend=async q=>{
       const cl=dgStrike(1,w0,i),h=HITP[cl]||.46,at=w0==='jump'?.1:.2;act(1,cl,Math.max(320,ms/(h-at)*.92),{at:Math.max(at,h-ms/Math.max(320,ms/(h-at)*.92))});snd('dash');cam.blur=.2;await tween(ms,q=>{const e=q<.25?q*.4:.1+(q-.25)/.75*.9;slide(1,st+(R-st)*e,w0==='jump'?0:Math.sin(q*PI)*.18*(1-(i?.5:0)))},1)})();
     const r=await new Promise(res=>{let over=0,free=fooled?0:1;const end=v=>{if(over)return;over=1;bpClear(late);if(defAsk===A)defAsk=null;res(v)},late=bpTimer(()=>end({k:null,d:999}),gap+near+16+Math.max(0,t0-bpNow())),A={want:D.k,hit:(key,ts)=>{const d=ts-due;if(d<-near){if(free){free=0;return}if(d<-near*1.7)return}const b=btn[key];if(b){b.classList.add(key===D.k?'got':'bad');bpTimer(()=>b.classList.remove('got','bad'),190)}
         if(key===D.k&&d>=-win*1.3&&d<=win*.9||auto){if(want!=='count')dgMove(want,i<n-1?330:460);else act(0,'parry',360)}else if(key!=='c')dgMove(DG_K[key],420);end({k:key,d})}};defAsk=A;
+      if(!auto&&B.b.qtArm)B.b.qtArm(A,end,due,m);
       if(auto)bpTimer(()=>defAsk===A&&A.hit(Math.random()<.86?D.k:D.k==='x'?'z':'x',due+(Math.random()<.4?10:80)),Math.max(0,gap-40));const u=btn[D.k]&&btn[D.k].querySelector('u');if(u&&u.animate){u.getAnimations().forEach(a=>a.cancel());u.animate([{inset:'-26px',opacity:0},{inset:'-16px',opacity:1,offset:.25},{inset:'3px',opacity:1}],{duration:gap,fill:'forwards'})}});
     const at=arena.ring?ringAt(arena.ring):body(0),off=Math.abs(r.d),good=r.k===D.k&&r.d>=-win*1.3&&r.d<=win*.9,pf=good&&off<=great,gl=!good&&r.k!==null&&off<=near;await wait(Math.max(0,due-bpNow()));if(!B)return{block:0,k:1,shown:1};arena.ring=null;
-    if(good){clean++;snap_(at,pf?'#8cf4ff':D.c,pf);callOut(0,pf?'PERFECT':{jump:'JUMPED',side:'DODGED',count:'COUNTER'}[want],pf?'#8cf4ff':D.c);crew(0,'cheer',600);
+    if(r.qt!=null){if(r.qt===0)clean++;else k+=r.qt/n}
+    else if(good){clean++;snap_(at,pf?'#8cf4ff':D.c,pf);callOut(0,pf?'PERFECT':{jump:'JUMPED',side:'DODGED',count:'COUNTER'}[want],pf?'#8cf4ff':D.c);crew(0,'cheer',600);
       if(want==='count'){ripos+=pf?1.35:1;arena.off=i;if(melee){const set=STRIKES[arena.mon[0].m.userData.f.torso]||STRIKES.biped;arena.clipNext=armed(0)?null:set.find(c=>['uppercut','kick','headbutt','overhead'].includes(c))||set[0];jab(0,{...m,t:[typesOf(me.c)[0]]},0,i===n-1,i+1,n);arena.clipNext=null}else{act(0,'parry',420);snd('lock',2);SPK.guard(front(body(0),.6),true);const a=body(0),z=body(1);tween(190,u=>flyShot(m,a,z,u),1).then(()=>B&&(boom(z,m.t[0],.6),act(1,'flinch',300),snd('hit')))}}
       else{snd(pf?'lock':'miss',2);if(pf){arena.slow=.16;arena.lines=.1}}}
     else{const g=gl?.5:1;k+=g/n;if(r.k!==null&&!gl)callOut(0,r.d<0?'EARLY':'LATE','#ff7a8a');else if(gl)callOut(0,r.k!==D.k?'WRONG WAY':'GLANCED','#ffd0a0');if(i<n-1){snd('hit');act(0,'flinch',240);jolt(1,0,{stop:.03,vib:.05,kick:.05,punch:.2,shake:.06});boom(front(body(0),.4),m.t[0],.4)}}

@@ -14,6 +14,8 @@ const ARM_SAY={sniper:'One shot. Wait for it.',launcher:'Load it, then let go.',
 class Battle{
   constructor(pTeam,fTeam,opt={}){
     this.s=[{team:pTeam.map(mkBattler),i:0},{team:fTeam.map(mkBattler),i:0}];
+    this.tf=opt.tf||null;
+    if(this.tf)for(const side of this.s)side.tfCalls=this.tf.calls;
     this.s[0].i=Math.max(0,pTeam.findIndex(c=>c.hp>0));this.opt=opt;this.rng=opt.rng||live;this.over=null;this.ev=[];this.seen=new Set([this.s[0].i]);this.turn=0;this.wx=null;this.bombs=[];
   }
   a(side){const s=this.s[side];return s.team[s.i]}
@@ -75,15 +77,22 @@ class Battle{
       if(dsw.deflect&&!opt.boom&&!opt.echo&&(sw.far||sw.notes||!A.c.w&&m.d!=='slam')&&r.chance(dsw.deflect)){if(sw.fam)this.armUsed(A);this.msg(`${nameOf(D.c)} sends it straight back!`);this.hurt(side,this.raw(A,D,m).d*k0*.45,'riposte');return}
       if(sw.ammo&&!opt.echo&&!opt.boom&&(A.shots||0)%(sw.ammo+1)===sw.ammo)this.msg('Click. It has to reload.');if(sw.gamble)k0*=r.range(.5,1.85);if(sw.flaw&&(side===0?flawless:r.chance(.25)))k0*=1+sw.flaw;
       const RH=q('build')?[.24,.38,.62]:q('multi')?Array(q('multi')[1]).fill(1.12/q('multi')[1]):sw.split&&!q('twin')?Array(sw.split).fill(1.06/sw.split):null,hits=RH?RH.length:q('twin')?2:1;if((q('shatter')||sw.crack)&&D.shield){D.shield=0;this.e('shield',{side:1-side,left:0});this.msg('The shield shatters!')}
+      const cover=this.qtGuard?this.qtGuard(side,m,opt,!!(q('pierce')||sw.pierce)):
+        D.guard&&!q('pierce')&&!sw.pierce&&!opt.boom?(sw.crack?.72:.45):1;
       for(let h=0;h<hits&&D.c.hp>0;h++){
         const base=this.raw(A,D,m);let d=base.d*r.range(.9,1)*k0*(RH?RH[h]:hits>1?.6:1);if(RH&&q('twin'))d*=1.2;if(q('chaos'))d*=r.range(.5,2);
         const crit=r.chance((q('crit')?.28:.06)*(has(A,'lucky')?3:1)+(sw.crit||0)+(A.c.love>=100?Math.min(5,Math.floor(A.c.love/100))*.012:0));if(crit)d*=1.5;
-        if(D.guard&&!q('pierce')&&!sw.pierce&&!opt.boom)d*=sw.crack?.72:.45;if((q('pierce')||sw.pierce)&&D.shield){D.shield=0;this.e('shield',{side:1-side,left:0})}
+        d*=cover;if((q('pierce')||sw.pierce)&&D.shield){D.shield=0;this.e('shield',{side:1-side,left:0})}
         this.e('impact',{side:1-side,x:base.x,crit,t:m.t[0],b:blocked});const n=this.hurt(1-side,d,'hit');dealt+=n;
         if(h===0&&blocked===2)this.msg('It only just catches you.');else if(h===0&&blocked)this.msg('A glancing blow.');
         if(h===0&&base.x>1.2)this.msg('It hits hard!');if(h===0&&base.x<.8)this.msg('It barely stings.');if(crit&&(!RH||h===hits-1))this.msg('A critical hit!');
         if(this.sturdyNote){this.sturdyNote=false;this.msg(`${nameOf(D.c)} hangs on!`)}
         if(this.clungNote){this.msg(`${this.clungNote} hangs on. It does not want you to worry.`);this.clungNote=null}
+        if(n&&h+1<hits&&this.qtBreak&&(yield*this.qtBreak(side))){
+          D.hitT=this.turn;A.focus=0;
+          if(sw.fam&&!opt.echo&&!opt.boom)this.armUsed(A);
+          return;
+        }
       }
       if(RH&&dealt)this.msg(`${hits} hits!`);if(dealt)D.hitT=this.turn;A.focus=0;
       if(sw.reap&&D.c.hp>0&&dealt&&D.c.hp<maxHp(D.c)*sw.reap){this.hurt(1-side,D.c.hp,'reap');this.msg(`${SWORDS[A.c.w].n} finishes it.`)}
@@ -151,7 +160,7 @@ sealCalm(item){const b=this.a(1),rar=b.c.sp>=0?this.opt.species[b.c.sp].rar:2;re
     if(p.a==='run'){const q=yield{kind:'chase',side:0,odds:clamp(.65+(eff(this.a(0),'spd')-eff(this.a(1),'spd'))/120,.4,.98)};if(q&&q.ok){this.over='run';this.msg('You got away.');return}this.msg(`${nameOf(this.a(1).c)} caught you. Back to it!`)}
     if(p.a==='swap')this.swap(0,p.i);
     if(p.a==='item'){const b=this.s[0].team[p.on??this.s[0].i];if(p.id==='tonic'){if(b===this.a(0))this.heal(0,maxHp(b.c)*.6);else b.c.hp=Math.min(maxHp(b.c),b.c.hp+Math.round(maxHp(b.c)*.6));this.msg(`${nameOf(b.c)} drinks a Tonic.`)}if(p.id==='revive'){b.c.hp=Math.round(maxHp(b.c)/2);this.msg(`${nameOf(b.c)} is back on its feet.`)}}
-    if(p.a==='ring'){const b=this.a(1);this.msg(`You throw a ${ITEMS[p.id].n}!`);const q=yield{kind:'seal',side:0,id:p.id,need:this.sealNeed(p.id),panic:.82+.5*this.sealCalm(p.id)};if(q.ok){this.over='tame';this.msg(`${nameOf(b.c)}'s soul is sealed in the ring!`);return}b.crumbs+=1+q.lv;if(q.panic){b.brk=(b.brk||0)+1;if(b.brk>1&&!this.opt.mates){this.msg(`${nameOf(b.c)} tears out of the ring and bolts!`);this.e('flee',{side:1});this.over='fled';return}this.msg(this.opt.mates?`${nameOf(b.c)} panics and tears out of the ring!`:`${nameOf(b.c)} panics and tears out! Once more and it will run.`)}else this.msg(['The ring slips right off.','One lock held. Then the ring snapped.','Two locks held! It broke free on the third.'][q.lv]);const w=r.chance(.4)&&this.words('ringTaunt');if(w)this.msg(w)}
+    if(p.a==='ring'){const b=this.a(1);this.msg(`You throw a ${ITEMS[p.id].n}!`);const q=yield{kind:'seal',side:0,id:p.id,need:this.sealNeed(p.id),panic:.82+.5*this.sealCalm(p.id)};if(q.ok){if(this.tf&&tfSealNext(this))return;this.over='tame';this.msg(`${nameOf(b.c)}'s soul is sealed in the ring!`);return}b.crumbs+=1+q.lv;if(q.panic){b.brk=(b.brk||0)+1;if(b.brk>1&&!this.opt.mates){this.msg(`${nameOf(b.c)} tears out of the ring and bolts!`);this.e('flee',{side:1});this.over='fled';return}this.msg(this.opt.mates?`${nameOf(b.c)} panics and tears out of the ring!`:`${nameOf(b.c)} panics and tears out! Once more and it will run.`)}else this.msg(['The ring slips right off.','One lock held. Then the ring snapped.','Two locks held! It broke free on the third.'][q.lv]);const w=r.chance(.4)&&this.words('ringTaunt');if(w)this.msg(w)}
     const pr=(s,x)=>{if(x.a==='guard')return 90;/* a string of blows is one breath: nobody cuts into it. Being faster is worth AP instead, see dbReset */if(x.a==='chain'||x.a==='combo')return 95;if(!['move','chain','combo'].includes(x.a))return 99;const b=this.a(s),m=x.a==='move'?b.c.mv[x.i]:null;return(m&&m.fx.some(q=>q[0]==='first')?10:0)+(has(b,'warp')&&r.chance(.3)?20:0)+eff(b,'spd')/1e4+r()/1e6};
     const order=[[0,p],[1,f]].map(([s,x])=>[pr(s,x),s,x]).sort((a,b)=>b[0]-a[0]);
     for(const[,s,x]of order){
@@ -200,6 +209,8 @@ sealCalm(item){const b=this.a(1),rar=b.c.sp>=0?this.opt.species[b.c.sp].rar:2;re
     A.c.mv.forEach((m,i)=>{if(costOf(A,m)>A.en)return;let s;
       if(m.p){const d=this.raw(A,D,m).d*m.acc/100;s=Math.min(1.15,d/Math.max(1,D.c.hp))*100-m.c*1.4;if(d>=D.c.hp)s+=25;for(const[k,v]of m.fx){if(k==='drain')s+=(1-hp)*18;if(FOE_FX.includes(k)&&!D.status)s+=v*.08;if(k==='bomb')s=s*.72-(this.bombs.some(q=>q.side===side)?25:0);if(k==='recoil')s-=(1-hp)*v*.6;if(k==='seed'&&!D.seed)s+=5;if(k==='tire'&&D.en>1)s+=5;if(k==='counter')s+=5}}
       else{s=0;for(const[k,v]of m.fx){if(k==='heal'||k==='shield')s+=(k==='shield'&&A.shield)?0:(1-hp)*v*1.5;if(k.endsWith('Up'))s+=hp>.6&&A.st[k.slice(0,3)]<1?20*v:0;if(k.endsWith('Dn'))s+=D.st[k.slice(0,3)]>-1?.14*v:0;if(['burn','venom','chill','shock'].includes(k))s+=!D.status?.26*v:0;const S=b=>b.st.atk+b.st.def+b.st.spd;if(k==='counter')s+=.4*v;if(k==='seed'&&!D.seed)s+=3*v;if(k==='focus')s+=A.focus||hp<.4?0:.24*v;if(k==='cleanse')s+=A.status||S(A)<0||A.seed?24:0;if(k==='swapSt')s+=(S(D)-S(A))*14;if(k==='copySt')s+=Math.max(0,S(D))*12;if(WEATHER[k]&&(!this.wx||this.wx.k!==k))s+=typesOf(A.c).some(t=>WEATHER[k].up.includes(t))?16:4}}
+      // In long team bouts stop scoring a full heal above every damaging move.
+      if(this.tf&&this.turn>30&&!m.p&&m.fx.some(([k])=>k==='heal'))s-=Math.min(65,(this.turn-30)*2);
       s+=r()*30*(1.2-sm);if(s>bs){bs=s;best={a:'move',i}}});
     return best;
   }

@@ -65,7 +65,7 @@ async function ixInquiry(n,i){
     const rng=makeRng(S.seed+'/inquiry/'+i+'/'+clue);
     const pool=SP.filter(s=>s&&s.rar<3&&!s.queen&&!s.titan);
     const foes=Array.from({length:1+plan},(_,j)=>spawn(rng.pick(pool),clamp(lead.lv-j,2,50),rng));
-    const result=await startBattle(S.party,foes,{trainer:1,classic:1,ixPair:!!plan,ixField:!plan,
+    const result=await startBattle(S.party,foes,{trainer:1,ixPair:!!plan,ixField:!plan,
       foeName:n.n,look:LOOKS[n.look],biome:W.biome(S.x,S.y),smart:i>=5});
     if(!await settle(result))return;
     mode='talk';$('hud').hidden=true;

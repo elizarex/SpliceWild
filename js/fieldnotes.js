@@ -111,7 +111,7 @@ Passing the Torch|The torch must reach the far end of the arena.|Trade places un
 No Audience|The seats are empty. A rival still wants one honest match.|Fight for the joy of it.|There is no trophy. Both of you stay to talk.
 A Place on the Cup|Your partner nudges the engraving tool towards you.|Add both names|Leave a paw print|There is just enough room if you write small.|The engraver copies every crooked toe.
 The Long Walk Home|At the last turn your partner stops and looks back.|Take the scenic route|Race them home|You find a new path in a very old place.|They slow down at the gate so you finish together.`.split('\n').filter(Boolean).map(s=>s.split('|'));
-const ixKind=i=>['Film fight','Film fight','Film fight',ixGames[Math.floor(i/10)*2][0],ixGames[Math.floor(i/10)*2+1][0],'Doubles','Tag brawl','Strikers','Memory','Memory'][i%10];
+const ixKind=i=>['Film fight','Film fight','Film fight',ixGames[Math.floor(i/10)*2][0],ixGames[Math.floor(i/10)*2+1][0],'Team fight','Team fight','Assists','Memory','Memory'][i%10];
 let ixBusy=false;
 function ixTownfolk(n){return n&&!n.trainer&&!n.act&&!n.clerk&&n.lines&&n.look!=null&&LOOKS[n.look]&&/^t[a-z]\d+$/.test(n.id)}
 function ixBook(n){
@@ -178,7 +178,7 @@ async function ixStart(i,n){
       if(k<3)await ixFilm(n,c,foes[0],story);
       else await edWitness(n,[story[1],story[2]]);
       const result=await startBattle(S.party,foes,{trainer:1,foeName:n.n,look:LOOKS[n.look],biome:W.biome(S.x,S.y),
-        classic:pair||k===7,ixPair:pair,ixTag:tag,ixField:k===7,smart:chapter>4});
+        ixPair:pair,ixTag:tag,ixField:tag||k===7,smart:chapter>4});
       won=await settle(result);
       if(!won)return;
       mode='talk';$('hud').hidden=true;

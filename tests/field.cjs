@@ -21,7 +21,8 @@ await page.fill('#seed','demo');await page.click('#btnNew');
 await wait(()=>!!S&&mode==='talk');await E(()=>{S.text='instant'});
 await wait(()=>{if(mode==='world'&&!film)return true;if(!$('talk').hidden)$('talk').click();else document.querySelector('.pick')?.click();return false});
 const inventory=await E(()=>{
- S.fast=true;S.timing='auto';S.bmode='classic';S.party=[20,41,7,31].map(i=>spawn(SP[i],20,makeRng('field'+i)));
+ S.fast=true;S.timing='auto';S.tf=tfClean({style:'tag',order:'team'});
+ S.party=[20,41,7,31].map(i=>spawn(SP[i],20,makeRng('field'+i)));
  S.clock=300;const t=W.towns[0];place(t.x,t.y+1);VW.to=VW.yaw=Math.PI;hud();window.ixN=W.npcs.find(ixTownfolk);
  const cook=ixRecipes.every((_,i)=>{const k='trail'+(i+1),d=DISHES[k];return fdKnown(k)&&ITEMS['d_'+k]&&d.use.every(f=>FOODS[f])&&d.do.every(f=>FDG.step[f])});
  return [!!ixN,ixStories.length,new Set(ixStories.map(t=>t[0])).size,ixStories.every((s,i)=>s.length===(i%10>=8?6:4)&&s.every(Boolean)),
@@ -53,6 +54,28 @@ const gap=await E(()=>{const a=[...document.querySelectorAll('#toasts .hkp')];re
 assert.ok(gap>=0&&gap<=12);
 if(process.argv.includes('--bag'))return;await E(()=>closePanel());await page.setViewportSize({width:1095,height:906});
 const advance=async i=>{await wait(()=>!$('talk').hidden);await E(()=>{if(talkNext&&!$('choices').children.length)$('talk').click()});await page.locator('#choices button').nth(i).click()};
+// Formation and battle system are independent. Exercise the real option and its debounced save.
+async function selectSystem(name){
+ const id=name.toLowerCase();
+ await E(()=>settingsPanel());
+ await page.locator('#pbody').getByRole('button',{name,exact:true}).click();
+ assert.equal(await E(()=>S.bmode),id);
+ await page.waitForFunction(k=>JSON.parse(localStorage.getItem(KEY))?.bmode===k,id,{timeout:5000});
+ assert.deepEqual(await E(()=>{const d=cleanSave(JSON.parse(localStorage.getItem(KEY)));
+   return [d.bmode,d.tf.style,d.tf.order]}),[id,'tag','team']);
+ await E(()=>closePanel());
+}
+const checkSystem=id=>E(()=>[B.mode,B.b.opt.bm,S.bmode]).then(m=>assert.deepEqual(m,[id,id,id]));
+async function startTeam(system){
+ const dialog=page.locator('dialog.tf-setup[open]');
+ await dialog.waitFor();
+ assert.equal(await dialog.locator('header strong').innerText(),system);
+ for(const key of ['style-tag','order-team'])
+   assert.equal(await dialog.locator('[data-tf="'+key+'"]').getAttribute('aria-pressed'),'true');
+ assert.equal(await dialog.locator('.tf-slot').count(),await E(()=>S.party.filter(c=>c.hp>0).length));
+ await dialog.locator('.tf-start').click();
+ await dialog.waitFor({state:'detached'});
+}
 assert.equal(await E(()=>ixCases.filter(q=>q.length===11&&ARMS.includes(q[0])&&swordPic(q[0],64).width).length),10);
 const tracks=await E(async()=>{
  const ctx=new AudioContext({sampleRate:48000}),result=[];
@@ -65,8 +88,11 @@ const tracks=await E(async()=>{
 console.log('recordings',tracks);assert.deepEqual(tracks,['RedlineTitle','Breakaway','Breakaway','IronTide','Afterlight']);
 await E(()=>{talkTo(ixN)});await advance(2);await advance(0);await advance(2);await wait(()=>isFree()&&!ixBusy);
 const firstCase=await E(()=>ixCaseIndex(ixN));
+await selectSystem('Classic');
 await E(()=>{S.mute=false;S.music='normal';talkTo(ixN)});await advance(2);await advance(1);await shot('witness');await advance(1);
+await startTeam('Classic');
 await wait(()=>B?.wait&&ixPlays.some(t=>Math.abs(t-60.952)<.02));
+await checkSystem('classic');
 await E(()=>{B.b.over='win';finish()});
 await wait(()=>{if(!ixBusy)return true;if(!$('talk').hidden)$('talk').click();return false});
 assert.ok(await E(i=>{
@@ -99,30 +125,58 @@ for(let j=0;j<20;j++){
  assert.ok(await E(async()=>!(await ixResult)&&!document.querySelector('.ix-arcade')&&mode==='world'));
 }
 console.log('20 arcade entries and exits');
+await selectSystem('Classic');
 await E(()=>{window.ixTestFight=ixStart(1,ixN)});
-await wait(()=>!!film);await sleep(800);await shot('scene');await key('Escape');await wait(()=>B?.wait);
-assert.equal(await E(()=>B.ixPool.size),2);await sleep(950);await shot('pair');
-await page.locator('.cmds button').filter({hasText:'Pair'}).click();await shot('orders');
-await page.locator('.ix-member button').filter({hasText:'Cover'}).first().click();
-await E(()=>{go({a:'move',i:0})});await wait(()=>B?.wait&&B.b.turn>0);
-assert.equal(await E(()=>B.b.ixOrder),'guard');
+await wait(()=>!!film);await sleep(800);await shot('scene');await key('Escape');
+await startTeam('Classic');await wait(()=>B?.wait);
+await checkSystem('classic');
+await sleep(950);await shot('pair');
+assert.deepEqual(await E(()=>[B.b.tf.style,B.b.tf.order,B.ixPool?.size??0]),['tag','team',0]);
+const [turn,slot]=await E(()=>[B.b.turn,ixBench(B.b,0)[0]]);
+await page.locator('.cmds button').filter({hasText:/^Tag\b/}).click();await shot('orders');
+await page.locator('.ix-member').first().getByRole('button',{name:'Tag',exact:true}).click();
+await page.waitForFunction(i=>B?.wait&&B.b.s[0].i===i,slot);
+assert.deepEqual(await E(()=>[B.b.turn,B.ixPool?.size??0]),[turn,0]);
+assert.ok(await page.locator('.cmds button').filter({hasText:/^Tag\b/}).isDisabled());
+await E(()=>{go({a:'move',i:0})});await page.waitForFunction(t=>B?.wait&&B.b.turn>t,turn);
 await E(()=>{B.b.over='win';finish()});await wait(()=>!!film);await key('Escape');await wait(()=>!ixBusy);
 assert.ok(await E(()=>!!S.ix.done.e1&&isFree()));
-console.log('film, pair command, real turn and simulated victory handoff');
+console.log('film, free Classic tag, cooldown, real turn and simulated victory handoff');
+await selectSystem('Classic');
 await E(()=>{window.ixWild=wildFight(spawn(SP[7],20),'meadow')});await wait(()=>B?.wait);
+await checkSystem('classic');
+assert.ok(await E(()=>B.opt.ixField&&!B.b.tf));
 await sleep(950);await shot('wild');assert.equal(await E(()=>B.ixPool.size),2);
 await page.locator('.cmds button').filter({hasText:'Striker'}).click();
 await page.locator('.ix-member').nth(1).getByText('Guard').click();
 await wait(()=>B?.wait&&B.b.a(0).shield>0);
 await E(()=>{B.b.over='run';finish()});await wait(()=>!B&&isFree());
 console.log('two companions and selected guard');
+await selectSystem('Brawl');
 await E(()=>{window.ixTagTest=ixStart(6,ixN)});
-await wait(()=>{if(BW)return true;if(!$('talk').hidden)$('talk').click();return false});
+await wait(()=>{if(document.querySelector('dialog.tf-setup[open]'))return true;if(!$('talk').hidden)$('talk').click();return false});
+await startTeam('Brawl');await wait(()=>!!BW);
+await checkSystem('brawl');
 await wait(()=>BW?.wait<=0&&bwCan(BW.f[0])&&BW.f[0].y<=.05);await page.mouse.move(650,400);await shot('tag');
 const tile=page.locator('.ix-tile').first();
 assert.ok((await tile.boundingBox()).width<=80);
 await tile.click();await page.locator('.ix-strip button').filter({hasText:'Tag'}).first().waitFor();
-await wait(()=>{if(!BW||!bwCan(BW.f[0])||BW.f[0].y>.05)return false;ixCall(1,'tag');return B.b.s[0].i===1},15000);
-console.log('tag swap');assert.deepEqual(errors,[]);
+assert.deepEqual(await E(()=>[B.b.tf.style,BW.f.length,B.ixPool?.size??0]),['tag',2,0]);
+// Observe the pending handoff before the swap. Retry only if a hit interrupts it.
+const target=await E(()=>ixBench(B.b,0)[0]);
+await page.waitForFunction(i=>{
+ if(!BW||!bwCan(BW.f[0])||cxAl)return false;
+ ixCall(i,'tag');
+ return BW.f[0].trPass?.i===i&&B.b.s[0].i!==i;
+},target,{timeout:15000});
+await page.waitForFunction(i=>{
+ if(!BW)return false;
+ const f=BW.f[0];
+ if(B.b.s[0].i===i)return !f.trPass&&f.c===B.b.a(0).c;
+ if(!f.trPass&&bwCan(f)&&!cxAl)ixCall(i,'tag');
+ return false;
+},target,{timeout:15000});
+await checkSystem('brawl');
+console.log('delayed Brawl tag');assert.deepEqual(errors,[]);
 }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

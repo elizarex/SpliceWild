@@ -4,7 +4,7 @@ const arena={on:false,shake:0,pose:[{},{}],txt:[],focus:null,t0:0};
 const isStill=matchMedia('(prefers-reduced-motion:reduce)');
 function startBattle(pTeam,fTeam,opt){stHint('');
   return new Promise(async res=>{
-    const bm=opt.ixTag?'brawl':opt.ixPair?'classic':bmode(opt),b=new Battle(pTeam,fTeam,{species:SP,odds:captureOdds(),...opt,bm});
+    const bm=bmode(opt),b=new Battle(pTeam,fTeam,{species:SP,odds:captureOdds(),...opt,bm});
     B={b,opt,res,log:[],mode:bm};
     if(opt.trainer||opt.stadium)bpTimer(()=>snd('gong'),500);
     dbQ=[];dbAsk=null;arena.dbOn=0;arena.db=null;for(const c of fTeam)if(c.sp>=0)S.seen[c.sp]=1;
@@ -68,7 +68,7 @@ function itemMenu(){
 async function go(x){
   if(!B||!B.wait)return;B.wait=false;B.bpSide=0;$('acts').replaceChildren();const b=B.b;arena.dbOn=x.a==='chain'?1:0;
   if(x.forced){b.flush();b.swap(0,x.i,true);b.needSwap=false;await play(b.flush());return menuBack()}
-  const g=b.turnOf(x);let n=g.next();while(!n.done){await play(b.flush());n=g.next(b.opt.spectate?specAct(n.value,b.opt.skill):await({def:defend,seal,chase:runAway,chain:dbInput}[n.value.kind]||combo)(n.value))}arena.dbOn=0;
+  const g=b.turnOf(x);let n=g.next();while(!n.done){await play(b.flush());n=g.next(b.opt.spectate?specAct(n.value,b.opt.skill):await({def:defend,seal,chase:runAway,chain:dbInput,qtBreak:b.qtPrompt}[n.value.kind]||combo)(n.value))}arena.dbOn=0;
   await play(b.flush());
   if(b.over)return finish();
   if(b.needSwap&&b.opt.spectate){b.swap(0,b.s[0].team.findIndex(t=>t.c.hp>0),true);b.needSwap=false;await play(b.flush());return menuBack()}
