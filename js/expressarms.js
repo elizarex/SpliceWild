@@ -9,7 +9,7 @@ const exArms=(()=>{
 // END BLENDER
   ];
   const entries=[
-    ['exdeagle','Deagle','pistol',640,{atk:.17,spd:-.03},{crit:.10},
+    ['exdeagle','Undertaker .50','pistol',640,{atk:.17,spd:-.03},{crit:.10},
       'A first-class ticket with quite a punch',[0x28314b,0xeee4cd,0xe7a434,0x39e8ec,0x100e21,0xffffff]],
     ['exrifle','Rifle','sniper',920,{atk:.19,spd:-.04},{perfect:.18},
       'The station telescope has found a second job',[0x25364d,0xa64f34,0xf7bd57,0x51ddff,0x110f20,0xfbe5aa]],

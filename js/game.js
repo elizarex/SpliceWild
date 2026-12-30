@@ -111,7 +111,7 @@ addEventListener('keydown',e=>{
   if(e.key==='n'||e.key==='N'){S.nomini=S.nomini?0:1;return}
   const f={m:mapPanel,t:teamPanel,b:()=>bagPanel(),g:()=>guidePanel()}[e.key.toLowerCase()];if(f){e.preventDefault();f()}
 });
-addEventListener('keyup',e=>{if(e.key==='Shift')keys.delete('run');{const k=e.key.toLowerCase();if(k in keymap){const d=keymap[k];delete keymap[k];if(!Object.values(keymap).includes(d))keys.delete(d)}}});addEventListener('blur',()=>{keymap={};keys.clear();hold=null});
+addEventListener('keyup',e=>{if(e.key==='Shift')keys.delete('run');{const k=e.key.toLowerCase();if(k in keymap){const d=keymap[k];delete keymap[k];if(!Object.values(keymap).includes(d))keys.delete(d)}}});addEventListener('blur',()=>{if(pzKeeps())return;keymap={};keys.clear();hold=null});
 const toTile=(px,py)=>{const g=groundPoint(px,py);return{x:Math.floor(g.x),y:Math.floor(g.y)}};
 $('battle').addEventListener('pointerdown',e=>{if(press&&!e.target.closest('button'))hitKey('h',e.timeStamp)});
 V.addEventListener('pointerdown',e=>{if(press){hitKey('h',e.timeStamp);return}if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();if(!isFree())return;V.setPointerCapture(e.pointerId);hold={x:e.clientX,y:e.clientY,t:performance.now()};const at=toTile(e.clientX,e.clientY),T=P.trail;if(at&&T&&S.party.length&&!room&&P.t>=1&&at.x===Math.round(T.fx)&&at.y===Math.round(T.fy)&&(at.x!==S.x||at.y!==S.y)){hold=null;return banter()}goTo(at)});

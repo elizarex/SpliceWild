@@ -25,10 +25,10 @@ const SKM={
   const say_=t=>{if(line.textContent!==t)line.textContent=t;line.classList.toggle('long',t.length>88)};
   /* the picture page shows whatever row or card you point at */
   const show_=b=>{
-    const c=b&&b.querySelector('canvas');if(!c||b===cur)return;cur=b;
+    const c=b&&b.querySelector('canvas');if(!c||b===cur)return;cur=b;for(const q of body.querySelectorAll('.at'))q.classList.remove('at');b.classList.add('at');
     const v=document.createElement('canvas');v.width=c.width;v.height=c.height;v.getContext('2d').drawImage(c,0,0);
     const nm=b.querySelector('b'),inf=el('div.in');if(b.matches('.pick'))for(const n of b.childNodes)if(n!==nm&&n!==c&&!(n.matches&&n.matches('.mini,.corner,p')))inf.append(n.cloneNode(true));else;
-    pg.replaceChildren(v,el('b.nm',nm?nm.textContent:''),inf)};
+    pg.replaceChildren(v,el('b.nm',nm?nm.textContent:''),inf);if(window.cbPage)cbPage(pg,b)};
   const SRC='button.pick,.item:has(>canvas)';
   const dress=()=>{
     if(sheet.hidden)return;

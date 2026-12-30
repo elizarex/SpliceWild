@@ -1,0 +1,52 @@
+/* Deathblow: the marks on the keys, the string in the middle, and what the other one is up to. Loaded after cab.css */
+@keyframes brwind{50%{background:#7a1c0a}}
+.bp-help.brhelp{max-height:76vh;overflow:auto}.bp-help.brhelp p{font-size:1em;margin:.2em 0 .7em}
+/* the same outer selector as skin_hud.css, or its rules win */
+:root:not(#_#_#_){
+/* Light, Medium, Heavy: name over price, always inside the plate */
+#battle #acts .cmds :is(.dbz,.dbx,.dbc){flex-direction:column;flex-wrap:nowrap;gap:2px!important;min-height:44px;overflow:visible;padding:7px 3px 4px!important}
+#battle #acts .cmds:has(.dbz){margin-top:7px}
+#battle[data-bropen]:not([data-bropen=""]) #acts :is(.dbz,.dbx,.dbc)>span:first-child{margin-top:5px;line-height:1}
+#battle #acts .cmds .dbgo{white-space:nowrap}
+#battle .dbr.brlast .dseq i{background-image:none!important;outline:0!important}
+#battle .apb .typed{display:none}
+#battle .apb .res{white-space:nowrap}
+/* the number keys of the line-up stood on the last key of the string */
+#battle #acts .moves>button.dbr{padding-right:36px!important}
+/* open and covered */
+#battle[data-bropen=z] .dseq .kz,#battle[data-bropen=x] .dseq .kx,#battle[data-bropen=c] .dseq .kc{opacity:1!important;outline:2px solid #a8ff5a;outline-offset:0}
+#battle[data-brcov=z] .dseq .kz,#battle[data-brcov=x] .dseq .kx,#battle[data-brcov=c] .dseq .kc{background-image:repeating-linear-gradient(135deg,rgba(12,10,16,.62) 0 3px,transparent 3px 6px);color:#0c0a10}
+#battle[data-bropen=z] #acts .dbz::before,#battle[data-bropen=x] #acts .dbx::before,#battle[data-bropen=c] #acts .dbc::before,
+#battle[data-brcov=z] #acts .dbz::before,#battle[data-brcov=x] #acts .dbx::before,#battle[data-brcov=c] #acts .dbc::before{
+  content:"OPEN +1";position:absolute;left:50%;top:-7px;transform:translateX(-50%);padding:0 6px;font:800 11px/13px var(--body);letter-spacing:.03em;white-space:nowrap;color:#0c0a10;background:#a8ff5a;text-shadow:none;clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);z-index:2}
+#battle[data-brcov=z] #acts .dbz::before,#battle[data-brcov=x] #acts .dbx::before,#battle[data-brcov=c] #acts .dbc::before{content:"COVERED";color:#fff;background:#4a4658}
+#battle #acts .cmds:has(.dbz){row-gap:9px!important}
+#battle .dbr .brx{margin-left:7px;font:800 13px/1 var(--body);font-style:normal;white-space:nowrap}
+#battle .dbr .brx.up{color:#a8ff5a}#battle .dbr .brx.dn{color:#ffab9c}
+#battle #acts button.cur .brx{color:#101b30!important}
+#battle .dbr.brlast{background:linear-gradient(180deg,rgba(255,255,255,.4),transparent 45%),linear-gradient(90deg,#d2401f,#6a1408)}
+/* while typing: Hold beside Finish */
+#battle #acts .dbk:has(.brhold)>:last-child{grid-column:span 3!important}
+#battle #acts .dbk .brhold .chain-price{margin-left:auto;padding:2px 6px;border-radius:4px;background:#0c0a10;color:#fff;font:800 13px/1 var(--body)}
+#battle #acts .dbk .brhold{padding-right:8px!important}
+#battle #acts .dbk .brend{white-space:nowrap;padding-right:6px!important}
+/* the string */
+#battle #brtray{align-self:center;position:relative;display:flex;align-items:center;gap:12px;padding:8px 18px 11px;background:#0c0a10e8;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);color:#fff;pointer-events:none;max-width:100%;box-sizing:border-box}
+#battle #brtray[hidden]{display:none}
+#battle #brtray .brk{display:flex;gap:5px;min-height:34px}
+#battle #brtray .brk i{width:32px;height:34px;border-radius:5px;font:800 21px/33px var(--body)}
+#battle #brtray .brk i.in{opacity:1;box-shadow:inset 0 2px 1px rgba(255,255,255,.8),inset 0 -3px 2px rgba(0,0,0,.35),0 0 0 2px #fff}
+#battle #brtray .brk i.to{opacity:.42}
+#battle #brtray .brn{font:italic 900 17px/1.1 var(--slant);color:#ffd25a;white-space:nowrap}
+#battle #brtray .brn.no{font:700 15px/1.2 var(--body);color:#d8d4e4}
+#battle #brtray :is(.brh,.brl){font:800 13px/1 var(--body);text-transform:uppercase;letter-spacing:.05em;color:#0c0a10;background:#8cf4ff;padding:4px 7px}
+#battle #brtray .brl{background:#ffc23c}
+#battle #brtray .brbeat{position:absolute;left:0;right:0;bottom:0;height:4px;background:#8cf4ff;transform:scaleX(0);transform-origin:0 50%}
+/* on their plate */
+#battle .plate.foe .brs{order:5;display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 0 16px}
+#battle .plate .brs .brt{display:inline-flex;align-items:center;gap:6px;font:800 13px/20px var(--body);padding:1px 8px;border-radius:4px;color:#fff;background:#0c0a10e0}
+#battle .plate .brs .brt .dseq i{width:18px;height:18px;font:800 13px/18px var(--body);outline:0!important}
+#battle .plate .brs .brt.open{color:#a8ff5a}#battle .plate .brs .brt.cov{color:#c3c6d2}#battle .plate .brs .brt.cut{color:#ffab6a}
+#battle .plate .brs .brt.wind{background:#d2401f;color:#fff}
+@media (prefers-reduced-motion:no-preference){#battle .plate .brs .wind{animation:brwind .7s steps(2) infinite}}
+}

@@ -120,7 +120,7 @@ Object.assign(CLIPS,{
 });
 const ARM_CLIP={gauntlet:['jab','cross','uppercut','overhead'],whip:['lash','lash','spin'],waver:['slashDown','slashUp','spin','thrust','leapSlash'],hammer:['overhead','slashDown','leapSlash'],spear:['thrust','thrust','spin'],scythe:['spin','slashDown','slashUp'],dagger:['slashUp','thrust','slashDown','cross'],saw:['hold'],shield:['bash','bash','spin'],odd:['slashDown','overhead','slashUp']},
   ARM_END={gauntlet:'uppercut',whip:'lash',spear:'thrust',scythe:'spin',saw:'hold',shield:'bash',hammer:'overhead'},ARM_FAR={staff:'castS',thrown:'toss',yoyo:'toss',drone:'joy'};
-const armOf=s=>{const id=B&&actor(s)&&actor(s).c.w,w=id&&SWORDS[id];return w&&w.fam?w:null};
+const armOf=s=>{const id=B&&actor(s)&&!actor(s).wOff&&actor(s).c.w,w=id&&SWORDS[id];return w&&w.fam?w:null};
 /* ---------- noises that no recording covers ---------- */
 const ARM_SND={pistol:'gun',auto:'gunlite',shotgun:'blast',sniper:'crackshot',launcher:'thump',bow:'twang',staff:'cast2',thrown:'whirl',yoyo:'whirl',drone:'pew',whip:'whipcrack',waver:'saber',hammer:'clonk',saw:'motor',shield:'clang'};
 /* ---------- shots ---------- */

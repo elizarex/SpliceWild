@@ -20,6 +20,7 @@
         ';padding:3px 8px;background:#10182c;color:#a0efff;font:bold 13px system-ui;white-space:nowrap;border-radius:4px'});
       p.append(g);
     }
+    if(typeof clMeter==='function'&&clMeter(g,b,a,open(b,a)))return;
     g.textContent=(open(b,a)?'OPEN':a.qtCrush>=b.turn?'CRUSHED':'Guard')+' '+meter(a)+'/3';
     g.style.color=open(b,a)||!meter(a)?'#ffba89':'#a0efff';
   }
@@ -90,7 +91,7 @@
     }
   },true);
   addEventListener('keyup',e=>{if(e.key.toLowerCase()==='v')held=null},true);
-  addEventListener('blur',()=>{held=null});
+  addEventListener('blur',()=>{if(!pzKeeps())held=null});
   CXP.qtArm=function(ask,end,due,m){
     if(!active(this)||!ready(this,this.a(0)))return;
     const a=this.a(0),foe=this.a(1),big=charged(foe,m,false);

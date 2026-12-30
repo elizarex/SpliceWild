@@ -140,7 +140,12 @@ addEventListener('keydown',e=>{
   e.preventDefault();
   e.stopImmediatePropagation();
   if(e.repeat)return;
-  if(!h)return bpPause();
+  if(!h){
+    /* one step back first, when a list inside the fight menu is open */
+    const back=k==='escape'&&B.wait&&[...$('acts').querySelectorAll('button')].find(b=>b.textContent.trim()==='Back');
+    if(back)return back.click();
+    return bpPause();
+  }
   if(k==='escape')return h.page==='main'?bpResume():bpMenu('main',h.page==='options'?2:1);
   if(k==='enter')return h.buttons[h.index].click();
   const d=['arrowup','arrowleft','w'].includes(k)?-1:['arrowdown','arrowright','s','tab'].includes(k)?1:0;

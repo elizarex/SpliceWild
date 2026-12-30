@@ -1,0 +1,35 @@
+#axStudio{position:fixed;inset:0;z-index:200000;background:#11132a;color:#eefaff;font:600 14px/1.35 Arial,sans-serif;display:grid;grid-template:52px minmax(0,1fr) auto / 0 minmax(0,1fr) 268px;isolation:isolate}
+#axStudio.axRefOn{grid-template-columns:minmax(330px,38%) minmax(0,1fr) 268px}
+#axStudio.axBare{grid-template:0 minmax(0,1fr) auto / 0 minmax(0,1fr) 0}
+#axStudio.axBare :is(header,aside,#axRef){visibility:hidden;overflow:hidden;padding:0;border:0}
+#axStudio *{box-sizing:border-box}
+#axStudio>header{grid-area:1/1/2/-1;position:static;display:flex;align-items:center;gap:8px;background:#0b1022;padding:7px 14px;border-bottom:1px solid #304765;min-width:0}
+#axStudio>#axRef{grid-area:2/1;position:relative;background:#0f1628;border-right:1px solid #304765;overflow:hidden;min-width:0}
+#axStudio:not(.axRefOn)>#axRef{visibility:hidden}
+#axStudio>#axWorld{grid-area:2/2;position:relative;min-height:0;min-width:0;overflow:hidden}
+#axStudio>aside{grid-area:2/3;background:#131b31;border-left:1px solid #304765;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:9px;min-height:0;min-width:0}
+#axStudio>footer{grid-area:3/1/4/-1;position:static;display:flex;align-items:center;gap:10px;background:#0b1022;padding:8px 14px 9px;border-top:1px solid #304765}
+#axStudio strong{color:#62edff;font-size:16px;margin-right:4px;white-space:nowrap}
+#axStudio h4{margin:6px 0 0;color:#62edff;font:700 14px Arial,sans-serif}
+#axStudio :is(select,button,input:not([type=checkbox],[type=range],[type=file])){color:#fff;background:#222f4b;border:1px solid #435474;box-shadow:none;min-height:32px;height:auto;max-width:100%;font:600 13px Arial,sans-serif;padding:6px 10px;border-radius:5px;transform:none;text-shadow:none;letter-spacing:0;text-transform:none;filter:none}
+#axStudio button:is(:hover,:focus-visible),#axStudio :is(select,input):focus-visible{outline:2px solid #6eeafa;outline-offset:0}
+#axStudio button[aria-pressed=true]{background:#106d94;border-color:#6eeafa}
+#axStudio #axPlay{background:#106d94;border-color:#6eeafa;min-width:76px}
+#axStudio #axApply{background:#ffd355;border-color:#ffd355;color:#13152a}
+#axStudio #axFind{width:150px}#axStudio #axClip{flex:1 1 160px;min-width:90px}
+#axStudio aside label{display:grid;gap:3px;font-weight:400;color:#c7d6ea}#axStudio aside label.axTick{display:flex;align-items:center;gap:7px}
+#axStudio aside :is(select,label input:not([type=checkbox])){width:100%}
+#axStudio .axRow{display:flex;gap:6px}#axStudio .axRow>*{flex:1 1 auto;padding-inline:6px;white-space:nowrap}
+#axStudio input{accent-color:#42deff}
+#axStudio input[type=range]{background:none;border:0;padding:0;min-height:0;height:20px;width:100%;margin:0}
+#axStudio #axLine{flex:1;min-width:60px;position:relative;padding-top:15px}
+#axStudio #axKeys{position:absolute;inset:0 8px auto;height:15px}
+#axStudio #axKeys button{all:unset;position:absolute;width:11px;height:11px;margin-left:-5px;top:1px;background:#42deff;transform:rotate(45deg);border-radius:2px;cursor:pointer}
+#axStudio #axKeys button.hit{background:#ffd355;transform:none;width:5px;height:15px;margin-left:-2px;top:0}
+#axStudio #axKeys button.on{background:#fff}#axStudio #axKeys button:focus-visible{outline:2px solid #fff}
+#axStudio #axClock{width:112px;font-variant-numeric:tabular-nums;font-weight:400}
+#axStudio output{font:400 14px/1.45 Arial,sans-serif;color:#ffe494}
+#axStudio details{line-height:1.5;font-weight:400}#axStudio details button{margin-top:6px;width:100%}
+#axStudio summary{cursor:pointer;color:#71e3ff;font-weight:600}
+#axStudio #axBones label{grid-template-columns:76px 1fr;align-items:center;margin-top:4px}
+#axStudio.axDrop::after{content:"Let go to open it";position:absolute;inset:8px;border:3px dashed #ffd355;border-radius:12px;display:grid;place-items:center;font-size:26px;background:#0b1022c9;z-index:20;pointer-events:none}

@@ -115,11 +115,10 @@
 #battle #acts .cmds button{--a:#59607c;min-height:36px;padding:2px 30px 3px 34px!important;font:700 15px/1.05 var(--body);text-transform:none;letter-spacing:0;border-radius:18px 7px 7px 18px!important;justify-content:flex-start}
 #battle #acts .cmds button.sun{--a:#c98d12}#battle #acts .cmds button.teal{--a:#129e78}#battle #acts .cmds button.coral{--a:#e0341f}
 #battle #acts .cmds .ico::before{position:absolute;left:9px;top:50%;margin-top:-9px;width:18px;height:18px;background:#fff;filter:drop-shadow(1px 2px 0 #000)}
-/* the row that is chosen comes forward and lights; the rest hang back */
-#battle #acts:has(.cur) .moves>button:not(.cur),#battle #acts:has(.cur) .cmds button:not(.cur){filter:brightness(.8) saturate(.85)}
+/* the row that is chosen comes forward and lights; only what cannot be used goes dark */
 #battle #acts .moves>button.cur,#battle #acts .cmds button.cur,#battle #acts .dbk button:hover:not(:disabled){transform:translateX(12px);color:#fff;filter:none;background:linear-gradient(180deg,rgba(255,255,255,.55) 0,rgba(255,255,255,.12) 44%,transparent 46%),linear-gradient(90deg,var(--a),color-mix(in srgb,var(--a) 70%,#1a0c10) 60%,var(--b));box-shadow:inset 0 2px 1px rgba(255,255,255,.7),inset 0 -3px 3px rgba(0,0,0,.45),0 0 0 2px #050408,0 0 0 4px #ffe08a,0 0 16px 4px color-mix(in srgb,var(--a) 70%,transparent),0 4px 0 4px rgba(0,0,0,.5)}
 #battle #acts .cmds button.cur:nth-child(even){transform:translateX(5px)}
-#battle #acts button:focus-visible{outline:3px solid #fff!important;outline-offset:4px}
+#battle #acts button:focus-visible:not(.cur){outline:3px solid #fff!important;outline-offset:4px}
 #battle #acts .moves>button:active:not(:disabled),#battle #acts .cmds button:active:not(:disabled){transform:translate(8px,3px);filter:brightness(1.25);box-shadow:inset 0 4px 5px rgba(0,0,0,.6),0 0 0 2px #050408,0 0 0 4px #ffe08a}
 #battle #acts .moves>button:disabled,#battle #acts .cmds button:disabled{filter:saturate(.15) brightness(.55);cursor:not-allowed}
 /* our cursor: a bevelled spark drawn out into an arrow */
@@ -145,7 +144,15 @@
 #battle .dseq i{width:19px;height:21px;border-radius:4px;font:700 14px/20px var(--body);color:#140a1c;text-shadow:none;box-shadow:inset 0 2px 1px rgba(255,255,255,.75),inset 0 -2px 2px rgba(0,0,0,.4),0 0 0 1px #050408}
 #battle .dseq i:not(.hot){opacity:.8}#battle .dseq i.hot{opacity:1;box-shadow:0 0 0 2px #fff,0 0 8px 2px #fff8}
 #battle .dbr.go{box-shadow:inset 6px 0 0 var(--a),0 0 0 2px #050408,0 0 0 4px #ffe08a;translate:8px 0}
-#battle .dbr.off{opacity:.55}
+#battle .dbr.off{opacity:.55;filter:saturate(.3)}
+/* the name wraps and the cost line has the whole width, so neither is cut short */
+#battle .dbl .dbr b,#battle #acts .moves>button.dbr b{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+#battle .dbl .dbr small,#battle #acts .moves>button.dbr small{grid-area:2/1/3/3;white-space:normal;overflow:visible}
+#battle .dbl .dbr .dseq,#battle #acts .moves>button.dbr .dseq{grid-area:1/2/2/3}
+/* enough AP: the string and its buttons light up */
+#battle .dbr.can,#battle #acts .moves>button.dbr:not(:disabled):not(.cur){color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.34),transparent 45%),linear-gradient(90deg,color-mix(in srgb,var(--a) 68%,#0a0810),color-mix(in srgb,var(--a) 36%,#14101e))}
+#battle .dbl .dbr.can small{color:#fff}#battle .dbr.can .dseq i{opacity:1}
+#battle #acts .cmds button:is(.dbz,.dbx,.dbc,.dbgo):not(:disabled):not(.cur){color:#fff;background:linear-gradient(174deg,#5f8df0,#3a63cf 52%,#2447ad 53%,#3560c8);border-color:#d8ecff}
 #battle #acts .cmds:has(.dbz){grid-template-columns:repeat(6,minmax(0,1fr))!important}#battle #acts .cmds:has(.dbz)>*{grid-column:span 3}#battle #acts .cmds .dbz,#battle #acts .cmds .dbx,#battle #acts .cmds .dbc{grid-column:span 2!important;padding:2px 6px!important;justify-content:center;border-radius:8px!important}
 #battle #acts .cmds button.dbz{--a:#1c8fc4}#battle #acts .cmds button.dbx{--a:#c98d12}#battle #acts .cmds button.dbc{--a:#d2401f}
 #battle #acts .cmds .dbz.cur,#battle #acts .cmds .dbx.cur,#battle #acts .cmds .dbc.cur{transform:translateY(-3px)}

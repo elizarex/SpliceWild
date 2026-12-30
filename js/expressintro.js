@@ -142,7 +142,7 @@ async function exIntro(leader){
     sleeve.add(box(.012,-.125,.07,.095,.115,.23,0x263347),box(0,-.092,.008,.108,.103,.105,0x583a31),
       box(.012,-.117,.069,.1,.112,.035,brass));
     const cue=[[0,'“Steal every monster aboard. Vane wants the lot.”'],[2.65,'“And the passengers?”'],
-      [4.12,'“Kill everyone. Start at the back.”'],[6.08,''],[8.22,who+' has the Deagle.'],[9.9,'']];
+      [4.12,'“Kill everyone. Start at the back.”'],[6.08,''],[8.22,who+' has the Undertaker.'],[9.9,'']];
     let beat=-1,hit=false,caught=false,launched=false,lastPose=-1;
     const smooth=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
     function paint(time){

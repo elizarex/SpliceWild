@@ -6,7 +6,7 @@ function mkBattler(c){return{c,st:{atk:0,def:0,spd:0},en:6,status:null,shield:0,
 const stageMul=n=>n>=0?1+n*.35:1/(1-n*.35);
 const eff=(b,k)=>stat(b.c,k)*stageMul(b.st[k])*(k==='spd'&&b.status==='chill'?.5:1)*(k==='atk'&&b.status==='burn'?.85:1)*(b.aw?{atk:1.35,def:1.25,spd:1.25}[k]:1);
 const costOf=(b,m)=>b.aw?Math.ceil(m.c/2):m.c;
-const swordOf=b=>b.c.w&&SWORDS[b.c.w]||{};
+const swordOf=b=>!b.wOff&&b.c.w&&SWORDS[b.c.w]||{};/* wOff: knocked out of the hand, weapondrop.js */
 /* how a combo turns into damage: something for trying, full value for finishing, extra for precision */
 const comboMult=(r,sw={})=>r.hits===0?.12:(r.hits===r.n?.5:.4)+.5*r.hits/r.n+(r.hits===r.n?.15:0)+r.perfect/r.n*(.06+(sw.perfect||0));
 const EN_MAX=10;
@@ -161,7 +161,7 @@ sealCalm(item){const b=this.a(1),rar=b.c.sp>=0?this.opt.species[b.c.sp].rar:2;re
     if(p.a==='swap')this.swap(0,p.i);
     if(p.a==='item'){const b=this.s[0].team[p.on??this.s[0].i];if(p.id==='tonic'){if(b===this.a(0))this.heal(0,maxHp(b.c)*.6);else b.c.hp=Math.min(maxHp(b.c),b.c.hp+Math.round(maxHp(b.c)*.6));this.msg(`${nameOf(b.c)} drinks a Tonic.`)}if(p.id==='revive'){b.c.hp=Math.round(maxHp(b.c)/2);this.msg(`${nameOf(b.c)} is back on its feet.`)}}
     if(p.a==='ring'){const b=this.a(1);this.msg(`You throw a ${ITEMS[p.id].n}!`);const q=yield{kind:'seal',side:0,id:p.id,need:this.sealNeed(p.id),panic:.82+.5*this.sealCalm(p.id)};if(q.ok){if(this.tf&&tfSealNext(this))return;this.over='tame';this.msg(`${nameOf(b.c)}'s soul is sealed in the ring!`);return}b.crumbs+=1+q.lv;if(q.panic){b.brk=(b.brk||0)+1;if(b.brk>1&&!this.opt.mates){this.msg(`${nameOf(b.c)} tears out of the ring and bolts!`);this.e('flee',{side:1});this.over='fled';return}this.msg(this.opt.mates?`${nameOf(b.c)} panics and tears out of the ring!`:`${nameOf(b.c)} panics and tears out! Once more and it will run.`)}else this.msg(['The ring slips right off.','One lock held. Then the ring snapped.','Two locks held! It broke free on the third.'][q.lv]);const w=r.chance(.4)&&this.words('ringTaunt');if(w)this.msg(w)}
-    const pr=(s,x)=>{if(x.a==='guard')return 90;/* a string of blows is one breath: nobody cuts into it. Being faster is worth AP instead, see dbReset */if(x.a==='chain'||x.a==='combo')return 95;if(!['move','chain','combo'].includes(x.a))return 99;const b=this.a(s),m=x.a==='move'?b.c.mv[x.i]:null;return(m&&m.fx.some(q=>q[0]==='first')?10:0)+(has(b,'warp')&&r.chance(.3)?20:0)+eff(b,'spd')/1e4+r()/1e6};
+    const pr=(s,x)=>{if(x.a==='guard')return 90;/* a string of blows is one breath: nobody cuts into it. Being faster is worth AP instead, see dbReset */if(x.a==='chain'||x.a==='combo')return 95;if(!['move','chain','combo'].includes(x.a))return 99;const b=this.a(s),m=x.a==='move'?b.c.mv[x.i]:null;return(this.clPace?this.clPace(s,x):0)+(m&&m.fx.some(q=>q[0]==='first')?10:0)+(has(b,'warp')&&r.chance(.3)?20:0)+eff(b,'spd')/1e4+r()/1e6};
     const order=[[0,p],[1,f]].map(([s,x])=>[pr(s,x),s,x]).sort((a,b)=>b[0]-a[0]);
     for(const[,s,x]of order){
       const was=this.a(s);

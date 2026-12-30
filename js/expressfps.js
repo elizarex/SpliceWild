@@ -473,6 +473,9 @@ async function exFPS(leader){
 
     resize();
     document.body.append(root);
+    // For a controller: the right stick moves the sight, the trigger fires.
+    window.gpGun=(dx,dy)=>{cursor.x=clamp(cursor.x+dx,0,width);cursor.y=clamp(cursor.y+dy,0,height)};
+    window.gpGun.fire=on=>{if(phase!=='play'){if(on)command('start');return}shoot=on;if(on)trigger=1};
     const view=document.getElementById('view');
     ctx.imageSmoothingEnabled=true;
     if(view)view.getContext('2d').clearRect(0,0,view.width,view.height);
@@ -502,7 +505,7 @@ async function exFPS(leader){
     loop(last);
     return await done;
   }finally{
-    ended=true;cancelAnimationFrame(frame);events.abort();root.remove();
+    ended=true;window.gpGun=null;cancelAnimationFrame(frame);events.abort();root.remove();
     if(drawWorld===quiet)drawWorld=savedWorld;
     if(drawRoom===quiet)drawRoom=savedRoom;
     // Gun clones use the shared expressarms cache.

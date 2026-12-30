@@ -124,31 +124,88 @@ function ctSignSheet(k=2){const cv=document.createElement('canvas');cv.width=cv.
   sq.forEach((t,i)=>{const X=i%8*128,Y=512+(i/8|0)*128,p=pal[(i*7+2)%10];box(X,Y,128,128,p,(i+1)%3);icon(i%7,X+64,Y+48,34,p[1],p[0]);const s=fit(t,104,34);x.fillStyle=p[1];x.fillText(t,X+64,Y+102);x.restore()});
   tall.forEach((t,i)=>{const X=i*64,Y=768,p=pal[(i*3+1)%10];box(X,Y,64,256,p,0);const h=Math.min(38,216/t.length);x.font=F(h*.95);x.fillStyle=p[1];[...t].forEach((c,k)=>x.fillText(c,X+32,Y+128+(k-(t.length-1)/2)*h));x.restore()});
   return cv}
-const CT_SG=(()=>{const cv=ctSignSheet(),tx=new THREE.CanvasTexture(cv);tx.magFilter=THREE.NearestFilter;tx.minFilter=GL2?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;tx.anisotropy=8;tx.flipY=false;window.ctSheet=cv;window.ctSheetTx=tx;return psMat(tx)})();
+const CT_SG=(()=>{const cv=ctSignSheet(),tx=new THREE.CanvasTexture(cv);tx.magFilter=THREE.NearestFilter;tx.minFilter=GL2?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;tx.anisotropy=8;tx.flipY=false;window.ctSheet=cv;window.ctSheetTx=tx;const m=psMat(tx);/* gloss -1: a see-through fin, which must not show the back of its other side */m.fragmentShader=m.fragmentShader.replace('float k=1.-uFade;','if(vG<-.5&&!gl_FrontFacing) discard; float k=1.-uFade;');return m})();
 /* ---------- your own billboards ----------
    48 places on one sheet: wide01-16 (2:1), square01-16 (1:1), tall01-16 (1:4). A picture put into a place shows on every sign that uses it. */
 const CT_BB={wide:[512,256],square:[256,256],tall:[128,512]},ctBBAt=(k,i)=>k==='wide'?[i%4*512,(i/4|0)*256]:k==='square'?[i%8*256,1024+(i/8|0)*256]:[i*128,1536];
+/* Moving and see-through pictures are kept in IndexedDB, so that they never take the room that the save needs. Plain ones stay where they were. */
+let ctBBMore={},ctBBStale=0,ctBBRun=0;const ctBBClear=new Set(),ctBBLive=new Map(),ctBBSee={};
+const ctBBStore=async f=>{const db=await new Promise((ok,no)=>{const q=indexedDB.open('sw_billboards',1);q.onupgradeneeded=()=>q.result.createObjectStore('pic');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+  return new Promise((ok,no)=>{const t=db.transaction('pic','readwrite');t.oncomplete=()=>{db.close();ok()};t.onerror=t.onabort=()=>{db.close();no(t.error)};f(t.objectStore('pic'))})};
+const ctHoles=src=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.drawImage(src,0,0,64,64);const d=x.getImageData(0,0,64,64).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]<128)n++;return n>20};
+const ctBBBare=(id,on)=>{if(ctBBClear.has(id)===on)return;on?ctBBClear.add(id):ctBBClear.delete(id);ctBBStale=1};
+/* a see-through sign has no metal back, so the streets are hung again when one comes or goes */
+const ctBBFresh=()=>{if(!ctBBStale)return;ctBBStale=0;if(!CT.on)return;for(const c of chunkMesh.values())dropChunk(c);chunkMesh.clear();if(!room)streamChunks(999)};
+/* a small GIF reader: null if it does not move, 0 if it is too large to play */
+function ctGif(buf){
+  const d=new Uint8Array(buf),n2=i=>d[i]|d[i+1]<<8;if(d.length<14||d[0]!==71||d[1]!==73||d[2]!==70)return null;
+  const w=n2(6),h=n2(8),F=[],none=()=>({wait:100,tr:-1,dis:0});if(!w||!h)return null;if(w*h>1.5e6)return 0;
+  let p=13,all=null,gc=none();if(d[10]&128){const n=(2<<(d[10]&7))*3;all=d.subarray(p,p+n);p+=n}
+  const skip=()=>{while(p<d.length&&d[p])p+=d[p]+1;p++};
+  while(p<d.length){const b=d[p++];
+    if(b===0x21){if(d[p++]===0xF9){const f=d[p+1],t=n2(p+2)*10;gc={wait:t<20?100:t,tr:f&1?d[p+4]:-1,dis:f>>2&7}}skip()}
+    else if(b===0x2C){const f={x:n2(p),y:n2(p+2),w:n2(p+4),h:n2(p+6),lace:d[p+8]&64,pal:all,...gc},q=d[p+8];p+=9;if(q&128){const n=(2<<(q&7))*3;f.pal=d.subarray(p,p+n);p+=n}f.min=d[p++];f.at=p;skip();if(f.pal&&f.w&&f.h&&f.min>0&&f.min<9&&f.x+f.w<=w&&f.y+f.h<=h)F.push(f);gc=none()}
+    else if(b)break}
+  return F.length>1?{d,w,h,F,i:-1,px:new Uint8Array(w*h),pre:new Uint16Array(4096),suf:new Uint8Array(4096),st:new Uint8Array(4100)}:null}
+function ctGifRead(A,f){
+  const{d,px,pre,suf,st}=A,n=f.w*f.h,clr=1<<f.min,end=clr+1;let size=f.min+1,next=end+1,old=-1,first=0,bits=0,nb=0,p=f.at,left=d[p++],o=0;px.fill(f.tr<0?0:f.tr,0,n);for(let i=0;i<clr;i++)suf[i]=i;
+  while(o<n){
+    while(nb<size){if(!left){left=d[p++];if(!left)return}bits|=d[p++]<<nb;nb+=8;left--}
+    let c=bits&((1<<size)-1);bits>>=size;nb-=size;if(c===clr){size=f.min+1;next=end+1;old=-1;continue}if(c===end)return;
+    if(old<0){if(c>clr)return;px[o++]=suf[c];old=first=c;continue}if(c>next)return;
+    const got=c;let k=0;if(c===next){st[k++]=first;c=old}while(c>end){st[k++]=suf[c];c=pre[c]}first=suf[c];st[k++]=first;
+    if(next<4096){pre[next]=old;suf[next]=first;next++;if(next===1<<size&&size<12)size++}
+    old=got;while(k&&o<n)px[o++]=st[--k]}}
+/* the next picture of a GIF, laid over the last one as the file asks */
+function ctGifStep(A){
+  const was=A.F[A.i],D=A.im.data;A.i=(A.i+1)%A.F.length;const f=A.F[A.i];
+  if(!A.i)D.fill(0);else if(was.dis===2)for(let y=was.y;y<was.y+was.h;y++)D.fill(0,(y*A.w+was.x)*4,(y*A.w+was.x+was.w)*4);else if(was.dis===3&&A.keep)D.set(A.keep);
+  if(f.dis===3)A.keep=D.slice();ctGifRead(A,f);let k=0;
+  const row=y=>{let j=((f.y+y)*A.w+f.x)*4;for(let x=0;x<f.w;x++,j+=4){const c=A.px[k++];if(c===f.tr)continue;D[j]=f.pal[c*3];D[j+1]=f.pal[c*3+1];D[j+2]=f.pal[c*3+2];D[j+3]=255}};
+  for(const[a,b]of f.lace?[[0,8],[4,8],[2,4],[1,2]]:[[0,1]])for(let y=a;y<f.h;y+=b)row(y);
+  A.x.putImageData(A.im,0,0)}
+function ctBBShow(id,A){
+  const{X,Y,tw,th}=A,k=Math[A.bare?'min':'max'](tw/A.w,th/A.h),q=A.t.getContext('2d');q.clearRect(0,0,tw,th);if(!A.bare){q.fillStyle='#1a1626';q.fillRect(0,0,tw,th)}q.drawImage(A.c,(tw-A.w*k)/2,(th-A.h*k)/2,A.w*k,A.h*k);
+  const x=ctSheet.getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(X,Y,tw,th);x.drawImage(A.t,X,Y);x.restore();
+  const v=ctBBSee[id];if(v&&v.isConnected){const g=v.getContext('2d');g.clearRect(0,0,v.width,v.height);g.drawImage(A.t,0,0,v.width,v.height)}}
+function ctBBPlay(id,buf){
+  const m=/^(wide|square|tall)(\d\d)$/.exec(id);if(!m||+m[2]<1||+m[2]>16)return null;const A=ctGif(buf);if(!A)return A;
+  [A.tw,A.th]=CT_BB[m[1]];[A.X,A.Y]=ctBBAt(m[1],+m[2]-1);A.c=document.createElement('canvas');A.c.width=A.w;A.c.height=A.h;A.x=A.c.getContext('2d');A.im=A.x.createImageData(A.w,A.h);A.t=document.createElement('canvas');A.t.width=A.tw;A.t.height=A.th;A.tex=new THREE.CanvasTexture(A.t);
+  ctGifStep(A);A.bare=ctHoles(A.c);ctBBBare(id,A.bare);ctBBLive.set(id,A);ctBBShow(id,A);ctSheetTx.needsUpdate=true;A.next=performance.now()+A.F[0].wait;if(!ctBBRun){ctBBRun=1;requestAnimationFrame(ctBBTick)}return A}
+/* one picture of one sign per frame, and only its own patch of the sheet goes to the graphics card */
+function ctBBTick(){
+  if(!ctBBLive.size){ctBBRun=0;return}requestAnimationFrame(ctBBTick);if(document.hidden||!S||isStill.matches||mode==='battle'||!CT.on&&!Object.values(ctBBSee).some(v=>v.isConnected))return;
+  const now=performance.now();let id=null,A=null;for(const[k,q]of ctBBLive)if(now>=q.next&&(!A||q.next<A.next)){id=k;A=q}if(!A)return;
+  try{ctGifStep(A);ctBBShow(id,A);A.next=now+A.F[A.i].wait;if(R3)R3.copyTextureToTexture({x:A.X,y:A.Y},A.tex,ctSheetTx)}catch(e){console.warn('billboard',id,e);ctBBLive.delete(id)}}
+/* one file into one place. 0: it did not work, 1: up, 2: up but not kept, 3: up, but too large to move */
+async function ctBBTake(id,f){
+  const gif=f.type==='image/gif'||/\.gif$/i.test(f.name);let big=0;
+  if(gif){if(f.size>2e7)big=1;else{const b=await f.arrayBuffer(),A=ctBBPlay(id,b);if(A){delete ctBB_[id];ctBBMore[id]=1;try{await ctBBStore(s=>{s.put(b,id)});return 1}catch(e){return 2}}if(A===0)big=1}}
+  const u=URL.createObjectURL(f),d=await ctBBPut(id,u);URL.revokeObjectURL(u);if(!d)return 0;
+  if(ctBBClear.has(id))try{await ctBBStore(s=>{s.put(d,id)});delete ctBB_[id];ctBBMore[id]=1;return big?3:1}catch(e){}
+  ctBB_[id]=d;if(ctBBMore[id]){delete ctBBMore[id];ctBBStore(s=>{s.delete(id)}).catch(()=>{})}return big?3:1}
 let ctBB_={};try{ctBB_=JSON.parse(localStorage.getItem('sw_billboards')||'{}')}catch(e){}
-const ctBBPut=(id,url)=>new Promise(ok=>{const m=/^(wide|square|tall)(\d\d)$/.exec(id);if(!m||+m[2]<1||+m[2]>16)return ok(0);const im=new Image();im.onload=()=>{const[w,h]=CT_BB[m[1]],[X,Y]=ctBBAt(m[1],+m[2]-1),x=ctSheet.getContext('2d'),k=Math.max(w/im.width,h/im.height);x.save();x.setTransform(1,0,0,1,0,0);x.beginPath();x.rect(X,Y,w,h);x.clip();x.fillStyle='#1a1626';x.fillRect(X,Y,w,h);x.imageSmoothingQuality='high';x.drawImage(im,X+(w-im.width*k)/2,Y+(h-im.height*k)/2,im.width*k,im.height*k);x.restore();ctSheetTx.needsUpdate=true;const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(ctSheet,X,Y,w,h,0,0,w,h);ok(c.toDataURL('image/jpeg',.9))};im.onerror=()=>ok(0);im.src=url});
-(async()=>{for(const k in ctBB_)await ctBBPut(k,ctBB_[k])})();
+const ctBBPut=(id,url)=>new Promise(ok=>{const m=/^(wide|square|tall)(\d\d)$/.exec(id);if(!m||+m[2]<1||+m[2]>16)return ok(0);const im=new Image();im.onload=()=>{const bare=ctHoles(im),[w,h]=CT_BB[m[1]],[X,Y]=ctBBAt(m[1],+m[2]-1),x=ctSheet.getContext('2d'),k=Math[bare?'min':'max'](w/im.width,h/im.height);ctBBLive.delete(id);ctBBBare(id,bare);x.save();x.setTransform(1,0,0,1,0,0);x.beginPath();x.rect(X,Y,w,h);x.clip();x.clearRect(X,Y,w,h);if(!bare){x.fillStyle='#1a1626';x.fillRect(X,Y,w,h)}x.imageSmoothingQuality='high';x.drawImage(im,X+(w-im.width*k)/2,Y+(h-im.height*k)/2,im.width*k,im.height*k);x.restore();ctSheetTx.needsUpdate=true;const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(ctSheet,X,Y,w,h,0,0,w,h);ok(c.toDataURL(bare?'image/webp':'image/jpeg',.9))};im.onerror=()=>ok(0);im.src=url});
+(async()=>{for(const k in ctBB_)await ctBBPut(k,ctBB_[k]);try{const q=[];await ctBBStore(s=>{q.push(s.getAllKeys(),s.getAll())});const[ids,L]=q.map(e=>e.result);for(let i=0;i<ids.length;i++)if(L[i] instanceof ArrayBuffer?ctBBPlay(ids[i],L[i]):await ctBBPut(ids[i],L[i]))ctBBMore[ids[i]]=1}catch(e){console.warn('billboards',e)}ctBBFresh()})();
 function ctBBPanel(){
   let kind='wide';const inp=el('input',{type:'file',accept:'image/*',multiple:true,style:'display:none'});let want=null;const keep=()=>{try{localStorage.setItem('sw_billboards',JSON.stringify(ctBB_))}catch(e){toast('These show for now, but there was no room to keep them for next time.')}};
-  inp.onchange=async()=>{let n=0;for(const f of inp.files){const m=/(wide|square|tall)[ _-]?(\d{1,2})/i.exec(f.name),id=inp.files.length===1&&want?want:m?m[1].toLowerCase()+m[2].padStart(2,'0'):null;if(!id)continue;const u=URL.createObjectURL(f),d=await ctBBPut(id,u);URL.revokeObjectURL(u);if(d){ctBB_[id]=d;n++}}inp.value='';keep();toast(n?`${n} billboard${n>1?'s':''} up. Go and look at them in a city.`:'Nothing went up. Name several files like wide01 or tall07.');ctBBPanel.k=kind;ctBBPanel()};
-  kind=ctBBPanel.k||kind;openPanel('Billboards','#e0503c',()=>{const[w,h]=CT_BB[kind],W_=kind==='wide'?150:kind==='square'?92:46;return[inp,el('p.tiny','Click a place and pick a picture. It shows on every sign in every city that uses that place. Several files at once work too, if they are named wide01, square05, tall12 and so on.'),
-    el('div.row',Object.keys(CT_BB).map(k=>el('button'+(k===kind?'.sun':''),{onclick:()=>{ctBBPanel.k=k;ctBBPanel()}},{wide:'Wide, 2:1',square:'Square, 1:1',tall:'Tall, 1:4'}[k])),el('button',{onclick:()=>{want=null;inp.click()}},'Add several files'),Object.keys(ctBB_).length?el('button',{onclick:()=>{ctBB_={};keep();ctSheet.getContext('2d').drawImage(ctSignSheet(),0,0);ctSheetTx.needsUpdate=true;ctBBPanel()}},'Put the old ones back'):null),
-    el('div',{style:'display:flex;flex-wrap:wrap;gap:10px;margin-top:10px'},Array.from({length:16},(_,i)=>{const id=kind+String(i+1).padStart(2,'0'),c=el('canvas',{style:`display:block;width:${W_}px;height:${W_*h/w}px`});c.width=w/2;c.height=h/2;const[X,Y]=ctBBAt(kind,i);c.getContext('2d').drawImage(ctSheet,X,Y,w,h,0,0,w/2,h/2);return el('button',{style:'padding:6px;display:block',title:id,onclick:()=>{want=id;inp.click()}},c,el('small',id+(ctBB_[id]?' ★':'')))}))]})}
+  inp.onchange=async()=>{let n=0,lost=0,big=0;for(const f of inp.files){const m=/(wide|square|tall)[ _-]?(\d{1,2})/i.exec(f.name),id=inp.files.length===1&&want?want:m?m[1].toLowerCase()+m[2].padStart(2,'0'):null;if(!id)continue;const q=await ctBBTake(id,f);if(q)n++;if(q===2)lost=1;if(q===3)big=1}inp.value='';keep();ctBBFresh();if(lost)toast('That one moves for now, but there was no room to keep it for next time.');if(big)toast('That GIF is too large to move, so it hangs still. A smaller one will play.',5200);toast(n?`${n} billboard${n>1?'s':''} up. Go and look at them in a city.`:'Nothing went up. Name several files like wide01 or tall07.');ctBBPanel.k=kind;ctBBPanel()};
+  kind=ctBBPanel.k||kind;openPanel('Billboards','#e0503c',()=>{const[w,h]=CT_BB[kind],W_=kind==='wide'?150:kind==='square'?92:46;return[inp,el('p.tiny','Click a place and pick a picture. GIFs move, and the clear parts of a PNG stay clear. It shows on every sign in every city that uses that place. Several files at once work too, if they are named wide01, square05, tall12 and so on.'),
+    el('div.row',Object.keys(CT_BB).map(k=>el('button'+(k===kind?'.sun':''),{onclick:()=>{ctBBPanel.k=k;ctBBPanel()}},{wide:'Wide, 2:1',square:'Square, 1:1',tall:'Tall, 1:4'}[k])),el('button',{onclick:()=>{want=null;inp.click()}},'Add several files'),Object.keys({...ctBB_,...ctBBMore}).length?el('button',{onclick:()=>{ctBB_={};ctBBMore={};ctBBLive.clear();for(const id of[...ctBBClear])ctBBBare(id,false);ctBBStore(s=>{s.clear()}).catch(()=>{});keep();ctSheet.getContext('2d').drawImage(ctSignSheet(),0,0,1024,1024);ctSheetTx.needsUpdate=true;ctBBFresh();ctBBPanel()}},'Put the old ones back'):null),
+    el('div',{style:'display:flex;flex-wrap:wrap;gap:10px;margin-top:10px'},Array.from({length:16},(_,i)=>{const id=kind+String(i+1).padStart(2,'0'),c=el('canvas',{style:`display:block;width:${W_}px;height:${W_*h/w}px`});ctBBSee[id]=c;c.width=w/2;c.height=h/2;const[X,Y]=ctBBAt(kind,i);c.getContext('2d').drawImage(ctSheet,X,Y,w,h,0,0,w/2,h/2);return el('button',{style:'padding:6px;display:block',title:id,onclick:()=>{want=id;inp.click()}},c,el('small',id+(ctBB_[id]||ctBBMore[id]?' ★':'')))}))]})}
 const ctSU=(k,i)=>k==='w'?[i%4/4,(i/4|0)/8,i%4/4+.25,(i/4|0)/8+.125]:k==='s'?[i%8/8,.5+(i/8|0)/8,i%8/8+.125,.625+(i/8|0)/8]:[i/16,.75,i/16+.0625,1];
 /* hang the signs that belong to one building. g draws raw texture coordinates; p is for the frames */
 function ctSigns(g,p,b,z){
   const r=makeRng('sg'+b.id),D=b.h-.12,t=b.t,H=b.H,lots={downtown:.75,neon:1,oldtown:.3,canals:.25,docks:.3,works:.25,estate:.2,terrace:.12,campus:.06,gothic:.05,suburb:.02,parkland:0}[t]||0;g.at(b.x,z,b.y);p.at(b.x,z,b.y);
-  const front=(x,y,w,h,k,i,e=.1,s=-2)=>{g.quad([x,y,D+e],[x+w,y,D+e],[x+w,y+h,D+e],[x,y+h,D+e],'x',WHITE,{n:[0,.4,.92],s,uv:ctSU(k,i)});p.box(x-.06,y-.06,D,x+w+.06,y+h+.06,D+e-.02,'metal',[.2,.2,.24])};
+  let roof=0;const bare=(k,i)=>ctBBClear.has({w:'wide',s:'square',t:'tall'}[k]+String(i+1).padStart(2,'0'));
+  const front=(x,y,w,h,k,i,e=.1,s=-2)=>{g.quad([x,y,D+e],[x+w,y,D+e],[x+w,y+h,D+e],[x,y+h,D+e],'x',WHITE,{n:[0,.4,.92],s,uv:ctSU(k,i)});if(!bare(k,i))p.box(x-.06,y-.06,D,x+w+.06,y+h+.06,D+e-.02,'metal',[.2,.2,.24])};
   /* a fin that sticks out over the pavement, readable from both sides */
-  const fin=(x,y,w,h,i)=>{for(const s of[-1,1])g.quad(s>0?[x+.09,y,D+.1+w]:[x-.09,y,D+.1],[...(s>0?[x+.09,y,D+.1]:[x-.09,y,D+.1+w])],[...(s>0?[x+.09,y+h,D+.1]:[x-.09,y+h,D+.1+w])],s>0?[x+.09,y+h,D+.1+w]:[x-.09,y+h,D+.1],'x',WHITE,{n:[s,.3,.2],s:-2,uv:ctSU('t',i)});p.box(x-.08,y-.05,D+.02,x+.08,y+h+.05,D+.14+w,'metal',[.18,.18,.22],{back:1})};
+  const fin=(x,y,w,h,i)=>{for(const s of[-1,1])g.quad(s>0?[x+.09,y,D+.1+w]:[x-.09,y,D+.1],[...(s>0?[x+.09,y,D+.1]:[x-.09,y,D+.1+w])],[...(s>0?[x+.09,y+h,D+.1]:[x-.09,y+h,D+.1+w])],s>0?[x+.09,y+h,D+.1+w]:[x-.09,y+h,D+.1],'x',WHITE,{n:[s,.3,.2],s:-2,uv:ctSU('t',i),...(bare('t',i)?{gloss:-1}:{})});if(!bare('t',i))p.box(x-.08,y-.05,D+.02,x+.08,y+h+.05,D+.14+w,'metal',[.18,.18,.22],{back:1})};
   if(b.g==='rs'||b.g==='mk'){if(r()<lots+.3)front(.4,b.g==='mk'?1.62:1.95,b.w-.9,.62,'w',r.int(0,15));if(r()<lots)fin(b.w-.4,2.1,.8,Math.min(3,H-2.3),r.int(0,15));if(r()<lots*.6)fin(.4,2.1,.7,Math.min(2.6,H-2.4),r.int(0,15))}
   else if((b.g==='rw'||b.g==='bl')&&r()<lots*.8){fin(b.w-.5,2.3,.8,Math.min(3.2,H-2.4),r.int(0,15));if(r()<lots*.5)front(.5,2.1,1.5,1.5,'s',r.int(0,15))}
   else if(b.H>7){if(r()<lots*.8){const w=Math.min(b.w-1,5.4),y=r()<.5?H-w/2-.6:H*.5;front((b.w-w)/2,y,w,w/2,'w',r.int(0,15),.16)}if(r()<lots*.7)fin(b.w-.3,3,1.3,Math.min(9,H*.5),r.int(0,15));if(r()<lots*.5)fin(.3,2.6,1,Math.min(5,H*.4),r.int(0,15))}
   /* a hoarding on the roof, on legs */
-  if(b.H<12&&b.g!=='ch'&&b.g!=='mk'&&b.g!=='hs'&&b.g!=='rd'&&r()<lots*.5){const w=Math.min(b.w-.2,5.6),h=w/2,x=(b.w-w)/2,y=H+(b.g==='rw'?1.6:.9);for(const u of[x+.3,x+w-.3])p.limb([u,H-.4,D-1],[u,y+.2,D-1],.07,.07,'metal',STEEL,{n:4});g.quad([x,y,D-.9],[x+w,y,D-.9],[x+w,y+h,D-.9],[x,y+h,D-.9],'x',WHITE,{n:[0,.4,.92],s:-2,uv:ctSU('w',r.int(0,15))});p.box(x-.08,y-.08,D-1.1,x+w+.08,y+h+.08,D-.94,'metal',[.24,.24,.28],{back:1})}
+  if(b.H<12&&b.g!=='ch'&&b.g!=='mk'&&b.g!=='hs'&&b.g!=='rd'&&r()<lots*.5){const w=Math.min(b.w-.2,5.6),h=w/2,x=(b.w-w)/2,y=H+(b.g==='rw'?1.6:.9);for(const u of[x+.3,x+w-.3])p.limb([u,H-.4,D-1],[u,y+.2,D-1],.07,.07,'metal',STEEL,{n:4});g.quad([x,y,D-.9],[x+w,y,D-.9],[x+w,y+h,D-.9],[x,y+h,D-.9],'x',WHITE,{n:[0,.4,.92],s:-2,uv:ctSU('w',roof=r.int(0,15))});if(!bare('w',roof))p.box(x-.08,y-.08,D-1.1,x+w+.08,y+h+.08,D-.94,'metal',[.24,.24,.28],{back:1})}
 }
 
 /* ---------- buildings that are not boxes ---------- */
