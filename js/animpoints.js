@@ -61,10 +61,10 @@ function axPoints(ui,v,controls,commit){
     if(typeof Pose==='undefined')await new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/pose/pose.js';s.onload=ok;s.onerror=()=>no(Error('The human model is not here.'));document.head.append(s)});
     /* the model travels as plain data: a web page may be refused files of a kind that it does not know */
     const at={},pack=await fetch('vendor/pose/model.json');if(!pack.ok)throw Error('The human model is not here.');for(const q of await pack.json()){const s=atob(q.data),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);at[q.name]=URL.createObjectURL(new Blob([b]))}
-    const P=new Pose({locateFile:f=>at[f]||'vendor/pose/'+f});let got=null;P.setOptions({modelComplexity:1,smoothLandmarks:false,staticImageMode:true,minDetectionConfidence:.25,minTrackingConfidence:.25});P.onResults(r=>{got=r.poseLandmarks||null});await P.initialize();for(const k in at)URL.revokeObjectURL(at[k]);
+    const P=new Pose({locateFile:f=>at[f]||'vendor/pose/'+f});let got=null,deep=null;P.setOptions({modelComplexity:1,smoothLandmarks:false,staticImageMode:true,minDetectionConfidence:.25,minTrackingConfidence:.25});P.onResults(r=>{got=r.poseLandmarks||null;deep=r.poseWorldLandmarks||null});await P.initialize();for(const k in at)URL.revokeObjectURL(at[k]);
     const pic=document.createElement('canvas'),q=pic.getContext('2d');
-    model={close:()=>P.close(),async look(b){const W=v.videoWidth,H=v.videoHeight,x=Math.max(0,b[0]*W),y=Math.max(0,b[1]*H),w=Math.min(W-x,(b[2]-b[0])*W),h=Math.min(H-y,(b[3]-b[1])*H),k=Math.min(2.5,512/Math.max(w,h));pic.width=Math.max(32,w*k);pic.height=Math.max(32,h*k);q.drawImage(v,x,y,w,h,0,0,pic.width,pic.height);got=null;await P.send({image:pic});if(!got)return null;
-      const p=got.map(a=>[(a.x*w+x)/W,(a.y*h+y)/H,a.visibility??1]),mid=(i,j)=>[(p[i][0]+p[j][0])/2,(p[i][1]+p[j][1])/2],one=i=>p[i][2]<.35||p[i][1]>1.02||p[i][0]<-.02||p[i][0]>1.02?null:[p[i][0],p[i][1]],o=[mid(11,12),mid(23,24),mid(7,8),one(13),one(15),one(14),one(16),one(25),one(27),one(26),one(28)];o.sure=[11,12,23,24,13,14].reduce((s,i)=>s+p[i][2],0)/6;return o}};
+    model={close:()=>P.close(),async look(b){const W=v.videoWidth,H=v.videoHeight,x=Math.max(0,b[0]*W),y=Math.max(0,b[1]*H),w=Math.min(W-x,(b[2]-b[0])*W),h=Math.min(H-y,(b[3]-b[1])*H),k=Math.min(2.5,512/Math.max(w,h));pic.width=Math.max(32,w*k);pic.height=Math.max(32,h*k);q.drawImage(v,x,y,w,h,0,0,pic.width,pic.height);got=deep=null;await P.send({image:pic});if(!got)return null;
+      const p=got.map(a=>[(a.x*w+x)/W,(a.y*h+y)/H,a.visibility??1]),mid=(i,j)=>[(p[i][0]+p[j][0])/2,(p[i][1]+p[j][1])/2],one=i=>p[i][2]<.35||p[i][1]>1.02||p[i][0]<-.02||p[i][0]>1.02?null:[p[i][0],p[i][1]],o=[mid(11,12),mid(23,24),mid(7,8),one(13),one(15),one(14),one(16),one(25),one(27),one(26),one(28)];o.sure=[11,12,23,24,13,14].reduce((s,i)=>s+p[i][2],0)/6;if(deep)o.w=deep.map(a=>[a.x,a.y,a.z,a.visibility??1]);return o}};
     return model}
   const seat=steps.querySelector('#who'),kind=steps.querySelector('#kind'),side=steps.querySelector('#side');
   const turnTo=f=>{face=f;side.textContent=f>0?'Faces right':'Faces left'};side.onclick=()=>{turnTo(-face);note.textContent='Forward is now to the '+(face>0?'right':'left')+'.'};
@@ -72,7 +72,7 @@ function axPoints(ui,v,controls,commit){
   steps.querySelector('#detect').onclick=async()=>{
     start();boxing=null;seat.setAttribute('aria-pressed','false');const token=++serial,back=stamp(),a=controls.start(),b=controls.end(),len=b-a,alive=()=>token===serial;
     if(len<.1){note.textContent='The take is too short. Set In and Out first.';return}
-    const rate=Math.min(controls.fps(),24,260/len);let n=Math.max(3,Math.floor(len*rate));const W=256,H=Math.max(32,Math.round(W*v.videoHeight/v.videoWidth)),times=[],F=[];small.width=W;small.height=H;
+    /* a blow lasts a tenth of a second: short takes are read at the full speed of the film */const rate=Math.min(controls.fps(),len<2.2?60:len<5?40:24,300/len);let n=Math.max(3,Math.floor(len*rate));const W=256,H=Math.max(32,Math.round(W*v.videoHeight/v.videoWidth)),times=[],F=[];small.width=W;small.height=H;
     try{
 const want=Array.from({length:n},(_,i)=>Math.min(b-.001,a+(i+.5)/rate)),got=Array(n).fill(null),grab=()=>{g.drawImage(v,0,0,W,H);return g.getImageData(0,0,W,H).data};
       const tell=()=>{note.textContent='Looking through the take: '+Math.round(got.filter(Boolean).length/n*50)+'%'};tell();
@@ -82,7 +82,7 @@ const want=Array.from({length:n},(_,i)=>Math.min(b-.001,a+(i+.5)/rate)),got=Arra
           const see=(now,m)=>{if(ended)return;last=performance.now();const i=Math.round((m.mediaTime-a)*rate-.5);if(m.mediaTime>b+.02||!alive())return end();if(i>=0&&i<n&&!got[i])got[i]=[m.mediaTime,grab()];id=v.requestVideoFrameCallback(see)};id=v.requestVideoFrameCallback(see);v.playbackRate=1.5;v.play().catch(end)})}
       if(!alive())return;
       /* a seventh of a second without a frame is bridged by itself */
-      const holds=i=>{const w=Math.max(1,Math.round(rate*.14));let l=i,r=i;while(l>=0&&!got[l])l--;while(r<n&&!got[r])r++;return l>=0&&r<n&&r-l<=w+1};
+      const holds=i=>{/* a short take gets every single frame, even if that means asking for it */if(n<=150)return false;const w=Math.max(1,Math.round(rate*.14));let l=i,r=i;while(l>=0&&!got[l])l--;while(r<n&&!got[r])r++;return l>=0&&r<n&&r-l<=w+1};
       for(let i=0;i<n;i++)if(!got[i]&&!holds(i)){if(!await still(want[i]))throw Error('The video would not hold still. Try a shorter take.');if(!alive())return;got[i]=[v.currentTime,grab()];if(i%4===0)tell()}
       for(const q of got)if(q){times.push(Math.round(q[0]*10000)/10000);F.push(q[1])}n=F.length;if(n<3)throw Error('Too few frames came out of this video.');
       const pick=who&&who.t>=a-.05&&who.t<=b+.05?who:null,target=pick&&{k:times.reduce((m,t,i)=>Math.abs(t-pick.t)<Math.abs(times[m]-pick.t)?i:m,0),x:(pick.b[0]+pick.b[2])/2,y:(pick.b[1]+pick.b[3])/2,box:pick.b},job=axFind.take(F,W,H,{target,gap:Math.round(rate*.22)});let r;
@@ -91,10 +91,10 @@ const want=Array.from({length:n},(_,i)=>Math.min(b-.001,a+(i+.5)/rate)),got=Arra
       if(kind.value==='people'||kind.value==='auto'&&sure<(pick?.36:.46)){
         let M=null;try{note.textContent='Checking for a realistic person…';M=await human()}catch(e){if(kind.value==='people')throw Error('The human model could not start here. Use Drawn instead.');console.warn(e)}
         if(M){let hits=0,tries=0;const all=kind.value==='people';if(!all)for(const u of[.1,.26,.42,.58,.74,.9]){const k=Math.floor(u*(n-1));await still(times[k]);if(!alive())return;let q=await M.look(near(k));if((!q||q.sure<.58)&&!pick){const w=await M.look([0,0,1,1]);if(w&&(!q||w.sure>q.sure))q=w}tries++;/* it has to be sure, and stand where the outline stands: it sees people in anything */const B=r.boxes[k];if(q&&q.sure>(pick?.68:.58)&&(!B||!pick||q[0][0]>B[0]/W-.05&&q[0][0]<B[2]/W+.05&&q[1][1]>B[1]/H-.05))hits++}
-          if(all||hits>=(pick?5:3)){const out=[];const each=rate>16?2:1;for(let k=0;k<n;k+=each){await still(times[k]);if(!alive())return;let q=await M.look(near(k));if((!q||q.sure<.45)&&near(k)[2]-near(k)[0]<.99)q=await M.look([0,0,1,1])||q;out[k]=q&&q.sure>.4?q:null;if(k%6===0){note.textContent='Reading the person: '+Math.round(80+k/n*20)+'%';frames.set(times[k],q||[]);paint()}}
-            const ok=out.filter(Boolean).length*each;if(ok>n*.3||all){rows=out;seen=Math.min(n,ok);how='person'}}}}
-      frames.clear();rows.forEach((P,k)=>{if(P)frames.set(times[k],[...P])});turnTo(r.faces);auto={a,b,hits:r.hits.map(k=>(times[k]-a)/len),still:r.drift<.35&&!r.cuts.length,n,how};await still(rows[0]?times[0]:back);
-      const share=Math.round(seen/n*100),q=how==='person'?'a realistic person':'a drawn fighter',cut=r.cuts.length?` There ${r.cuts.length>1?'are '+r.cuts.length+' cuts':'is a cut'} in this take: one shot at a time gives the best result.`:'';
+          if(all||hits>=(pick?5:3)){const out=[];const each=Math.max(1,Math.round(rate/28));for(let k=0;k<n;k+=each){await still(times[k]);if(!alive())return;let q=await M.look(near(k));if((!q||q.sure<.45)&&near(k)[2]-near(k)[0]<.99)q=await M.look([0,0,1,1])||q;out[k]=q&&q.sure>.4?q:null;if(k%6===0){note.textContent='Reading the person: '+Math.round(80+k/n*20)+'%';frames.set(times[k],q||[]);paint()}}
+            const ok=out.filter(Boolean).length*each;if(ok>n*.3||all){/* the depth as well: then it does not matter where the camera stood */const ks=out.map((q,k)=>k).filter(k=>k%each===0),A=axBody.read(ks.map(k=>out[k]&&out[k].w||null));ks.forEach((k,i)=>{if(out[k]&&A[i])out[k].a=A[i]});r.sideOn=A.side;if(Math.abs(A.side)>.6)r.faces=A.side>0?1:-1;rows=out;seen=Math.min(n,ok);how='person'}}}}
+      frames.clear();rows.forEach((P,k)=>{if(P)frames.set(times[k],Object.assign([...P],P.a?{a:P.a}:{}))});turnTo(r.faces);auto={a,b,hits:r.hits.map(k=>(times[k]-a)/len),still:r.drift<.35&&!r.cuts.length,flat:how!=='person'||Math.abs(r.sideOn??1)>.6,n,how};await still(rows[0]?times[0]:back);
+      const share=Math.min(100,Math.round(seen/n*100)),q=how==='person'?'a realistic person':'a drawn fighter',cut=r.cuts.length?` There ${r.cuts.length>1?'are '+r.cuts.length+' cuts':'is a cut'} in this take: one shot at a time gives the best result.`:'';
       note.textContent=!seen?'Nobody found. Pick the fighter with a box and read it again.':`Followed ${q} in ${share}% of ${n} frames, found ${r.hits.length} blow${r.hits.length===1?'':'s'}.${how==='outline'&&sure<.45&&!pick?' Not sure about it: pick the fighter with a box.':''}${cut} Now put it on the monster.`;lit(seen?3:1);paint()
     }catch(e){if(alive())note.textContent=e.message}
   };
@@ -139,7 +139,7 @@ const want=Array.from({length:n},(_,i)=>Math.min(b-.001,a+(i+.5)/rate)),got=Arra
   };
   steps.querySelector('#apply').onclick=()=>{
     const a=controls.start(),b=controls.end(),rows=[...frames].filter(([t])=>t>=a-.0001&&t<=b+.0001).sort((x,y)=>x[0]-y[0]).map(([t,P])=>[Math.min(1,Math.max(0,(t-a)/(b-a))),P]);
-    const whole=auto&&Math.abs(auto.a-a)<.01&&Math.abs(auto.b-b)<.01?auto:null,keys=axFind.keys(rows,face,v.videoWidth/v.videoHeight,!!whole&&whole.still);
+    const whole=auto&&Math.abs(auto.a-a)<.01&&Math.abs(auto.b-b)<.01?auto:null,keys=axFind.keys(rows,face,v.videoWidth/v.videoHeight,!!whole&&whole.still,!!whole&&whole.flat);
     if(keys.length)commit(keys,whole?{len:Math.round((b-a)*1000),hits:whole.hits,whole:true}:null);
     note.textContent=keys.length?'It is on. '+keys.length+' keys'+(whole?', at the speed of the video. Press Play below.':'.'):'Nothing to put on yet: read the movement first.';if(keys.length)lit(0);
   };

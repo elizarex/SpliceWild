@@ -26,7 +26,7 @@
     const root=el('section',{id:'axStudio',role:'dialog','aria-label':'Animation studio'});
     root.innerHTML=`<header><strong>Animation studio</strong><button id="axVid" aria-pressed="false">Video</button>
       <input id="axFind" type="search" placeholder="Find a movement" aria-label="Find a movement"><select id="axClip" aria-label="Movement"></select>
-      <button id="axImport">Open a file</button><input id="axFile" type="file" hidden accept=".json,.fbx,.glb,.smd,.blend,.mp4,.webm,.mov">
+      <button id="axImport">Open a file</button><input id="axFile" type="file" hidden accept=".json,.fbx,.glb,.smd,.blend,${AXC_OK}" multiple>
       <button id="axExport">Save as a file</button><button id="axApply">Use in fights</button><button id="axClose">Close</button></header>
       <div id="axRef"></div><div id="axWorld"></div>
       <aside><output id="axNote" role="status"></output>
@@ -149,10 +149,10 @@
       const url=URL.createObjectURL(blob),link=el('a',{href:url,download:name});link.click();setTimeout(()=>URL.revokeObjectURL(url),3000);note(name+' is saved.')}
     click('Export',()=>out(doc.name.replace(/[^\p{L}0-9_-]+/gu,'_')+'.anim.json',(()=>{const u=useOf(),j=copy(doc);if(u)j.use=u;else delete j.use;return JSON.stringify(j)})(),'application/json'));
     click('Py',()=>out('splicewild_blender.py',axBlenderScript(),'text/x-python'));
-    async function read(file,map){
+    async function read(file,map,more){
       if(!file)return;
       try{
-        if(/\.(mp4|webm|mov)$/i.test(file.name)){dock(true);video.load(file);return}
+        if(/\.(mp4|m4v|webm|mov|mkv|avi|ogv|3gp|gif|webp|a?png|avif|jpe?g|bmp)$/i.test(file.name)||/^(video|image)\//.test(file.type)){dock(true);video.load(more&&more.length>1?more:file);return}
         if(/\.json$/i.test(file.name)){let j;try{j=JSON.parse(await file.text())}catch(e){throw Error(file.name+' is not a clip.')}if(!j||j.v!==1||!j.tracks)throw Error(file.name+' is not a clip from this studio.');load(j);return}
         if(/\.blend$/i.test(file.name)){get('Rigs').open=true;throw Error('No browser can open a .blend. The script just below turns it into a clip: save it, run it in Blender, drop the result here. Or export FBX from Blender.')}
         if(!/\.(fbx|glb|smd)$/i.test(file.name))throw Error('The studio opens .anim.json, .fbx, .glb, .smd and video.');
@@ -162,9 +162,11 @@
         panel.append(el('button',{onclick:()=>{axSaveBoneMap(result.bones,result.map);read(file,result.map)}},'Read it again'));
         get('Rigs').open=result.warnings.length>0;note(file.name+' is open. '+result.warnings.join(' '));
       }catch(e){note(e.message)}}
-    click('Import',()=>get('File').click());get('File').onchange=e=>{read(e.target.files[0]);e.target.value=''};
+    click('Import',()=>get('File').click());get('File').onchange=e=>{read(e.target.files[0],null,[...e.target.files]);e.target.value=''};
     let over=0;root.ondragenter=e=>{e.preventDefault();if(e.dataTransfer?.types?.includes('Files')){over++;root.classList.add('axDrop')}};root.ondragleave=()=>{if(--over<=0){over=0;root.classList.remove('axDrop')}};
-    root.ondragover=e=>e.preventDefault();root.ondrop=e=>{e.preventDefault();over=0;root.classList.remove('axDrop');read(e.dataTransfer.files[0])};
+    root.ondragover=e=>e.preventDefault();root.ondrop=e=>{e.preventDefault();over=0;root.classList.remove('axDrop');read(e.dataTransfer.files[0],null,[...e.dataTransfer.files])};
+    /* a picture or a film out of the clipboard */
+    const paste=e=>{if(!root.isConnected)return removeEventListener('paste',paste);const L=[...e.clipboardData?.files||[]];if(L.length){e.preventDefault();read(L[0],null,L)}};addEventListener('paste',paste);
     function keyboard(e){
       const t=e.composedPath()[0];if(t.getRootNode&&t.getRootNode()instanceof ShadowRoot&&e.key!=='Escape')return;
       e.stopImmediatePropagation();const typing=t.matches?.('input:not([type=range],[type=checkbox]),select');

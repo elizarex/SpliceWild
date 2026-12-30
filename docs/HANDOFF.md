@@ -1,5 +1,7 @@
 # Handoff, 30 December, 18:00
 - **The live game on claude.ai is `claude/studio-live`.** To go back: 1798668436-985c (before the book shop), 1798665934-2095 (before the buses), 1798648137-0dbc (this morning).
+- **Claude is away until Monday 4 January. Codex has the battle system.**
+- **Video to rig (live):** `animclip.js` (every file format), `animbody.js` (3D people, finding moves), `animfind.js` (elbows and knees from limb length, loose heads), `animvideo.js`, `animpoints.js`.
 - **Next: Codex, `docs/OVERHAUL.md`.** Animation and gameplay overhaul from the Boss's Urban Reign and MVC2 footage, and QA of everything in the table there. Then back to Claude.
 - **Studio (live):** `animuse.js`: a clip for one monster, one body or everybody, new attacks as chips, changed scenes in fights. The three open points in the older note below are done.
 - **Night Line (live):** `nightline.js`, `nightline_text.js`. Stops are worked out from the block (`buStop`), nothing is stored. A ride is the room `bunight`. State `S.bu`. New event: one entry in `BU_EV`, `tests/nightline.py` plays every answer by itself.

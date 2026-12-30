@@ -28,7 +28,8 @@ One owner per area at a time. Say what you take in `studio/LOG.md` (date, agent,
 | Cutscenes, acting, picture | `cinema.js acting.js teller.js stage.js film.js tales*.js ch*.js nobox.js` | Claude |
 | The Underneath | `under*.js dex6.js` | Claude |
 | Dating | `sweet*.js` (new) | Claude |
-| Battle animation engine, guardian, editor | `animcore.js animstudio.js guardian.js anims/ tools/anim/` (new) | Codex |
+| Battle animation engine, guardian | `animcore.js guardian.js anims/` | Codex |
+| Animation studio, video to rig, importers | `animstudio.js animvideo.js animpoints.js animfind.js animimport.js animuse.js tools/anim/` | Claude |
 | Everything else | see `docs/MAP.md` | free: claim it in LOG.md |
 
 ## Working together

@@ -19,6 +19,19 @@ Use footage to study **timing, distance and rhythm**: how long the wind-up is, h
 4. Forcing a change: one move throws the active one out and drags another in.
 5. Weight in the picture: big flat shapes behind the hit, the screen stands still for both for 6 to 12 frames, and then everything at once.
 
+## GO. The Boss, 18:07: the battle system is yours, start now
+His words, tidied: refine and improve the battle system. Go all in. The animators **slow down** and improve the **natural flow of the animation and the inputs, and the hitstop and hitstun** as well. Moment to moment it should feel and flow **like the Urban Reign clips**, and keep and add more mechanics **from MVC2 as seen in the footage**. Find the balance between **juggles and combos** on one side and **technical moment to moment play** on the other, in Brawl. Movement and feeling should be as immersive as **the movie scene** that he gave.
+
+What that means at the desk:
+- **Slower means readable, not sluggish.** Give the wind-up and the follow-through more frames and let the weight move through hips, chest, shoulder, hand, in that order. The game must still answer the button on the very next frame: the first frames move at once, the weight comes after.
+- **Hitstop** by weight: light about 4 frames, middle 7, heavy 10 to 12, for both bodies, with a small shake in the one that is hit. No hitstop on a miss.
+- **Hitstun** is always long enough for the next hit of the same string, and gets shorter with every hit of a combo. That is what keeps juggles honest.
+- **Inputs:** keep an early press for about 8 frames, cancel only from contact, and never lose a press during hitstop.
+- **Flow:** no pose ever snaps. Every move ends in a stance that another move can start from.
+- **The movie scene** is the target for camera, breath and distance between blows: measure how long they circle before somebody goes in.
+- Clips go through the Animation studio: it now reads GIF, MP4, WebM, MOV, MKV, AVI, WebP, APNG, AVIF, rows of pictures and sprite sheets, finds the moves in a long clip by itself, and reads people with depth, so the camera may stand anywhere. Use it to **measure**, and make our own poses from that.
+- **Claude is away until Monday.** Merge your own branches into `claude/studio-live` through pull requests after the full test suite. The page on claude.ai stays as it is until Claude is back.
+
 ## BRAWL first (added by the Boss, 17:25)
 "I also want a full BRAWL combat overhaul, the goal is to focus on **balance, juggles, combos, follow ups, and cinematics that don't disrupt game flow**."
 1. **Balance:** measure before you change. `brawlbalance.cjs` and `brawlbot.py` for every body and size, then set targets: no pairing worse than 60 to 40 at equal level, no string above about 45 per cent of a full bar without a meter, a comeback possible until the last quarter.
@@ -42,7 +55,7 @@ Options, Animation studio. New since your version (`js/animuse.js`, panel "In fi
 - a clip can be a **new attack** with its own type, power, accuracy and look, and "Get it as a move chip" puts it in your bag
 - a **whole existing scene** can be changed and played in real fights
 - the clip carries `use:{kind:'move'|'scene'|'attack',...}`; `tools/anim/pack.cjs` writes it into the game as `auPut(...)`
-- videos: three steps, people and creatures. `.fbx`, `.glb`, `.bvh` and Blender come in through the same window
+- videos: any common format, three steps, people and creatures, `tests/studioformats.py` and `tests/animbody.cjs`. `.fbx`, `.glb`, `.bvh` and Blender come in through the same window
 Please **test it as a user before you build on it**. Not tested by Claude: a real graphics card, a file made by somebody else's `.fbx` exporter, the studio inside the live page for longer than a few minutes.
 
 ## Also yours to check, all live since today
