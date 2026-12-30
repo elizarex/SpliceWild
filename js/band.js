@@ -132,4 +132,4 @@ async function lotTalk(R){
   await say(JETT,['Hey. Hear that? They are still clapping, in there.','...That is odd. That is really in time.'],LOOKS.jett);mode='world';toast('Thunderhead and 1200 coins. Equip her from the bag.',5200);
   if(!stDone('u')){enterRoom(stB('main','u'));setTimeout(()=>{if(room&&room.city!=='x'&&room.n==='Encore'&&isFree())enFinale(room)},1500)}else{enterRoom(mtB('tale','u',-1,'lot',{n:'Parking lot'}))}
 }
-{const i=GOALS.findIndex(g=>g[0]==='st_u');GOALS.splice(i+1,0,['axe','Take Thunderhead from Jett Halloran','Beat him on the stage at Encore. Then beat him in the parking lot.',{gring:2},()=>S.got.axe])}
+{GOALS.push(['axe','Take Thunderhead from Jett Halloran','Beat him on the stage at Encore. Then beat him in the parking lot.',{gring:2},()=>S.got.axe])}

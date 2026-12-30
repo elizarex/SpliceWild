@@ -24,9 +24,9 @@ function cxbDuo(s){
   const i=cxbDuoOk(s);if(i<0)return false;const v=1-s,id=cxDuoPick(s),al=B.b.s[s].team[i];cxbX().duo[s]=1;cxAllyOn(s,i);if(!s)cxTip('duo');callOut(s,STUNTS[id].name,'#ffd84a');snd('power');snd('lock',2);cry(al.c,'angry',{vol:.6});
   return bwFilm(id,s,{m:{n:'Together',p:80,t:[typesOf(cxbA(s).c)[0],typesOf(al.c)[0]]},dmg:()=>B.b.hurt(v,B.b.cxDuoDmg(s,i)*.92*(s?BW.hard:1),'hit'),end:()=>{cxAllyOff();if(BW)cxbUp(v,1)}})}
 /* ---------- somebody from the bench ---------- */
-function cxbAssist(s){
-  const x=cxbX(),b=B.b,f=BW.f[s],v=1-s;if(BW.cine||BW.over||BW.ko||BW.busy||BW.wait>0||cxAl)return false;const i=b.cxBench(s);if(i<0){if(!s)bwSay('Nobody left on the bench.');return false}if(x.ac[s]>BW.t){if(!s){snd('miss');bwSay(`${nameOf(b.s[s].team[i].c)} needs ${Math.ceil(x.ac[s]-BW.t)} more seconds.`)}return false}
-  x.ac[s]=BW.t+15;const al=b.s[s].team[i],kind=b.cxKind(s,i);act(s,'point',420);if(!s)cxTip('assist');
+function cxbAssist(s,slot,choice){
+  const x=cxbX(),b=B.b,f=BW.f[s],v=1-s;if(BW.cine||BW.over||BW.ko||BW.busy||BW.wait>0||cxAl)return false;const i=slot??b.cxBench(s);if(i<0){if(!s)bwSay('Nobody left on the bench.');return false}if(x.ac[s]>BW.t){if(!s){snd('miss');bwSay(`${nameOf(b.s[s].team[i].c)} needs ${Math.ceil(x.ac[s]-BW.t)} more seconds.`)}return false}
+  x.ac[s]=BW.t+15;const al=b.s[s].team[i],kind=choice||b.cxKind(s,i);act(s,'point',420);if(!s)cxTip('assist');
   cxLeap(s,i,kind,()=>{if(!BW||BW.over)return;if(kind==='shield'){const A=cxbA(s);A.shield=Math.max(A.shield,Math.round(maxHp(A.c)*.12));arena.pose[s].sh=A.shield;plate(s);callOut(s,'COVERED','#8cf4ff');return}
     const o=BW.f[v],D=cxbA(v);if(o.st==='ko'||o.st==='cine')return;if(o.inv>0||o.st==='roll'){callOut(v,'DODGED','#8cf4ff');snd('zip');return}const t=typesOf(al.c)[0],p=stBody(v);if(o.guard){cxbGuard(v,42);bwParried(v,s,true,p);return}
     bwHurt(v,b.raw(al,D,{n:'Assist',p:52,t:[t],fx:[],d:'slam',acc:100,c:0}).d*.4*(s?BW.hard:1));o.st='air';o.t=0;o.atk=null;o.tl=null;o.stun=.4;o.vy=5.4;const a=Math.atan2(o.x-f.x,o.z-f.z);o.vx=Math.sin(a)*2.4;o.vz=Math.cos(a)*2.4;o.got+=2;o.gotT=1.1;act(v,roleOf(v,'launched'),900,{st:'air',keep:1});snd('big');fxBurst(p,.95,tcol(t),.22);fxShards(p,[Math.sin(a),Math.cos(a)],18,{col:tcol(t)});BW.stop=.07;arena.shake=isStill.matches?0:.16;cxbGuts(v,18)});return true}

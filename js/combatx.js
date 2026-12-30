@@ -34,8 +34,8 @@ Object.assign(CXP,{
   cxBench(side){const s=this.s[side];let best=-1,v=-1;s.team.forEach((b,i)=>{if(i===s.i||b.c.hp<=0)return;const q=side?b.c.hp/maxHp(b.c):(b.c.love||0)/100+b.c.hp/maxHp(b.c);if(q>v){v=q;best=i}});return best},
   cxCan(side){return this.cxBench(side)>=0&&(this.s[side].ac||0)<=0&&this.a(side).c.hp>0&&this.a(1-side).c.hp>0},
   cxKind(side,i){const c=this.s[side].team[i].c;return stat(c,'def')>stat(c,'atk')*1.06?'shield':'hit'},
-  cxAssist(side){
-    const i=this.cxBench(side),s=this.s[side],al=s.team[i],k=this.cxKind(side,i),A=this.a(side),D=this.a(1-side);s.ac=4;this.e('msg',{by:side,s:k==='hit'?`${nameOf(al.c)} leaps in!`:`${nameOf(al.c)} throws itself in front!`});
+  cxAssist(side,i=this.cxBench(side),choice){
+    const s=this.s[side],al=s.team[i],k=choice||this.cxKind(side,i),A=this.a(side),D=this.a(1-side);s.ac=4;this.e('msg',{by:side,s:k==='hit'?`${nameOf(al.c)} leaps in!`:`${nameOf(al.c)} throws itself in front!`});
     if(k==='hit'){const m={n:'Assist',p:52,t:[typesOf(al.c)[0]],fx:[],d:'slam',acc:100,c:0};let d=this.raw(al,D,m).d*.4;if(side)d=Math.min(d,D.c.hp-1);const e={side,i,kind:k,t:m.t[0]};this.e('cxAssist',e);if(d>=1)this.hurt(1-side,d,'cx');this.cxGuts(1-side,20)}
     else{A.shield=Math.max(A.shield,Math.round(maxHp(A.c)*.13));this.e('cxAssist',{side,i,kind:k,t:typesOf(al.c)[0]});this.e('shield',{side,left:A.shield})}
   },
@@ -245,7 +245,7 @@ function cxFollowAsk(q){
 }
 {const o=combo;combo=q=>q.kind==='cxfol'?cxFollowAsk(q):o(q)}
 {const o=specAct;specAct=(q,sk)=>q.kind==='cxfol'?{k:q.duo>=0&&Math.random()<.6?'c':'z'}:o(q,sk)}
-async function cxDoAssist(){if(!B||!B.wait||!B.b.cxCan(0))return;B.wait=false;$('acts').replaceChildren();const b=B.b;b.cxAssist(0);let g=b.cxAfter(0),n=g.next();await play(b.flush());while(!n.done&&B){n=g.next(await cxFollowAsk(n.value));await play(b.flush())}if(!B)return;b.downs();await play(b.flush());if(!B)return;if(b.over)return finish();if(b.needSwap){B.wait=true;return swapMenu(true)}menuBack()}
+async function cxDoAssist(i,kind){if(!B||!B.wait||!B.b.cxCan(0))return;B.wait=false;$('acts').replaceChildren();const b=B.b;b.cxAssist(0,Number.isInteger(i)?i:undefined,kind);let g=b.cxAfter(0),n=g.next();await play(b.flush());while(!n.done&&B){n=g.next(await cxFollowAsk(n.value));await play(b.flush())}if(!B)return;b.downs();await play(b.flush());if(!B)return;if(b.over)return finish();if(b.needSwap){B.wait=true;return swapMenu(true)}menuBack()}
 {const o=finish;finish=async function(){const K=B&&B.cxM;cxAllyOff();while(cxPatches.length)cxPatchDrop(cxPatches[0]);cxCracks.length=0;if(ST.on&&!BW)ST.on=null;try{return await o()}finally{if(K)for(const k in K)freeModel(K[k].m)}}}
 
 /* ---------- tempers ---------- */
