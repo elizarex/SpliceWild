@@ -38,7 +38,8 @@ for(const [width,height] of [[1095,906],[1536,730]]){
  await sleep(370);
  const notice=await E(()=>document.querySelector('#toasts .hkp:last-child')?.offsetHeight);
  console.log('item headers',width,before,'notice',notice);
- assert.ok(notice>0&&notice<=72);
+ assert.ok(await E(()=>document.querySelector('#toasts .hkp:last-child').offsetWidth<260));
+ assert.ok(notice>0&&notice<=32);
  assert.ok(await E(()=>$('ptitle').getBoundingClientRect().bottom<=$('pbody').getBoundingClientRect().top));
 }
 assert.equal(await E(()=>$('sheet').scrollLeft),0);await shot('bag');
