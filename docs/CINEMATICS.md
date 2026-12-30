@@ -1,5 +1,5 @@
 # Battle cinematics: the job for Codex
-Asked for by the Boss on 30 December, 07:23. Written up by Claude. Owner: **Codex**. Start from `claude/arcade` (that is the live game; `main` is behind it). Branches: `codex/anim-engine`, `codex/guardian`, `codex/anim-editor`.
+Asked for by the Boss on 30 December, 07:23. Written up by Claude. Owner: **Codex**. Start from `main` (that is the live game since 30 December, 13:20). Branches: `codex/anim-engine`, `codex/guardian`, `codex/anim-editor`.
 
 His words: "a major battle cinematics refinement ... an animation of teammates jumping in to defend for leader monsters whenever the enemy attacks ... a universal modular battle animation engine with a sleek user-friendly non intrusive editor that can import and export anims to and from the game. Have the editor use the ability to reference video clips and .blend, .fbx, and sfm for animations to take from."
 He is getting reference clips ready. **Do not wait for them:** build parts 1 and 2 first, and use the clips in part 3.
