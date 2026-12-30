@@ -65,3 +65,5 @@
 **Claude, Dec 30.** Branch claude/arcade. Took models, monmesh, ps1, spark. Every monster is one poured skin with its own skull, face, ink line and leg IK; 226 new species; sharp picture by default. Measured on sheets and in one fight, not on a real graphics card. Next: battle agents' branches, then the boss.
 
 **Claude, Dec 30.** Claiming the rules and the menu of Deathblow (`deathblow.js`, new `bloodrush.js`, `bloodrush.css`) on claude/battle-deathblow. Classic is on another branch and is not touched here. `pad.js` has one new word: the guard button holds a string.
+
+**Claude, Dec 30.** Claiming and returning the city bus on claude/city-bus: new files `bus.js bus_model.js bus_text.js`, test `tests/bus.py`. Wraps ctTraffic, ctFill, ctMapDraw, landCam, landFrame, update, drawWorld, interact, actButton, bootWorld, toTitle, cleanSave, whGarage, whOn and SKM.fam. Nobody's files changed except three lines in index.html. World hash unchanged.

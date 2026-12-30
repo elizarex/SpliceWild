@@ -303,7 +303,7 @@ const bzV=new THREE.Vector3(),bzE=new THREE.Euler(0,0,0,'YXZ');
 function bzSitNow(m){const R=m.userData.rig;if(!R)return;for(const L of[R.legA,R.legB])for(const l of L){l.rotation.x=-1.42;l.rotation.z=0;for(const c of l.children)if(c.children.length||c.position.y<-.05){c.rotation.x=1.3;break}}}
 /* two ways to look: from the street, or through the big window upstairs. Dragging, Q, E, the wheel and the right stick work in both */
 {const o=landCam;landCam=(px,pz,y,dt)=>{if(!BZ.on||snapM)return o(px,pz,y,dt);const b=BZ.b[BZ.i];
-  if(!BZ.view||!b.g){const d=VW.dist,p=VW.pitch;VW.dist=d*1.28+1.6;o(px,pz,y+.1,dt);VW.dist=d;VW.pitch=p;return}
+  if(!BZ.view||!b.g){const d=VW.dist,p=VW.pitch;VW.dist=d*1.28+1.6;o(px,pz,y-.6,dt);VW.dist=d;VW.pitch=p;return}
   VW.still+=dt;VW.yaw+=turnTo(VW.yaw,VW.to)*(1-Math.exp(-dt*(VW.drag?24:5.2)));bzE.set(b.pit,b.yaw,0);bzV.set(.3,2.56,2.3).applyEuler(bzE);const x=b.x-CT.ox+bzV.x,z=b.z-CT.oy+bzV.z,Y=b.y+bzV.y,a=VW.yaw+PI,q=(VW.pitch-.32)*1.1+.04;
   cam3.aspect=lowW/lowH;cam3.fov=62;cam3.near=.08;cam3.far=330;cam3.updateProjectionMatrix();cam3.position.set(x,Y,z);cam3.lookAt(x+Math.sin(a)*Math.cos(q),Y-Math.sin(q),z+Math.cos(a)*Math.cos(q));cam3.updateMatrixWorld()}}
 function bzLook(){BZ.view=BZ.view?0:1;const b=BZ.b[BZ.i];VW.to=b.yaw+PI-(BZ.view?0:.62);VW.yaw=VW.to;snd('tap')}
