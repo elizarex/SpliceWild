@@ -77,15 +77,22 @@ class Battle{
       if(dsw.deflect&&!opt.boom&&!opt.echo&&(sw.far||sw.notes||!A.c.w&&m.d!=='slam')&&r.chance(dsw.deflect)){if(sw.fam)this.armUsed(A);this.msg(`${nameOf(D.c)} sends it straight back!`);this.hurt(side,this.raw(A,D,m).d*k0*.45,'riposte');return}
       if(sw.ammo&&!opt.echo&&!opt.boom&&(A.shots||0)%(sw.ammo+1)===sw.ammo)this.msg('Click. It has to reload.');if(sw.gamble)k0*=r.range(.5,1.85);if(sw.flaw&&(side===0?flawless:r.chance(.25)))k0*=1+sw.flaw;
       const RH=q('build')?[.24,.38,.62]:q('multi')?Array(q('multi')[1]).fill(1.12/q('multi')[1]):sw.split&&!q('twin')?Array(sw.split).fill(1.06/sw.split):null,hits=RH?RH.length:q('twin')?2:1;if((q('shatter')||sw.crack)&&D.shield){D.shield=0;this.e('shield',{side:1-side,left:0});this.msg('The shield shatters!')}
+      const cover=this.qtGuard?this.qtGuard(side,m,opt,!!(q('pierce')||sw.pierce)):
+        D.guard&&!q('pierce')&&!sw.pierce&&!opt.boom?(sw.crack?.72:.45):1;
       for(let h=0;h<hits&&D.c.hp>0;h++){
         const base=this.raw(A,D,m);let d=base.d*r.range(.9,1)*k0*(RH?RH[h]:hits>1?.6:1);if(RH&&q('twin'))d*=1.2;if(q('chaos'))d*=r.range(.5,2);
         const crit=r.chance((q('crit')?.28:.06)*(has(A,'lucky')?3:1)+(sw.crit||0)+(A.c.love>=100?Math.min(5,Math.floor(A.c.love/100))*.012:0));if(crit)d*=1.5;
-        if(D.guard&&!q('pierce')&&!sw.pierce&&!opt.boom)d*=sw.crack?.72:.45;if((q('pierce')||sw.pierce)&&D.shield){D.shield=0;this.e('shield',{side:1-side,left:0})}
+        d*=cover;if((q('pierce')||sw.pierce)&&D.shield){D.shield=0;this.e('shield',{side:1-side,left:0})}
         this.e('impact',{side:1-side,x:base.x,crit,t:m.t[0],b:blocked});const n=this.hurt(1-side,d,'hit');dealt+=n;
         if(h===0&&blocked===2)this.msg('It only just catches you.');else if(h===0&&blocked)this.msg('A glancing blow.');
         if(h===0&&base.x>1.2)this.msg('It hits hard!');if(h===0&&base.x<.8)this.msg('It barely stings.');if(crit&&(!RH||h===hits-1))this.msg('A critical hit!');
         if(this.sturdyNote){this.sturdyNote=false;this.msg(`${nameOf(D.c)} hangs on!`)}
         if(this.clungNote){this.msg(`${this.clungNote} hangs on. It does not want you to worry.`);this.clungNote=null}
+        if(n&&h+1<hits&&this.qtBreak&&(yield*this.qtBreak(side))){
+          D.hitT=this.turn;A.focus=0;
+          if(sw.fam&&!opt.echo&&!opt.boom)this.armUsed(A);
+          return;
+        }
       }
       if(RH&&dealt)this.msg(`${hits} hits!`);if(dealt)D.hitT=this.turn;A.focus=0;
       if(sw.reap&&D.c.hp>0&&dealt&&D.c.hp<maxHp(D.c)*sw.reap){this.hurt(1-side,D.c.hp,'reap');this.msg(`${SWORDS[A.c.w].n} finishes it.`)}
