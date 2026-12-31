@@ -1,5 +1,8 @@
 # Handoff, 31 December, 02:55
 
+## Later the same evening: sound (Claude, branch `claude/sound-names`)
+PR 42 is merged. `js/sfx2.js`: one table `SF2_CUE` (which sound), `SF2_ON` (which `snd()` name), `SF2_SAY` (which call-out). All 75 of the Boss's sounds keep his names in `CLIPS2_AT`; `tools/pack_sounds.py` made the strip. **Dialogue is silent, by order: never add a tick or a tap to it.** Old recordings that were replaced are gone from `js/clips.js`. Book art (`js/library_covers.js`) loads with the first shelf, not at the start. Nobody but the Boss can hear: ask him before changing levels.
+
 ## 31 December 2026, evening (Claude, branch `claude/swarm`, live version 1798758771-e464)
 The Boss's plan is `docs/OVERDRIVE.md`. Done from it, and live:
 - `js/eventdirector.js`: one gate for automatic story scenes, rest between them, invitations, Bridget's toll gate. List of every scene: `docs/EVENTS.md`.

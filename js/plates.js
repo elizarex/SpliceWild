@@ -133,7 +133,7 @@ function vqHold(s,word){
     if(n<2){if(h&&old>1){const g=h.firstChild;if(cbCalm())h.remove();else vqGone(vqDo(g,[{transform:'none'},{transform:`translateX(${s?110:-110}%)`}],vqF(3),{fill:'both',delay:vqF(12)}),h);h.dataset.off=1}return}
     const t=n+' HITS';if(h){h.firstChild.textContent=t;if(!cbCalm())vqDo(h.firstChild,[{scale:'1.16'},{scale:'1'}],vqF(3))}else{h=el('div.hits.s'+s,el('div.tag',{style:`--w:${s?'#ff8a72':'#ffdd1c'}`},t));vqFx.append(h);if(!cbCalm())vqDo(h.firstChild,[{transform:`translateX(${s?110:-110}%)`},{transform:'none'}],vqF(3))}};
   drawArena=function(...a){hits(0);hits(1);
-  if(B&&arena.on)for(const s of[0,1]){const p=arena.pose[s],h=BW?B.b.a(s).c.hp:p.hpv,i=p.id;if(h===undefined)continue;if(i===id[s]&&hp[s]>0&&h<=0&&!B.opt.spectate){const all=B.b.s[s].team.every(t=>t.c.hp<=0);vqHold(s,()=>{snd('timp');all?vqBreak():vqKO()})}hp[s]=h;id[s]=i}
+  if(B&&arena.on)for(const s of[0,1]){const p=arena.pose[s],h=BW?B.b.a(s).c.hp:p.hpv,i=p.id;if(h===undefined)continue;if(i===id[s]&&hp[s]>0&&h<=0&&!B.opt.spectate){const all=B.b.s[s].team.every(t=>t.c.hp<=0);vqHold(s,()=>{snd('kobreak');all?vqBreak():vqKO()})}hp[s]=h;id[s]=i}
   if(B&&B.opt.trainer&&!BW&&!B.vqC&&B.mode!=='brawl'&&$('acts').childElementCount){B.vqC=1;vqCall(B.opt.foeName||'Round one','FIGHT!')}
   return o.apply(this,a)}}
 {const o=openStage;openStage=function(...a){vqFx.replaceChildren();return o.apply(this,a)}}
