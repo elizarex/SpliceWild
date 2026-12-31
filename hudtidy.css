@@ -1,0 +1,21 @@
+/* tidy HUD: see js/hudtidy.js */
+#ht{position:fixed;inset:0;pointer-events:none;z-index:30}
+#ht .ht-g,#ht .ht-p{background:#09090d;color:#fff;border-radius:var(--vq-leaf);box-shadow:var(--vq-line);font:italic 700 12px/14px var(--body);letter-spacing:.04em}
+#ht .ht-g{position:absolute;display:flex;align-items:center;gap:8px;width:168px;box-sizing:border-box;padding:6px 10px;height:24px}
+#ht .ht-g[hidden],#ht .ht-p[hidden]{display:none}
+#ht .ht-g b{white-space:nowrap}
+#ht .ht-g span{flex:1;height:5px;background:#3a3b46;border-radius:3px;overflow:hidden}
+#ht .ht-g i{display:block;height:100%;background:#fff;transition:width .15s}
+#ht .ht-g.low i{background:#ff9a1c}
+#ht .ht-top{position:absolute;left:50%;top:16px;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:8px}
+#ht .ht-p{margin:0;padding:6px 14px;white-space:nowrap}
+#ht .ht-warn{color:#ffdd1c;font-size:15px;line-height:18px}
+/* pad labels sit beside the word, never on it */
+body.pad #hud #menu button[data-key]{padding-right:8px!important}
+body.pad #hud #menu button[data-key]::after{position:static!important;margin:0 0 0 2px!important;flex:none;align-self:center}
+body.pad #hud #menu button[data-gp=""]{padding-right:10px!important}
+/* the bench rings wear what the leader wears */
+#hud #hkteam .hkm{--k:#ffdd1c;box-shadow:0 0 0 3px #09090d,0 3px 0 3px rgba(0,0,0,.45)}
+#hud #hkteam .hkm.mid{--k:#ff9a1c}#hud #hkteam .hkm.low{--k:#ff2a2a}
+#hud #hkteam .hkm::after{box-shadow:0 0 0 2px #fff,0 0 0 3px #09090d}
+#ht[hidden]{display:none}

@@ -15,8 +15,9 @@ function wrRoom(shop,done){
         o.k&&o.k!=='none'?el('button.wr-hat',{type:'button','aria-pressed':String(!!cur.hat),onclick:()=>{cur={...cur,hat:cur.hat?0:1};info();draw()}},cur.hat?'Headwear on':'Headwear off'):null):'');
     const w=worn();go.disabled=w||!own&&S.coins<o.price;go.textContent=w?'You are wearing it':own?'Wear it':S.coins<o.price?`${o.price-S.coins} coins short`:'Buy it and wear it'};
   const cards=()=>[...grid.children],pick=(id,focus)=>{const w=wrFit(),o=OF_BY[id]||null;cur=o&&w.o===o?w:{o,way:0,hat:1};for(const b of cards()){const on=b.dataset.id===id;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;if(on&&focus){b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'})}}info();draw()};
+  const b_on=id=>(cur.o?cur.o.id:'')===id&&!!grid.querySelector('.on');
   const list=()=>{const L=ids.filter(id=>cat==='all'||id&&OF_BY[id].cat===cat);
-    grid.replaceChildren(...L.map(id=>{const o=OF_BY[id],own=mine(id);return el('button.wr-item'+(own?'.own':''),{type:'button',role:'option','data-id':id,onclick:()=>pick(id,1),ondblclick:()=>go.click()},el('i'),el('b',o?o.n:'Your own jacket'),el('small',own?'Yours':String(o.price)))}));
+    grid.replaceChildren(...L.map(id=>{const o=OF_BY[id],own=mine(id);return el('button.wr-item'+(own?'.own':''),{type:'button',role:'option','data-id':id,onclick:e=>{/* a controller has one button: the second press on the same card buys or wears it */if(!e.isTrusted&&b_on(id))wear();else pick(id,1)},ondblclick:()=>go.click()},el('i'),el('b',o?o.n:'Your own jacket'),el('small',own?'Yours':String(o.price)))}));
     tabs.replaceChildren(...[['all','All '+(ids.length-1)],...OF_CATS.filter(c=>ids.some(i=>i&&OF_BY[i].cat===c[0]))].map(([k,n])=>el('button'+(k===cat?'.on':''),{type:'button',role:'tab','aria-selected':String(k===cat),onclick:()=>{cat=k;list();pick(grid.firstElementChild.dataset.id);tabs.querySelector('.on').focus()}},n)));
     if(!L.length)grid.append(el('p','Nothing here yet.'));thumbs()};
   /* pictures come a few at a time, so that the room opens at once */
@@ -25,8 +26,8 @@ function wrRoom(shop,done){
     if(!mine(o?o.id:'')){if(S.coins<o.price)return snd('miss');pay(o.price);ofOwn()[o.id]=1;snd('up');hud()}else snd('tap');dress();for(const b of cards())if(b.dataset.id===(o?o.id:'')){b.classList.add('own');b.lastElementChild.textContent='Yours'}info();go.blur();const s=grid.querySelector('.on');if(s)s.focus({preventScroll:true})};
   const leave=()=>{if(out)return;out=true;wrOpen=null;cancelAnimationFrame(raf);root.close();root.remove();mode=was;clearEnts();if(done)done()};
   go.onclick=wear;
-  root.append(el('div.wr-band',el('section.wr-you',el('div.wr-line',el('h1',shop?'Clothes':'Wardrobe'),purse),pic_,card,go),el('section.wr-rails',tabs,grid)),el('footer',el('span',el('kbd','Arrows'),'Choose'),el('span',el('kbd','Enter'),shop?'Buy or wear':'Wear'),el('span',el('kbd','Q  E'),'Turn round'),el('span',el('kbd','Esc'),'Leave')));
-  root.oncancel=e=>{e.preventDefault();leave()};root.onkeyup=e=>e.stopPropagation();
+  root.append(el('div.wr-band',el('section.wr-you',el('div.wr-line',el('h1',shop?'Clothes':'Wardrobe'),purse),pic_,card,go),el('section.wr-rails',tabs,grid)),el('footer',el('span',el('kbd','Arrows'),'Choose'),el('span',el('kbd','Enter'),shop?'Buy or wear':'Wear'),el('span',el('kbd','Q  E'),'Turn round'),el('button.wr-out',{type:'button'},'Leave')));
+  root.oncancel=e=>{e.preventDefault();leave()};root.querySelector('.wr-out').onclick=leave;root.onkeyup=e=>e.stopPropagation();
   root.onkeydown=e=>{e.stopPropagation();const k=e.key,L=cards(),i=L.findIndex(b=>b.classList.contains('on'));if(k==='q'||k==='Q'||k==='e'||k==='E'){turn+=/q/i.test(k)?-PI/4:PI/4;draw();return}
     if(!grid.contains(e.target))return;const n=getComputedStyle(grid).gridTemplateColumns.split(' ').length,d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-n,ArrowDown:n}[k];if(d&&L[i+d]){e.preventDefault();pick(L[i+d].dataset.id,1)}else if(d)e.preventDefault();else if(k==='Enter'){e.preventDefault();if(!e.repeat)wear()}};
   wrOpen=root;mode='talk';document.body.append(root);root.showModal();list();pick(cur.o&&ids.includes(cur.o.id)?cur.o.id:'',1);

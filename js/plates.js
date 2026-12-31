@@ -109,9 +109,9 @@ function vqCall(...L){vqFx.querySelectorAll('.call').forEach(e=>e.remove());cons
   Q.forEach((b,i)=>{const w=b.offsetWidth,k=Math.min(1,(W_-40)/w),go=(W_+w*k)/2+12,at=x=>`translate(-50%,-50%) translateX(${x.toFixed(1)}px) scale(${k.toFixed(3)})`;
     vqDo(b,[{transform:at(go)},{transform:at(-W_*.02),offset:.24},{transform:at(0),offset:.32},{transform:at(0),offset:.8},{transform:at(i<Q.length-1?-go:0)}],each,{delay:i*each,fill:'both'})});
   vqGone(vqDo(c,[{transform:'scaleX(0)'},{transform:'scaleX(1.04)',offset:.1},{transform:'none',offset:.14},{transform:'none',offset:.9},{transform:'scaleY(0)'}],all+vqF(3),{fill:'both'}),c)}
-/* the held breath: for three seconds the last blow all but stands still and the two of them leave themselves behind in the air. Then the word.
+/* the held breath: for half a second the last blow all but stands still and the two of them leave themselves behind in the air. Then the word.
    Everything that waits on the fight's clock waits too (it is the freeze of battlepause.js). Enter, Escape or a click cuts it short */
-const VQ_HOLD=3;
+const VQ_HOLD=.55;
 function vqHold(s,word){
   if(cbCalm()||bpHold||!arena.on||window.GFX_LOW&&!window.VQ_TEST)return word();
   const own=B,t0=performance.now(),now=bpNow(),stop=arena.stop;let last=t0,k=0,done=0;
@@ -119,7 +119,7 @@ function vqHold(s,word){
   const h={at:t0,owner:B,box:{close(){},remove(){}},animations:[],audio:null,frames:[],page:'main',index:0,buttons:[{click:end,focus(){},classList:{toggle(){}}}]};
   bpHold=h;for(const j of bpJobs)clearTimeout(j.id);vqFx.classList.add('hold');addEventListener('pointerdown',end,true);
   const step=n=>{if(done)return;const T=(n-t0)/1000,dt=Math.min(.05,Math.max(0,(n-last)/1000));last=n;if(bpHold!==h||B!==own||!arena.on||T>=VQ_HOLD)return end();requestAnimationFrame(step);
-    /* the flash of the blow burns out first, then time stops */const slow=BW?(T<.5?.85:.05):1;if(T>.5+k*.2&&T<VQ_HOLD-.3){k++;const a=body(1-s),v=body(s),l=Math.hypot(v.x-a.x,v.z-a.z)||1,u=[(v.x-a.x)/l,(v.z-a.z)/l],d=.22+(k%4)*.17;
+    /* the flash of the blow burns out first, then time stops */const slow=BW?(T<.2?.85:.05):1;if(T>.2+k*.1&&T<VQ_HOLD-.1){k++;const a=body(1-s),v=body(s),l=Math.hypot(v.x-a.x,v.z-a.z)||1,u=[(v.x-a.x)/l,(v.z-a.z)/l],d=.22+(k%4)*.17;
       afterImage(s,k%2?[.62,.14,.16]:[.5,.36,.2],1.2*slow,[u[0]*d,.02,u[1]*d]);if(k%2)afterImage(1-s,[.12,.34,.6],1.2*slow,[-u[0]*d,.02,-u[1]*d])}
     if(!BW)arena.stop=.5;try{drawArena(now,dt*slow)}catch(e){end()}};requestAnimationFrame(step)}
 /* every short shout in a fight (they are pushed as {call:1}) becomes a tag; the big ones get the big treatment */

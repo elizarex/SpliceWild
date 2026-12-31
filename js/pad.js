@@ -31,7 +31,9 @@ function pzCtx(){
   if(mode==='world')return typeof WV!=='undefined'&&WV.on&&!room?'drive':'walk';return'games'}
 /* ---------- holding keys down for it ---------- */
 const pzDown=(k,to)=>{if(PZ.keys[k])return;PZ.keys[k]=to||document.body;gpSend('keydown',k,PZ.keys[k])},pzUp=k=>{const t=PZ.keys[k];if(!t)return;delete PZ.keys[k];gpSend('keyup',k,t)},pzAllUp=()=>{for(const k of Object.keys(PZ.keys))pzUp(k)};
-const pzHit=(k,to)=>{const e=gpSend('keydown',k,to);gpSend('keyup',k,to);return e};
+/* the browser closes a window for a real Esc only. For ours, nobody would ever hear of it, and you would sit in there for good: so it is told */
+const pzHit=(k,to)=>{const d=k==='Escape'?pzTop():null,e=gpSend('keydown',k,to);gpSend('keyup',k,to);
+  if(d&&d.tagName==='DIALOG'&&d.open&&d.isConnected&&pzTop()===d&&!e.defaultPrevented&&d.dispatchEvent(new Event('cancel',{cancelable:true}))&&d.open)d.close();return e};
 /* ---------- menus: the nearest thing in that direction ---------- */
 const pzBox=()=>pzTop()||(!$('sheet').hidden?$('panel'):!$('talk').hidden?$('talk'):mode==='title'?$('title'):mode==='battle'?$('battle'):document.body);
 const pzThings=box=>[...box.querySelectorAll('button:not(:disabled),input:not(:disabled),select,textarea,a[href],[tabindex="0"]')].filter(e=>e.getClientRects().length&&e.id!=='seed'&&!e.closest('[inert],.cb-ghost')&&(e.tabIndex>=0||e.matches('.cc-chip,.cc-cut,.wr-item,.cc-tab')));

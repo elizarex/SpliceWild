@@ -31,3 +31,4 @@
 #wr-room .wr-item:hover{background:#214854}#wr-room .wr-item.on{border-color:#ffd75f;background:#24555f;box-shadow:0 0 0 2px #ffd75f}
 #wr-room footer{position:absolute;left:0;right:0;bottom:0;height:44px;display:flex;align-items:center;justify-content:center;gap:34px;background:#050408;font-size:15px}
 .wr-door{margin:10px 0;font-size:1.15em}
+#wr-room .wr-out{padding:6px 18px;min-height:32px;font-weight:800}

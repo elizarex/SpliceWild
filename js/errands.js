@@ -70,5 +70,6 @@
     (S.midnightPost??={})[q.id]=k+1;
     questMarks();
     questPay(k===0?{coins:25*(q.c+1)}:{bag:[{tonic:1},{gring:1},{revive:1}][q.c]});
+    if(q.id==='painter'&&k===1&&typeof sfPostageDue==='function')await sfPostageDue(n);
   };
 }

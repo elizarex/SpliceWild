@@ -323,7 +323,7 @@ async function defend(q){
 const SEAL={gain:[.1,.085,.072],panic:[.082,.096,.11],yank:[.04,.065,.09],cool:.78};
 async function seal(q){
   const c=B.b.a(1).c,P=arena.pose[1],M=arena.mon[1],a=body(0),z=mid(1),gold=q.id==='gring',tm=S.timing||'normal',ez=tm==='relaxed'?.8:1,still=isStill.matches,wide=clamp((M?M.top:1)*.62,.62,1.05),hue=gold?[1,.85,.35]:[.55,.9,1],V=axes(1);
-  const H=arena.hoop={k:q.id,x:a.x,y:a.y,z:a.z,r:.2,rx:0,ry:0,rz:0,th:1,sh:0};arena.real=1;arena.lock=0;cut('crew',0,{dim:1});crew(0,'point',700);await wait(260);cut('ring',1,{dim:.8});snd('dash');act(1,'look',500);
+  const H=arena.hoop={k:q.id,x:a.x,y:a.y,z:a.z,r:.2,rx:0,ry:0,rz:0,th:1,sh:0};arena.real=1;arena.lock=0;cut('crew',0,{dim:1});crew(0,'point',700);await wait(260);if(window.szWind)await szWind(q,H,a,z);cut('ring',1,{dim:.8});snd('dash');act(1,'look',500);
   await tween(420,u=>{H.x=a.x+(z.x-a.x)*u;H.y=a.y+(z.y+.9-a.y)*u+Math.sin(u*3.14)*1.5;H.z=a.z+(z.z-a.z)*u;H.rx=u*12.566;H.r=.2+u*.25});
   await tween(190,u=>{H.r=.45+(wide+.12-.45)*u;H.y=z.y+.9*(1-u)});snd('block');cry(c,'hurt');act(1,'startle',600);burst(z,'Magic',12);arena.punch=.8;dustWall(z.x,z.z,.7,1);
   let v=.4,red=0,lv=0,last=bpNow(),t0=last,yank=last+1700,pull=0,lastPush=0,alive=true,rest=false;const rk=q.panic*(tm==='relaxed'?.8:1);
@@ -344,7 +344,7 @@ async function seal(q){
     if(hotNow&&!still&&Math.random()<dt*9){const f=front(z,.4);emote(arena.sol,f.x+(Math.random()-.5)*.8,f.y+.5,f.z,'vein',[1,.25,.2],{size:.24,life:.4,vy:1.2})}
     if(v>=1){gems[lv].className='on';lv++;arena.lock=lv;snd('lock',lv);arena.stop=.07;arena.punch=.9;ring(1,hue,true);red*=.4;if(lv<3){pow(1,'lock',false);v=.4;t0=now+200;yank=now+1500;said='';cry(c,lv===1?'hurt':'angry');act(1,'flinch',500);crew(0,'nod',500)}else return res('ok')}
     if(red>=1)return res('panic');if(v<=0)return res('dry');bpFrame(step)};bpFrame(step)});
-  alive=false;press=null;removeEventListener('pointerup',up);removeEventListener('pointercancel',up);$('acts').replaceChildren();H.sh=0;
+  alive=false;press=null;removeEventListener('pointerup',up);removeEventListener('pointercancel',up);$('acts').replaceChildren();H.sh=0;if(window.szBeats)await szBeats(how,z,H);
   if(how==='ok'){
     pow(1,'seal',true);line('Sealed!',0);dim(.35,hue);arena.lines=.3;crew(0,'cheer',1500);cry(c,'faint',{vol:.6});act(1,'spin',620);const s0=P.s,r0=H.r,y0=H.y;
     await tween(620,u=>{P.s=Math.max(.02,s0*(1-u*u));P.flash=.4+u*.6;H.r=r0+(.17-r0)*u*u;H.th=1+u*.5;H.y=y0+u*.35;H.ry+=.35;H.rz=0;H.rx=0});P.fade=1.1;burst({x:z.x,y:H.y,z:z.z},'Magic',26);snd('boom');arena.shake=still?0:.25;const y1=H.y;cut('high',1,{dim:.6,tint:hue});
