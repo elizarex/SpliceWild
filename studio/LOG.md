@@ -87,3 +87,5 @@ Codex hands back monster joints, 30 directional poses, Brawl defense, arena sizi
 2026-12-31 Codex hands back Brawl and Studio. Edge combat, studio round trip, tracking fixtures and stadium reload tested. Review overlapping kicks and low-confidence frames.
 2026-12-31 Codex resumes Brawl and Studio QA and refinement, codex/flow-tracking.
 2026-12-31 Codex returns Flow and Studio after twelve passes. See PR 38 for coverage and remaining occlusion limits.
+- 2026-12-31, Claude, six save slots (js/slots.js before game.js, hooks in game.js, ui.js, skin_menu.js; tests/slots.py). Branch claude/slots. Done.
+- 2026-12-31, Claude, bag items usable (js/usebag.js), Brawl pause (js/brawlpause.js), intro names and the held K.O. (js/plates.js), tests/evening.py. Done.

@@ -5,14 +5,14 @@ function resize(){vw=innerWidth;vh=innerHeight;sizeGL(vw,vh);sizeView(V,X)}
 addEventListener('resize',resize);resize();
 
 /* ---------- saving: this browser first, the player's private cloud copy when signed in ---------- */
-const KEY='splicewild.save';let cloud=null,cloudT=0,cloudBusy=false,saveT=0,cloudState='';
+let KEY=sltKey(SLOT)/* js/slots.js moves it */;let cloud=null,cloudT=0,cloudBusy=false,saveT=0,cloudState='';
 const readLocal=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
 let localOk=true;
 /* what gets saved: indoors, you stand at the door outside */
 const snapshot=()=>room?{...S,x:room.ox,y:room.oy}:S;
 function save(now){
   if(!S)return;clearTimeout(saveT);
-  const f=()=>{S.t=Date.now();const j=JSON.stringify(snapshot());try{localStorage.setItem(KEY,j);localOk=true}catch(e){localOk=false}
+  const f=()=>{S.t=Date.now();const j=JSON.stringify(snapshot());localOk=sltWrite(SLOT,j);if(!localOk&&!cloud&&!save.told){save.told=1;toast('This browser has no room left for saves. Copy a save code in Options before you leave.')}
     if(cloud&&!cloudBusy&&(now===true||Date.now()-cloudT>20000)){cloudBusy=true;cloudT=Date.now();cloud.set({json:j,t:S.t}).then(()=>cloudState='ok').catch(()=>cloudState='fail').finally(()=>cloudBusy=false)}};
   now===true?f():saveT=setTimeout(f,500);
 }
@@ -20,8 +20,7 @@ const saveInfo=()=>cloudState==='ok'?'The game saves by itself, in this browser 
 addEventListener('visibilitychange',()=>{if(document.hidden&&S&&mode!=='title'){/* a weapon off the arena floor is not yours to keep */const f=BW&&BW.f[0],c=f&&f.own!==undefined&&f.c,w=c&&c.w;if(c)c.w=f.own||undefined;save(true);if(c)c.w=w}});
 async function linkCloud(){
   try{if(!window.claude||!claude.use)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
-    const ref=db.doc('data/users/'+id+'/save'),snap=await ref.get();const d=snap.exists?snap.data():null,l=readLocal();cloud=ref;cloudState='ok';
-    if(d&&d.json&&(!l||d.t>(l.t||0)+1000)&&mode==='title'&&!S){const g=JSON.parse(d.json);try{localStorage.setItem(KEY,d.json)}catch(e){}pending=g;showContinue()}
+    await sltLink(db,id);if(mode==='title'&&!S&&!sltDlg)sltTitle();
   }catch(e){cloudState='fail'}
 }
 
@@ -31,11 +30,9 @@ const WORDS=[['mossy','salty','velvet','rusty','sleepy','electric','honey','croo
 const newSeed=()=>live.pick(WORDS[0])+'-'+live.pick(WORDS[1])+'-'+live.int(10,99);
 function setTitleSeed(s){tSeed=s;tSpecies=makeSpecies(s||'island')}
 function showContinue(){const b=$('btnContinue');b.hidden=!pending;if(pending)b.textContent=`Continue on ${pending.name||'your island'}`}
-function toTitle(){if(room){room=null;clearEnts();actScene=worldScene;worldScene.add(glow.mesh,emo.mesh)}glow.list=[];emo.list=[];sneaking=sneakTog=false;S=null;W=null;mode='title';$('hud').hidden=true;$('title').hidden=false;pending=readLocal();showContinue();$('seed').value=newSeed();setTitleSeed($('seed').value)}
+function toTitle(){if(room){room=null;clearEnts();actScene=worldScene;worldScene.add(glow.mesh,emo.mesh)}glow.list=[];emo.list=[];sneaking=sneakTog=false;S=null;W=null;mode='title';$('hud').hidden=true;$('title').hidden=false;sltTitle();$('seed').value=newSeed();setTitleSeed($('seed').value)}
 $('seed').oninput=e=>setTitleSeed(e.target.value.trim());$('btnDice').onclick=()=>{$('seed').value=newSeed();setTitleSeed($('seed').value)};
-$('btnContinue').onclick=()=>{const was=S;try{if(pending)loadGame(pending)}catch(e){S=was;$('titleNote').textContent='That save is damaged and was not opened. It has been left as it is.'}};
-let sureNew=false;
-$('btnNew').onclick=()=>{if(pending&&!sureNew){sureNew=true;$('btnNew').textContent='Replace your saved island?';setTimeout(()=>{sureNew=false;$('btnNew').textContent='New island'},4000);return}sureNew=false;$('btnNew').textContent='New island';newGame($('seed').value.trim()||newSeed())};
+$('btnContinue').onclick=()=>{const l=sltLatest();if(l)sltPlay(l.n)};$('btnSlots').onclick=()=>sltOpen('load');$('btnNew').onclick=()=>sltNew();
 
 const heightAt_=(x,y)=>W.hgt[y*(WW+1)+x]||0;
 function bootWorld(w){
@@ -273,7 +270,7 @@ function frame(now){
   now-=bpOffset();
   const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
   try{musicTick()}catch(e){if(!frame.merr){frame.merr=1;console.error(e)}}
-  theme();try{if(rl)drawRally(now,dt);else if(film)drawFilm(now);else if(mode==='title')drawTitle(now,dt);else if(arena.on)drawArena(now,dt);else if(W){update(dt);if(arena.on||!W)return;room?drawRoom(now,dt):drawWorld(now,dt);actButton();drawMini(now)}}catch(e){if(!frame.err){frame.err=1;console.error(e)}}
+  theme();try{if(rl)drawRally(now,dt);else if(film)drawFilm(now);else if(mode==='title')drawTitle(now,dt);else if(arena.on)drawArena(now,dt);else if(W){update(dt);if(arena.on||!W)return;room?drawRoom(now,dt):drawWorld(now,dt);actButton();drawMini(now);sltPic(now)}}catch(e){if(!frame.err){frame.err=1;console.error(e)}}
   finally{requestAnimationFrame(frame)}
 }
 /* this one is for keyboards and mice */
@@ -281,8 +278,8 @@ const pcOnly=()=>matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-point
 function start(d){
   if(pcOnly()){document.body.replaceChildren(el('div',{id:'pconly'},el('h1','Splicewild'),el('p','This is a PC game. Open it on a computer with a keyboard and mouse.'),el('p.tiny','Your monsters will wait. Most of them are asleep anyway.')));return}
   if(!R3){$('title').classList.add('nogl');$('titleNote').textContent='This game draws in 3D and your browser has WebGL turned off. Turn on hardware acceleration, or try another browser.';$('btnNew').disabled=true;return}
-  toTitle();linkCloud();if(d&&d.resume&&pending)loadGame(pending);
+  toTitle();linkCloud();if(d&&d.resume){const s=d.slot>=1&&d.slot<=SLT_N&&sltRead(d.slot)||sltLatest();if(s&&!s.bad)sltPlay(s.n)}
   requestAnimationFrame(frame);if(document.fonts&&document.fonts.load)document.fonts.load('20px "Chakra Petch"').catch(()=>{});
 }
-try{window.claude?.hot?.snapshot(()=>({resume:!!S}))}catch(e){}
+try{window.claude?.hot?.snapshot(()=>({resume:!!S,slot:SLOT}))}catch(e){}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

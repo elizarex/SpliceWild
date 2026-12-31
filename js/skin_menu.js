@@ -61,7 +61,7 @@ const SKM={
   let P_=null;const free=()=>isFree()&&!$('vn')&&!$('film')&&!$('snap')&&!$('chase')&&!$('rally')&&!P_;
   const off=()=>{if(!P_)return;P_.remove();P_=null;keys.clear();if(mode==='pause')mode='world'};
   window.skPause=()=>{if(!free()||!S)return;mode='pause';keys.clear();P.path=[];const g=nextGoal(),B_=(n,f,c='')=>el('button'+c,{onclick:f},n);
-    P_=el('div',{id:'skpause',role:'dialog','aria-modal':'true','aria-label':'Paused'},el('div.bd',el('h2','Pause'),el('p',g?tx(g[2]):'Every goal is done.'),el('div.st',B_('Carry on',off,'.coral'),B_('Options',()=>{off();settingsPanel()}),B_('Save',()=>{off();save(true);toast('Saved.')}),B_('Title screen',()=>{off();save(true);toTitle()}))));
+    P_=el('div',{id:'skpause',role:'dialog','aria-modal':'true','aria-label':'Paused'},el('div.bd',el('h2','Pause'),el('p',g?tx(g[2]):'Every goal is done.'),el('div.st',B_('Carry on',off,'.coral'),B_('Options',()=>{off();settingsPanel()}),B_('Save',()=>{off();sltOpen('play')}),B_('Title screen',()=>{off();save(true);toTitle()}))));
     document.body.append(P_);P_.querySelector('button').focus()};
   addEventListener('keydown',e=>{
     if(P_){if(P_.skKey&&P_.skKey(e)){e.preventDefault();e.stopImmediatePropagation();return}if(e.key==='Enter'||e.key===' '){e.stopImmediatePropagation();return}e.preventDefault();e.stopImmediatePropagation();if(e.key==='Escape'){if(!e.repeat)off();return}
