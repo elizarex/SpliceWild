@@ -1,5 +1,5 @@
 // Monster sparring study. Contact frames at 60 Hz, alternating sides and bent-arm targets.
-const rsBeats=[[40,0,1,0],[58,0,-1,1],[80,0,1,2],[124,1,-1,0],[143,1,1,1],[166,1,-1,3],[222,0,-1,1],[242,0,1,0],[261,0,-1,3]];
+const rsBeats=[[40,0,1,0,'block'],[58,0,-1,1,'duck'],[74,1,1,2,'counter'],[126,1,-1,0,'weave'],[144,1,1,1,'block'],[165,1,-1,3,'heavy'],[218,0,-1,1,'block'],[237,0,1,0,'weave'],[258,1,-1,3,'counter']];
 const rsV=(x,y,z)=>new THREE.Vector3(x,y,z);
 function rsSolve(a,target,pole){
   const [b,c]=a.userData.j;
@@ -27,19 +27,35 @@ function rsActor(m,i){
     const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
     const wave=(v,a,b,c)=>ease((v-a)/(b-a))*(1-ease((v-b)/(c-b)));
     let reach=0,twist=0,fold=.11,tilt=0,hit=0,head=0,load=.066,roll=0;
+    let guard=0,dip=0,slip=0,follow=0;
     const punches=[0,0],height=[0,0],hooks=[0,0];
-    for(const [frame,who,hand,kind] of rsBeats){
+    for(const [frame,who,hand,kind,def] of rsBeats){
       const t=f-frame,w=[3,5,6,8][kind],u=t<0?t:Math.max(0,t-w);
       if(who===i){
-        const p=wave(u,-10,0,12), wind=wave(t,-14,-7,0);
+        const big=i===1&&kind>=2;
+        const p=wave(u,big?-13:-10,0,big?18:12), wind=wave(t,big?-23:-14,big?-12:-7,0);
+        if(big){
+          load+=.055*wind+.028*p;
+          twist+=hand*(.38*wind-.18*p);
+          fold+=.23*wind+.08*p;reach-=.068*wind;
+          follow+=wave(u,0,6,20);
+        }
         const arm=hand===1?1:0;
         punches[arm]+=p;height[arm]+=p*[.08,.04,-.22,.12][kind];hooks[arm]+=p*(kind===3?1:0);
         twist-=hand*(.73*p-.43*wind);fold+=.19*p-.15*wind;
         reach+=.15*p-.067*wind;load+=.066*wind+(kind===2?.095*p:0);
         tilt-=hand*.14*p;
       }else{
+        if(def==='block'){
+          guard+=wave(t,-11,-1,13);reach-=.054*wave(u,0,4,12);load+=.07*wave(u,0,4,13);continue;
+        }
+        if(def==='duck'||def==='weave'){
+          const avoid=wave(t,-12,-1,14);
+          dip+=avoid*(def==='duck'?1:.59);slip+=avoid*hand;
+          twist-=hand*.38*avoid;tilt+=hand*.38*avoid;continue;
+        }
         const shock=ease((t+1)/2)*(1-ease(u/8)),back=wave(u,0,6,kind===3?27:15);
-        const a=kind===3?1.28:kind===0?.61:.9;
+        const a=kind===3?1.5:kind===0?.61:.9;
         hit+=shock;head+=a*(shock*.45+wave(u,1,7,18));
         fold+=(kind===2?.58:-.39)*a*back;reach-=.13*a*back;
         twist-=hand*.52*a*back;tilt+=hand*.24*back;
@@ -47,11 +63,15 @@ function rsActor(m,i){
       }
     }
 
+    load+=.105*dip+.04*guard;
+    fold+=.53*dip+.12*guard+.14*follow;
+    reach+=-.09*dip+.035*follow;
     const shift=(a,b,c,d)=>ease((f-a)/(b-a))-ease((f-c)/(d-c));
     const feet=[shift(15,29,88,99)+shift(106,118,183,194)+shift(201,216,288,302),
       shift(6,19,83,94)+shift(100,111,177,188)+shift(192,205,280,294)];
     const avg=(feet[0]+feet[1])/2;
     m.position.x=side*(-.87+.32*avg+reach*.62);
+    load=Math.min(load,.174);
     const bounce=.018*Math.sin(f*.17+i*2);
     I.rotation.set(fold,twist,tilt,'YXZ');
     const pivot=rsV(0,hip,0).applyEuler(I.rotation);
@@ -67,7 +87,7 @@ function rsActor(m,i){
       return target;
     });
     I.position.copy(rsV(0,heightY,0).sub(pivot).multiplyScalar(r.n));
-    r.head.scale.setScalar(.86);r.head.rotation.set(-.55*head-.46*fold,.1-.58*twist,.23*roll);
+    r.head.scale.setScalar(.86);r.head.rotation.set(-.58*dip-.55*head-.46*fold,.1-.58*twist,.23*roll);
     r.face(hit>.35?'hurt':'normal');
     for(const [j,a] of legs.entries()){
       a.position.copy(sockets[j]).sub(hipPivot).applyQuaternion(inv).add(hipPivot);
@@ -90,6 +110,9 @@ function rsActor(m,i){
     for(const [j,a] of [r.armR,r.armL].entries()){
       const p=punches[j],s=j?1:-1;
       const goal=rsV(s*(.16-.14*p+.12*hooks[j]),a.position.y-.087+.09*p+height[j]-.07*hit,.255+.42*p);
+      goal.y+=guard*.21-.09*dip;
+      goal.x+=slip*.08;
+      goal.z+=guard*.10;
       goal.sub(rsV(0,hip,0)).applyQuaternion(I.quaternion.clone().invert()).add(rsV(0,hip,0));
       rsSolve(a,goal,rsV(s*(.46+hooks[j]),-1,.1));
       const wrist=a.userData.j[1];

@@ -73,3 +73,4 @@
 
 **Claude, Dec 30, evening.** `claude/studio-live`, claimed and returned: `pad.js`, `animuse.js` (new), `animstudio.js`, `animcore.js`, `tollgate.js` (new), `progress.js` (new), `movie.js` (new), `nightline*.js` (new), `library*.js` (new), the book part of `hlshops.js`, two hooks in `rooms.js` (`R.light`, `R.eye`). All live. Next desk: Codex, `docs/OVERHAUL.md`.
 **Codex** claims docs/OVERHAUL.md, tests/reaction-study.cjs and tests/reaction-pose.js on codex/reaction-study. Preview only.
+**Codex** claims js/rushread.js, index.html load hook, tests/rushread.cjs and the existing reaction study for Brawl mixups.
