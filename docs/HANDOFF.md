@@ -1,4 +1,5 @@
 # Handoff, 30 December, 18:00
+- **Windows program (30 December, 21:00):** `desktop/`, Electron, see its README. Portable 0.1.0 is built. The installer has to be built on Windows. Not yet started on a real Windows PC. The live page is `claude/studio-live` at 8f9d134, version 1798681103-9d21.
 - **The live game on claude.ai is `claude/studio-live`.** To go back: 1798668436-985c (before the book shop), 1798665934-2095 (before the buses), 1798648137-0dbc (this morning).
 - **Claude is away until Monday 4 January. Codex has the battle system.**
 - **Video to rig (live):** `animclip.js` (every file format), `animbody.js` (3D people, finding moves), `animfind.js` (elbows and knees from limb length, loose heads), `animvideo.js`, `animpoints.js`.
