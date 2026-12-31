@@ -36,9 +36,24 @@ function bfChase(f){
 /* ---------- one pose melts into the next ---------- */
 {const keys=Object.keys(zeroPose()).filter(k=>k!=='face'),turn=new Set(['rx','ry','rz','aR','aL','lA','lB','hy']),mem=new WeakMap(),o=Rig.prototype.apply,T2=Math.PI*2;
 Rig.prototype.apply=function(p,t,L){
-  const w=BW;if(!w||w.cine||isStill.matches||window.BF_OFF||this!==rigOf(0)&&this!==rigOf(1))return o.call(this,p,t,L);
+  const w=BW;if(!w||w.cine||isStill.matches||window.BF_OFF)return o.call(this,p,t,L);
+  const side=this===rigOf(0)?0:this===rigOf(1)?1:-1;if(side<0)return o.call(this,p,t,L);
+  const f=w.f[side],a=f.st==='atk'&&f.atk;
+  if(a&&!a.air&&f.y<=.02){
+    // Load the legs first. The hips lead the shoulders through contact.
+    const u=clamp01(f.t/a.u),release=1-clamp01((f.t-a.u)/(a.a+a.r)),load=Math.sin(PI*u);
+    const hand=(a.n==='l2'?-1:1)*(side?-1:1)*(a.hv?1:.72);
+    const drive=u*u*u*release;
+    p.s-=.055*load;p.kA+=.09*load;p.kB+=.07*load;
+    p.hip+=hand*(.15*u*u*release-.08*load);
+    p.ry+=hand*(.19*drive-.11*load);p.hy-=hand*.08*drive;
+    // Hands recoil before the trunk settles. A miss carries farther.
+    const back=clamp01((f.t-a.u)/(f.hit?.085:.15)),snap=u*u*u*(1-back*back*(3-2*back));
+    p.aR-=.12*snap;p.aL-=.08*snap;
+    p.eR+=.16*(drive-snap);p.eL+=.12*(drive-snap);
+  }
   let h=mem.get(this);if(!h){h={last:zeroPose(),from:zeroPose(),clip:this.clip,t0:-9,d:.07,n:0};mem.set(this,h)}
-  const now=arena.clock;if(now-h.at>.25)h.n=0;h.at=now;
-  if(this.clip!==h.clip){const c=this.clip;h.clip=c;h.t0=now;h.d=c?Math.min(.075,c.d*.22):.12;for(let i=0;i<keys.length;i++)h.from[keys[i]]=h.last[keys[i]]}
+  const now=arena.clock;if(h.w!==w||now-h.at>.25)h.n=0;h.w=w;h.at=now;
+  if(this.clip!==h.clip){const c=this.clip;h.clip=c;h.t0=now;h.d=a?clamp(a.u*.55,.022,.06):f.st==='hurt'||f.st==='air'?.032:c?clamp(c.d*.22,.03,.075):.1;for(let i=0;i<keys.length;i++)h.from[keys[i]]=h.last[keys[i]]}
   const u=(now-h.t0)/h.d;if(h.n&&u>=0&&u<1){const k=1-u*u*(3-2*u);for(let i=0;i<keys.length;i++){const q=keys[i];let d=h.from[q]-p[q];if(turn.has(q)&&(d>Math.PI||d<-Math.PI))d-=Math.round(d/T2)*T2;p[q]+=d*k}}
   for(let i=0;i<keys.length;i++)h.last[keys[i]]=p[keys[i]];h.n=1;return o.call(this,p,t,L)}}

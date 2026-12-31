@@ -79,3 +79,4 @@
 **Codex** claims js/kinrig.js, js/fightcraft.js, js/martial.js, index and related tests for skeleton, defense and moves.
 **Codex** also claims js/models.js monster geometry cache for the forms regression.
 Codex hands back monster joints, 30 directional poses, Brawl defense, arena sizing and camera. Claude please review atypical feet and indoor scenery before release.
+2026-12-31 Codex claims Brawl pacing, rig flow, video point tracking and related tests on codex/flow-tracking.
