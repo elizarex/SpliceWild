@@ -125,7 +125,7 @@ const axFind=(()=>{
     /* elbows and knees: the way through a bent arm cuts the corner, so the bend is worked out from how long the arm is when it is straight */
     const nth=(a,q)=>a.length?a.sort((x,y)=>x-y)[Math.floor((a.length-1)*q)]:0;for(const[S,limbs,least,bend]of[[0,[[3,4],[5,6]],.3,1],[1,[[7,8],[9,10]],.36,-1]]){const ch=[],run=[];for(let k=0;k<N;k++)if(all[k]&&pts[k]?.[S])for(const[,h_]of limbs)if(pts[k][h_]){ch.push(Math.hypot(pts[k][h_][0]-pts[k][S][0],pts[k][h_][1]-pts[k][S][1])/all[k].sc);if(all[k].run?.[h_])run.push(all[k].run[h_]/all[k].sc)}
       const long=Math.max(least,nth(ch,.93),nth(run,.75)*.94);for(const[e,h_]of limbs){const side=[];for(let k=0;k<N;k++){const P=pts[k],a=P?.[S],b=P?.[h_],m=P?.[e];if(!a||!b){side.push(0);continue}const dx=b[0]-a[0],dy=b[1]-a[1],c=Math.hypot(dx,dy)||1;side.push(m?((m[0]-a[0])*dy-(m[1]-a[1])*dx)/c/all[k].sc:0)}
-        for(let k=0;k<N;k++){const P=pts[k],a=P?.[S],b=P?.[h_];if(!a||!b||!all[k])continue;let v=0;for(let d=-3;d<=3;d++)v+=(side[k+d]||0);/* forward for an elbow, back for a knee, unless the picture clearly shows the other way */const s=Math.abs(v)>.12?Math.sign(v):-front*bend,L=long*all[k].sc,dx=b[0]-a[0],dy=b[1]-a[1],c=Math.min(L*.999,Math.hypot(dx,dy)||1),r=Math.sqrt(Math.max(0,L*L-c*c))/2,q=Math.hypot(dx,dy)||1;P[e]=[(a[0]+b[0])/2+dy/q*r*s,(a[1]+b[1])/2-dx/q*r*s]}}}
+        for(let k=0;k<N;k++){const P=pts[k],a=P?.[S],b=P?.[h_];if(!a||!b||!all[k])continue;let v=0;for(let d=-3;d<=3;d++)v+=(side[k+d]||0);/* forward for an elbow, back for a knee, unless the picture clearly shows the other way */const s=Math.abs(v)>.12?Math.sign(v):-front*bend,L=long*all[k].sc,dx=b[0]-a[0],dy=b[1]-a[1],c=Math.min(L*.999,Math.hypot(dx,dy)||1),r=Math.sqrt(Math.max(0,L*L-c*c))/2,q=Math.hypot(dx,dy)||1;P[e]=axBend(a,b,P[e],[(a[0]+b[0])/2+dy/q*r*s,(a[1]+b[1])/2-dx/q*r*s],L)}}}
     const soft=pts.map((P,k)=>P&&P.map((c,j)=>{if(!c)return null;/* a hand that is on its way is left alone: smoothing would shorten the blow */const a=k&&shot(k-1)===shot(k)&&pts[k-1]?.[j]||c,b=k<N-1&&shot(k+1)===shot(k)&&pts[k+1]?.[j]||c;const q=Math.max(0,Math.min(1,Math.hypot(b[0]-a[0],b[1]-a[1])/2/(all[k].sc*.09)-.35)),g=2+q*6;return[(a[0]+c[0]*g+b[0])/(g+2)/w,(a[1]+c[1]*g+b[1])/(g+2)/h]}));
     /* ---------- the blows: much movement, then all at once much less ---------- */
     const mv=move.slice().sort((a,b)=>a-b),mm=mv[N>>1]||.5,hi=mv[Math.floor(N*.9)]||1,score=move.map((e,k)=>{if(cuts.includes(k)||cuts.includes(k-1))return 0;const f=(move[k+1]??e)+(move[k+2]??e),p=Math.max(e,move[k-1]||0);return Math.max(0,p-mm)*Math.max(0,1.15-f/2/(p+.2))}),gap=o.gap||5,hits=[];
@@ -152,3 +152,88 @@ const axFind=(()=>{
     const out=[];for(const k in T){const a=T[k];/* no half turns between two frames */for(let i=1;i<a.length;i++)if(/^[al]/.test(k)&&Math.abs(a[i][1]-a[i-1][1])>4)a[i][1]=a[i-1][1];for(const[t,v]of thin(a,/^[yz]$/.test(k)?.03:.06))out.push([t,k,Math.round(v*1e3)/1e3])}return out}
   return{take,angles,keys,thin,frameOf,shift,stage}
 })();
+
+// Learn the selected torso's colour distribution from this clip only.
+// Keep a fixed seed so an overlap cannot teach the tracker a second costume.
+function axAnchor(F,w,h,target,cuts){
+  const [l,t,r,b]=target.box,H=Math.max(8,(b-t)*h),W=Math.max(6,(r-l)*w);
+  const key=(d,i)=>(d[i]>>5)*64+(d[i+1]>>5)*8+(d[i+2]>>5);
+  const seed=F[target.k],fg=new Float32Array(512),bg=new Float32Array(512);
+  const X=(l+r)*w/2,Y=t*h+H*.38,rx=Math.max(2,Math.round(W*.22)),ry=Math.max(2,Math.round(H*.16));
+  for(let y=Math.max(0,Math.floor(Y-H*.55));y<Math.min(h,Y+H*.72);y++)
+    for(let x=Math.max(0,Math.floor(X-W));x<Math.min(w,X+W);x++){
+      const bin=key(seed,(y*w+x)*4);
+      if(Math.abs(x-X)<=rx&&Math.abs(y-Y)<=ry)fg[bin]++;
+      else if(x<l*w||x>r*w||y<t*h||y>b*h)bg[bin]++;
+    }
+  const total=h=>h.reduce((a,b)=>a+b,0)||1;
+  const nf=total(fg),nb=total(bg);
+  const overlap=fg.reduce((v,n,i)=>v+Math.min(n/nf,bg[i]/nb),0);
+  if(overlap>.91)return Array(F.length).fill(null);
+  const weights=fg.map((n,i)=>n/(n+.32*bg[i]+1));
+  const out=Array(F.length).fill(null);
+  for(const dir of [1,-1]){
+    let x=X,y=Y,vx=0,vy=0,base=0,lost=0;
+    for(let k=target.k;k>=0&&k<F.length;k+=dir){
+      if(k!==target.k&&cuts.includes(dir>0?k:k+1))break;
+      const d=F[k],radius=k===target.k?0:Math.ceil(H*(.28+.09*lost)),step=Math.max(1,Math.floor(H/24));
+      let best=-Infinity,bx=x,by=y,raw=0;
+      for(let j=-radius;j<=radius;j+=step)for(let i=-radius;i<=radius;i+=step){
+        const u=Math.round(x+vx+i),v=Math.round(y+vy+j);
+        if(u<rx||v<ry||u+rx>=w||v+ry>=h)continue;
+        let score=0,n=0;
+        for(let a=v-ry;a<=v+ry;a+=step)for(let c=u-rx;c<=u+rx;c+=step){score+=weights[key(d,(a*w+c)*4)];n++}
+        const value=score/n-.55*Math.hypot(i,j)/H;
+        if(value>best){best=value;bx=u;by=v;raw=score/n}
+      }
+      if(k===target.k)base=raw;
+      if(base<.095)break;
+      if(raw<base*.38){if(++lost>4)break;vx*=.6;vy*=.6;continue}
+      lost=0;vx=.5*(bx-x)+.35*vx;vy=.5*(by-y)+.35*vy;x=bx;y=by;
+      out[k]={x,y,H,W,score:Math.min(1,raw/base),box:[Math.max(0,x-W*.6),Math.max(0,y-H*.41),Math.min(w-1,x+W*.6),Math.min(h-1,y+H*.67)]};
+    }
+  }
+  return out;
+}
+function axInside(P,A,w,h){
+  if(!A||!P?.[0]||!P[1])return false;
+  const dx=P[0][0]*w-A.x,dy=P[0][1]*h-A.y;
+  return Math.hypot(dx,dy)<A.H*.34&&Math.abs(P[1][0]*w-A.x)<A.H*.49;
+}
+// Blend an observed bend with the length solution. Never force a foreshortened
+// limb to reach its maximum length in the image plane.
+function axBend(a,b,m,fit,L){
+  if(!m||Math.hypot(m[0]-a[0],m[1]-a[1])>L*.79||Math.hypot(m[0]-b[0],m[1]-b[1])>L*.79)return fit;
+  const mix=Math.min(.82,Math.max(.25,Math.hypot(fit[0]-m[0],fit[1]-m[1])/L*2));
+  return fit.map((x,i)=>x+(m[i]-x)*mix);
+}
+
+// Only bridge brief losses bracketed by two readings from the same shot.
+// Interpolate relative to the moving torso, never across a change of fighter.
+function axBridge(rows,anchors,times,cuts,w,h){
+  const estimated=new Map();
+  for(let j=3;j<=10;j++){
+    let left=-1;
+    for(let k=0;k<rows.length;k++){
+      if(cuts.includes(k)||!anchors[k])left=-1;
+      const P=rows[k];
+      if(!P?.[j]||!anchors[k])continue;
+      if(left>=0&&k-left>1&&times[k]-times[left]<=.16){
+        const a=rows[left],root=j<7?0:1;
+        const start=a[j].map((v,i)=>v-a[root][i]),end=P[j].map((v,i)=>v-P[root][i]);
+        if(Math.hypot((start[0]-end[0])*w,(start[1]-end[1])*h)<anchors[k].H*.32){
+          for(let n=left+1;n<k;n++){
+            if(!rows[n]?.[root])continue;
+            const t=(times[n]-times[left])/(times[k]-times[left]);
+            rows[n][j]=start.map((v,i)=>rows[n][root][i]+v*(1-t)+end[i]*t);
+            delete rows[n].a;
+            if(!estimated.has(n))estimated.set(n,[]);
+            estimated.get(n).push(j);
+          }
+        }
+      }
+      left=k;
+    }
+  }
+  return estimated;
+}
