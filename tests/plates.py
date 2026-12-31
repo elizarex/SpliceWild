@@ -15,7 +15,7 @@ with sync_playwright() as p:
         if m=='classic':
             for i in range(60):
                 pg.keyboard.press('z');pg.wait_for_timeout(180)
-                if E("()=>SAW.includes('BREAK')"):break
+                if E("()=>SAW.includes('BREAK')"):D and pg.screenshot(path=f'{D}/ko_classic.png');break
         else:pg.wait_for_timeout(1500)
         pass;s=E("()=>SAW");ok(m+': the call',any('FIGHT' in q for q in s),s[:8]);ok(m+': a tag',any(q.startswith('tag') for q in s));ok(m+': the last one breaks',s.count('BREAK')==1,s.count('BREAK'))
         pg.wait_for_timeout(2500);E("()=>{for(let i=0;i<4;i++)$('talk').hidden||$('talk').click()}");pg.wait_for_timeout(3500);E("()=>{if(B)try{OFF()}catch(e){}}");pg.wait_for_timeout(900);ok(m+': nothing left on the screen',E("()=>vqFx.querySelectorAll('.big,.call,.tag,.hits,canvas').length")==0)
