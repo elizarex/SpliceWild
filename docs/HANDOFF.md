@@ -1,6 +1,3 @@
-# Handoff, 30 December, 18:00
-- **Windows program (30 December, 21:00):** `desktop/`, Electron, see its README. Portable 0.1.0 is built. The installer has to be built on Windows. Not yet started on a real Windows PC. The live page is `claude/studio-live` at 8f9d134, version 1798681103-9d21.
-- **The live game on claude.ai is `claude/studio-live`.** To go back: 1798668436-985c (before the book shop), 1798665934-2095 (before the buses), 1798648137-0dbc (this morning).
 # Handoff, 31 December, 01:20
 - **The live game on claude.ai is `claude/studio-live`** (PRs #37 and #38 merged). To go back: 1798692395-48c3 (before PR 38), 1798691330-4bb4 (before the studio camera), 1798690341-19f8 (before the new menus), 1798683995-3a31 (before the hen fix). `main` does not have this yet.
 - **New look for every menu and the fight HUD:** `plates.css`, `js/plates.js` (prefix vq), loaded after `cab.css`. Ink plates with a white line, a bright tunnel, one colour for each section. The motion was timed on a video from the Boss (white, burst from the middle, overshoot, settle; tile wipe; K.O. that breaks). Timing and rhythm only: the shapes, colours and lettering are ours. Keep it so: no screens, logos or art of anybody else.
