@@ -45,6 +45,14 @@ function cdtWide(C){
 /* no crate, barrel or rock stands between the eye and a fighter, and the eye is never in one */
 function cdtProps(C){const w=BW;if(!w||w.cine&&w.cine.k!=='sup')return;const c=C.position;
   for(const p of w.props){if(p.dead||!p.o)continue;let hide=Math.hypot(p.x-c.x,p.z-c.z)<1.15&&c.y<p.y+1.6;for(const f of w.f){const dx=f.x-c.x,dz=f.z-c.z,L=Math.hypot(dx,dz)||1,u=((p.x-c.x)*dx+(p.z-c.z)*dz)/L;if(u>0&&u<L-.5&&Math.abs((p.x-c.x)*dz-(p.z-c.z)*dx)/L<u/L*.45+.6)hide=true}p.o.visible=!hide}}
+/* never closer than a body needs, never through a keyhole */
+function cdtClose(C){const{p,l}=CDT;let m=false;for(const s of[0,1]){if(!cdtShown(s)||!arena.mon[s].g.visible)continue;const q=cdtAt(s),h=topOf(s),y=clamp(p.y,q.y,q.y+h),dx=p.x-q.x,dy=p.y-y,dz=p.z-q.z,d=Math.hypot(dx,dy,dz),min=.8+h*.42;if(d>=min)continue;
+    let ux=p.x-l.x,uz=p.z-l.z,L=Math.hypot(ux,uz);if(L<.05){ux=dx;uz=dz;L=Math.hypot(ux,uz)||1}p.x+=ux/L*(min-d);p.z+=uz/L*(min-d);m=true}
+  if(m){cdtLegal(p,l);cdtTurn(C)}return m}
+const cdtLast={p:new THREE.Vector3(),l:new THREE.Vector3(),f:44,k:'',t:0,p1:new THREE.Vector3(),l1:new THREE.Vector3(),f1:44};
+/* out of a film, a throw or a title the picture walks back to the fight in a third of a second. Over the line it cuts instead */
+function cdtHome(C,dt){const Q=cdtLast,{p,l}=CDT,k=cam.k;if(k==='brawl'&&['stunt','hold','throw','death'].includes(Q.k)&&!isStill.matches){Q.p1.copy(Q.p);Q.l1.copy(Q.l);Q.f1=Q.f;const a=Math.atan2(p.x-l.x,p.z-l.z)-Math.atan2(Q.p.x-Q.l.x,Q.p.z-Q.l.z);Q.t=Math.cos(a)>-.2?.32:0}
+  if(k!=='brawl')Q.t=0;if(Q.t>0){Q.t-=dt;const u=clamp01(1-Q.t/.32),e=u*u*(3-2*u);p.lerpVectors(Q.p1,p,e);l.lerpVectors(Q.l1,l,e);cdtLens(C,Q.f1+(C.fov-Q.f1)*e);cdtLegal(p,l);cdtTurn(C);return true}return false}
 const CDT_PAIR=new Set(['brawl','hold','throw','wide','read']);
 function cdtGuard(C,dt){
   const k=cam.k,{p,l,p0,l0}=CDT,key=k+cam.s+cam.t0,paused=BW&&BW.pause;p.copy(C.position);l.copy(cam.look);
@@ -54,7 +62,7 @@ function cdtGuard(C,dt){
   /* a film or a title does not stand over the pause */
   if(paused&&BW.cine){CDT.wide=1;CDT.held=1;cam.dim=1;for(const s of[0,1])arena.mon[s].g.visible=true}else if(CDT.held&&!paused){CDT.held=0;CDT.wide=0;CDT.bad=0;cam.dim=cam.dimTo}
   if(CDT.wide){cdtWide(C);cam.pos.copy(p);cam.look.copy(l);cdtProps(C);return}
-  p0.copy(p);l0.copy(l);cdtLegal(p,l);let moved=p.distanceToSquared(p0)>1e-6;if(moved)cdtTurn(C);
+  p0.copy(p);l0.copy(l);cdtLegal(p,l);let moved=p.distanceToSquared(p0)>1e-6;if(!(C.fov>=27&&C.fov<=76)){cdtLens(C,clamp(C.fov||44,27,76));moved=true}if(moved)cdtTurn(C);const home=cdtHome(C,dt);moved=moved||home;if(cdtClose(C))moved=true;if(home){p0.copy(p);l0.copy(l)}
   CDT.n=0;let ok=true;
   if(CDT_PAIR.has(k)&&!cam.from){cdtMon(0);cdtMon(1);const f0=C.fov;p.add(CDT.off);l.add(CDT.aim);cdtLegal(p,l);ok=cdtFit(C);
     /* what it had to add stays for a moment and lets go slowly, so it breathes and does not jump */
@@ -66,7 +74,17 @@ function cdtGuard(C,dt){
   if(ok)CDT.bad=0;else if(!paused&&(CDT.bad+=dt)>.2)CDT.wide=1}
 /* a long frame must not wind the spring up until it throws the eye away */
 {const o=kickStep;kickStep=function(dt,p,l){const q=fkKick;if(!isFinite(q.x+q.y+q.z+q.vx+q.vy+q.vz))q.x=q.y=q.z=q.vx=q.vy=q.vz=0;return o(Math.min(dt,.04),p,l)}}
-{const o=runCam;runCam=function(now,dt,C,asp){o(now,dt,C,asp);if(window.WF_OFF||!B||!arena.on||C!==stage.cam||typeof chase!=='undefined'&&chase)return;cdtGuard(C,Math.min(.05,dt))}}
+{const o=runCam;runCam=function(now,dt,C,asp){o(now,dt,C,asp);if(window.WF_OFF||!B||!arena.on||C!==stage.cam||typeof chase!=='undefined'&&chase)return;if(!isFinite(arena.shake)||BW&&BW.pause)arena.shake=0;arena.shake=Math.min(arena.shake,.36);cdtGuard(C,Math.min(.05,dt));const Q=cdtLast;Q.k=cam.k;Q.p.copy(CDT.p);Q.l.copy(CDT.l);Q.f=C.fov}}
+/* The smeared, repeated picture after a super. Two ways in: a film cut off by a K.O. or a break was never put away, so its drum of streaks and its turned
+   bodies stayed; and the dash trail went on laying the last frame over the next one straight across a cut */
+{const o=ghost;let k='',s=0;ghost=function(dt){const c=cam.k+cam.t0;if(cam.blur>.3)cam.blur=.3;if(c!==k||BW&&(BW.cine||BW.pause||BW.ko)){cam.blur=0;cam.blurOn=0}k=c;return o(dt)}}
+let cdtDrum=0;
+function cdtTidy(dt){const c=BW&&BW.cine;if(BW&&ST.on&&!(c&&(c.k==='film'||c.k==='clash'))){const q=ST.on;q.o={...q.o,end:null};stStop0();BW.mashOn=0;for(const p of BW.props)if(p.o)p.o.visible=true;for(const i of BW.items)if(i.o)i.o.visible=true}
+  if(ST.bg&&ST.bg.to&&!ST.on){if((cdtDrum+=dt)>.6)fxWorld(null)}else cdtDrum=0}
+{const o=drawBrawl;drawBrawl=function(now,dt){cdtTidy(Math.min(.05,dt));return o(now,dt)}}
+/* the last blow slows time for under half a second, and a special's way in for no more than one */
+{const o=bwRate;bwRate=function(dt){const w=BW,k=w.ko>0&&w.koCam&&!w.pause,r=o(dt);return k&&!isStill.matches?(w.ko>1.25?.55:1):r}}
+const cdtSlow=(D,room)=>{const S=D.slow||[];let t=0;for(const[a,b,k]of S)t+=(b-a)*(1/k-1);if(t<=room)return D;const z=room/t;return{...D,slow:S.map(([a,b,k])=>[a,b,1/(1+(1/k-1)*z)])}};
 
 /* ---------- 2. the pause is empty, and nothing outstays its welcome ---------- */
 document.head.append(el('style','body:has(#battle.bwpz) #rrPanel{visibility:hidden}'));
@@ -137,6 +155,20 @@ FILM('cdLock',{d:3.1,tag:['cdt'],name:'LONG GOODBYE',grip:[[.2,1.85,.5]]},f=>{
   for(const t of[.75,1.15,1.55])f.rot('V',t-.1,0,0,0).rot('V',t,0,-.22,.1).rot('A',t-.1,0,0,0).rot('A',t,0,-.12,0).ev(t,'hit',1,{r:0,w:.8,snd:'snap'});f.rot('A',1.8).rot('V',1.8);
   f.act('A',0,'grab',1850,{keep:1}).act('A',1.86,'hurl',420).act('A',2.5,'stance',400);f.act('V',0,'held',1850,{keep:1}).act('V',1.9,'launched',460).act('V',2.38,'floored',800,{keep:1});
   f.ev(2.4,'hit',3,{r:0,w:3}).ev(2.4,'dust','V',1.1).ev(1.9,'snd','whirl');f.shot(0,{yaw:-14,r:4.4,h:.15,fov:42,to:{yaw:10,r:4}}).shot(1.86,{yaw:4,r:5.2,h:.2,fov:44})});
+/* caught in the air: one turn, and down together */
+FILM('cdAir',{d:1.75,tag:['cdt'],name:'EXPRESS LIFT',enter:.12,grip:[[.06,.62,.5]]},f=>{
+  f.at('A',0,.25,0,1.5).at('A',.35,.3,0,2.1,'o').at('A',.68,.35,0,.0,'i').at('A',1.75,.2).at('V',0,.9,0,1.6).at('V',.35,.85,0,2.2,'o').at('V',.68,.95,0,0,'i').at('V',.85,1.3,0,.35,'o').at('V',1.05,1.6,0,0,'i').at('V',1.75,1.7);
+  f.act('A',0,'grab',420).act('A',.4,'hammer',400).act('A',.95,'stance',500);f.act('V',0,'held',480).act('V',.45,'limp',240).act('V',.68,'floored',1000,{keep:1});
+  f.ev(.05,'snd','snap').ev(.4,'snd','dash').ev(.68,'hit',3,{r:0,w:4}).ev(.68,'crater','V',.7).ev(.7,'dust','V',1.1).trail('V',.4,.66);f.shot(0,{yaw:0,r:5.4,h:.1,fov:46,to:{r:5}})});
+/* a grab is an arm's length and one step. The hands have to get there: no more catching from across the ring */
+const cdtTouch=()=>.55+bwBig(0)+bwBig(1);
+bwGrabStep=function(f,dt){const o=BW.f[1-f.s],m=cdtTouch(),dx=o.x-f.x,dz=o.z-f.z,d=Math.hypot(dx,dz)||.01,go=f.t>.03&&f.t<.2&&d>m+.05?3.2:0;f.vx=Math.sin(f.face)*go;f.vz=Math.cos(f.face)*go;
+  if(f.t>=.105&&f.t<=.24&&d<=m+.24&&(dx*Math.sin(f.face)+dz*Math.cos(f.face))/d>.7&&Math.abs(o.y-f.y)<=.45&&o.inv<=0&&!['ko','cine','down','roll','air'].includes(o.st)){f.vx=f.vz=0;return bwThrow(f.s)}
+  if(f.t>.45){f.vx=f.vz=0;f.st='idle';f.t=0}};
+function cdtAirGrab(f){const w=BW,o=w.f[1-f.s],d=Math.hypot(o.x-f.x,o.z-f.z);if(w.cine||w.ko||f.y<.35||o.y<.25||o.inv>0||o.st==='ko'||f.st==='hurt'||f.stun>0||armOf(f.s)||d>cdtTouch()+.45||Math.abs(o.y-f.y)>.9)return false;
+  callOut(f.s,'EXPRESS LIFT','#ffb04a');snd('lock',2);bwGain(f.s,8);return bwFilm('cdAir',f.s,{dmg:()=>B.b.hurt(1-f.s,bwUnit(f.s)*.6*(f.s?w.hard:1),'hit')})}
+/* a fist counts when it could have touched: in front of you, and not over or under */
+{const o=bwLand;bwLand=function(s,a,q={}){if(!q.shot&&!window.WF_OFF){const f=BW.f[s],d=BW.f[1-s],dx=d.x-f.x,dz=d.z-f.z,l=Math.hypot(dx,dz)||.01,gap=Math.max(d.y-f.y-topOf(s)*1.15,f.y-d.y-topOf(1-s));if(l>cdtTouch()+.15&&(dx*Math.sin(f.face)+dz*Math.cos(f.face))/l<.25||gap>.5)return false}return o(s,a,q)}}
 /* who throws whom decides how */
 function cdtThrow(s){const f=BW.f[s],o=BW.f[1-s],a=topOf(s),b=topOf(1-s),T=famOf(torsoOf(s)),hands=kHuman(torsoOf(s))||kHuman(T),out=(o.x*(o.x-f.x)+o.z*(o.z-f.z))>0&&Math.hypot(o.x,o.z)>BWR-3.6,big=T==='brute'||a>1.9;
   const L=[];if(out)L.push('cdFence','cdFence','cdFence');if(big&&b<a*1.25)L.push('cdSlam','cdSlam','cdLock');if(b<a*1.05)L.push('cdSpin');if(b>a*.9&&hands)L.push('cdOver','cdOver');if(hands)L.push('cdLock');if(!L.length)L.push('cdSpin','cdFence');
@@ -147,13 +179,14 @@ function cdtThrow(s){const f=BW.f[s],o=BW.f[1-s],a=topOf(s),b=topOf(1-s),T=famOf
   if(STUNTS[id]&&STUNTS[id].grip&&BW){const p=[BW.f[0].x,BW.f[0].z],r=o(id,s,q);if(!r||!BW||!ST.on)return r;const Q=ST.on;
     if(id==='cdFence'){/* this one happens where the fence really is */const v=BW.f[1-s],f=BW.f[s];let a=Math.atan2(v.x+(v.x-f.x),v.z+(v.z-f.z));Q.u=[Math.sin(a),Math.cos(a)];Q.x=Q.u[0]*(BWR-3.45*Q.R);Q.z=Q.u[1]*(BWR-3.45*Q.R);let n=[-Q.u[1],Q.u[0]];if(!cdtRoom(Q.x+Q.u[0]*2*Q.R+n[0]*6,Q.z+Q.u[1]*2*Q.R+n[1]*6))n=[-n[0],-n[1]];Q.n=n;cdtFrom(Q)}
     if(s===1&&!B.b.opt.spectate)BW.cine.cdEsc={n:0,need:(S.timing==='relaxed'?4:6+BW.skill*4),q:Q};return r}
-  return o(id,s,q)}}
-const cdtFrom=q=>{for(const[w,s]of[['A',q.s],['V',q.v]])q.from[w]=stLoc(s,q.x,q.z,q.u,q.n,q.R);q.D.enter=q.D.enter||.22;stPlace(q)};
+  const r=o(id,s,q);if(r&&ST.on&&ST.on.id===id)ST.on.D=cdtSlow(ST.on.D,q.m?.35:.8);return r}}
+const cdtFrom=q=>{for(const[w,s]of[['A',q.s],['V',q.v]])q.from[w]=stLoc(s,q.x,q.z,q.u,q.n,q.R);q.D={...q.D,enter:.22};stPlace(q)};
 /* out of it by your own strength. What has landed has landed, and no more */
 function cdtWriggle(){const c=BW.cine,v=BW.f[0],f=BW.f[1],D=B.b.a(0),hp=Math.max(1,D.c.hp);B.b.flush();stStop0();if(!BW)return;D.c.hp=hp;arena.pose[0].hpv=hp;B.b.flush();
   const a=Math.atan2(v.x-f.x,v.z-f.z);Object.assign(v,{st:'idle',t:0,y:0,vy:0,stun:0,inv:.4,vx:Math.sin(a)*7,vz:Math.cos(a)*7});Object.assign(f,{st:'hurt',t:0,y:0,vy:0,stun:.4,inv:0,vx:-Math.sin(a)*3,vz:-Math.cos(a)*3});act(0,'hop',300);act(1,'flinch',380);callOut(0,'LET GO!','#8cf4ff');snd('snap');bwGain(0,6);plate(0);cdtShake(.08)}
 const cdtHeld=()=>{const c=BW&&BW.cine,e=c&&c.cdEsc;return e&&ST.on===e.q&&e.q.t<(e.q.D.grip[0][1]-.08)?e:null};
 {const o=bwPress;bwPress=function(f,k){const e=f&&f.s===0&&cdtHeld();if(e&&(k==='z'||k==='x'||k[0]==='c')){e.n++;e.at=BW.t;snd('tap');cdtShake(.04);if(e.n>=e.need)cdtWriggle();return}
+  if(k==='grab'&&f&&BW&&!BW.pause&&cdtAirGrab(f)){f.buf=null;return}
   if(f&&f.s===0&&k==='jump'&&BW&&BW.cine&&BW.cine.id==='chalkDebt'&&ST.on){ST.on.t=ST.on.D.d;return}return o(f,k)}}
 {const o=bwOver;bwOver=function(dt){o(dt);const e=cdtHeld();if(!e||BW.pause)return;const f=BW.f[0],p=project(stage.cam,f.x,f.y+topOf(0)+.4,f.z);if(p.w>1)return;const x=clamp(p.x,60,lowW-60),y=clamp(p.y,46,lowH-70);X.save();X.font='italic 700 18px "Chakra Petch","Arial Narrow",sans-serif';X.textAlign='center';X.fillStyle='#0b0820';for(const[a,b]of[[-2,0],[2,0],[0,-2],[0,2]])X.fillText(bwMashWord(),x+a,y+b);X.fillStyle='#fff04a';X.fillText(bwMashWord(),x,y);X.fillStyle='#0b0820';X.fillRect(x-41,y+5,82,7);X.fillStyle='#8cf4ff';X.fillRect(x-40,y+6,80*clamp01(e.n/e.need),5);X.restore()}}
 
