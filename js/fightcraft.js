@@ -121,6 +121,7 @@ const Fightcraft=(()=>{
     const tip=h.left>0?h.kind.toUpperCase():combo(f)&&!h.ready?
       (pad?'RS ↑':'M')+' COUNTER · 15 SUPER':h.ready?'':bwCan(f)?
       (pad?'RS ↓ DUCK · ↔ WEAVE':'B DUCK · N WEAVE'):'';
+    if(window.htTip){htTip(tip);return}
     if(!tip)return;
     X.save();X.textAlign='center';X.font='bold 11px "Chakra Petch",sans-serif';
     X.lineWidth=3;X.strokeStyle='#110d22';X.fillStyle='#aaf7ec';
