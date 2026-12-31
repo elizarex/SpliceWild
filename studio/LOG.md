@@ -76,3 +76,6 @@
 **Codex** claims js/rushread.js, index.html load hook, tests/rushread.cjs and the existing reaction study for Brawl mixups.
 **Codex** claims impact and modular rig helpers, Brawl motion, arcade selection UI, index hooks and related tests on codex/reaction-study.
 **Codex** returns impactrig, aeroselect, aerotunnel and index hooks. Checked with Node impactrig, story, hash, combined scripts and Edge aerocheck including live Brawl hit. Full QA and rig replacement pending.
+**Codex** claims js/kinrig.js, js/fightcraft.js, js/martial.js, index and related tests for skeleton, defense and moves.
+**Codex** also claims js/models.js monster geometry cache for the forms regression.
+Codex hands back monster joints, 30 directional poses, Brawl defense, arena sizing and camera. Claude please review atypical feet and indoor scenery before release.

@@ -2,7 +2,8 @@
    Everything a fighter does goes through one small set of inputs, so the player and the computer obey the same rules.
    BW holds the fight; while it exists, director.js asks it where everyone stands. */
 let BW=null;
-const BWR=6.4,BW_G=19,BW_UNIT={n:'Strike',p:50,t:['Normie'],fx:[],d:'slam',acc:100,c:0};
+let BWR=6.4;
+const BW_G=19,BW_UNIT={n:'Strike',p:50,t:['Normie'],fx:[],d:'slam',acc:100,c:0};
 /* start-up, how long it can hit, recovery, reach, damage, push, lift */
 const BW_ATK={
   l1:{u:.07,a:.07,r:.13,rc:1.05,k:.13,kb:.8,clip:0},l2:{u:.07,a:.07,r:.14,rc:1.1,k:.13,kb:.8,clip:1},l3:{u:.09,a:.08,r:.2,rc:1.15,k:.16,kb:1.1,clip:2},
@@ -277,7 +278,41 @@ function bwResume(){if(!BW)return;BW.pause=0;bwHud()}
 /* the four specials and what they cost, along the bottom */
 function bwHud(){if(!BW)return;const A=B.b.a(0);line('');$('cmd').classList.add('bwc');$('battle').classList.add('bwf');$('acts').replaceChildren(el('div.bwh',['C','toward + C','away + C','side + C'].map((t,i)=>{const m=A.c.mv[i];return m?el('div.dbr',{style:`--a:${TYPES[m.t[0]].c}`,'data-cost':bwCost(m)},el('i.kk',t),el('b',m.n),el('small',bwCost(m)+'%')):null}),el('span.keys',el('b.supn',''),`Z light · X heavy · V guard (+ away roll, + toward throw) · Space jump · Shift dash${B.b.s[0].team.length>1?' · Tab change':''}${B.opt.trainer||B.opt.story?'':' · R ring'} · Esc pause`)))}
 /* ---------- start, end ---------- */
+// The playable rim is independent of the decorative centre court.
+function bwCourt(scene,biome,cup){
+  const data=scene.userData,kind=data.expressArena;
+  const indoor=kind||HL.on;
+  BWR=cup?11:indoor?8.8:9.6;
+  const scale=BWR/6.4;
+  data.scenery.scale.set(scale,1,scale);
+  if(data.boundary){data.boundary.visible=true;return}
+  const g=new Geo();g.at(0,0,0);
+  const [count,depth,col]=kind==='train'?[64,.38,[1,.68,.13]]:
+    indoor?[32,.22,[.5,.88,1]]:cup?[48,.44,[1,.85,.38]]:
+    ({meadow:[24,.23,[1,1,.86]],marsh:[18,.32,[.66,1,.7]],badlands:[16,.48,[1,.68,.36]],
+      storm:[36,.38,[.64,.86,1]],gloom:[20,.44,[.91,.56,1]],frost:[12,.6,[.34,.6,.95]],
+      amber:[28,.35,[1,.78,.35]],reef:[40,.22,[.34,1,.95]],canopy:[22,.39,[.82,1,.45]],
+      glass:[14,.53,[.6,.8,1]]}[biome]||[24,.28,WHITE]);
+  const pt=(i,r)=>[Math.sin(i*2*PI/count)*r,.035,Math.cos(i*2*PI/count)*r];
+  for(let i=0;i<count;i++){
+    const d=i%2?depth*.46:depth;
+    const ink=kind&&i%2?[.16,.19,.23]:col;
+    const slant=kind?.26:0;
+    g.quad(pt(i,BWR),pt(i+.84,BWR),pt(i+.84+slant,BWR-.09),pt(i+slant,BWR-.09),'white',ink,{back:1});
+    if(!indoor){
+      g.quad(pt(i+.18,BWR-.11),pt(i+.66,BWR-.11),pt(i+.47,BWR-.11-d),
+        pt(i+.37,BWR-.11-d),'white',ink,{back:1});
+    }
+  }
+  data.boundary=new THREE.Mesh(g.build(),psMat(atlas));scene.add(data.boundary);
+}
+function bwDistance(sep,asp,air,height){
+  const close=3.5+sep*.837/Math.min(1.5,asp)+air*.5+Math.max(0,height-1.3)*1.5;
+  // 42 degree vertical lens. Allow space for both bodies past the old zoom limit.
+  return Math.max(4.1,close,(sep+2.4)*1.4/asp);
+}
 function brawl(){
+  bwCourt(stage.scene,arena.biome,arena.stadium);
   const o=B.opt,lv=B.b.a(1).c.lv;arena.real=1;arena.combo=0;noButtons();BW={f:[bwFighter(0,-2.2,.3),bwFighter(1,2.2,.3)],props:[],items:[],shots:[],cine:null,stop:0,ca:0,cx:0,cz:0,cd:7,t:0,drop:9,combo:[0,0],pop:[0,0],popT:[0,0],swaps:[],say:'',sayT:0,nshot:0,skill:clamp((o.queen?.5:o.boss?.72:o.duel?.44:o.smart?.58:o.trainer?.45:.28)+lv*.004,.25,.93),hard:o.queen?.86:o.boss?1:o.duel?.78:o.trainer?.96:.84,ko:0};
   if(S.timing==='relaxed'){BW.skill*=.6;BW.hard*=.75}for(const s of[0,1]){home(s);BW.f[s].c=B.b.a(s).c;B.b.a(s).sp=Math.max(B.b.a(s).sp,s?20:35);arena.pose[s].fade=0;arena.pose[s].sp=B.b.a(s).sp}bwScatter(6);BWK.down.clear();bwHud();plates();snd('ding');callOut(0,'FIGHT!','#fff04a');BW.f[1].ai.t=.7;BW.wait=.5;
 }
@@ -318,7 +353,7 @@ SHOT.hold=()=>{const c=BW.cine,s=c.s,h=Math.max(topOf(0),topOf(1)),u=c.t/c.d,a=c
 function drawBrawl(now,dt){
   const w=BW,asp=lowW/lowH,still=isStill.matches,t=now/1000;dt=Math.min(.05,dt);arenaLight();U.uTime.value=t;{let q=dt*bwRate(dt);for(;q>.0001&&BW;q-=.0167)bwTick(Math.min(q,.0167))}if(!BW)return;
   arena.clock+=w.pause?0:w.stop>0||w.ko>.9?dt*.12:dt*(ST.on?Math.max(.25,ST.on.rate||1):w.rate||1);arena.punch=Math.max(0,(arena.punch||0)-dt*4.4);
-  const[p,q]=w.f,mx=(p.x+q.x)/2,mz=(p.z+q.z)/2,sep=Math.hypot(q.x-p.x,q.z-p.z),k=Math.min(1,dt*7);w.cx+=(mx-w.cx)*k;w.cz+=(mz-w.cz)*k;const G=Math.max(topOf(0),topOf(1)),want=clamp(4.4+sep*.62/Math.min(1.5,asp)*1.35+Math.max(p.y,q.y)*.5+Math.max(0,G-1.3)*1.5-.9,4.1,12.5);w.cd+=(want-w.cd)*Math.min(1,dt*4.2);
+  const[p,q]=w.f,mx=(p.x+q.x)/2,mz=(p.z+q.z)/2,sep=Math.hypot(q.x-p.x,q.z-p.z),k=Math.min(1,dt*7);w.cx+=(mx-w.cx)*k;w.cz+=(mz-w.cz)*k;const G=Math.max(topOf(0),topOf(1)),want=bwDistance(sep,asp,Math.max(p.y,q.y),G);w.cd+=(want-w.cd)*Math.min(1,dt*4.2);
   if(sep>1.2&&!w.cine){const a=Math.atan2(q.x-p.x,q.z-p.z);let b1=a-PI/2,b2=a+PI/2;const df=b=>((b-w.ca+PI)%(2*PI)+2*PI)%(2*PI)-PI,d1=df(b1),d2=df(b2),d=Math.abs(d1)<Math.abs(d2)?d1:d2;if(Math.abs(d)>.5)w.turn=1;if(Math.abs(d)<.12)w.turn=0;if(w.turn)w.ca+=clamp(d,-1,1)*Math.min(1,dt*1.7)}
   if(w.cine&&['film','clash'].includes(w.cine.k)){cam.k='stunt'}else if(w.cine&&(w.cine.k==='hold'||w.cine.k==='throw')){cam.k=w.cine.k}else if(w.cine&&w.cine.k==='sup'&&!w.cine.go){cam.k='death';cam.s=w.cine.s}else{cam.k='brawl'}cam.from=null;
   for(const s of[0,1]){const M=arena.mon[s],P=arena.pose[s],f=w.f[s],c=B.b.a(s).c;if(!M)continue;P.x=P.z=0;P.y=f.y;const j=w.stop>0&&!still&&f.stun>0?Math.sin(now*.17)*.06:0;M.g.position.set(f.x+j,0,f.z);M.m.position.y=f.y;M.m.rotation.y=f.face;if(P.hf>0)P.hf=Math.max(0,P.hf-dt*9);const R=M.m.userData.rig;R.low=c.hp>0&&c.hp<maxHp(c)*.2;bwPose(s,R);M.m.userData.tick(arena.clock,f.st==='run'&&!(R.clip&&R.clip.st==='run')?1:0);M.m.scale.setScalar(M.big*(P.aw?1.1:1));if(P.aw&&!still&&Math.random()<dt*26){const a=Math.random()*6.3;arena.glow.add({x:f.x+Math.sin(a)*.6,y:.1+Math.random()*M.top,z:f.z+Math.cos(a)*.6,vy:1.5,life:.5,size:.3,cell:'glow',col:s?[.5,.2,.3]:[.5,.4,.1]})}
