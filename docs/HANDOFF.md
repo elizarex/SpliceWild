@@ -1,4 +1,14 @@
 # Handoff, 31 December, 02:55
+
+## 31 December 2026, evening (Claude, branch `claude/swarm`, live version 1798758771-e464)
+The Boss's plan is `docs/OVERDRIVE.md`. Done from it, and live:
+- `js/eventdirector.js`: one gate for automatic story scenes, rest between them, invitations, Bridget's toll gate. List of every scene: `docs/EVENTS.md`.
+- `js/brawlfeel.js`: camera guard, honest reach, throws, air grab, Chalk Debt, shorter K.O. `js/superside.js`: side view super duel, rush mix-up, partner jobs, soul ring (`SZ.use.*` = 0 switches a part off).
+- `js/traffic.js` highway cars and drivers. `js/scenefix.js` Postage Due and story framing. `js/hudtidy.js`, 17 outfits (59). `js/clips2.js`, `js/sfx2.js` the Boss's sounds. The Loose Thread works with a pad.
+
+Not tested: `qa_all.py`, a real pad, real speed, sound by ear, a successful catch with the new ring, the toll in Brawl and Deathblow, outfits in motion.
+Known: the under-ground camera and the "kaleidoscope" were never reproduced, only their likely causes are fixed. `tests/brawlcombo.py` has two old FAILs. `tests/scenefix.py` can time out on a fast machine (the test line ends before six seconds). The old throw-read panel only takes keys 1 to 3. A van may float by a bridge.
+Open from the plan, P0 and P1: settings registry, Classic commands, Deathblow discovery, the train film (six passengers), NPC memory and routines, qa_all.
 - **The live game on claude.ai is `claude/slots`** (version 1798701900-5fe8), a pull request into `claude/studio-live`. To go back: 1798697853-10c0 (before the slots).
 - **Six save slots:** `js/slots.js`, loaded before `game.js`. Slot 1 is the old save, same key and same document. `KEY` moves with `sltUse(n)`: never write a save key yourself. Test: `slots.py`.
 - **Bag:** `js/usebag.js`. A new item that can be used is one entry in `UB`.
