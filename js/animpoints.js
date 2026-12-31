@@ -14,26 +14,35 @@ function axPoints(ui,v,controls,commit){
   labels.forEach((n,i)=>pick.add(new Option(n,i)));
   let active=false,serial=0,model;
   const issues=new Map(),pins=new Set();
-  let boundaries=[],undo=null,drag=null;
-  const resetReview=()=>{issues.clear();pins.clear();undo=drag=null;boundaries=[]};
+  let boundaries=[],drag=null;
+  const history=[];
+  function remember(entry){
+    history.push(entry);
+    if(history.length>12)history.shift();
+  }
+  const resetReview=()=>{issues.clear();pins.clear();history.length=0;drag=null;boundaries=[]};
   const review=document.createElement('div');
   review.innerHTML='<button id="checkPose">Next uncertain</button> <button id="undoPose">Undo joint</button> <label><input type="checkbox" checked> Blend edits</label>';
+  const followBar=document.createElement('div');
+  followBar.innerHTML='<button id="pinPrev">Track joint back</button><button id="pinNext">Track joint ahead</button><span id="pinStatus" aria-live="polite"></span>';
+  review.prepend(followBar);
   box.append(review);
+  const snapshot=()=>({rows:new Map(frames),flags:new Map(issues),fixed:new Set(pins)});
   const crosses=(a,b)=>boundaries.some(t=>Math.min(a,b)<t&&t<=Math.max(a,b));
   review.querySelector('#checkPose').onclick=()=>{
-    const ts=[...issues.keys()].sort((a,b)=>a-b);
+    const ts=[...issues.keys()].filter(t=>t>=controls.start()&&t<=controls.end()).sort((a,b)=>a-b);
     if(!ts.length){note.textContent='No flagged frames.';return}
-    const t=ts.find(x=>x>stamp()+.001)??ts[0],bad=issues.get(t);
-    start();controls.go(t);pick.value=String(bad[0]);
+    const t=ts.find(x=>x>stamp()+.001)??ts[0],bad=issues.get(t);serial++;
+    start();pick.value=String(bad[0]);controls.go(t);paint();
     note.textContent='Check '+bad.map(i=>labels[i]).join(', ')+'.';
   };
   review.querySelector('#undoPose').onclick=()=>{
-    if(!undo)return;
+    const undo=history.pop();if(!undo)return;
     serial++;frames.clear();issues.clear();pins.clear();
     for(const [t,P] of undo.rows)frames.set(t,P);
     for(const [t,P] of undo.flags)issues.set(t,P);
     for(const id of undo.fixed)pins.add(id);
-    undo=drag=null;paint();
+    drag=null;paint();
   };
   const frames=new Map(),stamp=()=>Math.round(v.currentTime*10000)/10000;
   function at(t){
@@ -53,32 +62,53 @@ function axPoints(ui,v,controls,commit){
     const s=Math.min(rect.width/v.videoWidth,rect.height/v.videoHeight);
     const w=canvas.width=Math.round(s*v.videoWidth),h=canvas.height=Math.round(s*v.videoHeight);
     Object.assign(canvas.style,{left:rect.left-parent.left+(rect.width-w)/2+'px',top:rect.top-parent.top+(rect.height-h)/2+'px',pointerEvents:ui.querySelector('#move').ariaPressed==='true'?'none':'auto'});
-    const row=at(stamp());
+    const now=stamp(),row=at(now),flags=issues.get(now)||[];
+    const status=review.querySelector('#pinStatus');
+    const msg=flags.length?'Check '+flags.map(i=>labels[i]).join(', '):pins.has(now+'/'+pick.value)?'Pinned '+labels[+pick.value]:'';
+    if(status.textContent!==msg)status.textContent=msg;
+    review.querySelector('#undoPose').disabled=!history.length;
+    const jump=review.querySelector('#checkPose');
+    jump.disabled=!issues.size;
+    const label=issues.size?'Next uncertain ('+issues.size+')':'Next uncertain';
+    if(jump.textContent!==label)jump.textContent=label;
     ctx.lineWidth=2;ctx.strokeStyle='#56ffea';
     for(const [i,j] of pairs)if(row[i]&&row[j]){
+      ctx.strokeStyle=flags.includes(j)?'#ff9764':'#56ffea';
       ctx.beginPath();ctx.moveTo(row[i][0]*w,row[i][1]*h);ctx.lineTo(row[j][0]*w,row[j][1]*h);ctx.stroke();
     }
+    ctx.strokeStyle='#56ffea';
     const mark_=boxing&&boxing.from?[...boxing.from,...boxing.to]:who&&Math.abs(who.t-stamp())<.05?who.b:null;if(mark_){ctx.strokeStyle='#ffc23c';ctx.setLineDash([6,4]);ctx.strokeRect(mark_[0]*w,mark_[1]*h,(mark_[2]-mark_[0])*w,(mark_[3]-mark_[1])*h);ctx.setLineDash([]);ctx.strokeStyle='#56ffea'}
-    row.forEach((p,i)=>{if(p){ctx.fillStyle=i===+pick.value?'#ffde52':issues.get(stamp())?.includes(i)?'#ff6755':'white';ctx.beginPath();ctx.arc(p[0]*w,p[1]*h,5,0,7);ctx.fill();ctx.stroke()}});
+    row.forEach((p,i)=>{if(p){ctx.fillStyle=i===+pick.value?'#ffde52':pins.has(now+'/'+i)?'#55f8a8':flags.includes(i)?'#ff6755':'white';ctx.beginPath();ctx.arc(p[0]*w,p[1]*h,5,0,7);ctx.fill();ctx.stroke()}});
+  }
+  function placeJoint(t,row,j,dst){
+    row[j]=dst;
+    if(!pins.has(t+'/'+(j-1))){
+      const m=axHinge(row,j,v.videoWidth,v.videoHeight);
+      if(m){
+        row[j-1]=m;
+        issues.set(t,[...new Set([...(issues.get(t)||[]),j-1])]);
+      }
+    }
+    frames.set(t,row);
   }
   function mark(e){
     const t=stamp(),j=+pick.value;
     if(!drag){
-      undo={rows:new Map(frames),flags:new Map(issues),fixed:new Set(pins)};
+      remember(snapshot());
       drag=at(t).slice();
     }
     const row=drag.slice(),src=row[j],dst=spot(e).map(x=>Math.max(0,Math.min(1,x)));
-    row[j]=dst;frames.set(t,row);pins.add(t+'/'+j);
+    placeJoint(t,row,j,dst);pins.add(t+'/'+j);
     const bad=issues.get(t)?.filter(i=>i!==j);
     if(bad?.length)issues.set(t,bad);else issues.delete(t);
     if(src&&auto&&review.querySelector('input').checked){
-      for(const [u,P] of undo.rows){
+      for(const [u,P] of history[history.length-1].rows){
         if(u===t||!P[j]||pins.has(u+'/'+j)||crosses(t,u))continue;
         const weight=Math.max(0,1-Math.abs(t-u)/.14)**2;
         if(!weight)continue;
         const q=P.slice();
         q[j]=P[j].map((x,i)=>Math.max(0,Math.min(1,x+weight*(dst[i]-src[i]))));
-        frames.set(u,q);
+        placeJoint(u,q,j,q[j]);
       }
     }
     paint();
@@ -167,10 +197,11 @@ const want=Array.from({length:n},(_,i)=>Math.min(b-.001,a+(i+.5)/rate)),got=Arra
         if(!P||!accepts(P,k))return null;
         return P;
       });
+      const swapped=game&&locked?axUncross(rows,locked,times,r.cuts,W,H):new Map();
       const estimates=game&&locked?axBridge(rows,locked,times,r.cuts,W,H):new Map();
       seen=rows.filter(Boolean).length;
       for(let k=0;k<n;k++){
-        const P=rows[k],bad=estimates.get(k)||[];
+        const P=rows[k],bad=[...(estimates.get(k)||[]),...(swapped.get(k)||[])];
         if(!P){
           if(how!=='person'||!rows[k-1]||!rows[k+1])issues.set(times[k],[0,1]);
           continue;
@@ -197,6 +228,38 @@ const want=Array.from({length:n},(_,i)=>Math.min(b-.001,a+(i+.5)/rate)),got=Arra
     g.drawImage(v,0,0,small.width,small.height);
     return g.getImageData(0,0,small.width,small.height).data;
   }
+  // A correction can replace just one limb on an already analysed take.
+  // Stop on a cut, a later manual pin or a failed forward/backward match.
+  async function trace(dir){
+    start();
+    const j=+pick.value,t=stamp(),origin=at(t)[j];
+    if(!origin){note.textContent='Mark '+labels[j]+' first.';return}
+    const token=++serial,rate=controls.fps();
+    const saved=snapshot();
+    small.width=320;small.height=Math.max(16,Math.round(320*v.videoHeight/v.videoWidth));
+    const seed=pixels(),limit=dir>0?controls.end():controls.start();
+    let point=origin,prev=seed,done=0,why='',last=t;
+    const trackTimes=auto?[...frames.keys()].filter(u=>(u-t)*dir>.001).sort((a,b)=>dir*(a-b)):[];
+    for(let i=1;i<=12;i++){
+      const u=trackTimes[i-1]??Math.round((last+dir/rate)*10000)/10000;
+      if((limit-u)*dir<0||Math.abs(u-last)>.18||crosses(t,u)){why='Shot boundary.';break}
+      if(pins.has(u+'/'+j)){why='Kept your next pin.';break}
+      if(!await still(u)){why='Seek failed.';break}
+      if(token!==serial)return;
+      const next=pixels(),q=axPatch(seed,prev,next,small.width,small.height,origin,point);
+      if(!q){why='Match lost. Mark this frame to continue.';break}
+      // A flat pose edit must not be hidden by the previous 3D angles.
+      const row=at(u).slice();
+      placeJoint(u,row,j,q);
+      if(!done)remember(saved);
+      done++;prev=next;point=q;last=u;paint();
+    }
+    if(token!==serial)return;
+    note.textContent=labels[j]+' tracked across '+done+' frames. '+why;
+    paint();
+  }
+  review.querySelector('#pinNext').onclick=()=>trace(1);
+  review.querySelector('#pinPrev').onclick=()=>trace(-1);
   function match(a,b,p){
     if(!p)return null;
     const w=small.width,h=small.height,x=Math.round(p[0]*w),y=Math.round(p[1]*h);
@@ -215,7 +278,7 @@ const want=Array.from({length:n},(_,i)=>Math.min(b-.001,a+(i+.5)/rate)),got=Arra
   }
   box.querySelector('#follow').onclick=async()=>{
     start();const token=++serial;
-    let points=at(stamp());
+    let points=at(stamp()),prior=stamp();
     if(!points.some(Boolean)){note.textContent='Detect or mark joints first.';return}
     small.width=320;small.height=Math.round(320*v.videoHeight/v.videoWidth);
     let prev=pixels();
@@ -223,7 +286,8 @@ const want=Array.from({length:n},(_,i)=>Math.min(b-.001,a+(i+.5)/rate)),got=Arra
       const done=new Promise(resolve=>{v.addEventListener('seeked',()=>resolve(true),{once:true});setTimeout(()=>resolve(false),2000)});
       controls.go(v.currentTime+1/controls.fps());
       if(!await done||serial!==token)return;
-      const next=pixels();
+      if(crosses(prior,stamp())){note.textContent='Stopped at a cut.';return}
+      prior=stamp();const next=pixels();
       points=frames.get(stamp())||points.map(p=>match(prev,next,p));prev=next;
       if(!points.some(Boolean)){note.textContent='Track lost. Mark this frame again.';return}
       frames.set(stamp(),points);paint();

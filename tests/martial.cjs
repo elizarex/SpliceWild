@@ -46,6 +46,7 @@ const {pathToFileURL}=require('node:url'),path=require('node:path');
         if(line[0]==='Side thrust'||line[0]==='Needle jab'){
           const a=zeroPose(),b=zeroPose(),hit=HITP[id];
           CLIPS[id](hit,a,r);CLIPS[id](hit+(1-hit)*.32,b,r);
+          if(line[0]==='Side thrust'&&(a.kA<.5||a.footA>-.18||a.s>-.07))throw Error('support leg');
           if(line[0]==='Side thrust'&&b.kB-a.kB<.4)throw Error('kick failed to fold');
           if(line[0]==='Needle jab'&&b.aR-a.aR<.25)throw Error('jab failed to retract');
         }
@@ -61,6 +62,17 @@ const {pathToFileURL}=require('node:url'),path=require('node:path');
     }));
     if(!process.argv[2]){
       await page.evaluate(()=>{
+        const f=BW.f[0],r=rigOf(0);
+        for(const n of ['l1','rush','h']){
+          bwAttack(f,n,true);
+          const c=r.clip,a=f.atk;
+          f.t=a.contact=a.u+.012;f.hit=1;
+          bwPose(0,r);
+          if(Math.abs((arena.clock-c.s)/c.d-HITP[c.n])>1e-6||HITP[c.n]<1/7)throw Error('contact '+n);
+          f.t=(a.contact+a.u+a.a+a.r)/2;bwPose(0,r);
+          if(Math.abs((arena.clock-c.s)/c.d-(1+HITP[c.n])/2)>1e-6)throw Error('recovery '+n);
+        }
+        f.atk=null;f.st='idle';f.t=f.vx=f.vz=f.hit=0;r.stop();
         bwThink=()=>{};
         const [a,b]=BW.f;
         Object.assign(a,{x:-BWR,z:0,st:'idle',dcd:0,face:PI/2});

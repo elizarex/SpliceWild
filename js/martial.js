@@ -48,7 +48,7 @@ const mtLines={
   const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
   function build(action,line){
     const [name,side,pitch,yaw,lean,arm,open,elbow,leg,knee,spread,load,carry]=line;
-    const a=BW_ATK[action],contact=a.u*.92/(a.hv?.47:.29);
+    const a=BW_ATK[action],contact=Math.max(.15,a.u*.92/(a.hv?.47:.29));
     const id='mt'+name.replaceAll(' ','');
     const kick=leg< -1.5||name==='Inside reap'||name==='Skating sweep'||name==='Diving stomp';
     const R=side>0,lead=R?'aR':'aL',other=R?'aL':'aR';
@@ -85,7 +85,11 @@ const mtLines={
       p.hx-=pitch*.57*delay;p.hy-=side*yaw*.55*delay;
       p.s-=load*wind+follow*.075+.035*brace;
       p.rz-=side*.09*brace;
-      p[R?'footB':'footA']=-.11*brace;
+      // The support knee takes the load before the striking leg opens.
+      const plant=planted?ease(t/(contact*.55))*(1-ease((u-.28)/.54)):0;
+      p[R?'footB':'footA']=-.11*brace-.08*plant;
+      p.s-=.045*plant;
+      p[R?'toeB':'toeA']-=.09*plant;
       p.z+=hit*(kick?.09:.14)-wind*.07;
       p[lead]+=arm*(hit-.28*recoil)+(headHigh?-2.62:.48)*wind+follow*.38;
       p[other]+=name==='Double axe'?arm*hit-2.62*wind:-1.02*guard+.42*hit;
@@ -97,7 +101,7 @@ const mtLines={
       p[R?'lA':'lB']+=leg*hit-(kick?.99:.32)*wind;
       p[R?'lB':'lA']+=a.air?(name==='Split kick'?1.23:.54)*hit:-.23*wind+.12*hit;
       p[R?'kA':'kB']=1.42+(knee-1.42)*delay+Math.max(0,1.42-knee)*.66*fold;
-      p[R?'kB':'kA']=a.air?.83:.24+.53*wind+.16*brace;
+      p[R?'kB':'kA']=a.air?.83:.24+.53*wind+.16*brace+.13*plant;
       p[R?'oA':'oB']+=spread*hit;p.kW=guard;
       p.tail+=side*(.74*wind-.87*delay);p.wing+=.41*guard;p.jaw+=.47*hit;
     };

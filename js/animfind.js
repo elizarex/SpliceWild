@@ -237,3 +237,75 @@ function axBridge(rows,anchors,times,cuts,w,h){
   }
   return estimated;
 }
+
+// Track a hand-corrected landmark in both time directions. Compare against
+// the fixed seed as well as the last frame to limit drift onto an opponent.
+function axPatch(seed,prev,next,w,h,start,p){
+  const xy=P=>P.map((v,i)=>Math.round(v*(i?h:w)));
+  const [sx,sy]=xy(start),[x,y]=xy(p),inside=(u,v)=>u>=5&&v>=5&&u<w-5&&v<h-5;
+  if(!inside(x,y)||!inside(sx,sy))return null;
+  const offset=(u,v)=>4*(v*w+u);
+  const diff=(a,i,b,j)=>Math.abs(a[i]-b[j])+Math.abs(a[i+1]-b[j+1])+Math.abs(a[i+2]-b[j+2]);
+  let texture=0;
+  for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){
+    const q=offset(x+i,y+j);
+    texture+=diff(prev,q,prev,q+4)+diff(prev,q,prev,q+w*4);
+  }
+  if(texture<810)return null;
+  function search(a,b,u,v,back){
+    let best=Infinity,point;
+    for(let j=-14;j<=14;j++)for(let i=-14;i<=14;i++){
+      if(!inside(u+i,v+j))continue;
+      let cost=(i*i+j*j)*.9;
+      for(let r=-4;r<=4&&cost<best;r+=2)for(let c=-4;c<=4;c+=2){
+        const q=offset(u+i+c,v+j+r);
+        cost+=diff(a,offset(u+c,v+r),b,q);
+        if(!back)cost+=.28*diff(seed,offset(sx+c,sy+r),b,q);
+      }
+      if(cost<best){best=cost;point=[u+i,v+j]}
+    }
+    return best<3500?point:null;
+  }
+  const q=search(prev,next,x,y,false);
+  if(!q)return null;
+  const check=search(next,prev,q[0],q[1],true);
+  if(!check||Math.hypot(check[0]-x,check[1]-y)>2.5)return null;
+  return [q[0]/w,q[1]/h];
+}
+
+// A one-frame left/right inversion is common when the wrists or knees cross.
+// Require agreement from both neighbours, and never smooth a sustained turn.
+function axUncross(rows,anchors,times,cuts,w,h){
+  const fixed=new Map(),D=(p,q)=>Math.hypot((p[0]-q[0])*w,(p[1]-q[1])*h);
+  for(let i=1;i<rows.length-1;i++){
+    const a=rows[i-1],p=rows[i],b=rows[i+1],z=anchors[i];
+    if(!a||!b||!p||!z||!anchors[i-1]||!anchors[i+1]||times[i+1]-times[i-1]>.13||cuts.includes(i)||cuts.includes(i+1))continue;
+    for(const [l,r] of [[3,5],[4,6],[7,9],[8,10]]){
+      if(![a,p,b].every(q=>q[l]&&q[r]))continue;
+      if(D(a[l],b[l])+D(a[r],b[r])>z.H*.31)continue;
+      const wrong=q=>D(p[l],q[l])+D(p[r],q[r])-D(p[l],q[r])-D(p[r],q[l]);
+      if(Math.min(wrong(a),wrong(b))<z.H*.35)continue;
+      [p[l],p[r]]=[p[r],p[l]];
+      delete p.a;
+      if(!fixed.has(i))fixed.set(i,[]);
+      fixed.get(i).push(l,r);
+    }
+  }
+  return fixed;
+}
+
+// Re-open a collapsed elbow/knee after moving the wrist/ankle.
+// Solve in video pixels so a wide frame does not skew the bend.
+function axHinge(P,end,w,h){
+  if(![4,6,8,10].includes(end))return null;
+  const a=P[end<7?0:1],b=P[end],m=P[end-1];
+  if(!a||!b||!P[0]||!P[1])return null;
+  const dx=(b[0]-a[0])*w,dy=(b[1]-a[1])*h,L=Math.hypot(dx,dy);
+  const trunk=Math.hypot((P[0][0]-P[1][0])*w,(P[0][1]-P[1][1])*h);
+  if(trunk<4||L<trunk*1.18||L>trunk*3.2)return null;
+  const x=m?(m[0]-a[0])*w:0,y=m?(m[1]-a[1])*h:0;
+  const along=(x*dx+y*dy)/(L*L),bend=(dx*y-dy*x)/(L*L);
+  if(m&&along>.39&&along<.61&&Math.abs(bend)<.23)return null;
+  const t=end<7?.5:.51,offset=Math.max(-.09,Math.min(.09,bend));
+  return [a[0]+(t*dx-offset*dy)/w,a[1]+(t*dy+offset*dx)/h];
+}

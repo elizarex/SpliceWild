@@ -81,3 +81,5 @@
 Codex hands back monster joints, 30 directional poses, Brawl defense, arena sizing and camera. Claude please review atypical feet and indoor scenery before release.
 2026-12-31 Codex claims Brawl pacing, rig flow, video point tracking and related tests on codex/flow-tracking.
 2026-12-31 Codex hands back Brawl and Studio. Edge combat, studio round trip, tracking fixtures and stadium reload tested. Review overlapping kicks and low-confidence frames.
+2026-12-31 Codex resumes Brawl and Studio QA and refinement, codex/flow-tracking.
+2026-12-31 Codex returns Flow and Studio after twelve passes. See PR 38 for coverage and remaining occlusion limits.

@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
-const {axAnchor,axInside,axBend,axBridge}=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../js/animfind.js'),'utf8')+';({axAnchor,axInside,axBend,axBridge})');
+const {axAnchor,axInside,axBend,axBridge,axPatch,axUncross,axHinge}=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../js/animfind.js'),'utf8')+';({axAnchor,axInside,axBend,axBridge,axPatch,axUncross,axHinge})');
 const w=100,h=80,frames=[];
 for(let k=0;k<21;k++){
   const d=new Uint8Array(w*h*4);
@@ -28,3 +28,36 @@ assert(Math.abs(track[1][3][0]-.29)<1e-6);
 track[1].length=1;
 assert.equal(axBridge(track,a,[0,.05,.1],[1],w,h).size,0);
 assert.equal(axBridge(track,a,[0,.1,.3],[],w,h).size,0);
+
+const frame=(flipped=false)=>{
+  const row=[];
+  for(const j of [3,4,7,8]){row[j]=[flipped?.4:.12,.5];row[j+2]=[flipped?.12:.4,.5]}
+  return row;
+};
+const seq=[frame(),frame(true),frame()];
+const repair=rows=>axUncross(rows,a,[0,.04,.08],[],w,h);
+assert.equal(repair(seq).get(1).length,8);
+assert.deepEqual(seq[1],seq[0]);
+assert.equal(repair([frame(),frame(true),frame(true)]).size,0);
+assert.equal(axUncross([frame(),frame(true),frame()],a,[0,.04,.08],[1],w,h).size,0);
+const dot=(x,ch)=>{
+  const f=new Uint8Array(4*w*h);
+  for(let j=36;j<45;j++)for(let i=x-3;i<=x+3;i++)f[(j*w+i)*4+ch]=255;
+  return f;
+};
+const left=dot(20,0),P=[.2,.5],right=dot(27,0),black=new Uint8Array(left.length);
+assert.equal(axPatch(left,left,right,w,h,P,P)[0],.27);
+assert.equal(axPatch(left,left,black,w,h,P,P),null);
+assert.equal(axPatch(black,black,black,w,h,P,P),null);
+console.log('Elbow, wrist, knee and ankle swaps, sustained turns, cut protection and patch rejection passed');
+
+const kick=[[.5,.3],[.5,.5]];
+kick[9]=[.5,.72];kick[10]=[.8,.47];
+const knee=axHinge(kick,10,320,180);
+assert(knee[0]>.63&&knee[0]<.68&&knee[1]<.55);
+kick[9]=knee;
+assert.equal(axHinge(kick,10,320,180),null);
+kick[3]=[.51,.51];kick[4]=[.73,.3];
+assert(axHinge(kick,4,320,180));
+kick[4]=[.5,.301];
+assert.equal(axHinge(kick,4,320,180),null);
