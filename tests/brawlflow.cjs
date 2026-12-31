@@ -26,6 +26,36 @@ const root=path.resolve(__dirname,'..');
         for(const q of w.f)Object.assign(q,bwFighter(q.s,q.s?1.25:0,0));
         w.stop=0;w.cine=null;w.slow=null;w.clT=1e9;w.combo=[0,0];
       }
+      reset();f.vx=9;f.dash=.2;f.in.v=true;bwStep(f,dt);
+      check(f.x===0&&f.vx===0&&f.guard,'planted guard');
+      reset();e.x=6;bwRollOrGrab(f,'grab');
+      for(let i=0;i<30;i++)bwStep(f,dt);
+      check(!w.cine&&f.x===0,'grab whiff stays planted');
+      reset();bwAttack(f,'l1',1);
+      for(let i=0;i<16&&!f.hit;i++)bwStep(f,dt);
+      check(f.hit&&e.got,'normal connects');
+      bwPress(f,'grab');
+      for(let i=0;i<22&&!w.cine;i++){bwStep(f,dt);if(!w.cine)bwStep(e,dt)}
+      check(w.cine?.bcT===0,'normal into grab');
+      const A=B.b.a(0),slot=A.c.mv.findIndex(m=>m.p);
+      check(slot>=0,'damage move');A.sp=bwCost(A.c.mv[slot]);w.t+=.26;
+      bwPress(f,'c'+slot);
+      check(w.cine?.k==='sup'&&A.sp===0,'base meter throw super');
+      reset();e.x=8;A.sp=100;bwSpecial(f,slot);w.cine.go=1;w.cine.t0=0;w.cine.z=0;
+      Object.assign(w.cine,{melee:true,fx:0,fz:0,d:1.23});
+      const hp=B.b.a(1).c.hp;
+      for(let i=0;i<70;i++)bwCine(dt);
+      check(f.x<=1.36&&hp===B.b.a(1).c.hp&&w.cine.miss,'distant melee misses');
+      reset();A.sp=50;w.cine={k:'sup',s:1,m:{p:40},go:1};e.st='cine';
+      for(const key of ['v','c'])window.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true}));
+      for(const key of ['c','v'])window.dispatchEvent(new KeyboardEvent('keyup',{key,bubbles:true}));
+      check(!w.cine&&A.sp===25&&e.st==='hurt','super interrupt');
+      reset();bwThrow(0,0);
+      for(let i=0;i<15;i++){w.t+=dt;bwCine(dt)}
+      bwPress(f,'z');
+      check(!w.cine&&f.st==='atk','throw to light');
+      for(let i=0;i<15&&!f.hit;i++){bwStep(f,dt);bwStep(e,dt)}
+      check(f.hit,'throw follow-up lands');
       reset();f.vx=15.5;f.dash=.15;bwPress(f,'z');bwStep(f,dt);
       check(f.atk.n==='rush'&&f.vx>11&&f.vx<13,'dash carry');
       for(let i=0;i<5&&!f.hit;i++)bwStep(f,dt);

@@ -23,7 +23,11 @@ const {pathToFileURL}=require('node:url'),path=require('node:path');
         const q=rrDeal('grab',side,()=>0);
         check(rrPick(q,side?1:2)===8&&!rrPick(q,2),'grab');
         const p=rrDeal('super',side,()=>.5);
-        check(!rrPick(p,2)&&!rrPick(p,2)&&rrPick(p,2)===12&&!rrPick(p,2),'super');
+        check(p.pattern.length===6&&p.pattern.every((k,i)=>rrPick(p,k)===(i===5?12:0))&&!rrPick(p,2),'six beat super');
+        const timed=rrDeal('super',side,()=>0);
+        let award=0;
+        for(let i=0;i<6;i++){timed.left=timed.span*(1-(i+.62)/6);award+=rrPick(timed,1)}
+        check(award===18&&!rrPick(timed,1),'perfect sequence pays once');
         const bad=rrDeal('super',side,()=>0);
         check(!rrPick(bad,2)&&bad.done&&!rrPick(bad,1),'wrong');
       }
