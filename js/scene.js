@@ -100,7 +100,7 @@ function ent(key,make,x,z,yaw,t,walk,o={}){
   let e=ents.get(key);if(!e){const obj=new THREE.Group(),m=make();obj.add(m);if(o.shadow!==0)obj.add(shadowMesh(o.shadow||.7));obj.userData=m.userData;e={o:obj,m,yaw,sc:actScene};ents.set(key,e);actScene.add(obj)}
   /* anyone left behind in another scene follows the one being drawn */
   if(e.sc!==actScene){actScene.add(e.o);e.sc=actScene}
-  used.add(key);const y=CT.on&&!room?ctY(x,z,key==='me'?'me':key.startsWith('lead')?'lead':!!(o.actor&&o.actor.up)):heightAt(x,z);e.o.position.set(x,y,z);let d=yaw-e.yaw;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;e.yaw+=d*.25;e.m.rotation.y=e.yaw;e.m.scale.setScalar(o.scale||1);if(e.m.userData.aura)e.m.userData.aura.rotation.y=-e.yaw;const R=e.m.userData.rig;if(R){if(o.person)R.tilt=room?-.36*Math.cos(e.yaw):-.08*Math.cos(e.yaw-VW.yaw);if(o.actor)cue(e,o.actor,x,y,z)}if(e.m.userData.tick)e.m.userData.tick(t,walk);return e;
+  used.add(key);const y=CT.on&&!room?ctY(x,z,key==='me'?'me':key.startsWith('lead')?'lead':!!(o.actor&&o.actor.up)):heightAt(x,z);e.o.position.set(x,y,z);let d=yaw-e.yaw;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;e.yaw+=d*.25;e.m.rotation.y=e.yaw;e.m.scale.setScalar(o.scale||1);if(e.m.userData.aura)e.m.userData.aura.rotation.y=-e.yaw;const R=e.m.userData.rig;if(R){if(o.person)R.tilt=room?-.36*Math.cos(e.yaw):-.08*Math.cos(e.yaw-VW.yaw);/* somebody new, or somebody who was away, has an old clock: a gesture would be over before it began */if(o.actor&&o.actor.cue&&Math.abs(t-R.t)>.5)R.t=R.rt=t;if(o.actor)cue(e,o.actor,x,y,z)}if(e.m.userData.tick)e.m.userData.tick(t,walk);return e;
 }
 /* what somebody is up to: queued gestures, talking, and watching the player go by */
 let talkNpc=null,typing=false;

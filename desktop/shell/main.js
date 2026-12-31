@@ -1,0 +1,29 @@
+/* Splicewild as a Windows program. The game runs in here exactly as it does on the page, from its own files, without the internet. */
+const{app,BrowserWindow,protocol,ipcMain,Menu,dialog,session}=require('electron'),fs=require('node:fs'),path=require('node:path');
+const ROOT=path.join(__dirname,'..','app'),HOME='app://splicewild/',T={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',json:'application/json',wasm:'application/wasm',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',svg:'image/svg+xml',woff2:'font/woff2',mp3:'audio/mpeg',ogg:'audio/ogg',wav:'audio/wav',m4a:'audio/mp4',data:'application/octet-stream'};
+protocol.registerSchemesAsPrivileged([{scheme:'app',privileges:{standard:true,secure:true,supportFetchAPI:true,stream:true,codeCache:true}}]);
+app.commandLine.appendSwitch('force_high_performance_gpu');app.commandLine.appendSwitch('ignore-gpu-blocklist');app.commandLine.appendSwitch('autoplay-policy','no-user-gesture-required');
+let win=null;const dir=()=>{const d=process.env.SPLICE_DIR||path.join(app.getPath('documents'),'Splicewild');fs.mkdirSync(d,{recursive:true});return d},no=n=>Number.isInteger(n)&&n>1&&n<7?'-'+n:'',SAVE=n=>path.join(dir(),`save${no(n)}.json`),PRE=n=>path.join(dir(),`save${no(n)}-before.json`);/* slot 1 keeps the names that it always had */
+/* first beside it, then in its place: a power cut never leaves half a save. The one before is kept */
+function put(j,n){const f=SAVE(n),t=f+'.new';fs.writeFileSync(t,j);if(fs.existsSync(f))fs.copyFileSync(f,PRE(n));fs.renameSync(t,f)}
+/* an emptied slot: the last save stays on the disk as save-deleted.json, for a day when somebody regrets it */
+function drop(n){const f=SAVE(n),q=fs.existsSync(f)?f:fs.existsSync(PRE(n))?PRE(n):'';if(q)fs.copyFileSync(q,path.join(dir(),`save${no(n)}-deleted.json`));fs.rmSync(f,{force:true});fs.rmSync(PRE(n),{force:true})}
+function get(n){for(const f of[SAVE(n),PRE(n)])try{const d=JSON.parse(fs.readFileSync(f,'utf8'));if(d&&typeof d.json==='string'&&JSON.parse(d.json))return d}catch(e){}return null}
+const mine=e=>e.senderFrame&&e.senderFrame.url.startsWith(HOME);
+if(!app.requestSingleInstanceLock())app.quit();else{
+  app.on('second-instance',()=>{if(win){if(win.isMinimized())win.restore();win.focus()}});
+  app.whenReady().then(()=>{
+    protocol.handle('app',async q=>{try{const u=new URL(q.url);let p=decodeURIComponent(u.pathname);if(p==='/')p='/index.html';const f=path.normalize(path.join(ROOT,p));if(u.host!=='splicewild'||!f.startsWith(ROOT+path.sep))return new Response('',{status:403});const b=await fs.promises.readFile(f),type=T[f.split('.').pop().toLowerCase()]||'application/octet-stream',r=/^bytes=(\d+)-(\d*)$/.exec(q.headers.get('range')||'');
+      if(r){const a=+r[1],z=r[2]?Math.min(+r[2],b.length-1):b.length-1;return new Response(b.subarray(a,z+1),{status:206,headers:{'content-type':type,'accept-ranges':'bytes','content-range':`bytes ${a}-${z}/${b.length}`,'content-length':String(z-a+1)}})}return new Response(b,{headers:{'content-type':type,'accept-ranges':'bytes','content-length':String(b.length)}})}catch(e){return new Response('',{status:404})}});
+    /* nothing goes out and nothing may ask for the camera or the like */
+    session.defaultSession.webRequest.onBeforeRequest((d,go)=>go({cancel:!/^(app|blob|data|devtools):/.test(d.url)}));session.defaultSession.setPermissionRequestHandler((w,p,ok)=>ok(['fullscreen','pointerLock','clipboard-sanitized-write'].includes(p)));
+    ipcMain.handle('save:get',(e,n)=>mine(e)?get(n):null);ipcMain.handle('save:set',(e,d,n)=>{if(!mine(e)||!d||typeof d.json!=='string'||d.json.length>5e7)throw Error('no');if(!d.json)return drop(n);JSON.parse(d.json);put(JSON.stringify({json:d.json,t:+d.t||0}),n)});
+    ipcMain.handle('file:save',async(e,name,buf)=>{if(!mine(e))throw Error('no');const n=path.basename(String(name)).replace(/[^\w. ()-]/g,'_')||'splicewild',ext=n.split('.').pop();const r=process.env.SPLICE_DIR?{filePath:path.join(dir(),n)}:await dialog.showSaveDialog(win,{defaultPath:path.join(dir(),n),filters:[{name:ext.toUpperCase(),extensions:[ext]}]});if(r.canceled||!r.filePath)throw Error('cancelled');await fs.promises.writeFile(r.filePath,Buffer.from(buf))});
+    Menu.setApplicationMenu(null);win=new BrowserWindow({width:1280,height:720,minWidth:960,minHeight:540,backgroundColor:'#0c1020',title:'Splicewild',show:false,icon:path.join(__dirname,'icon.png'),webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,sandbox:true,nodeIntegration:false,backgroundThrottling:true,spellcheck:false}});
+    win.once('ready-to-show',()=>{if(!process.env.SPLICE_DIR)win.maximize();win.show()});win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',(e,u)=>{if(!u.startsWith(HOME))e.preventDefault()});
+    win.webContents.on('before-input-event',(e,k)=>{if(k.type!=='keyDown')return;if(k.key==='F11'||k.alt&&k.key==='Enter'){win.setFullScreen(!win.isFullScreen());e.preventDefault()}else if(k.key==='F12'&&k.control){win.webContents.toggleDevTools();e.preventDefault()}else if(k.control&&/^[rw]$/i.test(k.key))e.preventDefault()});
+    win.webContents.on('render-process-gone',(e,d)=>{if(d.reason!=='clean-exit'&&dialog.showMessageBoxSync(win,{type:'error',message:'The game stopped working.',detail:'Your last save is safe.',buttons:['Start again','Close']})===0)win.reload()});
+    /* the cross: save first. A game that hangs may not hold the window */
+    let bye=0;win.on('close',e=>{if(bye)return;bye=1;e.preventDefault();const end=()=>{if(win&&!win.isDestroyed())win.destroy()};setTimeout(end,1500);win.webContents.executeJavaScript('window.SPLICE_QUIT&&window.SPLICE_QUIT()').then(()=>setTimeout(end,60),end)});win.on('closed',()=>{win=null});
+    win.loadURL(HOME)});
+  app.on('window-all-closed',()=>app.quit())}

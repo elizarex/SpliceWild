@@ -13,7 +13,23 @@ const CT_PLAN={
     kind(dx,dy,t){const e=(dx+.5)*960-this.river((dy+.5)*960),a=Math.abs(e)/960;return a<.55?['works','oldtown','works','docks','oldtown','parkland'][(dx*7+dy*5)%6]:a<1.4&&t==='docks'?'terrace':a>2.2&&t==='docks'?'suburb':t}}
 };
 {const o=ctAnchors;ctAnchors=c=>{const A=o(c),p=CT_PLAN[c];if(p&&p.marks&&!A.pm){A.pm=1;for(const k in p.marks){const[sx,sy,x,y,n]=p.marks[k];A.o[k]={x:sx*CSB+x,y:sy*CSB+y,n,k,sx,sy,known:1,open:1}}}return A}}
-const ctFixed=(c,sx,sy)=>{const p=CT_PLAN[c];return p&&p.fixed&&p.fixed[sx+','+sy]||null};
+// The block just east of the Old Gate is odd parity. It is never drawn
+// in the landmark lottery. Keep the existing mill and original dealer in b.
+const ctDealer=c=>c!=='b'&&isCity(c);
+const ctFixed=(c,sx,sy)=>{
+  const p=CT_PLAN[c],fixed=p?.fixed?.[sx+','+sy];
+  if(fixed)return fixed;
+  return ctDealer(c)&&sx===71&&sy===70?()=>[['wh_shop',14,13]]:null;
+};
+{
+  const anchors=ctAnchors;
+  ctAnchors=c=>{
+    const A=anchors(c);
+    if(ctDealer(c)&&!A.o.motors)A.o.motors={x:71*CSB+19,y:70*CSB+20,
+      n:"Sodd's Law Imports",k:'motors',sx:71,sy:70,known:1,open:1};
+    return A;
+  };
+}
 const ctPlan=c=>CT_PLAN[c]||null,ctRivD=(c,gx,gy)=>{const p=ctPlan(c);return p&&p.river?Math.abs(gx-p.river(gy)):1e9};
 {const o=ctZ;ctZ=(c,gx,gy)=>{const p=ctPlan(c);if(!p||!p.z)return o(c,gx,gy);const e=Math.min(gx,gy,CTN-gx,CTN-gy);return p.z(gx,gy,ctRivD(c,gx,gy),clamp((e-200)/420,0,1),ctS_(c))}}
 {const o=ctSky;ctSky=(c,ix,iy)=>ctRivD(c,ix*CSB+4,iy*CSB)<34?0:o(c,ix,iy)}

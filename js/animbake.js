@@ -1,6 +1,6 @@
 /* Studio import of stunt choreography. No arena, playback, or event dispatch. */
 function axFilmNames(){
-  return typeof STUNTS==='undefined'?[]:Object.keys(STUNTS).filter(k=>STUNTS[k]?.d>0).sort();
+  return typeof STUNTS==='undefined'?[]:Object.keys(STUNTS).filter(k=>STUNTS[k]?.d>0&&!k.startsWith('ax:')).sort();
 }
 
 function axBakeFilm(name,rig){
@@ -128,6 +128,6 @@ function axBakeFilm(name,rig){
     for(const k of keys)if(tracks[k].every(x=>!x[1]))delete tracks[k];
   }
   // Detach camera and event objects from the originals for editing.
-  return JSON.parse(JSON.stringify({...roles.attacker,name,roles}));
+  return JSON.parse(JSON.stringify({...roles.attacker,name,roles,scene:{of:name,R,H}}));
 }
 

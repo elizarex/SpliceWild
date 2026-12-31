@@ -38,7 +38,19 @@ const bcExMove=(f,slot)=>{const A=B.b.a(f.s),m=A.c.mv[slot]||A.c.mv[0];return m&
   stFlash(.7,80,'255,214,90');snd('power');snd('ding');fxRing(stBody(s),2.6,[1,.82,.3],{life:.45});arena.lines=.7;if(!s)cxTip('ex');return true}}
 {const o=bwPress;bwPress=function(f,k){
   if(!BW)return;
-  const c=BW.cine;if(c&&c.bcT===f.s&&k[0]==='c'){if(BW.t-c.bcAt>.22&&bcExMove(f,+k[1])){bcCut(c);if(BW&&BW.f[1-f.s].st==='air'){f.bcEx=1;f.buf=null;bwSpecial(f,+k[1])}}else if(!f.s&&BW.t-c.bcAt>.22&&BW.t>(BW.bcNo||0)){BW.bcNo=BW.t+2;snd('miss')}return}
+  const c=BW.cine;
+  if(c&&c.bcT===f.s&&(k[0]==='c'||k==='z'||k==='x')){
+    const A=B.b.a(f.s),d=BW.f[1-f.s],slot=+k[1],m=A.c.mv[slot]||A.c.mv[0];
+    if(BW.t-c.bcAt<.22||d.y>1.5||A.c.hp<=0||B.b.a(d.s).c.hp<=0)return;
+    const special=k[0]==='c';
+    if(special?(!m?.p||A.sp<bwCost(m)):(!bwTouches(f,d,1.35,1.2)||c.bcGot>=6))return;
+    bcCut(c);
+    if(!BW||d.st!=='air')return;
+    f.buf=null;
+    if(special){f.bcEx=!!bcExMove(f,slot);bwSpecial(f,slot)}
+    else bwAttack(f,k==='x'?'launch':'l1',1);
+    return;
+  }
   o(f,k)}}
 /* the name, with EX over its first letter. When the second flash comes it slides away */
 {const o=dbTitle;dbTitle=function(){

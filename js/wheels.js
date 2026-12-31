@@ -77,10 +77,12 @@ function whOn(id){
   WV.m=whMesh(id,q.o[id]);WV.rider=null;if(w.two||w.b.open){const m=personModel(HERO,5);m.position.set(w.two?0:-.24,w.two?(w.id==='bike'?.34:w.id==='moped'?.2:.22):.12,w.two?-.24:-.62);if(!w.two)m.scale.setScalar(.9);WV.m.userData.tip.add(m);WV.rider={m}}
   worldScene.add(WV.m);if(w.id!=='bike')WV.snd=rlSound();whHud(1);snd(w.id==='bike'?'ding':'motor');if(!S.tipWh){S.tipWh=1;toast('W or Up to go, S to brake. Hold Space in a corner to slide. X gets you off, and X on foot opens your garage.',6500)}hud();
 }
-function whOff(quiet){
+function whOff(quiet,gate){
   if(!WV.on)return;const[ox,oy]=whOut();WV.on=0;if(WV.snd){WV.snd.stop();WV.snd=null}if(WV.run)whQuit('');whHud(0);P.fx=S.x;P.fy=S.y;P.t=1;
   /* it waits where you left it */if(!quiet&&WV.m&&WV.ct===(CT.on?CT.c:0)){if(WV.rider){WV.rider.m.parent.remove(WV.rider.m)}WV.park={m:WV.m,gx:WV.gx,gz:WV.gz,id:WV.w.id,ct:WV.ct};
-    const s=[[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]].map(([a,b])=>[S.x+a,S.y+b]).find(([x,y])=>!solidAt(x,y)&&!whWall(x+.5,y+.5)&&Math.hypot(x+.5-WV.gx+ox,y+.5-WV.gz+oy)>(WV.w.two?.7:1.3));if(s){S.x=P.fx=s[0];S.y=P.fy=s[1]}}
+    const exits=[[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]];
+    if(gate)exits.unshift([0,2],[0,-2]);
+    const s=exits.map(([a,b])=>[S.x+a,S.y+b]).find(([x,y])=>(!gate||(x-gate.x)*gate.s>0)&&!solidAt(x,y)&&!whWall(x+.5,y+.5)&&Math.hypot(x+.5-WV.gx+ox,y+.5-WV.gz+oy)>(WV.w.two?.7:1.3));if(s){S.x=P.fx=s[0];S.y=P.fy=s[1]}}
   else if(WV.m&&WV.m.parent)WV.m.parent.remove(WV.m);WV.m=null;Object.assign(P,{sx:S.x,sy:S.y,path:[]});P.trail={x:S.x,y:S.y,fx:S.x,fy:S.y,ox:S.x,oy:S.y};keys.clear();VW.to=Math.round(VW.yaw/(PI/2))*(PI/2);if(!quiet)hud();
 }
 /* people get out of the way. They have had practice */
@@ -139,7 +141,7 @@ let whH=null;function whHud(on){if(whH){whH.remove();whH=null}if(!on)return;whH=
 function whHudTick(){if(!whH)return;whH.hidden=!isFree();const v=String(Math.round(Math.abs(WV.v)*7.2));if(whH.v!==v){whH.v=v;whH.firstChild.textContent=v+' km/h'}}
 const whBars=w=>el('div.whb',...[['Speed',(w.top-8)/30],['Pull',w.acc/30],['Grip',w.grip/9],['Nose',w.turn/3.2]].flatMap(([n,v])=>[el('span',n),el('u',el('i',{style:`width:${Math.round(clamp(v,.06,1)*100)}%`}))]));
 function whGarage(){const q=whS(),L=WHEELS.filter(w=>w.id in q.o);if(!L.length)return toast('You have nothing with wheels on it. Help the Professor first, and ask Dad about the bike.');
-  openPanel('Your garage','#c8402c',()=>[el('p.tiny','Pick one and it is brought round to where you are standing. Nobody has ever seen who drives it over.'),el('div.whg',L.map(w=>el('div.item',el('b',w.n),el('small',w.t),whBars(w),w.cols.length>1?el('div.row',w.cols.map((c,i)=>el('button',{style:`width:26px;height:26px;padding:0;background:${c};${q.o[w.id]===i?'outline:3px solid #ffcf2e':''}`,title:'Paint','aria-label':'Paint '+(i+1),onclick:()=>{q.o[w.id]=i;save();whGarage()}}))):null,el('button.sun',{onclick:()=>{closePanel();if(WV.on)whOff(1);whOn(w.id)}},WV.on&&WV.w===w?'You are in it':'Take this one')))),el('p.tiny',q.t?`Mill Run best: ${(q.t/1000).toFixed(1)} seconds.`:'There is a dealer in Anvildell. The cabs know the way: Sodd\'s Law Prestige Motors.')])}
+  openPanel('Your garage','#c8402c',()=>[el('p.tiny','Pick one and it is brought round to where you are standing. Nobody has ever seen who drives it over.'),el('div.whg',L.map(w=>el('div.item',el('b',w.n),el('small',w.t),whBars(w),w.cols.length>1?el('div.row',w.cols.map((c,i)=>el('button',{style:`width:26px;height:26px;padding:0;background:${c};${q.o[w.id]===i?'outline:3px solid #ffcf2e':''}`,title:'Paint','aria-label':'Paint '+(i+1),onclick:()=>{q.o[w.id]=i;save();whGarage()}}))):null,el('button.sun',{onclick:()=>{closePanel();if(WV.on)whOff(1);whOn(w.id)}},WV.on&&WV.w===w?'You are in it':'Take this one')))),el('p.tiny',q.t?`Mill Run best: ${(q.t/1000).toFixed(1)} seconds.`:'Every big city has a dealer. Ask a cab for Sodd\'s Law.')])}
 
 /* ---------- the Mill Run: against the clock through Anvildell ---------- */
 const WH_RUN=[[72,71],[72,69],[70,69],[70,68],[68,68],[68,70],[70,70],[70,72],[71,72]],WH_MED=[0,125,95,78],WH_PAY=[0,250,600,1200],WH_MN=['Nothing','Bronze','Silver','Gold'];
@@ -161,17 +163,31 @@ MT_GEO.wh_shop=()=>{const g=new Geo();g.at(0,0,0);const F=5.2;g.box(.1,0,.3,10.9
 FURN.whcar=()=>{};
 const whRestock=()=>WHEELS.filter(w=>!w.hide&&w.price);
 MT_ROOMS.wh_shop=(R,b,put,who,pet,r)=>{
-  const back=['pet','fiasco','bollock','zwirn','elfer'],front=['shifty','merde','dumpa','loudo','wizz'],two=['moped','fatb','ninj'];mtSet(R,{w:32,h:11,ex:16,n:BUILD.wh_shop.n,wall:[.94,.93,.9],cell:'plaster',floor:'tile',fc:[.92,.94,1],crowd:0,cam:{y:6.6,z:9.6,ly:1.2,lz:-1.4,fov:44}});R.exn='street';R.wcar=[];
+  const imports=b.city!=='b',stock=['kairo','mizuchi','raika','sazan'];
+  const back=imports?[...stock,'elfer']:['pet','fiasco','bollock','zwirn','elfer'],front=['shifty','merde','dumpa','loudo','wizz'],two=['moped','fatb','ninj'];mtSet(R,{w:32,h:11,ex:16,n:imports?"Sodd's Law Imports":BUILD.wh_shop.n,wall:[.94,.93,.9],cell:'plaster',floor:'tile',fc:[.92,.94,1],crowd:0,cam:{y:6.6,z:9.6,ly:1.2,lz:-1.4,fov:44}});R.exn='street';R.wcar=[];
   const stand=(id,x,y,w,h,yaw)=>{put('whcar',x,y,w,h,{act:()=>whDeal(id)});R.wcar.push({id,x:x+w/2,z:y+h/2,yaw})};back.forEach((id,i)=>stand(id,2+i*6,2,4,3,PI/2+.35));front.forEach((id,i)=>{const x=2+i*6;if(i===2)stand(id,x-1+0,6,4,2,PI/2);else stand(id,x,6,4,2,PI/2-.25)});two.forEach((id,i)=>stand(id,[7,19,25][i],9,2,1,PI/2));
   put('plant',1,1);put('plant',32,1);put('mvend',31,1,1,1,{act:mtVend});put('desk',30,9,2,1);who(18,9,'Baz Sodd',[''],{look:'wh_baz',act:whBaz});who(30,8,'Maureen, who does the paperwork',['He will tell you it had one careful owner. It had one owner. He was not careful. He is in the wall of the multi-story.'],{look:'wh_mo',more:[['The "admin fee" is a biscuit. He wrote it down wrong once, and now it is the law.'],['A man in a black coat came in about the car with no name. I said, sir, we do not have a car with no name. He said, "Not yet." He wiped his feet on the way OUT.']]});
   R.onBuild=()=>{for(const q of R.wcar){const m=new THREE.Mesh(whGeo(whOf(q.id),whS().o[q.id]??0),plainMat),g=new Geo();g.at(0,0,0);if(!whOf(q.id).two){g.limb([0,0,0],[0,.12,0],2.35,2.3,'metal',[.7,.72,.8],{n:22,cap:1})}else g.limb([0,0,0],[0,.08,0],1.0,.96,'metal',[.7,.72,.8],{n:16,cap:1});const h=new THREE.Mesh(g.build(),plainMat);h.position.set(q.x,0,q.z);roomScene.add(h);m.position.set(q.x,whOf(q.id).two?.08:.12,q.z);m.rotation.y=q.yaw;roomScene.add(m);q.m=m}};
   R.cast2=(t,dt)=>{for(const q of R.wcar)if(q.m&&Math.hypot(q.x-P.fx-.5,q.z-P.fy-.5)<4.4)q.m.rotation.y+=dt*.5};mtReady(R);
 };
 {const o=mtOver;mtOver=(R,now)=>{o(R,now);if(!R.wcar)return;for(const q of R.wcar){const d=Math.hypot(q.x-P.fx-.5,q.z-P.fy-.5);if(d>4)continue;const w=whOf(q.id),p=project(cam3,q.x,w.two?1.7:w.id==='shifty'?3.4:2,q.z);label(w.n,p.x,p.y,'#a8321c')}}}
-function whDeal(id){const w=whOf(id),q=whS(),own=id in q.o;openPanel(w.n,'#a8321c',()=>[el('p',w.say),el('p.tiny',`${w.t}. Tops out at ${Math.round(w.top*7.2)} km/h. ${w.grip<4.5?'It slides. That is not a fault.':w.grip>7?'It goes where you point it.':'It slides if you ask it to.'}`),whBars(w),el('div.row',own?el('b','It is yours. It is in your garage: press X outside.'):el('button.sun',{disabled:S.coins<w.price,onclick:()=>{if(!pay(w.price))return;q.o[id]=0;snd('gain');save(true);closePanel();hud();say('Baz Sodd',[r1(['Sold! No returns. No refunds. No eye contact.','Lovely. The smell goes after a week. The other smell is a feature.','You will not regret it. I might. I always do. I love them all.']),'It is out on the street. Press X when you want it brought round.'],LOOKS.wh_baz)}},`Buy it for ${w.price} coins`),!own&&S.coins<w.price?el('span.tiny',`You have ${S.coins}.`):null)])}
+function whDeal(id){const w=whOf(id),q=whS(),own=id in q.o;openPanel(w.n,'#a8321c',()=>[el('p',w.say),el('p.tiny',`${w.t}. Tops out at ${Math.round(w.top*7.2)} km/h. ${w.grip<4.5?'It slides. That is not a fault.':w.grip>7?'It goes where you point it.':'It slides if you ask it to.'}`),whBars(w),el('div.row',own?el('b','It is yours. It is in your garage: press X outside.'):el('button.sun',{disabled:S.coins<w.price,onclick:()=>{if(id in q.o||!pay(w.price))return;q.o[id]=0;snd('gain');save(true);closePanel();hud();say('Baz Sodd',[r1(['Sold! No returns. No refunds. No eye contact.','Lovely. The smell goes after a week. The other smell is a feature.','You will not regret it. I might. I always do. I love them all.']),'It is out on the street. Press X when you want it brought round.'],LOOKS.wh_baz)}},`Buy it for ${w.price} coins`),!own&&S.coins<w.price?el('span.tiny',`You have ${S.coins}.`):null)])}
+function whImports(){
+  const owned=whS().o;
+  openPanel("Sodd's Law Imports",'#a8321c',()=>[
+    el('p.tiny','Pick a car for the figures. Once you own it, press X outside to choose the paint and drive.'),
+    ...WHEELS.filter(w=>tuMeshes[w.id]).map(w=>el('button',{onclick:()=>whDeal(w.id)},
+      w.n+' / '+w.t+' / '+(w.id in owned?'Owned':w.price+' coins')))
+  ]);
+}
 async function whBaz(){
+  if(CT.c!=='b'){
+    mode='world';
+    return whImports();
+  }
   const f=S.got.whBaz;if(!f){S.got.whBaz=1;await say('Baz Sodd',['Welcome, welcome! Barrington Sodd. Baz, to anybody with a deposit. This is Sodd\'s Law. If it can go wrong, it has got a year\'s warranty.','Every badge you have heard of. Well. Every badge that SOUNDS like one you have heard of. My solicitor is very keen on the difference.'],LOOKS.wh_baz)}
-  const k=await say('Baz Sodd',[r1(['Kick the tires. Go on. Not that one. That one kicks back.','I do not sell cars. I sell the look on other people\'s faces.','This one? One lady owner. She was forty foot tall and lived in a volcano, but a LADY.']),`The Mill Run starts outside: nine rings, up the hill, over the river, and home. Bronze in ${WH_MED[1]} seconds, silver in ${WH_MED[2]}, gold in ${WH_MED[3]}. I pay up. I hate it, but I pay up.`],LOOKS.wh_baz,['Start the Mill Run','What is it like at night?','Just looking']);mode='world';
+  const k=await say('Baz Sodd',[r1(['Kick the tires. Go on. Not that one. That one kicks back.','I do not sell cars. I sell the look on other people\'s faces.','This one? One lady owner. She was forty foot tall and lived in a volcano, but a LADY.']),`The Mill Run starts outside: nine rings, up the hill, over the river, and home. Bronze in ${WH_MED[1]} seconds, silver in ${WH_MED[2]}, gold in ${WH_MED[3]}. I pay up. I hate it, but I pay up.`],LOOKS.wh_baz,['Start the Mill Run','What is it like at night?','Show me the imports','Just looking']);mode='world';
+  if(k===2)return whImports();
   if(k===1){await say('Baz Sodd',['After dark? Same rings. Nobody about. Quicker, if you have got the stomach.','Only, if you win at night, do not hang about at the line. Somebody always comes to shake your hand. I never see who. I just see the car.'],LOOKS.wh_baz);mode='world'}
   if(k===0){tryExit();setTimeout(()=>{if(room||!CT.on)return;const q=whS();whOn(q.c&&q.c in q.o?q.c:'bike');setTimeout(whRun,300)},1100)}
 }

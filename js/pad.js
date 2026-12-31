@@ -18,15 +18,15 @@ function pzKnown(p){if(p.mapping==='standard'||GP.raw[p.id]||pzFam(p.id)!=='xbox
 const pzHat=(v,i)=>{if(!(v>=-1.01&&v<=1.01))return 0;const k=Math.round((v+1)*3.5);return[[7,0,1],[3,4,5],[5,6,7],[1,2,3]][i].includes(k)?1:0};
 function pzRead(p){
   const raw=p.mapping==='standard'?null:GP.raw[p.id]||pzKnown(p),b=[];let ax;
-  if(raw){for(let i=0;i<16;i++){const q=raw[i];b[i]=!q?0:q[0]===2?((p.axes[q[1]]??-1)+1)/2*(p.axes[q[1]]?1:0):q[0]===3?Math.max(0,(p.axes[q[1]]||0)*q[2]):q[0]===4?pzHat(p.axes[q[1]]??9,q[2]):q[0]===0?(p.buttons[q[1]]?p.buttons[q[1]].value||+p.buttons[q[1]].pressed:0):Math.abs((p.axes[q[1]]??0)-q[2])<(q[3]?.12:.5)?1:0}ax=[16,17,18,19].map(i=>{const q=raw[i];return q?clamp((p.axes[q[1]]||0)*Math.sign(q[2]||1),-1,1):0})}
-  else{for(let i=0;i<16;i++)b[i]=p.buttons[i]?p.buttons[i].value||+p.buttons[i].pressed:0;ax=[0,1,2,3].map(i=>p.axes[i]||0)}
+  if(raw){for(let i=0;i<16;i++){const q=raw[i];b[i]=!q?0:q[0]===2?((p.axes[q[1]]??-1)+1)/2*(p.axes[q[1]]?1:0):q[0]===3?Math.max(0,(p.axes[q[1]]||0)*q[2]):q[0]===4?pzHat(p.axes[q[1]]??9,q[2]):q[0]===0?(p.buttons[q[1]]&&!pzDud(p,q[1],performance.now())?p.buttons[q[1]].value||+p.buttons[q[1]].pressed:0):Math.abs((p.axes[q[1]]??0)-q[2])<(q[3]?.12:.5)?1:0}ax=[16,17,18,19].map(i=>{const q=raw[i];return q?clamp((p.axes[q[1]]||0)*Math.sign(q[2]||1),-1,1):0})}
+  else{for(let i=0;i<16;i++)b[i]=p.buttons[i]&&!pzDud(p,i,performance.now())?p.buttons[i].value||+p.buttons[i].pressed:0;ax=[0,1,2,3].map(i=>p.axes[i]||0)}
   const z=(x,y)=>{const l=Math.hypot(x,y);if(l<GP.dead)return[0,0];const k=Math.min(1,(l-GP.dead)/(1-GP.dead))/l;return[x*k,y*k]};return{b,ax:[...z(ax[0],ax[1]),...z(ax[2],ax[3])]}}
 /* ---------- what are you doing? ---------- */
 const pzTop=()=>[...document.querySelectorAll('dialog[open]')].pop()||document.getElementById('cp-room')||document.getElementById('cb-modes')||document.getElementById('wpause')||document.getElementById('skpause')||document.querySelector('.cpm')||null;
 function pzCtx(){
   if(window.gpGun)return'gun';const d=pzTop();if(d)return d.matches('.ix-arcade')?'games':'menu';
   if(mode==='title')return $('title').hidden?'film':'menu';if(typeof snapM!=='undefined'&&snapM)return'snap';if(!$('sheet').hidden)return'menu';
-  if(typeof film!=='undefined'&&film)return'film';if(!$('talk').hidden)return $('choices').children.length?'menu':'film';if(typeof RS!=='undefined'&&RS)return'film';
+  if(typeof film!=='undefined'&&film)return'film';if(!$('talk').hidden)return $('choices').children.length?'menu':'film';/* a scene waits behind its own fight: then the fight has the buttons */if(typeof RS!=='undefined'&&RS&&!RS.paused)return'film';
   if($('vn'))return'games';if(mode==='battle')return typeof BW!=='undefined'&&BW?(BW.pause?'menu':'fight'):B&&B.wait?'cmd':'fight';
   if(mode==='world')return typeof WV!=='undefined'&&WV.on&&!room?'drive':'walk';return'games'}
 /* ---------- holding keys down for it ---------- */
@@ -34,7 +34,7 @@ const pzDown=(k,to)=>{if(PZ.keys[k])return;PZ.keys[k]=to||document.body;gpSend('
 const pzHit=(k,to)=>{const e=gpSend('keydown',k,to);gpSend('keyup',k,to);return e};
 /* ---------- menus: the nearest thing in that direction ---------- */
 const pzBox=()=>pzTop()||(!$('sheet').hidden?$('panel'):!$('talk').hidden?$('talk'):mode==='title'?$('title'):mode==='battle'?$('battle'):document.body);
-const pzThings=box=>[...box.querySelectorAll('button:not(:disabled),input:not(:disabled),select,textarea,a[href],[tabindex="0"]')].filter(e=>e.getClientRects().length&&!e.closest('[inert],.cb-ghost')&&(e.tabIndex>=0||e.matches('.cc-chip,.cc-cut,.wr-item,.cc-tab')));
+const pzThings=box=>[...box.querySelectorAll('button:not(:disabled),input:not(:disabled),select,textarea,a[href],[tabindex="0"]')].filter(e=>e.getClientRects().length&&e.id!=='seed'&&!e.closest('[inert],.cb-ghost')&&(e.tabIndex>=0||e.matches('.cc-chip,.cc-cut,.wr-item,.cc-tab')));
 function pzMove(d){
   const box=pzBox(),L=pzThings(box);if(!L.length)return;let a=document.activeElement;if(!L.includes(a))a=null;
   if(a&&a.matches('input[type=range]')&&(d==='l'||d==='r')){d==='l'?a.stepDown():a.stepUp();a.dispatchEvent(new Event('input',{bubbles:true}));a.dispatchEvent(new Event('change',{bubbles:true}));return}
@@ -43,6 +43,11 @@ function pzMove(d){
       const side=d==='l'||d==='r'?Math.max(0,Math.max(q.top-r.bottom,r.top-q.bottom))*3+Math.abs(cy-y)*.3:Math.max(0,Math.max(q.left-r.right,r.left-q.right))*2.4+Math.abs(cx-x)*.3,s=Math.max(0,v)+side;if(s<bs){bs=s;best=e}}}
   if(!best){const p=a&&a.closest('#pbody,.cc-page,.wr-grid');if(p)p.scrollBy({top:d==='u'?-120:d==='d'?120:0});return}
   best.focus({focusVisible:true,preventScroll:true});best.scrollIntoView({block:'nearest',inline:'nearest'});if(typeof snd==='function'&&AC)snd('blip')}
+/* which way the stick leans. It has to come most of the way back before it counts as let go, a slanted push keeps the way it had,
+   and a stick that was already pushed when a menu opened, or that woke the controller, does nothing until it has been let go */
+function pzLean(x,y){const X=Math.abs(x),Y=Math.abs(y),m=Math.max(X,Y),was=PZ.repD;if(PZ.still){if(m>=.5)return'';PZ.still=0}
+  if(was){const side=was==='l'||was==='r',on=was==='l'?-x:was==='r'?x:was==='u'?-y:y;if(on>.3&&(side?Y:X)<on*1.6)return was}
+  return m<.5?'':X>Y?(x<0?'l':'r'):y<0?'u':'d'}
 const PZ_AR={u:'ArrowUp',d:'ArrowDown',l:'ArrowLeft',r:'ArrowRight'};
 function pzStep(d){const box=pzBox(),a=document.activeElement,to=a&&box.contains(a)&&!gpTyping(a)?a:null,was=document.activeElement,e=pzHit(PZ_AR[d],to);if(!e.defaultPrevented&&document.activeElement===was)pzMove(d)}
 function pzOk(){
@@ -72,11 +77,27 @@ function pzMark(menu,ctx,now){
 }
 document.head.append(el('style',`#pzcur{all:unset;position:fixed;left:0;top:0;margin:0;z-index:2147483000;pointer-events:none;box-sizing:border-box;border-radius:8px;box-shadow:0 0 0 3px #ffc23c,0 0 0 6px #0c0a10,0 0 18px 6px rgba(255,194,60,.45);transition:transform .09s ease-out,width .09s,height .09s}#pzcur[hidden]{display:none}
 #pzcur i{position:absolute;left:-19px;top:50%;width:30px;height:26px;margin-top:-13px;background:linear-gradient(180deg,#fff,#ffd35a 45%,#c2540a 55%,#6a1c02);clip-path:polygon(0 50%,22% 40%,30% 0,46% 34%,100% 50%,46% 66%,30% 100%,22% 60%);animation:pzcur .7s ease-in-out infinite}@keyframes pzcur{50%{transform:translateX(-5px)}}@media (prefers-reduced-motion:reduce){#pzcur{transition:none}#pzcur i{animation:none}}`));
+/* ---------- which one? ----------
+   Windows often shows a controller twice, and wheels, pedals and leftovers of other programs count as controllers too. Some of
+   those hold a button down for ever. So only a press that we saw happen makes one the controller in use, and a button that is
+   down when we first see it, and stays down, is not pressed by anybody until it has come up once. */
+const pzSeen={};
+function pzWatch(q,now){
+  const k=q.index+q.id,s=pzSeen[k]||(pzSeen[k]={t0:now,b:[],dud:[],act:-1e9,push:0}),n=Math.min(q.buttons.length,20);
+  for(let i=0;i<n;i++){const v=q.buttons[i].pressed||q.buttons[i].value>.5;if(s.b[i]===undefined){s.b[i]=v;s.dud[i]=v?1:0;continue}if(v!==s.b[i]){s.b[i]=v;s.act=now;if(v)s.new=now;if(!v)s.dud[i]=0}}
+  const l=Math.max(Math.abs(q.axes[0]||0),Math.abs(q.axes[1]||0)),far=l>.6&&l<=1.001;if(s.far===undefined)s.far=far;else if(far!==s.far&&(far||l<.4)){s.far=far;s.act=now;if(far)s.new=now}return s}
+const pzDud=(q,i,now)=>{const s=pzSeen[q.index+q.id];return!!s&&!!s.dud[i]&&now-s.t0>1200};
+function pzChoose(pads,now){
+  for(const q of pads)pzWatch(q,now);for(const k in pzSeen)if(!pads.some(q=>q.index+q.id===k))delete pzSeen[k];const at=q=>pzSeen[q.index+q.id];
+  let p=pads.find(q=>q.index===PZ.ix&&q.id===PZ.id);if(p&&now-at(p).act<60)PZ.act=now;
+  if(!p)p=pads.find(q=>q.mapping==='standard')||pads[0]||null;
+  else{/* another one was pressed, and this one did not move with it: then they are two, and that one is in your hands.
+       When both move together it is one controller shown twice, and the copy that the browser has sorted is the better one */
+    const o=pads.find(q=>q!==p&&at(q).new&&now-at(q).new>90&&now-at(q).new<400&&(q.mapping==='standard'&&p.mapping!=='standard'&&!GP.raw[p.id]||Math.abs(at(p).act-at(q).new)>140&&at(p).act<at(q).new));if(o){pzAllUp();p=o;PZ.act=now;PZ.was=[]}}
+  if(p)PZ.ix=p.index;return p}
 /* ---------- every frame ---------- */
 function pzTick(now){
-  requestAnimationFrame(pzTick);let L;try{L=navigator.getGamepads?navigator.getGamepads():[]}catch(e){PZ.barred=1;return}const pads=[...L].filter(q=>q&&q.connected),busy=q=>q.buttons.some(b=>b.pressed||b.value>.5)||q.axes.slice(0,2).some(v=>Math.abs(v)>.6&&Math.abs(v)<=1);
-  /* Windows often shows one controller twice. The one in use keeps the job until it has been still for a while and another is pressed */
-  let p=pads.find(q=>q.index===PZ.ix&&q.id===PZ.id);if(p&&busy(p))PZ.act=now;if(!p||now-(PZ.act||0)>700){const o=pads.find(q=>q!==p&&q.buttons.some(b=>b.pressed||b.value>.5));if(o){if(p)pzAllUp();p=o;PZ.act=now;PZ.was=[]}else if(!p)p=pads.find(q=>q.mapping==='standard')||pads[0]||null}if(p)PZ.ix=p.index;
+  requestAnimationFrame(pzTick);let L;try{L=navigator.getGamepads?navigator.getGamepads():[]}catch(e){PZ.barred=1;return}const pads=[...L].filter(q=>q&&q.connected),p=pzChoose(pads,now);
   if(!p){pzMark();if(PZ.id){PZ.id='';pzAllUp();gpPadOff();if(typeof toast==='function')toast('The controller has gone. The keyboard still works.')}return}
   if(PZ.id!==p.id){PZ.id=p.id;PZ.fam=pzFam(p.id);PZ.was=[];const known=p.mapping==='standard'||GP.raw[p.id]||pzKnown(p);if(typeof toast==='function')toast(known?`${pzTitle[PZ.fam]} connected. The buttons are in Options, Controls.`:'This controller is new here. Teach it in Options, Controls.')}
   if(document.hidden||!document.hasFocus()&&window.top===window&&!window.GP_TEST){if(Object.keys(PZ.keys).length)pzAllUp();return}
@@ -87,14 +108,14 @@ function pzTick(now){
   if(PZ.ear){for(let i=0;i<16;i++)if(hit(i)){const f=PZ.ear;PZ.ear=null;f(i);break}return}
   if(document.getElementById('axStudio'))return pzMark();/* the studio reads PZ.now itself */
   const woke=!gpPadOn;if(b.some((v,i)=>v&&!was[i])||Math.hypot(r.ax[0],r.ax[1])>.5)gpPadUse();if(!gpPadOn)return;
-  const ctx=pzCtx();if(ctx!==PZ.ctx){pzAllUp();PZ.ctx=ctx;PZ.dir='';PZ.lock=woke?null:b.slice()}/* the press that wakes the controller counts */
+  /* a press on the cross that wakes it counts, a leaning stick does not */const cross=woke&&(b[12]||b[13]||b[14]||b[15])?0:1;if(woke)PZ.still=cross;const ctx=pzCtx();if(ctx!==PZ.ctx){pzAllUp();PZ.ctx=ctx;PZ.dir='';PZ.still=cross;PZ.lock=woke?null:b.slice()}/* the press that wakes the controller counts */
   /* a button that opened something does not also press the thing it opened */
   if(PZ.lock)for(let i=0;i<16;i++)if(!b[i])PZ.lock[i]=false;const on=i=>i>=0&&b[i]&&!(PZ.lock&&PZ.lock[i]);
   let[x,y]=r.ax;const dp=[(b[15]?1:0)-(b[14]?1:0),(b[13]?1:0)-(b[12]?1:0)],menu=ctx==='menu'||ctx==='cmd';if(menu||ctx==='games'||GP.dpad)if(dp[0]||dp[1]){x=dp[0];y=dp[1]}
   const D=GP.inv?-1:1;
   pzMark(menu,ctx,now);
   if(menu){
-    const d=Math.max(Math.abs(x),Math.abs(y))<.5?'':Math.abs(x)>Math.abs(y)?(x<0?'l':'r'):y<0?'u':'d';if(d!==PZ.repD){PZ.repD=d;PZ.rep=now+340;if(d)pzStep(d)}else if(d&&now>PZ.rep){PZ.rep=now+95;pzStep(d)}
+    const d=pzLean(x,y);if(d!==PZ.repD){PZ.repD=d;PZ.rep=now+340;if(d)pzStep(d)}else if(d&&now>PZ.rep&&mode!=='title'){PZ.rep=now+95;pzStep(d)}
     const box=pzBox(),sc=[...box.querySelectorAll('#pbody,.cc-page:not([hidden]),.wr-grid,#pbody>.cols>div')].find(e=>e.scrollHeight>e.clientHeight+4);if(sc&&Math.abs(r.ax[3])>.1)sc.scrollTop+=r.ax[3]*900*dt;
     if(ctx==='cmd'){/* the orders in a turn: the hitting buttons work at once */const death=typeof isDeath==='function'&&isDeath();if(hit(pzYes()))return pzOk();for(const id of['light','heavy','special','partner','swap','guard'])if(pzBtn('fight',id)<12&&hit(pzBtn('fight',id))&&(id==='guard'?death&&dbAsk:death||id==='partner'||id==='swap'))return void pzHit(GP_ACTS.fight.find(a=>a[0]===id)[2]);if(hit(pzNo())||hit(9))pzHit('Escape');return}
     if(hit(pzYes()))return pzOk();if(hit(pzNo())||hit(9)&&mode!=='title')return void pzHit('Escape',document.activeElement);if(hit(4))pzHit('q');if(hit(5))pzHit('e');if(hit(6))pzHit('-');if(hit(7))pzHit('+');

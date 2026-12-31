@@ -1,4 +1,38 @@
-# Handoff, 30 December, 11:15
+# Handoff, 31 December, 02:55
+- **The live game on claude.ai is `claude/slots`** (version 1798701900-5fe8), a pull request into `claude/studio-live`. To go back: 1798697853-10c0 (before the slots).
+- **Six save slots:** `js/slots.js`, loaded before `game.js`. Slot 1 is the old save, same key and same document. `KEY` moves with `sltUse(n)`: never write a save key yourself. Test: `slots.py`.
+- **Bag:** `js/usebag.js`. A new item that can be used is one entry in `UB`.
+- **Brawl pause:** `js/brawlpause.js` presses the buttons that `bwPause` in `brawl.js` still makes. Change the rules there.
+- **K.O.:** `vqHold` in `plates.js` freezes the fight for three seconds (`VQ_HOLD`), then the word. Tests skip it unless `VQ_TEST` is set.
+- **Windows program 0.3.0:** `claude/desktop`, PR #36. Six files, `save.json` and `save-2.json` to `save-6.json`.
+- **Tested:** `qa_all.py` with the slots, 39 passed, 0 failed. It has not run since the bag, the Brawl pause, the intro names and the K.O. hold; `evening.py` covers those. Never tried: a real controller, the .exe on real Windows. The Boss is testing by hand.
+- **Careful:** a `function` inside `{ }` in a classic script still becomes global. Use `const`.
+
+## Earlier (01:20)
+- **The live game on claude.ai is `claude/studio-live`** (PRs #37 and #38 merged). To go back: 1798692395-48c3 (before PR 38), 1798691330-4bb4 (before the studio camera), 1798690341-19f8 (before the new menus), 1798683995-3a31 (before the hen fix). `main` does not have this yet.
+- **New look for every menu and the fight HUD:** `plates.css`, `js/plates.js` (prefix vq), loaded after `cab.css`. Ink plates with a white line, a bright tunnel, one colour for each section. The motion was timed on a video from the Boss (white, burst from the middle, overshoot, settle; tile wipe; K.O. that breaks). Timing and rhythm only: the shapes, colours and lettering are ours. Keep it so: no screens, logos or art of anybody else.
+  - It replaces `cbSlide`, `cbJump` and `cbWipe`. A new big screen made with `cbFill` gets everything for free. New animations: count in frames with `vqF(n)`.
+  - **Fights:** `callOut` text is caught as it is pushed to `arena.txt` and becomes a tag at the edge (`vqTag`). `vqCall`, `vqKO` and `vqBreak` are the big ones. `window.vqHits` hides the drawn hit counter in `arena.js` and `brawl.js`. So keep pushing `{call:1}`, and do not draw big words yourself.
+  - Not done: small games and arcade machines keep their old look, and so do the Brawl guard gauges and the EX title.
+- **Animation studio camera (your area, the Boss asked):** `animview.js`, `animstudio.js`. The camera glides (`want`, `cur`, `glide`, `steer`, `stand`, `closeTo`), row of view buttons, held keys, whole controller. The world is not drawn while the studio is open (`frame` in `game.js`). Not done: a controller cannot reach the side panel or drag a pose dot.
+- **Dorcas Penny's hen:** a quest fight against an animal stopped the game. `js/beastfoe.js`. A quest fight that breaks while it starts now counts as lost.
+- **Cloverdell:** `backyard.js` (backs of the houses), `tearoom.js` (tea, the friendship lesson, goal `tea`).
+- **Windows program:** PR #36. It has none of the above until it is built again.
+- **Tests:** `plates.py`, `uilook.py` (a picture of every screen), `uimotion.py` (frame by frame, on a clock turned by hand), `studiocam.py`, `hen.py`, `tearoom.py`. The last full `qa_all.py` ran on the new menus and the hen fix: 33 passed, 0 failed, stopped by hand near the end. It has not run since the softer K.O. and the studio camera; `studio.py` has.
+- **PR #38 (Codex: Brawl timing, weight and camera; fighter tracking in the studio) is in and live.** Full `qa_all.py` on everything together: 39 passed, 0 failed. Still untried: a real controller, a real graphics card.
+
+## Earlier the same day (18:00)
+- **The live game on claude.ai was `claude/studio-live`.** To go back: 1798668436-985c (before the book shop), 1798665934-2095 (before the buses), 1798648137-0dbc (this morning).
+- **Claude is away until Monday 4 January. Codex has the battle system.**
+- **Video to rig (live):** `animclip.js` (every file format), `animbody.js` (3D people, finding moves), `animfind.js` (elbows and knees from limb length, loose heads), `animvideo.js`, `animpoints.js`.
+- **Next: Codex, `docs/OVERHAUL.md`.** Animation and gameplay overhaul from the Boss's Urban Reign and MVC2 footage, and QA of everything in the table there. Then back to Claude.
+- **Studio (live):** `animuse.js`: a clip for one monster, one body or everybody, new attacks as chips, changed scenes in fights. The three open points in the older note below are done.
+- **Night Line (live):** `nightline.js`, `nightline_text.js`. Stops are worked out from the block (`buStop`), nothing is stored. A ride is the room `bunight`. State `S.bu`. New event: one entry in `BU_EV`, `tests/nightline.py` plays every answer by itself.
+- **Book shop (live):** `library.js` (shelf, walk, table, reader), `library_text.js` (one line is one paragraph, pages are cut by measuring), `library_covers.js` (from Subframe, canvas "Dog-Eared books"), `library_mesh.js` (from `tools/blender/library.py`). State `S.lb`. `R.eye` in `drawRoom` moves the camera of any room.
+- **Toll's gate, ribbons page, photos and movies (live):** `tollgate.js`, `progress.js`, `movie.js`, each with a test of the same name.
+- **Waiting for the Boss:** covers repainted in Clip Studio Paint, if he wants them. Put a 1024 by 1536 sheet in `library_covers.js`.
+
+## Earlier the same day (11:15)
 - **The live game on claude.ai is `claude/cinematics-merge`** (30 December, 11:12, the last version of that day). To go back: 1798647350-6469 (before the last Brawl polish), 1798642176-7bde (Brawl only), 1798633054-fae8 (before today). It holds `claude/arcade`, Codex's engine, guardian and studio (#29, #30, #31), the city bus and the new Brawl. `main` does not have this yet.
 - **Animation studio (live):** Options, Animation studio. Video dock with three steps (`animvideo.js`, `animpoints.js`), the outline reader (`animfind.js`, plain maths, `node tests/animfind.cjs`), the human model in `vendor/pose` (own files, because the page may fetch from nobody else). Imports measure where joints are, not how bones are turned (`animimport.js`, same sums in `tools/anim/convert.py`; after changing that run `node tools/anim/embed.cjs`). Clips of your own live in localStorage `splicewild-anims`. Tests: `studio.py`, `studioimport.py`, `studiovideo.py`.
 - **Brawl (live):** `brawlcombo.js` (bounces, EX, recover, dropped weapons), `brawlflow.js` (chases, reaching blows, melting poses). Tests: `brawlcombo.py`, `brawlfeel.py` (do strings hold), `brawlbot.py` (is it fair). Turn fights drop weapons too: `weapondrop.js`.

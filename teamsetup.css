@@ -1,34 +1,65 @@
 /* Same controls in the Options book and the pre-fight pause. */
-.tf-options,.tf-list{display:grid;gap:.7em;min-width:0}
+.tf-options{display:grid;gap:.7em;min-width:0}
 .tf-styles,.tf-row,.tf-buttons{display:flex;align-items:stretch;gap:.55em;flex-wrap:wrap}
 .tf-row{align-items:center;justify-content:space-between}
 .tf-buttons{flex:1 1 17em;max-width:24em}
 .tf-options button{flex:1 1 auto}
 .tf-styles button{flex:1 1 10em;text-align:left}
-.tf-styles small,.tf-slot small{display:block;font:600 .88em/1.3 var(--body);margin-top:.25em;color:inherit}
+.tf-styles small{display:block;font:600 .88em/1.3 var(--body);margin-top:.25em;color:inherit}
 .tf-note{font-size:.93em;line-height:1.35}
 #sheet .tf-options button{padding:.45em .75em;min-height:2.3em}
-.tf-setup{box-sizing:border-box;margin:auto;width:min(94vw,64em);max-height:94vh;padding:0;
-  border:2px solid var(--steel);border-radius:1em;background:var(--k1);color:#f1f0ea;
-  box-shadow:var(--drop);font:600 clamp(14px,min(1.65vw,2.7vh),20px)/1.28 var(--body)}
-.tf-setup::backdrop{background:rgba(5,4,8,.76);backdrop-filter:blur(8px)}
-.tf-setup header,.tf-setup footer{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.85em 1.35em}
-.tf-setup header{background:linear-gradient(115deg,var(--red),var(--red-d) 55%,var(--k1));text-shadow:var(--txt)}
-.tf-setup .sk-title{font-size:1.45em;margin:0}
-.tf-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:1.5em;padding:1.25em}
-.tf-grid section{min-width:0}
-.tf-list{margin-top:.55em;gap:.45em}
-.tf-slot{display:grid;align-items:center;grid-template-columns:1em 3.4em minmax(0,1fr) auto auto;gap:.45em;padding:.35em .6em;border-radius:.6em}
-.tf-slot:first-child{outline:2px solid var(--gold)}
-.tf-slot strong,.tf-grid section>b{color:#ffd25a}
-.tf-slot canvas{width:100%;height:auto}
-.tf-slot b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.tf-slot small,.tf-note,.tf-setup footer span{color:#c7c6d1}
-.tf-setup button{font:700 1em/1.2 var(--body);color:#fff;text-shadow:var(--txt);padding:.5em .65em;min-height:2.25em;border:1px solid #080509;
-  background:linear-gradient(#55576c,#171522);border-radius:.5em;box-shadow:var(--edge),var(--drop);cursor:var(--cur)}
-.tf-setup button.sun{background:linear-gradient(#ffe18a,#e89912);color:#241300;text-shadow:none}
-.tf-slot button{font-size:1.15em;min-width:2em;padding:.25em}
-.tf-setup button:focus-visible{outline:2px solid white;outline-offset:2px}
-.tf-setup footer{background:var(--k2);border-top:1px solid #484253}
-.tf-setup .tf-start{background:linear-gradient(var(--green),var(--green-d));padding:.6em 1.6em;white-space:nowrap;font-size:1.12em}
-@media(max-width:800px){.tf-grid{grid-template-columns:1fr}}
+.tf-note{color:#c7c6d1}
+/* The order screen before a team fight: portraits stacked down both sides. Same plates and type as cab.css.
+   The outer selector outranks the ordinary buttons of the skin. */
+:root:not(#_#_#_) .tf-setup{
+  --body:'Cab Text','Arial',sans-serif;--slant:'Cab Wide','Arial Black',sans-serif;--side:clamp(170px,25vw,420px);
+  box-sizing:border-box;position:fixed;inset:0;margin:0;padding:0;border:0;border-radius:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;
+  background:#0c0a10;color:#fbf7ec;text-shadow:none;cursor:var(--cur);font:600 clamp(14px,min(1.5vw,2.3vh),20px)/1.3 var(--body);
+  &[open]{display:grid;grid-template:minmax(0,1fr)/var(--side) minmax(0,1fr) var(--side)}
+  & *{box-sizing:border-box}
+  & button{font:800 1em/1.2 var(--body);letter-spacing:0;text-transform:none;text-shadow:none;color:#fbf7ec;background:#3b3a46;border:0;border-radius:0;box-shadow:none;filter:none;transform:none;min-height:2.6em;padding:.6em .9em;cursor:var(--cur)}
+  & button.sun{background:#ffc23c;color:#0c0a10}
+  & button:is(:hover,:focus-visible){background:#fbf7ec;color:#0c0a10;outline:0}
+  & button::after{display:none!important}
+  /* the portraits */
+  & .tf-side{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:4px;min-width:0;min-height:0}
+  & .tf-face{position:relative;isolation:isolate;overflow:hidden;display:block;flex:1 1 0;width:100%;min-height:0;max-height:50%;margin:0;padding:0;text-align:left;color:#fbf7ec;background:var(--red)}
+  & .them .tf-face{background:var(--blue)}
+  & .tf-face::before{content:"";position:absolute;inset:0;background:#0c0a10;opacity:.28;-webkit-mask:var(--dots) center/cover no-repeat;mask:var(--dots) center/cover no-repeat}
+  & .tf-face canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transform:scale(1.25);transform-origin:50% 30%;pointer-events:none}
+  & .them canvas{transform:scale(-1.25,1.25)}
+  & button.tf-face:is(:hover,:focus-visible){color:#fbf7ec;background:#f07a1c;outline:4px solid #fbf7ec;outline-offset:-4px}
+  & .tf-plate{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:stretch;background:#0c0a10e6}
+  & .them .tf-plate{flex-direction:row-reverse;text-align:right}
+  & .tf-plate strong{flex:none;width:1.7em;display:grid;place-items:center;font:italic 900 1.5em/1 var(--slant);background:#3b3a46;color:#fbf7ec}
+  & .tf-face:first-child strong{background:#ffc23c;color:#0c0a10}
+  & .tf-plate>span{flex:1;min-width:0;padding:.35em .6em .4em}
+  & .tf-plate b{display:block;font:800 1.08em/1.15 var(--body);color:inherit;overflow-wrap:anywhere}
+  & .tf-plate small{display:block;font:600 .93em/1.25 var(--body);color:#d3d0dc}
+  /* the middle */
+  & .tf-mid{display:flex;flex-direction:column;gap:.9em;min-width:0;min-height:0;overflow-y:auto;padding:clamp(14px,2.8vh,32px) clamp(14px,2.2vw,44px);background:linear-gradient(112deg,#25222e 44%,transparent 0),#1b1922;scrollbar-color:#ffc23c #25222e}
+  & .tf-mid>*{flex:none}
+  & .tf-head{text-align:center}
+  & h2{margin:0;font:italic 900 clamp(22px,3.4vw,46px)/1.05 var(--slant);letter-spacing:-.02em;text-transform:uppercase;color:#fbf7ec;text-shadow:none}
+  & .tf-head strong{display:block;margin-top:.35em;font:800 1.15em/1.2 var(--body);color:#ffc23c}
+  & .tf-vs{margin:auto;font:italic 900 clamp(60px,15vh,170px)/1 var(--slant);letter-spacing:-.04em;color:#ffc23c}
+  & p{margin:0;text-align:center;color:#d3d0dc;font:inherit}
+  & .tf-styles button{padding:.8em 1em}
+  & .tf-styles button>small{color:inherit;font:600 .93em/1.3 var(--body)}
+  & :is(.tf-row,.tf-note,.tf-options:empty){display:none}
+  & .tf-more{align-self:center;background:#0c0a10}
+  & .tf-more:is(:hover,:focus-visible){background:#fbf7ec}
+  & .tf-start{min-height:3em;font:900 1.35em/1 var(--slant);text-transform:uppercase;background:#f07a1c;color:#0c0a10}
+  &.rules .tf-vs{display:none}
+  &.rules .tf-row{display:grid;gap:.35em;justify-content:stretch}
+  &.rules .tf-row .tf-buttons{max-width:none}
+  &.rules .tf-note{display:block}
+  &.rules .tf-start{margin-top:auto}
+}
+@media(max-height:560px){:root:not(#_#_#_) .tf-setup .tf-vs{display:none}}
+@media(max-width:640px){
+  :root:not(#_#_#_) .tf-setup[open]{grid-template:minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1fr)}
+  :root:not(#_#_#_) .tf-setup .tf-side{grid-row:1}
+  :root:not(#_#_#_) .tf-setup .tf-mid{grid-area:2/1/3/-1;max-height:60vh}
+  :root:not(#_#_#_) .tf-setup .tf-vs{display:none}
+}

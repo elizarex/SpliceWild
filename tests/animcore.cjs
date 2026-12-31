@@ -54,6 +54,7 @@ const {pathToFileURL}=require('node:url'),path=require('node:path');
       return [worst,v.toDataURL().split(',')[1]];
     });
     console.log('Maximum pose difference',out[0]);assert.deepEqual(errors,[]);
+    require('fs').mkdirSync('docs/proofs',{recursive:true});
     require('fs').writeFileSync('docs/proofs/engine.png',Buffer.from(out[1],'base64'));
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

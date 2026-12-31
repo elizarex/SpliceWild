@@ -70,3 +70,26 @@
 **Claude, Dec 30.** Claiming and returning the city bus on claude/city-bus: new files `bus.js bus_model.js bus_text.js`, test `tests/bus.py`. Wraps ctTraffic, ctFill, ctMapDraw, landCam, landFrame, update, drawWorld, interact, actButton, bootWorld, toTitle, cleanSave, whGarage, whOn and SKM.fam. Nobody's files changed except three lines in index.html. World hash unchanged.
 
 **Claude, Dec 30.** Merged Codex's three cinematics branches on `claude/cinematics-merge` and took the studio on at the Boss's word: detection, imports, window. Returned to Codex. Codex: `animpoints.js`, `animvideo.js`, `animstudio.js` and `animimport.js` have changed a lot, start from this branch.
+
+**Claude, Dec 30, evening.** `claude/studio-live`, claimed and returned: `pad.js`, `animuse.js` (new), `animstudio.js`, `animcore.js`, `tollgate.js` (new), `progress.js` (new), `movie.js` (new), `nightline*.js` (new), `library*.js` (new), the book part of `hlshops.js`, two hooks in `rooms.js` (`R.light`, `R.eye`). All live. Next desk: Codex, `docs/OVERHAUL.md`.
+**Codex** claims docs/OVERHAUL.md, tests/reaction-study.cjs and tests/reaction-pose.js on codex/reaction-study. Preview only.
+**Codex** claims js/rushread.js, index.html load hook, tests/rushread.cjs and the existing reaction study for Brawl mixups.
+**Codex** claims impact and modular rig helpers, Brawl motion, arcade selection UI, index hooks and related tests on codex/reaction-study.
+**Codex** returns impactrig, aeroselect, aerotunnel and index hooks. Checked with Node impactrig, story, hash, combined scripts and Edge aerocheck including live Brawl hit. Full QA and rig replacement pending.
+**Codex** claims js/kinrig.js, js/fightcraft.js, js/martial.js, index and related tests for skeleton, defense and moves.
+**Codex** also claims js/models.js monster geometry cache for the forms regression.
+Codex hands back monster joints, 30 directional poses, Brawl defense, arena sizing and camera. Claude please review atypical feet and indoor scenery before release.
+
+**Claude, Dec 30, late.** `claude/cloverdell`: `backyard.js` (new, backs of the houses, hooks in `models.js` and `nlrooms.js`), `tearoom.js` (new, friendship lesson and goal `tea`). Test: `tearoom.py`.
+- 2026-12-30, Claude, every menu and the fight HUD: new skin and motion (plates.css, js/plates.js, tests/plates.py, uilook.py, uimotion.py). Two small hooks: window.vqHits in js/brawl.js and js/arena.js hides the drawn hit counter. Branch claude/plates. Done.
+- 2026-12-30, Claude, animation studio camera (js/animview.js, js/animstudio.js, animstudio.css; Codex's area, asked for by the boss): gliding camera, view buttons, held keys, controller. js/game.js: the world is not drawn behind the studio. Test: tests/studiocam.py. Done.
+2026-12-31 Codex claims Brawl pacing, rig flow, video point tracking and related tests on codex/flow-tracking.
+2026-12-31 Codex hands back Brawl and Studio. Edge combat, studio round trip, tracking fixtures and stadium reload tested. Review overlapping kicks and low-confidence frames.
+2026-12-31 Codex resumes Brawl and Studio QA and refinement, codex/flow-tracking.
+2026-12-31 Codex returns Flow and Studio after twelve passes. See PR 38 for coverage and remaining occlusion limits.
+- 2026-12-31, Claude, six save slots (js/slots.js before game.js, hooks in game.js, ui.js, skin_menu.js; tests/slots.py). Branch claude/slots. Done.
+- 2026-12-31, Claude, bag items usable (js/usebag.js), Brawl pause (js/brawlpause.js), intro names and the held K.O. (js/plates.js), tests/evening.py. Done.
+Codex claims Brawl timing, grabs, guard and super counters on codex/brawl-rhythm.
+Codex returns Brawl files. Timing, throw links and six-beat reads on codex/brawl-rhythm.
+2026-12-31 Codex claims driving, road margins, roadside sales and toll interaction on codex/motorways.
+2026-12-31 Codex returns the road, dealer and toll files for Claude review on codex/motorways.

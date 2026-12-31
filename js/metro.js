@@ -40,7 +40,7 @@ function mtRoute(a,b){
 const mtLegs=r=>{const L=[];for(const[n,l]of r.p){const e=L[L.length-1];if(e&&e.l===l){e.to=n;e.n++}else L.push({l,to:n,n:1})}return L};
 const mtCityOf=id=>id[0],mtFare=(a,b)=>S.got.mtPass?0:mtCityOf(a)===mtCityOf(b)?3:10+6*mtRoute(a,b).p.filter(([n])=>n.length===1).length;
 /* you may ride to anywhere you have walked into, and one stop past it */
-const mtOpen=id=>{const c=id[0];if(STO[c]&&!stReady(c))return false;if(S.visited[c])return true;return(mtNet().adj[c]||[]).some(([n,l])=>n.length===1&&!l.x&&S.visited[n])};
+const mtOpen=id=>{const c=id[0];if(typeof tgShutTown==='function'&&tgShutTown(c))return false;if(STO[c]&&!stReady(c))return false;if(S.visited[c])return true;return(mtNet().adj[c]||[]).some(([n,l])=>n.length===1&&!l.x&&S.visited[n])};
 const mtRuns=(h=mtHour())=>h>=5||h<1,mtLast=(h=mtHour())=>h>=.3&&h<1;
 
 /* ---------- the map on the wall ---------- */

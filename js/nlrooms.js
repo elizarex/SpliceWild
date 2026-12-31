@@ -197,7 +197,7 @@ function nlFront(V){
   /* the name */const s=Math.min(.12,3.3/(V.sg.length*4-1)),by=1.92;g.box(.2,by-.02,F,3.8,by+5*s+.14,F+.1,'board',pub?[.14,.3,.22]:mulc(T,.5),{back:1});vnSign(g,V.sg,2,by+.06,F+.12,s,L);for(let i=0;i<11;i++)for(const y of[by-.02,by+5*s+.14])if(!pub&&i%2===0)g.ellipsoid(.25+i*.35,y,F+.12,.045,.045,.045,'white',[1.2,.95,.55],{seg:5,ring:3,s:-2});
   if(pub){/* a sign that swings */g.limb([3.7,2.5,F],[3.7,2.5,F+.95],.035,.035,'metal',[.2,.18,.2],{n:5});g.box(3.66,1.72,F+.22,3.74,2.42,F+.9,'board',[.2,.12,.1],{back:1});for(const q of[-1,1])g.limb([3.7+q*.05,2.06,F+.56],[3.7+q*.07,2.06,F+.56],.26,.26,'gold',[1,.8,.34],{n:14,cap:1});for(const x of[.5,1.55,2.45,3.4])vnLan(g,x,1.6,F+.3,[1,.72,.3],.1);for(const x of[.4,3.3]){g.limb([x,0,F+.5],[x,.3,F+.5],.22,.28,'board',WOOD,{n:9});g.limb([x,.3,F+.5],[x,.6,F+.5],.28,.22,'board',WOOD,{n:9,cap:1})}g.limb([.7,H+.2,.9],[.7,H+1.0,.9],.2,.18,'brick',[.62,.36,.3],{n:6,cap:1})}
   else{for(const x of[.25,3.4]){g.limb([x+.12,0,F+.5],[x+.12,.26,F+.5],.15,.19,'brick',[.8,.46,.32],{n:8,cap:1});g.ellipsoid(x+.12,.48,F+.5,.24,.26,.24,'leaf',[.34,.62,.32],{seg:8,ring:6})}}
-  NL_ORN[V.st](g);g.at(0,0,0);return g.build();
+  NL_ORN[V.st](g);g.at(0,0,0);if(typeof ybBack==='function')ybBack(g,{k:'food',w:4,h:H,z:.2,d:F,cell:V.st==='shack'||V.st==='grill'?'board':V.st==='pizza'||V.st==='noodle'?'brick':'plaster',col:wall,roof:T});return g.build();
 }
 for(const V of Object.values(NL_ALL)){const k='nl_'+V.id;BUILD[k]={n:V.n,w:4,h:4};MT_GEO[k]=()=>nlFront(V);MT_ROOMS[k]=nlRoom(V.id)}
 

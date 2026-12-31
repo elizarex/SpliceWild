@@ -1,0 +1,121 @@
+/* Clear sky, opposing currents and glass portrait lenses */
+:root:not(#_#_#_) .ae-select{
+  --ae-tone:#42f7ff;
+  --ae-ink:#032348;
+  --ae-glass:linear-gradient(#ffffff50,transparent 48%,#00175e40 50%,#0ceaff33),#064172;
+  --ae-lit:linear-gradient(#fff,var(--ae-tone) 48%,#0001 50%,#fffa),var(--ae-tone);
+  isolation:isolate;
+  background:radial-gradient(ellipse at 50% 39%,white 1%,#aaffff 15%,transparent 56%),
+    linear-gradient(165deg,#0349a7,#00bcea 38%,#77ffd6 55%,#027fcb 76%,#001740);
+  & .ae-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1;
+    background:repeating-conic-gradient(from 76deg at 50% 39%,#fff2 0deg 2deg,transparent 2deg 10deg)}
+  & .ae-sky::before,& .ae-sky::after{content:"";position:absolute;left:-20%;width:140%;height:56%;top:17%;border-radius:50%;
+    border-bottom:1.5vh solid #ffffff99;box-shadow:0 4px white,0 3vh #00cbff52,0 4vh #fff7;transform:rotate(-9deg)}
+  & .ae-sky::after{transform:rotate(11deg);top:9%}
+  & .ae-sky i,& .ae-orb{position:absolute;aspect-ratio:1;border-radius:50%;border:1px solid #fffe;
+    background:radial-gradient(circle at 33% 12%,white 1%,transparent 8%),radial-gradient(circle at 52% 41%,transparent 45%,#caffff77 65%,white 76%);
+    box-shadow:inset 0 -.5vmin 1vmin #ffffffaa,0 .5vmin 1.4vmin #003a8855}
+  & .ae-sky i{animation:ae-float 8s ease-in-out infinite alternate}
+  & .ae-orb{background-color:var(--ae-tone);border:3px solid white;
+    box-shadow:0 0 0 3px #023359,0 0 0 6px #fffa,0 1vmin 2vmin #00276b77,inset 0 -2vmin 3vmin #0046a490;
+    animation:ae-surge .29s cubic-bezier(.16,.92,.28,1.3) calc(var(--depth,0)*32ms) backwards}
+  & .ae-orb::after{content:"";position:absolute;inset:12% 65% 78% 12%;border-radius:50%;rotate:-39deg;background:linear-gradient(#fffe,#fff3);pointer-events:none}
+  & .ae-orb canvas{position:absolute;inset:-9%;width:118%;height:118%;filter:drop-shadow(0 .65vmin .35vmin #00184480)}
+}
+#cb-modes.ae-select{
+  --sc:var(--ae-tone);--si:var(--ae-ink);--st:#f3ffff;
+  & .cb-head,& .cb-coin,& .cb-sw,& footer{background:linear-gradient(110deg,#001636,#03447bee)}
+  & .cb-ladder button{background:var(--ae-glass)!important;color:white!important;border-radius:3em!important;clip-path:none;
+    box-shadow:inset 0 0 0 .16em white,0 .35em #00234f!important}
+  & .cb-ladder button.chosen,& .cb-ladder button.chosen:is(:hover,:focus-visible),& .cb-sw button.on{
+    background:var(--ae-lit)!important;color:var(--ae-ink)!important}
+  & .cb-sw{border-radius:1.6em;clip-path:none;box-shadow:0 0 0 .18em white}
+  & .cb-card,& .cb-in{background:none;clip-path:none}
+  & .cb-paper{border-radius:1.6em;background:#f4fffff5;box-shadow:0 .35em #00234f}
+  & .cb-pic{overflow:visible}
+  & .cb-pic::before{display:none}
+  & .ae-orb{width:19em;top:53%;right:-1em;translate:0 -50%}
+  & .cb-ink{left:0!important;right:auto!important;bottom:50%!important;translate:0 50%;width:23em;
+    border-radius:1.6em;clip-path:none;background:#001d45ed;padding:1.3em!important;border:.16em solid white}
+  & .cb-row i{width:1.35em;flex:none;background:var(--ae-tone)}
+  & .cb-row kbd{flex:none;border-radius:50%}
+  & .cb-row span{width:8em}
+}
+:root:not(#_#_#_) dialog.tf-setup.ae-select{
+  --side:30vw;
+  grid-template-rows:52% 48%;
+  font-size:clamp(12px,min(1.36vw,2.05vh),20px);
+  background:radial-gradient(ellipse at 50% 40%,#72faff,#0569ab 48%,#001942 86%);
+  & .ae-stage .ae-orb:not(:first-child){border-width:1px;box-shadow:0 0 0 2px #023359,0 0 0 3px #fffb,0 .6vmin 1vmin #00276b88,inset 0 -.6vmin 1vmin #0046a490}
+  & .ae-right,& .them{--ae-tone:#ffbd48}
+  & .ae-stage{position:relative;grid-row:1;align-self:center;width:min(29vw,43vh);height:min(29vw,43vh);justify-self:center;pointer-events:none}
+  & .ae-left,& .you{grid-column:1}
+  & .ae-right,& .them{grid-column:3}
+  & .ae-right,& .ae-right b{scale:-1 1}
+  & .ae-orb{top:48%;translate:0 -50%}
+  & .ae-stage b{position:absolute;z-index:10;bottom:5%;left:1%;width:76%;padding:.4em .6em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    background:var(--ae-ink);border:.12em solid white;border-radius:3em;text-align:center;color:var(--ae-tone);font:italic 900 1.45em/1 var(--slant)}
+  & .tf-side{grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:.55em;padding:0 .8em 1em}
+  & .tf-side:has(:only-child){grid-template-columns:1fr}
+  & .tf-face{max-height:none;background:linear-gradient(150deg,#fff9,transparent 45%),#0071aa;
+    border:.15em solid white;border-radius:1.2em;box-shadow:0 .22em #032348;transition:scale .13s}
+  & .them .tf-face{background:linear-gradient(150deg,#fff9,transparent 45%),#d76525}
+  & .tf-face:first-child{background:var(--ae-lit);border-color:var(--ae-tone)}
+  & .tf-face::before{display:none}
+  & .tf-face canvas{height:calc(100% - 2.6em);object-fit:contain;transform:scale(1.35);transform-origin:center}
+  & .them canvas{transform:scale(-1.35,1.35)}
+  & button.tf-face:is(:hover,:focus-visible){scale:1.035;outline:3px solid #fbff67;background:#99ed52;z-index:2}
+  & .tf-plate{font-size:.85em;background:#001633f5}
+  & .tf-plate b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  & .tf-face:first-child strong{background:var(--ae-tone)}
+  & .tf-mid{grid-area:1/2/3/3;background:linear-gradient(#002152ed,#003e77ba 45%,#001943ef);border-inline:2px solid #fff9;padding:2.5vh 1.5vw;gap:.7em}
+  & h2{font-size:2.1em}
+  & .tf-vs{color:white;text-shadow:0 .05em #036ac2,0 .09em #001637,0 0 .25em cyan;animation:ae-hit .25s ease-out backwards}
+  & .tf-mid button{background:var(--ae-glass);border-radius:1.3em;border:1px solid #b3faff}
+  & .tf-mid button.sun{background:var(--ae-lit);color:#001836}
+  & .tf-mid .tf-start{background:linear-gradient(white,#e4ff67 46%,#9ce200 51%,#d6ff65);color:#002b38}
+  & .tf-mid button:is(:hover,:focus-visible){outline:3px solid white;outline-offset:2px;color:#001836;background:#fff695}
+  & p,& .tf-note{color:white}
+}
+@keyframes ae-float{to{transform:translate(2vw,-9vh)}}
+@keyframes ae-surge{from{transform:translateX(65%) scale(.22);opacity:0}}
+@keyframes ae-hit{from{transform:scale(1.8);opacity:0}}
+:root:not(#_#_#_) .ae-select.ae-still *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){
+  :root:not(#_#_#_) .ae-select *{animation:none!important;transition:none!important}
+}
+/* Orbit markers track the active portrait. Keep the face and the buttons clear. */
+:root:not(#_#_#_) .ae-select{
+  & .ae-stage .ae-orb:first-child::before,& .cb-pic .ae-orb::before{
+    content:"";position:absolute;inset:-7%;border-radius:50%;pointer-events:none;
+    background:conic-gradient(from 20deg,white 0 14deg,transparent 14deg 24deg,var(--ae-tone) 24deg 97deg,transparent 97deg 180deg,white 180deg 194deg,transparent 194deg 204deg,var(--ae-tone) 204deg 277deg,transparent 277deg);
+    mask:radial-gradient(closest-side,transparent 95%,black 96%);
+  }
+  & .ae-stage b::before{content:"◆";color:white;font-size:.66em;margin-right:.6em;vertical-align:middle}
+  & .tf-vs{position:relative;isolation:isolate}
+  & .tf-vs::before,& .tf-vs::after{
+    content:"";position:absolute;top:50%;left:50%;translate:-50% -50%;
+    width:2.2em;aspect-ratio:1;border-radius:50%;z-index:-1;pointer-events:none;
+    border:.036em solid transparent;border-top-color:#77f6ff;border-bottom-color:#ffcc59;
+    transform:rotate(-28deg) scaleY(.48);
+  }
+  & .tf-vs::after{width:2.6em;opacity:.55;transform:rotate(-28deg) scaleY(.47)}
+  & .tf-side .tf-face:focus-visible{outline:3px solid #fffb86;outline-offset:2px}
+  & .tf-side.you .tf-face:hover{scale:1.035;z-index:2}
+}
+@media(prefers-reduced-motion:no-preference){
+  :root:not(#_#_#_) .ae-select:not(.ae-still){
+    & .ae-stage .ae-orb:first-child::before,& .cb-pic .ae-orb::before{animation:at-orbit 8s linear infinite}
+    & .ae-stage b{animation:at-label .33s .08s cubic-bezier(.2,.8,.25,1.2) backwards}
+    & .tf-vs::before{animation:at-ring .52s ease-out backwards}
+    & .tf-vs::after{animation:at-ring .52s .07s ease-out backwards}
+    & .tf-face canvas{animation:at-card .32s cubic-bezier(.22,.82,.18,1.1) backwards}
+    & .tf-face:nth-child(2n) canvas{animation-delay:.07s}
+    & .tf-face:nth-child(n+5) canvas{animation-delay:.12s}
+    & .cb-ladder .chosen{transition:translate .16s;translate:.55em 0}
+  }
+}
+@keyframes at-orbit{to{rotate:360deg}}
+@keyframes at-label{from{opacity:0;translate:-28% 0}}
+@keyframes at-ring{from{opacity:0;transform:rotate(70deg) scaleY(.15) scale(1.6)}}
+@keyframes at-card{from{opacity:0;transform:perspective(440px) rotateY(78deg) scale(.7)}}

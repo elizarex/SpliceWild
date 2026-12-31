@@ -4,7 +4,7 @@
   const old=monModel;
   monModel=function(c){
     const m=old(c),r=m.userData.rig;
-    r.axBody=monBuild(c).f.torso;r.axOptions={body:r.axBody};
+    r.axBody=monBuild(c).f.torso;r.axSp=c.sp;r.axOptions={body:r.axBody};
     return m;
   };
   axCore.emit=(r,q)=>{

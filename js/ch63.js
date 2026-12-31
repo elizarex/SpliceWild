@@ -43,7 +43,7 @@ CHAPTER({id:'c63',events:[
   ['fight',{n:'The Committee',look:'sg_stile',types:['Normie','Fire','Grass'],count:3,d:0},
     [['say','stile',['They have voted. They are going back. They say that you were a very fair wall.'],[['mood','calm'],['do','dumpling','bow',1200],['cam','two','stile','dumpling']]],['give',{coins:280,tonic:2}]],
     [['say','stile',['They have won. I do not know what they have won. They are carrying the milkman about.'],[['mood','calm'],['do','dumpling','brag',1300],['cam','two','stile','dumpling']]],['give',{tonic:2,coins:120}]]],
-  ['say','stile',['Toll came down to see. He is standing at the back. He has got a sign, too.','It says "A stick".'],[['put','toll',.6,-3,'me'],['prop','sign',-.35,-2.4,0],['cam','high','toll','me'],['do','stile','laughfit',1500]]],
+  ['wait',0,{if:'tg_open&ev_joke&!tg_dead',then:[['say','stile',['Toll came down to see. He is standing at the back. He has got a sign, too.','It says "A stick".'],[['put','toll',.6,-3,'me'],['prop','sign',-.35,-2.4,0],['cam','high','toll','me'],['do','stile','laughfit',1500]]]],else:[]}],
   ['give',{ring:3}]]},
 
 {id:'c63.bell',on:'mark',at:'ra_c63.bell',npc:{who:'peal',spot:'rest',hint:'Agnes Peal rings the bell at noon. She would like to talk to somebody about who rings it at three.'},if:{rib:[3,7],has:['c01.rhyme']},gap:140,

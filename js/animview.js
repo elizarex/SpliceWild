@@ -13,7 +13,29 @@ function axView(host,onKey){
   const layout={attacker:[-1.45,0,1.08,'#58edff'],target:[1.45,0,-1.08,'#ff8599'],helper:[0,-1.65,-.64,'#ffd36b']};
   const slots=new Map(),still={W:0,ear:0,tl:0,tu:0,hd:0},neutral=zeroPose();
   const point=new T.Vector3();
-  let width=1,height=1,drag=null,dead=false,turn=0,tilt=.23,near=1,look=null,eye=null;
+  let width=1,height=1,drag=null,dead=false,look=null,eye=null;
+  /* The camera is on a soft arm: hands and sticks move `want`, and `cur` glides after it. turn and tilt are angles, near is a factor of
+     the distance, px and py slide the point it looks at, sideways and up. bx, bz and g are who it stands by: g is 0 for the ring, 1 for close by. */
+  const REST={turn:0,tilt:.226,near:1,px:0,py:0,bx:0,bz:0,g:0},want={...REST},cur={...REST},fling={turn:0,tilt:0},calm=matchMedia('(prefers-reduced-motion:reduce)');let camT=0;
+  function aim(){
+    const A=camera.aspect,wide=Math.max(5,9.8/A),dist=(wide+(Math.max(3.5,3.3/A)-wide)*cur.g)*cur.near,s=Math.sin(cur.turn),c=Math.cos(cur.turn),f=dist*Math.cos(cur.tilt);
+    const x=cur.bx+c*cur.px,y=.93-.15*cur.g+cur.py,z=cur.bz-s*cur.px;
+    camera.position.set(x+s*f,Math.max(.12,y+dist*Math.sin(cur.tilt)),z+c*f);camera.lookAt(x,y,z)}
+  function fence(){want.tilt=clamp(want.tilt,-.16,1.5);want.near=clamp(want.near,.2,2.2);want.px=clamp(want.px,-3.2,3.2);want.py=clamp(want.py,-.9,2.4)}
+  function hold(){Object.assign(want,cur);fling.turn=fling.tilt=0}
+  /* called on every frame; draws only while something still moves */
+  function glide(now){
+    const dt=Math.min(.12,(now-camT)/1000||.016);camT=now;if(dead)return false;
+    if(!look&&(fling.turn||fling.tilt)){want.turn+=fling.turn*dt;want.tilt+=fling.tilt*dt;const k=Math.exp(-dt*5.5);fling.turn*=k;fling.tilt*=k;if(Math.abs(fling.turn)+Math.abs(fling.tilt)<.02)fling.turn=fling.tilt=0}
+    fence();let far=0;for(const k in want)far=Math.max(far,Math.abs(want[k]-cur[k]));if(far<1e-5)return false;
+    const k=calm.matches||far<.0004?1:1-Math.exp(-dt*(look?26:13));for(const q in want)cur[q]+=(want[q]-cur[q])*k;
+    aim();camera.updateMatrixWorld();paint();return true}
+  /* sticks and held keys: how fast, from -1 to 1 */
+  function steer(o,dt){if(drag)return;fling.turn=fling.tilt=0;want.turn+=(o.turn||0)*2.9*dt;want.tilt+=(o.tilt||0)*1.7*dt;want.near*=Math.exp(-(o.zoom||0)*1.7*dt);const k=2.1*Math.max(.35,cur.near)*dt;want.px+=(o.x||0)*k;want.py+=(o.y||0)*k;fence()}
+  /* a named place to stand. The short way round */
+  function stand(n){const P={front:[0,.226],right:[Math.PI/2,.12],back:[Math.PI,.226],left:[-Math.PI/2,.12],above:[0,1.5],rest:[0,.226]}[n];if(!P)return;fling.turn=fling.tilt=0;
+    want.turn+=Math.atan2(Math.sin(P[0]-want.turn),Math.cos(P[0]-want.turn));want.tilt=P[1];if(n==='rest')want.near=1,want.px=want.py=0}
+  function closeTo(role){if(eye===role)return;const at=role&&layout[role];eye=role;want.px=want.py=0;want.near=1;want.g=at?1:0;want.bx=at?at[0]*.92:0;want.bz=at?at[1]:0}
 
   function model(c,role,ghost){
     const m=monModel(c),u=m.userData,[x,z,yaw]=layout[role];
@@ -103,9 +125,7 @@ function axView(host,onKey){
     overlay.height=Math.round(height*scale);
     ink.setTransform(scale,0,0,scale,0,0);
     camera.aspect=width/height;
-    const at=eye&&layout[eye],cx=at?at[0]*.92:0,cz=at?at[1]:0,dist=(at?Math.max(3.5,3.3/camera.aspect):Math.max(5,9.8/camera.aspect))*near,flat=dist*Math.cos(Math.atan(tilt));
-    camera.position.set(cx+Math.sin(turn)*flat*1.026,Math.max(.12,1+dist*tilt),cz+Math.cos(turn)*flat*1.026);
-    camera.lookAt(cx,at?.78:.93,cz);
+    aim();
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     paint();
@@ -182,19 +202,27 @@ function axView(host,onKey){
     return hit;
   }
   overlay.onpointerdown=e=>{
-    if(drag||e.button!==0)return;
-    const h=nearest(e);
-    /* nobody there: turn the camera instead */
-    if(!h){e.preventDefault();overlay.setPointerCapture(e.pointerId);look={id:e.pointerId,x:e.clientX,y:e.clientY,turn,tilt};overlay.style.cursor='move';return}
+    if(drag||look||e.button>2)return;
+    const h=e.button===0&&!e.shiftKey?nearest(e):null;
+    /* nobody there: move the camera instead. Left turns it, right or middle or Shift slides it */
+    if(!h){e.preventDefault();overlay.setPointerCapture(e.pointerId);hold();look={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,slide:e.button!==0||e.shiftKey};overlay.style.cursor=look.slide?'move':'grabbing';return}
+    hold();
     e.preventDefault();
     overlay.setPointerCapture(e.pointerId);
     drag={h,id:e.pointerId,x:h.x-e.offsetX,y:h.y-e.offsetY};
     overlay.style.cursor='grabbing';
     paint();
   };
-  overlay.onwheel=e=>{e.preventDefault();near=clamp(near*Math.exp(e.deltaY*.0011),.35,1.6);resize()};
+  overlay.oncontextmenu=e=>e.preventDefault();
+  overlay.ondblclick=e=>{if(!nearest(e))stand('rest')};
+  /* towards what is under the pointer */
+  overlay.onwheel=e=>{e.preventDefault();const d=clamp(e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1),-240,240),old=want.near;want.near*=Math.exp(d*.0013);fence();
+    const g=(old-want.near)*(eye?1:1.6);want.px+=(e.offsetX/width-.5)*g*camera.aspect;want.py+=(.5-e.offsetY/height)*g;fence()};
   overlay.onpointermove=e=>{
-    if(look){if(e.pointerId!==look.id)return;turn=look.turn-(e.clientX-look.x)*.008;tilt=clamp(look.tilt+(e.clientY-look.y)*.004,-.12,1.4);resize();return}
+    if(look){if(e.pointerId!==look.id)return;const dx=e.clientX-look.x,dy=e.clientY-look.y,dt=Math.max(.004,(e.timeStamp-look.t)/1000);look.x=e.clientX;look.y=e.clientY;look.t=e.timeStamp;
+      if(look.slide){const k=2*Math.tan(camera.fov*Math.PI/360)*camera.position.distanceTo(point.set(cur.bx,.9,cur.bz))/height;want.px-=dx*k;want.py+=dy*k}
+      else{want.turn-=dx*.0075;want.tilt+=dy*.0055;fling.turn=fling.turn*.5-dx*.0075/dt*.5;fling.tilt=fling.tilt*.5+dy*.0055/dt*.5}
+      fence();return}
     if(!drag){
       const h=nearest(e);
       overlay.style.cursor=h?'grab':'default';
@@ -211,7 +239,7 @@ function axView(host,onKey){
     keys.forEach((k,i)=>{if(after[i]!==before[i])onKey(slot.role,k,after[i])});
   };
   function end(e){
-    if(look&&(!e||e.pointerId===look.id)){const id=look.id;look=null;if(overlay.hasPointerCapture(id))overlay.releasePointerCapture(id);overlay.style.cursor='default'}
+    if(look&&(!e||e.pointerId===look.id)){const id=look.id;/* let go while it moves, and it runs on a little; stop first, and it stays */if(!e||e.timeStamp-look.t>60||calm.matches)fling.turn=fling.tilt=0;else{fling.turn=clamp(fling.turn,-5,5);fling.tilt=clamp(fling.tilt,-2.5,2.5)}look=null;if(overlay.hasPointerCapture(id))overlay.releasePointerCapture(id);overlay.style.cursor='default'}
     if(!drag||(e&&drag.id!==e.pointerId))return;
     const id=drag.id;
     drag=null;
@@ -236,5 +264,5 @@ function axView(host,onKey){
     panel.remove();
   }
   /* one of them, close by, or the whole ring */
-  return {set,draw,dispose,focus(role){if(eye!==role){eye=role;turn=0;near=1;resize()}}};
+  return {set,draw,dispose,glide,steer,stand,closeTo,get eye(){return eye},cam:cur,want,focus(role){if(eye!==role){closeTo(role);want.turn=0}}};
 }

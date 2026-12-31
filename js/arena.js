@@ -14,7 +14,7 @@ function startBattle(pTeam,fTeam,opt){stHint('');
     openStage(opt.biome||'meadow',!!opt.stadium,opt);arena.on=true;mode='battle';$('hud').hidden=true;$('battle').hidden=false;plates();$('acts').replaceChildren();
     const foe=b.a(1).c;arena.pose[0].fade=1;if(opt.trainer)arena.pose[1].fade=1;if(opt.ambush)b.a(1).crumbs=2;
     if(opt.spectate)specBar(opt);line(opt.spectate?`${opt.myName} against ${opt.foeName}!`:opt.trainer?`${opt.foeName} wants to battle!`:opt.queen?fTeam.length>1?`${nameOf(foe)} and the swarm close in!`:`You slip past the court. ${nameOf(foe)} is alone!`:opt.mates?`${nameOf(foe)} and its mate defend their nest!`:opt.ambush?`You catch ${nameOf(foe)} off guard! It will panic less in a ring.`:opt.story?`${nameOf(foe)} gets up. It looks embarrassed, which makes it worse.`:`A wild ${nameOf(foe)} looks up!`,1);
-    if(opt.trainer){cut('crew',1,{again:1});crew(1,'point',900);crew(1,'laugh',900);await wait(S.fast?420:900);line(`${opt.foeName} sends out ${nameOf(foe)}!`,1);await landing(1)}
+    if(opt.trainer){cut('crew',1,{again:1});crew(1,'point',900);crew(1,'laugh',900);await wait(S.fast?420:900);line(opt.beast?`${nameOf(foe)} puts her head down, and runs!`:`${opt.foeName} sends out ${nameOf(foe)}!`,1);await landing(1)}
     else{cut('hero',1,{again:1});act(1,'surprise',560);cry(foe,'ask');await wait(S.fast?180:330);act(1,'roar',900);cry(foe,'call');await wait(S.fast?200:400)}
     line(opt.spectate?`${opt.myName} sends out ${nameOf(b.a(0).c)}!`:`Go, ${nameOf(b.a(0).c)}!`,0);cut('crew',0);crew(0,'point',700);await wait(S.fast?160:opt.trainer?330:200);await landing(0);bm==='brawl'?brawl():menuBack();
   });
@@ -369,7 +369,7 @@ function drawRing(C,dt){
     for(let g=3;g>=0;g--){const q=p-g*.035;if(q<0)continue;const s=S0+Math.max(-S0+2,(1-q)*52),a=(1-q)*2.6;X.globalAlpha=[1,.5,.28,.14][g];sq(x,y,s,a,'#0b0820',6-g);sq(x,y,s,a,main,3.4-g*.6);X.globalAlpha=1}
     if(r.red){X.font=LB;X.fillStyle='#0b0820';X.fillRect(x-33,y-38,66,13);X.fillStyle='#ff8090';X.textAlign='left';X.fillText('COUNTER',x-28,y-27)}}
   arena.pops=arena.pops.filter(q=>now-q.t0<230);for(const q of arena.pops){const c=project(C,q.at.x,q.at.y,q.at.z),u=(now-q.t0)/230,x=Math.round(c.x),y=Math.round(c.y),e=1-(1-u)**3;X.globalAlpha=1-u;sq(x,y,15+e*(q.great?40:24),e*.8,q.col,4*(1-u)+1);if(q.great)sq(x,y,15+e*22,-e*.5,'#fff',2);X.globalAlpha=1;if(u<.28){X.fillStyle='#fff';X.fillRect(x-13,y-13,26,26)}}
-  if(arena.combo&&arena.hits){X.font='700 16px "Chakra Petch","Arial Narrow",sans-serif';X.textAlign='left';const s=arena.hits+' HIT',x=lowW-Math.max(X.measureText(s).width,arena.hitN*11)-10,y=Math.round(tallView()?underPlates()+20:lowH*.36);X.fillStyle='#0b0820';for(const[a,b]of[[-2,0],[2,0],[0,-2],[0,2],[2,2]])X.fillText(s,x+a,y+b);X.fillStyle='#ffd23f';X.fillText(s,x,y);for(let i=0;i<arena.hitN;i++){X.fillStyle='#0b0820';X.fillRect(x+i*11,y+5,10,7);X.fillStyle=i<arena.hits?'#ffd23f':'#46508c';X.fillRect(x+i*11+1,y+6,8,5)}}
+  if(arena.combo&&arena.hits){X.font='700 16px "Chakra Petch","Arial Narrow",sans-serif';X.textAlign='left';const s=window.vqHits?'':arena.hits+' HIT',x=lowW-Math.max(X.measureText(s).width,arena.hitN*11)-10,y=Math.round(tallView()?underPlates()+20:lowH*.36);X.fillStyle='#0b0820';for(const[a,b]of[[-2,0],[2,0],[0,-2],[0,2],[2,2]])X.fillText(s,x+a,y+b);X.fillStyle='#ffd23f';X.fillText(s,x,y);for(let i=0;i<arena.hitN;i++){X.fillStyle='#0b0820';X.fillRect(x+i*11,y+5,10,7);X.fillStyle=i<arena.hits?'#ffd23f':'#46508c';X.fillRect(x+i*11+1,y+6,8,5)}}
 }
 /* power gathering in front of a fighter */
 function drawOrb(now,dt){
@@ -383,6 +383,15 @@ const stage={cam:new THREE.PerspectiveCamera(40,1.4,.1,140),cache:{}};arena.glow
 function openStage(biome,stadium,opt={}){
   const hall=stadium&&opt.hall?HALL(opt.hall):null,k=stadium?'cup'+(opt.hall||''):biome;arena.hall=hall;arena.biome=biome;arena.stadium=stadium;sharp(1);GLC.classList.add('soft');
   if(!stage.cache[k]){const s=new THREE.Scene();s.add(fieldOf(biome,stadium,hall));stage.cache[k]=s}
+  // Cache only the scenery before actors and particles are attached.
+  const scene=stage.cache[k];
+  if(!scene.userData.scenery){
+    const scenery=new THREE.Group();
+    scenery.add(...scene.children.slice());
+    scene.add(scenery);scene.userData.scenery=scenery;
+  }
+  scene.userData.scenery.scale.set(1,1,1);
+  if(scene.userData.boundary)scene.userData.boundary.visible=false;
   if(stage.scene)stage.scene.remove(arena.smk.mesh,arena.sol.mesh,...arena.crew.filter(Boolean).map(c=>c.g),arena.glow.mesh,...arena.mon.filter(Boolean).map(m=>m.g));stage.scene=stage.cache[k];SPK.attach(stage.scene);stage.scene.add(arena.glow.mesh,arena.smk.mesh,arena.sol.mesh);arena.glow.list=[];arena.sol.list=[];arena.smk.list=[];arena.zaps=[];arena.pops=[];arena.stop=arena.punch=arena.lines=0;arena.orb=arena.flow=arena.air=null;arena.fin=0;arena.lock=0;arena.off=Math.floor(Math.random()*9);
   const cast=(l,sd)=>{const g=new THREE.Group(),m=personModel(l,sd);g.add(m,shadowMesh(.75));stage.scene.add(g);return{g,m}};arena.crew=[cast(opt.myLook||HERO,opt.myLook?hashStr(opt.myName):1),opt.look?cast(opt.look,hashStr(opt.foeName||'x')):null];
   for(const s of[0,1]){if(arena.mon[s])freeModel(arena.mon[s].m);arena.mon[s]=null;setMon(s,B.b.a(s).c);arena.pose[s].idx=B.b.s[s].i}

@@ -189,7 +189,7 @@ function monParts(f){
     }
     if(f.legs==='hooves'){const kx=x*1.08,b=four&&front?0:.07;J_(g,[kx,L*.555,z+b,.054*q],[kx,.115,z-b*.4,.037*q,sock]);g.limb(H,[kx,L*.55,z+b],.1*q,.055*q,F,C.main,{n:7});g.limb([kx,L*.56,z+b],[kx,.1,z-b*.4],.05*q,.036*q,F,C.main,{n:6,col2:sock});for(let t=0;t<4;t++){const a=t/4*6.283+.4;g.limb([kx+Math.sin(a)*.03,.14,z-b*.4+Math.cos(a)*.03],[kx+Math.sin(a)*.085*q,.05,z-b*.4+Math.cos(a)*.085*q],.024,0,F,C.pale,{n:3})}g.limb([kx,.1,z-b*.4],[kx,0,z+.02],.05*q,.068*q,F,[.24,.18,.2],{n:6,cap:1})}
     if(f.legs==='talons'){const kx=x*1.1;J_(g,[kx,L*.5,z-.05,.039*q],[kx,.055,z+.018,.026,[.95,.7,.25]]);g.limb(H,[kx,L*.5,z-.05],.085*q,.04*q,F,C.main,{n:6});g.limb([kx,L*.5,z-.05],[kx,.04,z+.02],.03*q,.026*q,F,[.95,.7,.25],{n:5});for(const a of[-.55,0,.55]){const e=[kx+Math.sin(a)*.13,.03,z+.02+Math.cos(a)*.13];g.limb([kx,.04,z+.02],e,.026,.022,F,[.95,.7,.25],{n:4});g.limb(e,[e[0]+Math.sin(a)*.05,.005,e[2]+Math.cos(a)*.05],.02,0,F,claw,{n:3})}g.limb([kx,.04,z+.02],[kx,.01,z-.08],.022,0,F,claw,{n:3})}
-    if(f.legs==='stumps'){const ky=Math.max(.13,L*.55);g.limb(H,[x*1.03,ky,z],.12*q,.112*q,F,C.main,{n:8});g.limb([x*1.03,ky,z],[x*1.03,.08,z],.112*q,.105*q,F,C.main,{n:8});J_(g,[x*1.03,ky,z,.111*q]);g.limb([x*1.03,.1,z],[x*1.03,0,z+.015],.108*q,.125*q,F,sock,{n:8,cap:1});for(const t of[-1,0,1])E(g,x*1.03+t*.055*q,.028,z+.115*q,.03*q,.03,.03,F,claw,{seg:5,ring:3})}
+    if(f.legs==='stumps'){const ky=Math.max(.13,L*.55);g.limb(H,[x*1.03,ky,z],.12*q,.112*q,F,C.main,{n:8});g.limb([x*1.03,ky,z],[x*1.03,.08,z],.112*q,.105*q,F,C.main,{n:8});J_(g,[x*1.03,ky,z,.111*q],[x*1.03,.078,z,.074*q,sock]);g.limb([x*1.03,.1,z],[x*1.03,0,z+.015],.108*q,.125*q,F,sock,{n:8,cap:1});for(const t of[-1,0,1])E(g,x*1.03+t*.055*q,.028,z+.115*q,.03*q,.03,.03,F,claw,{seg:5,ring:3})}
     if(f.legs==='insect'&&P==='queen'){const a=[.62,1.5,2.35][i>>1]*s,S=Math.sin(a),K=Math.cos(a),pt=(r,y)=>[x+S*r,y,z+K*r],kn=pt(.27,L+.16-(i>>1)*.02),an=pt(.43,L*.34),R=.052;J_(g,[...kn,R*.9,C.acc]);tube(g,[[x*.7,L+.0,z*.7,R*.9],[...pt(.09,L+.05),R*1.15],[...pt(.19,L+.125),R*.95],[...kn,R*.62]],F,C.main,{n:7});tube(g,[[...kn,R*.72],[...pt(.35,L*.78),R*.8],[...an,R*.5],[...pt(.47,L*.1),R*.3],[...pt(.52,.0),.004]],F,t=>t>.45?sock===C.main?C.accD:sock:C.main,{n:7});E(g,...kn,R*.95,R*.95,R*.95,F,C.acc,{seg:7,ring:4});for(let j=0;j<2;j++)g.limb(pt(.33+j*.05,L*(.85-j*.26)),pt(.42+j*.06,L*(.9-j*.26)),.016,0,F,C.acc,{n:3})}
     else if(f.legs==='insect'){const o=.24+Math.abs(z)*.1;g.J=[[x+s*o*.72,L+.2,z+z*.35,.03]];g.limb([x,L+.1,z],[x+s*o*.72,L+.2,z+z*.35],.034,.026,F,C.far,{n:5});g.limb([x+s*o*.72,L+.2,z+z*.35],[x+s*o*1.25,0,z+z*.7],.027,.01,F,sock===C.main?C.accD:sock,{n:5});g.limb([x+s*o*.72,L+.2,z+z*.35],[x+s*o*.72,L+.28,z+z*.3],.02,0,F,C.acc,{n:3})}
     if(f.legs==='tendrils'&&P==='queen'){const a=Math.atan2(x,z),pts=[];for(let j=0;j<=9;j++){const t=j/9,R=Math.hypot(x,z)*(1+t*.55)+Math.sin(t*7+i*1.7)*.045,b=a+Math.sin(t*5+i)*.3*t;pts.push([Math.sin(b)*R,L*(1-t)+.02+(t>.85?(t-.85)*.35:0),Math.cos(b)*R,.05*(1-t*.8)])}tube(g,pts,F,t=>Math.floor(t*9)%2?C.acc:mixc(C.main,C.pale,t*.7),{n:6})}
@@ -327,6 +327,10 @@ function monParts(f){
   return{parts:out,hover,top:hy+ry,grip,upright:M.upright};
 }
 const monCache=new Map();
+// Keep the LRU bounded even when a whole dex of high-detail forms is previewed.
+// A joined skin duplicates the source attributes and also carries its matrix palette.
+let monCachedVertices=0;
+const monVertexBudget=2800000;
 /* cut a finished limb where it bends. J is a list of [x, y, z, radius, color]; every triangle goes to the bone it lies nearest */
 function splitLimb(g,pv,J,tip){
   const R=[[0,0,0],...J.map(j=>[j[0]-pv[0],j[1]-pv[1],j[2]-pv[2]])],l=R.length,last=R[l-1],E=tip?tip.map((v,i)=>v-pv[i]):[last[0],Math.min(last[1]-.04,-pv[1]+.02),last[2]+.12],pt=[...R,E],o=R.map(()=>{const q=new Geo();q.map=g.map;q.exact=g.exact;return q}),m=g.p.length/9,wh=new Int8Array(m).fill(-1);for(const[a,b,i]of g.own||[])wh.fill(Math.min(i,l-1),a,b);
@@ -339,7 +343,13 @@ function monBuild(c){
   const f=c.ph&&!c.g?{...c.ph,hue:c.hue,hue2:c.hue2,bw:c.bw,bh:c.bh,met:c.types.includes('Metal')||c.types.includes('Cyber'),sz:c.sz}:{...pheno(c)};if(c.fittings)mfShape(f,c.fittings);f.form=monForm();const key=JSON.stringify(f);let m=monCache.get(key);
   if(m){monCache.delete(key);monCache.set(key,m);return m}
   Geo.Q=1;const a=monParts(f),nrm=1.16*NORM[f.torso]*(f.sz||1)*[1,1,1.04,1.12][f.form],jc=monColors(f).main;Geo.Q=1;m={key,f,nrm,grip:a.grip,upright:a.upright,hover:a.hover,top:a.top*nrm,ymax:nrm*(Math.max(...Object.values(a.parts).map(p=>p.g.p.reduce((v,q,i)=>i%3===1&&q+p.pv[1]>v?q+p.pv[1]:v,0)))+a.hover),map:skin(f),geo:Object.entries(a.parts).map(([k,p])=>{const b={k,pv:p.pv,anim:p.anim,i:p.i,kids:[]};p.g.jc=jc;if(p.g.J){const s=splitLimb(p.g,p.pv,p.g.J,p.g.tip);b.g=s[0].g;b.kids=s.slice(1)}else b.g=p.g.build();return b})};
-  monCache.set(key,m);if(monCache.size>110){const[k,o]=monCache.entries().next().value;monCache.delete(k);o.joined?.dispose();o.geo.forEach(g=>{g.g.dispose();g.kids.forEach(k=>k.g.dispose())});o.map.dispose()}
+  m.vertexCost=m.geo.reduce((n,g)=>n+g.g.attributes.position.count+g.kids.reduce((z,k)=>z+k.g.attributes.position.count,0),0);
+  monCachedVertices+=m.vertexCost;
+  monCache.set(key,m);
+  while(monCache.size>1&&(monCache.size>110||monCachedVertices>monVertexBudget)){
+    const[k,o]=monCache.entries().next().value;monCache.delete(k);
+    monCachedVertices-=o.vertexCost;
+    o.joined?.dispose();o.geo.forEach(g=>{g.g.dispose();g.kids.forEach(k=>k.g.dispose())});o.map.dispose()}
   return m;
 }
 /* a posable instance; userData.rig does the acting, userData.tick(time, walking) moves it */
@@ -592,6 +602,7 @@ function buildingGeo(k,role){
   if(role==='home'){g.box(-.16,0,D+.5,-.08,.55,D+.58,'bark',[.62,.42,.28],{back:1});g.box(-.32,.52,D+.4,.08,.8,D+.7,'white',[.95,.3,.34],{back:1});for(let i=0;i<4;i++)g.ellipsoid(W-.85+i*.22,.34,D+.12,.1,.09,.08,'white',[[1,.5,.6],[1,.85,.35],[1,1,1],[.75,.55,1]][i],{seg:5,ring:3});g.box(W-1,.2,D+.02,W-.05,.3,D+.22,'board',[.6,.4,.26])}
   front(dx+.08,0,.84,1.12,'door',{rest:[.95,.42,.42],shop:[.6,.42,.28],ranch:[1,.95,.86],fusion:[.35,.85,.78],factory:[.5,.42,.72],smith:[.5,.4,.36],arcade:[.95,.85,.35],house:[.8,.5,.32]}[k]);
   for(let x=0;x<W;x++)if(x!==dx&&(k!=='house'||x===W-1)&&!(k==='ranch'&&x===0))g.quad([x+.18,.42,D+.03],[x+.82,.42,D+.03],[x+.82,1.04,D+.03],[x+.18,1.04,D+.03],'window',WHITE,{n:[0,.3,.95],s:-2});
+  /* the side that faces the garden (backyard.js) */if(typeof ybBack==='function')ybBack(g,{k,role,w:W,h:k==='arcade'?wh+.85:wh,z:.15,d:D,cell:S[0],col:S[1],roof:S[2]});
   return g.build();
 }
 function propStatue(g){g.limb([0,0,0],[0,.5,0],.62,.52,'pave',[.8,.78,.86],{n:8,cap:1});g.box(-.36,.5,-.36,.36,.78,.36,'pave',[.86,.84,.92]);const c=[.78,.82,.86];g.limb([-.12,.78,0],[-.1,1.2,.03],.1,.09,'rock',c,{n:6});g.limb([.12,.78,0],[.1,1.2,-.03],.1,.09,'rock',c,{n:6});g.ellipsoid(0,1.45,0,.24,.34,.18,'rock',c,{seg:8,ring:5});g.ellipsoid(0,1.98,.02,.24,.23,.23,'rock',c,{seg:9,ring:6});for(const s of[-1,1])g.limb([s*.13,2.1,0],[s*.17,2.42,-.02],.09,0,'rock',c,{n:4});g.limb([0,1.92,.2],[0,1.88,.42],.09,.05,'rock',c,{n:6});g.limb([-.24,1.6,0],[-.5,2.0,.1],.08,.07,'rock',c,{n:6});g.limb([-.5,1.9,.1],[-.6,3.0,.18],.05,0,'metal',[1,.85,.4],{n:4});g.limb([.24,1.6,0],[.34,1.24,.14],.08,.07,'rock',c,{n:6})}

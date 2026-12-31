@@ -12,6 +12,9 @@
   const lift=piece('Chase',{rx:[.32,-.17,-.44,0],lA:[-.6,.81,.48,0],lB:[.38,-.72,-.5,0],aL:[.6,-.85,-.3,0],wing:[0,1,.4,0]});
   const ride=piece('Carry',{rx:[-.31,-.58,-.12,.21],rz:[-.07,-.26,-.32,0],lA:[.35,.14,-.52,0],lB:[.12,.54,-.22,0],tail:[-.6,.5,-.2],jaw:[.45,.89,0]});
   const catchWeight=piece('Settle',{s:[-.26,-.13,.05,0],rx:[.45,.18,-.11,0],hx:[-.15,.19,0],wing:[.38,0],kW:[.4,.1,0]});
+  const clasp=piece('Plant and catch',{s:[0,-.09,-.12,-.04,0],rx:[0,.18,.32,.12,0],
+    ry:[0,-.19,.08,.15,0],aR:[0,-.42,-.91,-.57,0],aL:[0,-.34,-.83,-.56,0],
+    eR:[0,.27,.05,.39,0],eL:[0,.23,.06,.36,0],tail:[0,.18,-.27,-.12,0]});
   const check=piece('Brace',{s:[0,-.11,0],rx:[0,.24,0],aR:[-.3,-.47,-.3],aL:[-.43,-.62,-.43],jaw:[0,.21,0]});
   const drive=piece('Follow through',{ry:[0,.25,.14,0],rx:[0,.18,.08,0],oR:[0,-.21,0],z:[0,.08,0],tail:[0,.35,0]});
   const recoil=piece('Recoil',{rx:[0,-.27,-.18,0],rz:[0,-.23,-.04,0],hx:[0,-.31,.13,0],jaw:[.1,.53,0],s:[-.1,.06,0]});
@@ -48,6 +51,7 @@
       h.weight=.72;
       if(f.st==='tell'&&f.tl)axSample(wind,f.t/f.tl.d,p,h);
       if(f.st==='roll')axSample(weave,(w.t-h.roll)/.34||0,p,h);
+      if(f.st==='grab')axSample(clasp,clamp01(f.t/.45),p,h);
       if(f.st==='guard')axSample(check,Math.min(1,f.t/.35),p,h);
       if(f.st==='air')axSample(ride,clamp01(.5-f.vy*.05),p,h);
       else if(f.y>.04&&f.st!=='atk')axSample(lift,clamp01(.5-f.vy*.05),p,h);

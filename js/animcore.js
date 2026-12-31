@@ -110,20 +110,23 @@ const axCore=(()=>{
     CLIPS[n]=function(t,o,r){
       const body=r?.axBody;
       if(body&&j.bodies?.length&&!j.bodies.includes('any')&&!j.bodies.includes(body)&&original.get(n))return original.get(n)(t,o,r);
-      sample(c,t,o,r?.axOptions);
-      if(!r||!c.cues.length)return;
-      let state=live.get(r);
-      if(!state||state.clip!==r.clip){state={clip:r.clip,t:-1};live.set(r,state)}
-      for(let i=0;i<c.cues.length;i++){
-        const q=c.cues[i];if(q[0]>t)break;
-        if(q[1]==='face')o.face=q[2];
-        else if(q[0]>state.t&&typeof axCore.emit==='function')axCore.emit(r,q);
-      }
-      state.t=t;
+      run(c,t,o,r,r?.axOptions);
     };
     return c;
   }
-  return {keys,library,original,compile,sample,scene,bake,install,emit:null};
+  function run(c,t,o,r,opt){
+    sample(c,t,o,opt);
+    if(!r||!c.cues.length)return;
+    let state=live.get(r);
+    if(!state||state.clip!==r.clip){state={clip:r.clip,t:-1};live.set(r,state)}
+    for(let i=0;i<c.cues.length;i++){
+      const q=c.cues[i];if(q[0]>t)break;
+      if(q[1]==='face')o.face=q[2];
+      else if(q[0]>state.t&&typeof axCore.emit==='function')axCore.emit(r,q);
+    }
+    state.t=t;
+  }
+  return {keys,library,original,compile,sample,scene,bake,install,run,emit:null};
 })();
 const axCompile=axCore.compile,axSample=axCore.sample,axBake=axCore.bake,axScene=axCore.scene,axInstall=axCore.install;
 
