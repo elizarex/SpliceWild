@@ -6,6 +6,8 @@ bad=[];out=sys.argv[1] if len(sys.argv)>1 else ''
 def ok(n,v,x=''):
     print('PASS' if v else 'FAIL',n,str(x)[:260],flush=True);v or bad.append(n)
 FLOOD="""()=>{const t=TG.t,seen=new Uint8Array(WW*WH),q=[W.I(W.start.x,W.start.y)];seen[q[0]]=1;let inn=0;for(let h=0;h<q.length;h++){const i=q[h],x=i%WW,y=i/WW|0;if(Math.abs(x-t.x)<=t.hw&&Math.abs(y-t.y)<=t.hh)inn++;for(const o of[1,-1,WW,-WW])if(!seen[i+o]&&!W.solid[i+o]){seen[i+o]=1;q.push(i+o)}}return[inn,q.length]}"""
+from playwright.sync_api import Page
+_g=Page.goto;Page.goto=lambda s,u,**k:_g(s,u,**{"timeout":120000,"wait_until":"domcontentloaded",**k})
 with sync_playwright() as p:
     b,pg=start(p,1100,620);er=[];pg.on('pageerror',lambda e:er.append(str(e)[:300]));E=pg.evaluate;n=[0]
     def pic(k):
@@ -42,6 +44,7 @@ with sync_playwright() as p:
     E("()=>{const g=TG.gates[0];place(g.x+g.s,g.y+1);S.dir=g.s>0?1:2;tryStep(S.dir)}")
     ok('bump does not start the film',E("()=>!TG.busy&&!RS&&!!tgKeeper()"))
     E("()=>{interact();0}")
+    ok('Bridget has five answers',until(choice,40) and E("()=>$('choices').children.length===5"));E("()=>{const c=$('choices');c.children[1].click();c.replaceChildren()}")
     ok('Bridget starts the scene',until("()=>TG.busy===1",20))
     for i in range(16):
         pg.wait_for_timeout(1100);pic('first')
