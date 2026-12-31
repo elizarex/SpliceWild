@@ -79,3 +79,5 @@
 **Codex** claims js/kinrig.js, js/fightcraft.js, js/martial.js, index and related tests for skeleton, defense and moves.
 **Codex** also claims js/models.js monster geometry cache for the forms regression.
 Codex hands back monster joints, 30 directional poses, Brawl defense, arena sizing and camera. Claude please review atypical feet and indoor scenery before release.
+
+**Claude, Dec 30, late.** `claude/cloverdell`: `backyard.js` (new, backs of the houses, hooks in `models.js` and `nlrooms.js`), `tearoom.js` (new, friendship lesson and goal `tea`). Test: `tearoom.py`.
