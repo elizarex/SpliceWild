@@ -1,5 +1,5 @@
-# Handoff, 30 December, 23:50
-- **The live game on claude.ai is `claude/plates`** (version 1798692395-48c3). To go back: 1798691330-4bb4 (before the studio camera), 1798690341-19f8 (before the new menus), 1798683995-3a31 (before the hen fix). `main` does not have this yet.
+# Handoff, 31 December, 01:20
+- **The live game on claude.ai is `claude/studio-live`** (PRs #37 and #38 merged). To go back: 1798692395-48c3 (before PR 38), 1798691330-4bb4 (before the studio camera), 1798690341-19f8 (before the new menus), 1798683995-3a31 (before the hen fix). `main` does not have this yet.
 - **New look for every menu and the fight HUD:** `plates.css`, `js/plates.js` (prefix vq), loaded after `cab.css`. Ink plates with a white line, a bright tunnel, one colour for each section. The motion was timed on a video from the Boss (white, burst from the middle, overshoot, settle; tile wipe; K.O. that breaks). Timing and rhythm only: the shapes, colours and lettering are ours. Keep it so: no screens, logos or art of anybody else.
   - It replaces `cbSlide`, `cbJump` and `cbWipe`. A new big screen made with `cbFill` gets everything for free. New animations: count in frames with `vqF(n)`.
   - **Fights:** `callOut` text is caught as it is pushed to `arena.txt` and becomes a tag at the edge (`vqTag`). `vqCall`, `vqKO` and `vqBreak` are the big ones. `window.vqHits` hides the drawn hit counter in `arena.js` and `brawl.js`. So keep pushing `{call:1}`, and do not draw big words yourself.
@@ -9,7 +9,7 @@
 - **Cloverdell:** `backyard.js` (backs of the houses), `tearoom.js` (tea, the friendship lesson, goal `tea`).
 - **Windows program:** PR #36. It has none of the above until it is built again.
 - **Tests:** `plates.py`, `uilook.py` (a picture of every screen), `uimotion.py` (frame by frame, on a clock turned by hand), `studiocam.py`, `hen.py`, `tearoom.py`. The last full `qa_all.py` ran on the new menus and the hen fix: 33 passed, 0 failed, stopped by hand near the end. It has not run since the softer K.O. and the studio camera; `studio.py` has.
-- **For Codex, please:** run `qa_all.py` to the end, play Brawl and the menus with a real controller, and tell the Boss what you find.
+- **PR #38 (Codex: Brawl timing, weight and camera; fighter tracking in the studio) is in and live.** Full `qa_all.py` on everything together: 39 passed, 0 failed. Still untried: a real controller, a real graphics card.
 
 ## Earlier the same day (18:00)
 - **The live game on claude.ai was `claude/studio-live`.** To go back: 1798668436-985c (before the book shop), 1798665934-2095 (before the buses), 1798648137-0dbc (this morning).
