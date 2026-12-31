@@ -1515,5 +1515,617 @@
 "#f0ead8"
 ]
 ]
+},
+{
+"id": "nightcape",
+"n": "Caped hopeful",
+"cat": "fancy",
+"price": 1600,
+"say": "Does nothing for your aim. Does a lot for your exits.",
+"t": "cape",
+"a": "long",
+"f": "glove",
+"h": "tight",
+"s": "tight",
+"b": "high",
+"k": "none",
+"ways": [
+[
+"#8a2f4a",
+"#2a2f44",
+"#f6ba50"
+],
+[
+"#27456e",
+"#d9d2c0",
+"#f6ba50"
+],
+[
+"#3f6b4a",
+"#4a3526",
+"#e8d7a0"
+],
+[
+"#2b2532",
+"#8a3f3f",
+"#c4ccd8"
+]
+]
+},
+{
+"id": "mac",
+"n": "Drizzle cape",
+"cat": "road",
+"price": 340,
+"say": "Keeps off the rain. Keeps in everything else.",
+"t": "mac",
+"a": "puff",
+"f": "bare",
+"h": "tight",
+"s": "well",
+"b": "well",
+"k": "souwester",
+"ways": [
+[
+"#f2c230",
+"#2f4a66",
+"#f4ead2"
+],
+[
+"#d9574a",
+"#2b3a4a",
+"#f4ead2"
+],
+[
+"#3f8a7a",
+"#33303c",
+"#ffd05a"
+],
+[
+"#e9e4d6",
+"#5a6a7a",
+"#d9574a"
+]
+]
+},
+{
+"id": "winter",
+"n": "Proper winter",
+"cat": "road",
+"price": 980,
+"say": "Your mum would approve. She would still ask about gloves.",
+"t": "parka",
+"a": "puff",
+"f": "puff",
+"h": "long",
+"s": "long",
+"b": "snow",
+"k": "bobble",
+"ways": [
+[
+"#c2503f",
+"#2f3b52",
+"#f4ead2"
+],
+[
+"#2f6f62",
+"#4a3a30",
+"#ffd05a"
+],
+[
+"#3d5a99",
+"#2b2b36",
+"#ff9a5a"
+],
+[
+"#8a6a9a",
+"#3a3346",
+"#f4ead2"
+]
+]
+},
+{
+"id": "tails",
+"n": "Tails",
+"cat": "fancy",
+"price": 2400,
+"say": "For winning things. Or for losing them very formally.",
+"t": "tails",
+"a": "long",
+"f": "cuffs",
+"h": "long",
+"s": "crease",
+"b": "dress",
+"k": "tophat",
+"ways": [
+[
+"#23232f",
+"#23232f",
+"#c23b4e"
+],
+[
+"#2b3f66",
+"#2b3f66",
+"#ffd05a"
+],
+[
+"#5a2438",
+"#2b2230",
+"#f4ead2"
+],
+[
+"#e8e2d0",
+"#6a645a",
+"#3a6a8a"
+]
+]
+},
+{
+"id": "longskirt",
+"n": "Sunday best",
+"cat": "fancy",
+"price": 720,
+"say": "Long enough to hide odd socks. It has.",
+"t": "maxi",
+"a": "longt",
+"f": "longt",
+"h": "bare",
+"s": "bare",
+"b": "dress",
+"k": "flower",
+"ways": [
+[
+"#4f6d5a",
+"#2d3b32",
+"#ffd05a"
+],
+[
+"#8c4a5a",
+"#3a2a30",
+"#f4ead2"
+],
+[
+"#3b4f7a",
+"#262f46",
+"#e9c46a"
+],
+[
+"#b0793c",
+"#3a2e22",
+"#f4ead2"
+]
+]
+},
+{
+"id": "kilt",
+"n": "Draughty",
+"cat": "street",
+"price": 560,
+"say": "Excellent ventilation. Ask nothing.",
+"t": "kilt",
+"a": "longt",
+"f": "longt",
+"h": "bare",
+"s": "sock",
+"b": "boot",
+"k": "none",
+"ways": [
+[
+"#4a6fa5",
+"#7a2f38",
+"#ffd05a"
+],
+[
+"#e8e2d0",
+"#2f5a47",
+"#d9574a"
+],
+[
+"#33303c",
+"#54436a",
+"#9ad0c2"
+],
+[
+"#c2503f",
+"#2f3b52",
+"#f4ead2"
+]
+]
+},
+{
+"id": "pleats",
+"n": "Pleats to meet you",
+"cat": "street",
+"price": 480,
+"say": "Twirls on request. Twirls without one.",
+"t": "skirt",
+"a": "long",
+"f": "long",
+"h": "bare",
+"s": "sock",
+"b": "sneak",
+"k": "none",
+"ways": [
+[
+"#e8a23c",
+"#33456a",
+"#f4ead2"
+],
+[
+"#7fb0a0",
+"#4a3550",
+"#ffd05a"
+],
+[
+"#d9748a",
+"#2b2f3f",
+"#f4ead2"
+],
+[
+"#4a5568",
+"#8a2f3a",
+"#ffd05a"
+]
+]
+},
+{
+"id": "ringgear",
+"n": "Ring plate",
+"cat": "sport",
+"price": 1850,
+"say": "Heavy. So is losing.",
+"t": "ring",
+"a": "plate",
+"f": "plate",
+"h": "cargo",
+"s": "long",
+"b": "stomp",
+"k": "helm",
+"ways": [
+[
+"#c0392f",
+"#262a36",
+"#f6ba50"
+],
+[
+"#2f5fa8",
+"#20242e",
+"#dfe6ee"
+],
+[
+"#3f7a4a",
+"#2a2a22",
+"#f6ba50"
+],
+[
+"#33303c",
+"#6a2a6a",
+"#ff9a5a"
+]
+]
+},
+{
+"id": "leathers",
+"n": "Hard shoulder",
+"cat": "street",
+"price": 1400,
+"say": "Built for the highway. The highway was not consulted.",
+"t": "leathers",
+"a": "long",
+"f": "glove",
+"h": "long",
+"s": "long",
+"b": "boot",
+"k": "racer",
+"ways": [
+[
+"#d9453a",
+"#f4ead2",
+"#ffd05a"
+],
+[
+"#1f2430",
+"#3fb6a8",
+"#f4ead2"
+],
+[
+"#2f6fd0",
+"#ffd05a",
+"#1b1724"
+],
+[
+"#f4ead2",
+"#2b2b36",
+"#d9574a"
+]
+]
+},
+{
+"id": "breakdown",
+"n": "Lay-by mechanic",
+"cat": "work",
+"price": 260,
+"say": "Can fix anything that only needs hitting.",
+"t": "apron",
+"a": "roll",
+"f": "rollb",
+"h": "baggy",
+"s": "baggy",
+"b": "stomp",
+"k": "goggles",
+"ways": [
+[
+"#7a5a3a",
+"#5a6a7a",
+"#e8a23c"
+],
+[
+"#3a4a5a",
+"#b8452f",
+"#f4ead2"
+],
+[
+"#2f4a3a",
+"#8a8f99",
+"#ffd05a"
+],
+[
+"#8a2f2f",
+"#33303c",
+"#c4ccd8"
+]
+]
+},
+{
+"id": "hivis",
+"n": "Contraflow",
+"cat": "work",
+"price": 120,
+"say": "Very visible. Drivers still act surprised.",
+"t": "hivis",
+"a": "long",
+"f": "glove",
+"h": "cargo",
+"s": "long",
+"b": "boot",
+"k": "hard",
+"ways": [
+[
+"#ff9a1f",
+"#3a4250",
+"#ffd05a"
+],
+[
+"#c8e03a",
+"#2f3b4c",
+"#ff9a1f"
+],
+[
+"#ff6a5a",
+"#33303c",
+"#f4ead2"
+],
+[
+"#ffd21f",
+"#4a3a30",
+"#2f6fd0"
+]
+]
+},
+{
+"id": "duck",
+"n": "The Duck",
+"cat": "fancy",
+"price": 777,
+"say": "You will be taken exactly as seriously as you deserve.",
+"t": "duck",
+"a": "longt",
+"f": "longg",
+"h": "tight",
+"s": "tight",
+"b": "flipper",
+"k": "duck",
+"ways": [
+[
+"#ffd21f",
+"#ffd21f",
+"#f28a1c"
+],
+[
+"#f4ead2",
+"#f4ead2",
+"#f2a01c"
+],
+[
+"#6a8a4a",
+"#2f6a52",
+"#f2b01c"
+],
+[
+"#e88aa8",
+"#e88aa8",
+"#f28a1c"
+]
+]
+},
+{
+"id": "bigscarf",
+"n": "Scarf, mostly",
+"cat": "street",
+"price": 300,
+"say": "The scarf arrived first. The person followed.",
+"t": "scarf",
+"a": "long",
+"f": "long",
+"h": "long",
+"s": "long",
+"b": "boot",
+"k": "beanie",
+"ways": [
+[
+"#5a6a8a",
+"#33303c",
+"#d9574a"
+],
+[
+"#8a6a4a",
+"#2f3b52",
+"#ffd05a"
+],
+[
+"#3a5a4a",
+"#4a3a30",
+"#f4ead2"
+],
+[
+"#4a3a5a",
+"#2b2b36",
+"#7fd0c0"
+]
+]
+},
+{
+"id": "duster",
+"n": "Dust coat",
+"cat": "road",
+"price": 1250,
+"say": "Makes any car park look like a showdown.",
+"t": "duster",
+"a": "long",
+"f": "glove",
+"h": "long",
+"s": "long",
+"b": "boot",
+"k": "felt",
+"ways": [
+[
+"#8a6a46",
+"#3a3a44",
+"#c9a15a"
+],
+[
+"#3a3a44",
+"#7a2f38",
+"#c4ccd8"
+],
+[
+"#5a6a4a",
+"#d9c08a",
+"#7a4a2a"
+],
+[
+"#2f4766",
+"#e8e2d0",
+"#ffd05a"
+]
+]
+},
+{
+"id": "waders",
+"n": "Chest waders",
+"cat": "work",
+"price": 190,
+"say": "Dry to the ribs. Smug above them.",
+"t": "waders",
+"a": "longt",
+"f": "longt",
+"h": "wide",
+"s": "wide",
+"b": "well",
+"k": "bucket",
+"ways": [
+[
+"#4f6b45",
+"#33402c",
+"#c9a15a"
+],
+[
+"#5a6a7a",
+"#2f3b4c",
+"#d9574a"
+],
+[
+"#8a6a3a",
+"#4a3a28",
+"#7fb0a0"
+],
+[
+"#33303c",
+"#262330",
+"#ffd05a"
+]
+]
+},
+{
+"id": "pyjamas",
+"n": "Gave up at noon",
+"cat": "street",
+"price": 60,
+"say": "Technically clothing.",
+"t": "pyjama",
+"a": "long",
+"f": "long",
+"h": "long",
+"s": "long",
+"b": "fluffy",
+"k": "night",
+"ways": [
+[
+"#7aa8d9",
+"#f4ead2",
+"#ffd05a"
+],
+[
+"#d98aa0",
+"#f4ead2",
+"#7fd0c0"
+],
+[
+"#8ac0a0",
+"#f4ead2",
+"#d9574a"
+],
+[
+"#8a7ab8",
+"#ffd05a",
+"#f4ead2"
+]
+]
+},
+{
+"id": "gilet",
+"n": "Keen walker",
+"cat": "road",
+"price": 640,
+"say": "Carries a flask. Will mention the flask.",
+"t": "gilet",
+"a": "stripe",
+"f": "stripe",
+"h": "mid",
+"s": "sock",
+"b": "stomp",
+"k": "cap",
+"ways": [
+[
+"#c2603a",
+"#3f4a3a",
+"#e8d7a0"
+],
+[
+"#2f6f8f",
+"#4a4038",
+"#ffd05a"
+],
+[
+"#6a7a3a",
+"#33303c",
+"#d9574a"
+],
+[
+"#8a3f6a",
+"#2b3a4a",
+"#f4ead2"
+]
+]
 }
 ]
