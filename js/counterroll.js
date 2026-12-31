@@ -193,17 +193,19 @@ let crCanBreak,crBreak;
     const w=BW;if(!live(w))return;
     X.save();X.font='bold 12px "Chakra Petch",sans-serif';X.textAlign='center';
     const width=Math.min(86,lowW*.21),y=Math.round(lowH*.31);
-    for(const f of w.f){
-      const x=f.s?lowW-width-10:10,u=1-(f.gg||0)/100;
-      X.fillStyle='#110d22';X.fillRect(x-2,y-2,width+4,8);
-      X.fillStyle=u<.3?'#ffad70':'#7deaff';X.fillRect(x,y,width*u,4);
-      crCaption(f.s?'GUARD':gpT('V')+'  GUARD',x+width/2,y-5,'#d5f6ff');
+    const foe=w.f[1],tell=foe.st==='tell'&&foe.tl,warn=!tell?'':tell.n==='grab'?'GRAB · JUMP':tell.n==='charge'?'CHARGE · ROLL':'';
+    const n=cost(0),brk=crCanBreak(0)?gpT('Q')+'  BREAK · '+(n?n+' SUPER':'1 CALL'):'';
+    if(window.htBars)htBars(w,warn,brk);
+    else{
+      for(const f of w.f){
+        const x=f.s?lowW-width-10:10,u=1-(f.gg||0)/100;
+        X.fillStyle='#110d22';X.fillRect(x-2,y-2,width+4,8);
+        X.fillStyle=u<.3?'#ffad70':'#7deaff';X.fillRect(x,y,width*u,4);
+        crCaption(f.s?'GUARD':gpT('V')+'  GUARD',x+width/2,y-5,'#d5f6ff');
+      }
+      if(warn)crCaption(warn,lowW/2,y,tell.n==='grab'?'#e8aeff':'#ffcd72');
+      if(brk)crCaption(brk,lowW/2,lowH*.65,'#ffdf69');
     }
-    const foe=w.f[1],tell=foe.st==='tell'&&foe.tl;
-    if(tell&&(tell.n==='grab'||tell.n==='charge'))
-      crCaption(tell.n==='grab'?'GRAB · JUMP':'CHARGE · ROLL',lowW/2,y,tell.n==='grab'?'#e8aeff':'#ffcd72');
-    const n=cost(0),ready=crCanBreak(0);
-    if(ready)crCaption(gpT('Q')+'  BREAK · '+(n?n+' SUPER':'1 CALL'),lowW/2,lowH*.65,'#ffdf69');
     const h=w.crSpark;
     if(h){
       const p=project(stage.cam,h.p.x,h.p.y,h.p.z),r=(h.burst?19:13)*(isStill.matches?.7:.4+h.t*4);
