@@ -383,6 +383,15 @@ const stage={cam:new THREE.PerspectiveCamera(40,1.4,.1,140),cache:{}};arena.glow
 function openStage(biome,stadium,opt={}){
   const hall=stadium&&opt.hall?HALL(opt.hall):null,k=stadium?'cup'+(opt.hall||''):biome;arena.hall=hall;arena.biome=biome;arena.stadium=stadium;sharp(1);GLC.classList.add('soft');
   if(!stage.cache[k]){const s=new THREE.Scene();s.add(fieldOf(biome,stadium,hall));stage.cache[k]=s}
+  // Cache only the scenery before actors and particles are attached.
+  const scene=stage.cache[k];
+  if(!scene.userData.scenery){
+    const scenery=new THREE.Group();
+    scenery.add(...scene.children.slice());
+    scene.add(scenery);scene.userData.scenery=scenery;
+  }
+  scene.userData.scenery.scale.set(1,1,1);
+  if(scene.userData.boundary)scene.userData.boundary.visible=false;
   if(stage.scene)stage.scene.remove(arena.smk.mesh,arena.sol.mesh,...arena.crew.filter(Boolean).map(c=>c.g),arena.glow.mesh,...arena.mon.filter(Boolean).map(m=>m.g));stage.scene=stage.cache[k];SPK.attach(stage.scene);stage.scene.add(arena.glow.mesh,arena.smk.mesh,arena.sol.mesh);arena.glow.list=[];arena.sol.list=[];arena.smk.list=[];arena.zaps=[];arena.pops=[];arena.stop=arena.punch=arena.lines=0;arena.orb=arena.flow=arena.air=null;arena.fin=0;arena.lock=0;arena.off=Math.floor(Math.random()*9);
   const cast=(l,sd)=>{const g=new THREE.Group(),m=personModel(l,sd);g.add(m,shadowMesh(.75));stage.scene.add(g);return{g,m}};arena.crew=[cast(opt.myLook||HERO,opt.myLook?hashStr(opt.myName):1),opt.look?cast(opt.look,hashStr(opt.foeName||'x')):null];
   for(const s of[0,1]){if(arena.mon[s])freeModel(arena.mon[s].m);arena.mon[s]=null;setMon(s,B.b.a(s).c);arena.pose[s].idx=B.b.s[s].i}

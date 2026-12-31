@@ -75,3 +75,34 @@ Please **test it as a user before you build on it**. Not tested by Claude: a rea
 - `padframe.py` "hits land" is flaky: it depends on the computer dodging.
 - Names taken today: `au tg pg mv bu lb` and the globals `TG LBR MV`.
 - Nothing goes live from a branch. Open a pull request, Claude merges and updates the page when the Boss says so.
+## Reaction study · first review
+
+Source seconds from the supplied edits. Each row spans −250 to +350 ms around a motion peak. I checked the poses at −250, −100, 0, +70, +180 and +350 ms. Contact is a visual estimate relative to the peak. Wind-up and recovery are visible windows, not input or frame advantage data. A plus means the action runs outside the window. Hold means the pose still reads, even through moving effects. Travel and camera are approximate pixels on a 160×90 analysis frame from peak to next lull (360 ms cap). Travel uses the 75th percentile central feature displacement after subtracting the median outer displacement. Effects, pans and cuts contaminate this estimate, especially in the super. Do not tune gameplay from these numbers alone.
+
+|Clip / move|Peak s|Wind-up ms|Contact ms|Pose hold ms|Recovery seen by ms|Travel px|Camera px|
+|---|---:|---|---|---|---|---:|---:|
+|Grimm step in|38.600|100+|0–70|<70|350+|34|0|
+|Grimm rising kick|40.183|150|−100|70|350|24|8|
+|Jake floor roll|40.100|250+|already down|<70|350|45|8|
+|Jake close throw|41.300|150+|0|<70|350+|13|8|
+|Paul clinch release|39.500|250+|already held|100+|350|42|23|
+|Paul counter|40.117|100|0–70|~70|350+|14|13|
+|Steve air pickup|8.800|100|70|~70|350+|9|13|
+|Steve knee follow-up|11.100|100|0|70|350+|10|11|
+|Law knockback|20.467|before sample|−100|<70|350+|5|1|
+|Law wall exchange|22.900|150|0–70|70|350+|7|0|
+|FT10 shield|15.501|before sample|−100|170+|350+|12|0|
+|FT10 air string|17.636|100|0|70|350+|41|0|
+|FT10 assist entry|19.805|150|0–70|70|350|26|0|
+|FT10 block|20.506|100|0|70|180|46|3|
+|FT10 projectile|22.441|before sample|−100|170|350+|13|0|
+|Online advancing strike|42.517|150|0–70|70|350|31|0|
+|Online fireball release|45.020|100|release only|70|180|1|0|
+|Online super flash|46.721|100|flash only|~180|350+|76|3|
+|Online super wave|47.689|before sample|0|180+|350+|45|0|
+|Online screen cross|49.774|100+|0–70|<70|350|44|11|
+|Tekken crouch approach|41.901|250+|no hit|—|350|8|0|
+|Tekken low press|44.136|150|0–70|<70|350|19|0|
+
+Movie at 23.976 fps, sampled at half-second intervals. Opening wide holds the circle from 0 to about 5 s, then closer faces and hands through 12.5 s. The cut around 3 s of the wide changes spacing without a blow. Borrow the held distance before commitment, keep control throughout. Prototype holds of 4/7/11 frames at 60 Hz are the brief's trial values. Preview at 24 fps only. No combat rule changes.
+

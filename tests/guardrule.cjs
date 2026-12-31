@@ -109,6 +109,7 @@ for(const [i,mode] of ['classic','death'].entries()){
   console.log(mode,count,'matched, wins',rows.filter(r=>r[0]==='win').length,'turns',rows.reduce((n,r)=>n+r[1],0),'contacts',cues.filter(c=>c[0]==='hit').length);
 }
 
+ctx.held=held; // Make the same cue comparison available inside the isolated simulation.
 // Isolate visual dispatch for repeated hits without knocking out the fixture.
 run(`
 for(const bm of ['classic','death','brawl'])for(const s of [0,1]){
