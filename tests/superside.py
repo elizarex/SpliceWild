@@ -59,7 +59,7 @@ with sync_playwright() as p:
         ok('partner '+str(j),E("()=>SZH.filter(h=>h[0]===1).length")==1 and E("()=>!cxAl"),E("()=>SZH"))
     ok('chip',E("()=>{const c=document.getElementById('szchip');return c&&!c.hidden&&/\\d+ s/.test(c.textContent)}"),E("()=>{const c=document.getElementById('szchip');return [c&&c.outerHTML.slice(0,200),B.b.cxBench(0),cxbX().ac[0]-BW.t]}"));fight();E("()=>{const c=spawn(SP[55],30,makeRng('q'));c.hp=maxHp(c);const T=B.b.s[0].team;T[1]={...T[0],c};BW.t=30;cxbAssist(0,1,'shield')}");go("()=>!cxAl");ok('shield',E("()=>B.b.a(0).shield>0"))
     # 6 the ring
-    for win in(1,0):  # first a catch (the outcome is given), then a break
+    for win in(1,0):  # the first shows the lock ending of the beats only; the catch itself is not tested
         fight();E('w=>{window.WANT=w}',win);E("()=>{STEP=null;B.opt.trainer=0;S.bag.ring=3;S.timing='normal';window.szBeat=0;window.SZR0=0;const o=szBeats;window.szB0=window.szB0||o;window.szBeats=(h,z,H)=>szB0(window.WANT?'ok':h,z,H);window.SZQ=0;bwRing().then(()=>window.SZQ=1,e=>{window.SZQ=1;BW&&(BW.szRingErr=String(e.stack).slice(0,300))})}")
         E("w=>{window.SZI=setInterval(()=>{if(press)w?(performance.now()-(window.SZL||0)>95&&(SZL=performance.now(),press())):press()},w?20:12)}",win);seen=0
         for _ in range(500):
