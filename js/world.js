@@ -316,6 +316,55 @@ function makeWorld(seed){
     biome:(x,y)=>BIO_KEYS[bio[I(clamp(x,0,WW-1),clamp(y,0,WH-1))]],
     townAt:(x,y)=>{for(const t of towns)if(Math.abs(x-t.x)<=t.hw&&Math.abs(y-t.y)<=t.hh)return t;return null}};
 }
+/* Island routes start as two tiles of dirt. Grow one lane on each side, then
+   a stone footway. Finish each ring first so junctions share the same kerb.
+   Run after the town stamps, before bootWorld validates a saved position. */
+if(typeof addEventListener==='function')addEventListener('DOMContentLoaded',()=>{
+  if(typeof pdStamp!=='function')return;
+  const stamp=pdStamp;
+  pdStamp=function(w){const result=stamp(w);woExpandRoutes(w);return result};
+});
+function woExpandRoutes(w){
+  if(!w.routes||w.sidewalk)return;
+  const {I,ground,obj,tall,solid,dist,hgt}=w,keep=new Set(),road=new Set();
+  const reserve=(x,y,width,height)=>{
+    for(let b=y;b<y+height;b++)for(let a=x;a<x+width;a++)keep.add(I(a,b));
+  };
+  for(const t of w.towns){
+    reserve(t.x-t.hw-2,t.y-t.hh-2,2*t.hw+5,2*t.hh+5);
+    // Leave both toll forecourts and the entire fence to the gate.
+    if(t.id==='d')reserve(t.x-t.hw-16,t.y-8,2*t.hw+33,18);
+  }
+  for(const b of w.buildings){
+    reserve(b.x,b.y,b.w,b.h);
+    reserve(b.dx-1,b.dy,4,3);
+  }
+  for(const d of w.decor)reserve(d.x,d.y,d.w,d.h);
+  for(const o of [...w.npcs,...w.signs,...w.nests,...w.items])keep.add(I(o.x,o.y));
+  const steps=[-1,1,-WW,WW],walk=w.sidewalk=new Uint8Array(ground.length);
+  for(const r of w.routes)for(const i of r.p)for(const j of [i,i+1,i+WW,i+WW+1])
+    if(ground[j]===G.PATH&&!solid[j]&&dist[j]>=0)road.add(j);
+  function grow(surface){
+    const next=new Set();
+    for(const i of road)for(const step of steps){
+      const j=i+step,x=j%WW,y=Math.floor(j/WW),o=obj[j];
+      if(x<1||x>=WW-1||y<1||y>=WH-1||keep.has(j)||!ground[j]||isPaved(ground[j])||
+         w.lava[j]||w.high[j]||o>6||solid[j]&&!(o>=1&&o<=4))continue;
+      // Match the generator's cliff limit. Never grade hills or extend a deck.
+      const k=y*(WW+1)+x,a=hgt[k],b=hgt[k+1],c=hgt[k+WW+1],d=hgt[k+WW+2];
+      if(Math.max(a,b,c,d)-Math.min(a,b,c,d)>.8)continue;
+      ground[j]=surface;
+      solid[j]=obj[j]=tall[j]=0;
+      if(dist[j]<0)dist[j]=dist[i]+1;
+      if(surface===G.PAVE)walk[j]=1;
+      else next.add(j);
+    }
+    for(const i of next)road.add(i);
+  }
+  grow(G.PATH);
+  grow(G.PAVE);
+}
+
 /* the shape of the league mountain. Stairs climb north from yB to yT: four flights of seven tiles with landings between; the plateau runs on to yN */
 function makeLeague(x,cy){
   const yT=cy-14,yB=cy+30,yN=yT-23,base=2,rise=3.9,top=base+rise*4;

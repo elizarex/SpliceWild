@@ -90,13 +90,14 @@ let LD=null;   /* tiles from land, for water tiles */
 const isWet=g=>g===G.WATER||g===G.BRIDGE;
 function landGround(cx,cy){
   const x0=cx*CS,y0=cy*CS,x1=Math.min(WW,x0+CS),y1=Math.min(WH,y0+CS),nx=(x1-x0)*2,ny=(y1-y0)*2,w=nx+1,m=w*(ny+1);if(nx<=0||ny<=0)return null;
+  const footway=[.57,.71,.79];
   const pos=new Float32Array(m*3),nor=new Float32Array(m*3),col=new Float32Array(m*3),rod=new Float32Array(m*3),mA=new Float32Array(m*4),mB=new Float32Array(m*4),idx=[];
   const Hc=(a,b)=>HG[Math.max(0,Math.min(WH,b))*(WW+1)+Math.max(0,Math.min(WW,a))],Hh=(i,j)=>{const a=i>>1,b=j>>1;if(!(i&1)&&!(j&1))return Hc(a,b);if(!(j&1))return(Hc(a,b)+Hc(a+1,b))/2;if(!(i&1))return(Hc(a,b)+Hc(a,b+1))/2;return(Hc(a,b)+Hc(a+1,b)+Hc(a,b+1)+Hc(a+1,b+1))/4};
   const t=[0,0,0,0],dirt=W.solid,town=(a,b)=>W.inb(a,b)&&W.solid[W.I(a,b)]&&!W.obj[W.I(a,b)]&&W.ground[W.I(a,b)];
   for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const I=x0*2+i,J=y0*2+j,k=j*w+i,X=I/2,Y=J/2;
     /* the tiles this corner touches: one at a centre, two on an edge, four at a corner */
     let n=0;for(let b=(J-1)>>1;b<=(J>>1);b++)for(let a=(I-1)>>1;a<=(I>>1);a++)if(W.inb(a,b))t[n++]=W.I(a,b);
-    let na=0,ro=0,pv=0,cl=0,lv=0,sh=0,deep=0;const o=k*3,q=k*4;for(let s=0;s<n;s++){const T=t[s],g=W.ground[T],ob=W.obj[T];if(isWet(g))deep=Math.max(deep,LD?LD[T]:1);if(g===G.PAVE||g===G.PATH){ro++;if(g===G.PAVE)pv++;const c=gcol(g);rod[o]+=c[0];rod[o+1]+=c[1];rod[o+2]+=c[2]}else{na++;const c=gcol(g),W_=GMIX[g]||GMIX[isWet(g)?1:2];col[o]+=c[0];col[o+1]+=c[1];col[o+2]+=c[2];for(let z=0;z<4;z++)mA[q+z]+=W_[z];if(g===16)lv++}if(ob===9)cl++;if(ob>=1&&ob<=3||ob===7||ob===8)sh+=.3}
+    let na=0,ro=0,pv=0,cl=0,lv=0,sh=0,deep=0;const o=k*3,q=k*4;for(let s=0;s<n;s++){const T=t[s],g=W.ground[T],ob=W.obj[T];if(isWet(g))deep=Math.max(deep,LD?LD[T]:1);if(g===G.PAVE||g===G.PATH){ro++;if(g===G.PAVE)pv++;const c=g===G.PAVE&&W.sidewalk?.[T]?footway:gcol(g);rod[o]+=c[0];rod[o+1]+=c[1];rod[o+2]+=c[2]}else{na++;const c=gcol(g),W_=GMIX[g]||GMIX[isWet(g)?1:2];col[o]+=c[0];col[o+1]+=c[1];col[o+2]+=c[2];for(let z=0;z<4;z++)mA[q+z]+=W_[z];if(g===16)lv++}if(ob===9)cl++;if(ob>=1&&ob<=3||ob===7||ob===8)sh+=.3}
     if(na){const z=1/na*(.93+h2(I,J,5)*.12);col[o]*=z;col[o+1]*=z;col[o+2]*=z;for(let s=0;s<4;s++)mA[q+s]/=na}else{const c=gcol(2+(n?W.bio[t[0]]:0));col[o]=c[0];col[o+1]=c[1];col[o+2]=c[2];mA[q]=1}
     if(ro){rod[o]/=ro;rod[o+1]/=ro;rod[o+2]/=ro}else{const c=gcol(G.PATH);rod[o]=c[0];rod[o+1]=c[1];rod[o+2]=c[2]}
     /* soft contact shade under trees and along walls */
