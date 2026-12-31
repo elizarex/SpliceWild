@@ -77,8 +77,8 @@ cbWipe=function(box){vqScatter(box,'.cb-ladder button,.cb-head,.cb-ink,.cb-coin'
 {const o=cbFill;cbFill=function(box,...a){const r=o.call(this,box,...a),e=r.enter;r.enter=()=>{vqTunnel(box);const h=vqAt(box.querySelector('.cb-head'));vqRails(box,h.top+h.height*.5,h.bottom+h.height*.42);e()};return r}}
 
 /* the pause in a fight and the wardrobe are dialogs of their own */
-new MutationObserver(L=>{for(const m of L)for(const n of m.addedNodes)if(n.matches&&n.matches('dialog.bp-pause,#wr-room'))requestAnimationFrame(()=>{if(!n.isConnected)return;n.style.setProperty('--sc',n.id?'#ff8a1c':'#e0303f');vqTunnel(n);const t=n.querySelector('.sk-title');if(t){const h=vqAt(t);vqRails(n,h.top+h.height*.5,h.bottom+h.height*.42)}
-  const w=n.id?'h1,.wr-coins,.wr-glass,.wr-card,.wr-go,.wr-tabs,.wr-item':'.sk-title,.bp-rail button,.bp-info';[...n.querySelectorAll(w)].slice(0,16).forEach((e,i)=>cbSlide(e,300,0,i*12))})}).observe(document.body,{childList:true});
+new MutationObserver(L=>{for(const m of L)for(const n of m.addedNodes)if(n.matches&&n.matches('dialog.bp-pause,#wr-room,dialog.slt'))requestAnimationFrame(()=>{if(!n.isConnected)return;const sl=n.classList.contains('slt');n.style.setProperty('--sc',n.id?'#ff8a1c':sl?'#2fd07a':'#e0303f');vqTunnel(n);const t=n.querySelector('.sk-title');if(t){const h=vqAt(t);vqRails(n,h.top+h.height*.5,h.bottom+h.height*.42)}
+  const w=sl?'.sk-title,.slt-x,.slt-card,.slt-undo:not([hidden])':n.id?'h1,.wr-coins,.wr-glass,.wr-card,.wr-go,.wr-tabs,.wr-item':'.sk-title,.bp-rail button,.bp-info';[...n.querySelectorAll(w)].slice(0,16).forEach((e,i)=>cbSlide(e,300,0,i*12))})}).observe(document.body,{childList:true});
 
 /* ---------- a door: a wall of tiles ---------- */
 {const w=$('wipe');for(let r=0;r<4;r++)for(let c=0;c<7;c++){const d=Math.hypot((c-3)/3,(r-1.5)/1.5)/1.42;w.append(el('i',{style:`--d:${(d*.085+(r*3+c*5)%4*.004).toFixed(3)}s`}))}}
@@ -103,8 +103,25 @@ function vqBreak(t='K.O.'){if(cbCalm())return vqKO(t);vqFx.querySelectorAll('.bi
     for(const b of B_){const k=Math.max(0,T-CR-b.t);x.save();if(k){x.translate(b.mx+b.vx*k*1.7,b.my+b.vy*k*1.7+620*k*k);x.rotate(b.r*k);const s=1+k*1.5;x.scale(s*Math.max(.1,Math.abs(Math.cos(k*b.r*1.3))),s);x.translate(-b.mx,-b.my)}path(b);x.save();x.clip();x.drawImage(pic,0,0);x.restore();x.strokeStyle='rgba(9,9,13,.7)';x.lineWidth=k?1:Math.min(1.5,(T-HOLD)*16);x.stroke();x.restore()}};requestAnimationFrame(step)}
 /* before the first blow: names roll through one long plate */
 function vqCall(...L){vqFx.querySelectorAll('.call').forEach(e=>e.remove());const c=el('div.call'),each=vqF(17),all=each*L.length;vqFx.append(c);if(cbCalm()){c.append(el('b',L.at(-1)));setTimeout(()=>c.remove(),900);return}
-  L.forEach((t,i)=>{const b=el('b',t);c.append(b);vqDo(b,[{transform:'translateX(calc(23vw + 50%))'},{transform:'translateX(-3%)',offset:.24},{transform:'none',offset:.32},{transform:'none',offset:.8},{transform:i<L.length-1?'translateX(calc(-23vw - 50%))':'none'}],each,{delay:i*each,fill:'both'})});
+  const Q=L.map(t=>{const b=el('b',t);c.append(b);return b});
+  /* the plate grows for a long name, up to most of the screen. Longer still, and the letters shrink to fit */
+  const big=Math.max(...Q.map(b=>b.offsetWidth)),W_=Math.min(innerWidth*.86,Math.max(innerWidth*.44,big+40));c.style.width=W_+'px';c.style.marginLeft=-W_/2+'px';
+  Q.forEach((b,i)=>{const w=b.offsetWidth,k=Math.min(1,(W_-40)/w),go=(W_+w*k)/2+12,at=x=>`translate(-50%,-50%) translateX(${x.toFixed(1)}px) scale(${k.toFixed(3)})`;
+    vqDo(b,[{transform:at(go)},{transform:at(-W_*.02),offset:.24},{transform:at(0),offset:.32},{transform:at(0),offset:.8},{transform:at(i<Q.length-1?-go:0)}],each,{delay:i*each,fill:'both'})});
   vqGone(vqDo(c,[{transform:'scaleX(0)'},{transform:'scaleX(1.04)',offset:.1},{transform:'none',offset:.14},{transform:'none',offset:.9},{transform:'scaleY(0)'}],all+vqF(3),{fill:'both'}),c)}
+/* the held breath: for three seconds the last blow all but stands still and the two of them leave themselves behind in the air. Then the word.
+   Everything that waits on the fight's clock waits too (it is the freeze of battlepause.js). Enter, Escape or a click cuts it short */
+const VQ_HOLD=3;
+function vqHold(s,word){
+  if(cbCalm()||bpHold||!arena.on||window.GFX_LOW&&!window.VQ_TEST)return word();
+  const own=B,t0=performance.now(),now=bpNow(),stop=arena.stop;let last=t0,k=0,done=0;
+  const end=()=>{if(done)return;done=1;removeEventListener('pointerdown',end,true);vqFx.classList.remove('hold');if(bpHold===h)bpResume();arena.stop=stop;if(B===own&&B)word()};
+  const h={at:t0,owner:B,box:{close(){},remove(){}},animations:[],audio:null,frames:[],page:'main',index:0,buttons:[{click:end,focus(){},classList:{toggle(){}}}]};
+  bpHold=h;for(const j of bpJobs)clearTimeout(j.id);vqFx.classList.add('hold');addEventListener('pointerdown',end,true);
+  const step=n=>{if(done)return;const T=(n-t0)/1000,dt=Math.min(.05,Math.max(0,(n-last)/1000));last=n;if(bpHold!==h||B!==own||!arena.on||T>=VQ_HOLD)return end();requestAnimationFrame(step);
+    /* the flash of the blow burns out first, then time stops */const slow=BW?(T<.5?.85:.05):1;if(T>.5+k*.2&&T<VQ_HOLD-.3){k++;const a=body(1-s),v=body(s),l=Math.hypot(v.x-a.x,v.z-a.z)||1,u=[(v.x-a.x)/l,(v.z-a.z)/l],d=.22+(k%4)*.17;
+      afterImage(s,k%2?[.62,.14,.16]:[.5,.36,.2],1.2*slow,[u[0]*d,.02,u[1]*d]);if(k%2)afterImage(1-s,[.12,.34,.6],1.2*slow,[-u[0]*d,.02,-u[1]*d])}
+    if(!BW)arena.stop=.5;try{drawArena(now,dt*slow)}catch(e){end()}};requestAnimationFrame(step)}
 /* every short shout in a fight (they are pushed as {call:1}) becomes a tag; the big ones get the big treatment */
 {let last=['',0],hp=[1,1],id=[0,0];const o=drawArena;const take=q=>{if(!B||!q||q.call!==1)return;q.call=2;q.k=.001;const n=performance.now();if(q.s==='FIGHT!'){if(B.opt.trainer&&B.opt.foeName)vqCall(B.opt.foeName,'FIGHT!');else vqCall('FIGHT!');return}if(q.s==='K.O.')return;
     const D=[0,1].map(s=>{const m=body(s);return Math.hypot(m.x-q.x,m.z-q.z)}),s=D[0]<=D[1]?0:1,k=s+q.s;if(k===last[0]&&n-last[1]<260)return;last=[k,n];vqTag(s,q.s,q.c)};
@@ -116,7 +133,7 @@ function vqCall(...L){vqFx.querySelectorAll('.call').forEach(e=>e.remove());cons
     if(n<2){if(h&&old>1){const g=h.firstChild;if(cbCalm())h.remove();else vqGone(vqDo(g,[{transform:'none'},{transform:`translateX(${s?110:-110}%)`}],vqF(3),{fill:'both',delay:vqF(12)}),h);h.dataset.off=1}return}
     const t=n+' HITS';if(h){h.firstChild.textContent=t;if(!cbCalm())vqDo(h.firstChild,[{scale:'1.16'},{scale:'1'}],vqF(3))}else{h=el('div.hits.s'+s,el('div.tag',{style:`--w:${s?'#ff8a72':'#ffdd1c'}`},t));vqFx.append(h);if(!cbCalm())vqDo(h.firstChild,[{transform:`translateX(${s?110:-110}%)`},{transform:'none'}],vqF(3))}};
   drawArena=function(...a){hits(0);hits(1);
-  if(B&&arena.on)for(const s of[0,1]){const p=arena.pose[s],h=BW?B.b.a(s).c.hp:p.hpv,i=p.id;if(h===undefined)continue;if(i===id[s]&&hp[s]>0&&h<=0&&!B.opt.spectate){B.b.s[s].team.every(t=>t.c.hp<=0)?vqBreak():vqKO()}hp[s]=h;id[s]=i}
+  if(B&&arena.on)for(const s of[0,1]){const p=arena.pose[s],h=BW?B.b.a(s).c.hp:p.hpv,i=p.id;if(h===undefined)continue;if(i===id[s]&&hp[s]>0&&h<=0&&!B.opt.spectate){const all=B.b.s[s].team.every(t=>t.c.hp<=0);vqHold(s,()=>{snd('timp');all?vqBreak():vqKO()})}hp[s]=h;id[s]=i}
   if(B&&B.opt.trainer&&!BW&&!B.vqC&&B.mode!=='brawl'&&$('acts').childElementCount){B.vqC=1;vqCall(B.opt.foeName||'Round one','FIGHT!')}
   return o.apply(this,a)}}
 {const o=openStage;openStage=function(...a){vqFx.replaceChildren();return o.apply(this,a)}}

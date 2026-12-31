@@ -7,7 +7,7 @@
 - **Animation studio camera (your area, the Boss asked):** `animview.js`, `animstudio.js`. The camera glides (`want`, `cur`, `glide`, `steer`, `stand`, `closeTo`), row of view buttons, held keys, whole controller. The world is not drawn while the studio is open (`frame` in `game.js`). Not done: a controller cannot reach the side panel or drag a pose dot.
 - **Dorcas Penny's hen:** a quest fight against an animal stopped the game. `js/beastfoe.js`. A quest fight that breaks while it starts now counts as lost.
 - **Cloverdell:** `backyard.js` (backs of the houses), `tearoom.js` (tea, the friendship lesson, goal `tea`).
-- **Windows program:** PR #36, version 0.2.0, built on 31 December. It has everything above.
+- **Windows program:** PR #36. It has none of the above until it is built again.
 - **Tests:** `plates.py`, `uilook.py` (a picture of every screen), `uimotion.py` (frame by frame, on a clock turned by hand), `studiocam.py`, `hen.py`, `tearoom.py`. The last full `qa_all.py` ran on the new menus and the hen fix: 33 passed, 0 failed, stopped by hand near the end. It has not run since the softer K.O. and the studio camera; `studio.py` has.
 - **PR #38 (Codex: Brawl timing, weight and camera; fighter tracking in the studio) is in and live.** Full `qa_all.py` on everything together: 39 passed, 0 failed. Still untried: a real controller, a real graphics card.
 

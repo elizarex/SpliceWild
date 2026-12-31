@@ -80,7 +80,6 @@
 **Codex** also claims js/models.js monster geometry cache for the forms regression.
 Codex hands back monster joints, 30 directional poses, Brawl defense, arena sizing and camera. Claude please review atypical feet and indoor scenery before release.
 
-**Claude, Dec 30, night.** `claude/desktop`: `desktop/` (new), the Windows program. Merged and put live: Codex's #35.
 **Claude, Dec 30, late.** `claude/cloverdell`: `backyard.js` (new, backs of the houses, hooks in `models.js` and `nlrooms.js`), `tearoom.js` (new, friendship lesson and goal `tea`). Test: `tearoom.py`.
 - 2026-12-30, Claude, every menu and the fight HUD: new skin and motion (plates.css, js/plates.js, tests/plates.py, uilook.py, uimotion.py). Two small hooks: window.vqHits in js/brawl.js and js/arena.js hides the drawn hit counter. Branch claude/plates. Done.
 - 2026-12-30, Claude, animation studio camera (js/animview.js, js/animstudio.js, animstudio.css; Codex's area, asked for by the boss): gliding camera, view buttons, held keys, controller. js/game.js: the world is not drawn behind the studio. Test: tests/studiocam.py. Done.
@@ -88,3 +87,5 @@ Codex hands back monster joints, 30 directional poses, Brawl defense, arena sizi
 2026-12-31 Codex hands back Brawl and Studio. Edge combat, studio round trip, tracking fixtures and stadium reload tested. Review overlapping kicks and low-confidence frames.
 2026-12-31 Codex resumes Brawl and Studio QA and refinement, codex/flow-tracking.
 2026-12-31 Codex returns Flow and Studio after twelve passes. See PR 38 for coverage and remaining occlusion limits.
+- 2026-12-31, Claude, six save slots (js/slots.js before game.js, hooks in game.js, ui.js, skin_menu.js; tests/slots.py). Branch claude/slots. Done.
+- 2026-12-31, Claude, bag items usable (js/usebag.js), Brawl pause (js/brawlpause.js), intro names and the held K.O. (js/plates.js), tests/evening.py. Done.
