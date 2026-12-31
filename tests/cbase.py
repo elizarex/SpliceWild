@@ -6,7 +6,7 @@ R=lambda r:r.fulfill(path=os.path.join(os.path.dirname(os.path.abspath(__file__)
 import os
 ROOT=os.environ.get('ROOT',os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 def start(p,W=900,H=640,**k):
-    b=p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required']);cx=b.new_context(viewport={'width':W,'height':H},**k);pg=cx.new_page();(pg.route('**/three.min.js',R),pg.route('**fonts.g*/**',lambda r:r.abort()),pg.add_init_script('window.GFX_LOW=1'))
+    b=p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required']);cx=b.new_context(viewport={'width':W,'height':H},**k);cx.set_default_navigation_timeout(150000);pg=cx.new_page();(pg.route('**/three.min.js',R),pg.route('**fonts.g*/**',lambda r:r.abort()),pg.add_init_script('window.GFX_LOW=1'))
     pg.on('pageerror',lambda e:print('ERR',str(e)[:300],(e.stack or '')[:500]));pg.on('console',lambda m:print('LOG',m.text[:300]) if m.type=='error' and 'ERR_' not in m.text else None)
     pg.goto(os.environ.get('BASE','file://'+ROOT)+'/index.html');pg.wait_for_timeout(600);pg.fill('#seed','demo');(pg.evaluate('()=>{window.SKIP_INTRO=1}'),pg.click('#btnNew'))
     for i in range(30):
