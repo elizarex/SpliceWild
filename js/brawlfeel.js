@@ -74,7 +74,8 @@ function cdtGuard(C,dt){
   if(ok)CDT.bad=0;else if(!paused&&(CDT.bad+=dt)>.2)CDT.wide=1}
 /* a long frame must not wind the spring up until it throws the eye away */
 {const o=kickStep;kickStep=function(dt,p,l){const q=fkKick;if(!isFinite(q.x+q.y+q.z+q.vx+q.vy+q.vz))q.x=q.y=q.z=q.vx=q.vy=q.vz=0;return o(Math.min(dt,.04),p,l)}}
-{const o=runCam;runCam=function(now,dt,C,asp){o(now,dt,C,asp);if(window.WF_OFF||!B||!arena.on||C!==stage.cam||typeof chase!=='undefined'&&chase)return;if(!isFinite(arena.shake)||BW&&BW.pause)arena.shake=0;arena.shake=Math.min(arena.shake,.36);cdtGuard(C,Math.min(.05,dt));const Q=cdtLast;Q.k=cam.k;Q.p.copy(CDT.p);Q.l.copy(CDT.l);Q.f=C.fov}}
+/* a shot that breaks (a film pointing at somebody who is not there) used to stop the drawing and leave the last picture standing: now it is the wide one */
+{const o=runCam;let told=0;runCam=function(now,dt,C,asp){let broke=0;try{o(now,dt,C,asp)}catch(e){if(!B||!arena.on)throw e;broke=1;if(!told++)console.warn('camera',cam.k,ST.on&&ST.on.id,e);C.aspect=asp;cdtLens(C,44);if(!isFinite(C.position.x+C.position.y+C.position.z))C.position.set(0,2,9)}if(window.WF_OFF||!B||!arena.on||C!==stage.cam||typeof chase!=='undefined'&&chase)return;if(!isFinite(arena.shake)||BW&&BW.pause)arena.shake=0;arena.shake=Math.min(arena.shake,.36);cdtGuard(C,Math.min(.05,dt));if(broke&&!CDT.wide&&arena.mon[0]&&arena.mon[1]){CDT.wide=1;cdtWide(C)}const Q=cdtLast;Q.k=cam.k;Q.p.copy(CDT.p);Q.l.copy(CDT.l);Q.f=C.fov}}
 /* The smeared, repeated picture after a super. Two ways in: a film cut off by a K.O. or a break was never put away, so its drum of streaks and its turned
    bodies stayed; and the dash trail went on laying the last frame over the next one straight across a cut */
 {const o=ghost;let k='',s=0;ghost=function(dt){const c=cam.k+cam.t0;if(cam.blur>.3)cam.blur=.3;if(c!==k||BW&&(BW.cine||BW.pause||BW.ko)){cam.blur=0;cam.blurOn=0}k=c;return o(dt)}}
