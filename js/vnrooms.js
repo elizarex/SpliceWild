@@ -166,7 +166,7 @@ async function vnNext(id){
   /* somebody new may be standing in the room */
   if(room&&room.vn===id&&!VNR[id].human&&VNR[id].champ&&vnV(id).t>0&&!room.npcs.some(n=>n.n===vnOf(id).champ)&&!room.mons.some(m=>m.tag)){const x=S.x,y=S.y,b=room.b;vnQuiet=1;enterRoom(b,R=>R.solid[R.I(x,y)]?[R.ex,R.h]:[x,y])}
   return any}
-let vnQuiet=0;
-{const o=enterRoom;enterRoom=(b,at)=>{o(b,at);if(!b.k||b.k.slice(0,2)!=='v_')return;if(vnQuiet){vnQuiet=0;return}setTimeout(()=>{const V=vnOf(b.k);if(V&&room&&room.b===b&&isFree()&&S.party.length&&!early()&&!S.omen)vnNext(V.id)},900)}}
+let vnQuiet=0,vnAuto=id=>vnNext(id);/* js/eventdirector.js waits for a good moment here */
+{const o=enterRoom;enterRoom=(b,at)=>{o(b,at);if(!b.k||b.k.slice(0,2)!=='v_')return;if(vnQuiet){vnQuiet=0;return}setTimeout(()=>{const V=vnOf(b.k);if(V&&room&&room.b===b&&isFree()&&S.party.length&&!early()&&!S.omen)vnAuto(V.id)},900)}}
 /* the journal keeps count */
 {const o=storyTab;storyTab=()=>{const a=o(),q=vnS().v,seen=VENUES.filter(V=>sgS().done[(vnEv(V.id,'in')||{}).id]||q[V.id]&&q[V.id].t);if(!seen.length)return a;return[...a,el('h3',`Places (${VENUES.filter(V=>q[V.id]&&q[V.id].t>=3).length} of ${VENUES.length} keepsakes)`),el('div.list',seen.map(V=>{const v=q[V.id]||{t:0,b:[0,0,0]};return el('div.item',el('div',el('b',V.n),el('small',`${v.t?`Won: ${VN_T.slice(0,v.t).join(', ')}. Best ${Math.max(...v.b)}. `:'You have only looked round. '}${v.c?`You have met ${V.champ}. `:v.t?'Somebody there would like to meet you. ':''}${v.t>=3?`Keepsake: ${V.keep[0].toLowerCase()}. ${sgTx(V.keep[1])[0]}`:''}`)))}))]}}
