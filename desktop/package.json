@@ -1,7 +1,7 @@
 {
   "name": "splicewild",
   "productName": "Splicewild",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "A monster-taming RPG by Slopcom Games",
   "author": "Slopcom Games",
   "private": true,
@@ -23,11 +23,35 @@
   },
   "build": {
     "appId": "games.slopcom.splicewild",
-    "directories": { "output": "out", "buildResources": "res" },
-    "files": ["shell/**", "app/**", "package.json"],
-    "electronLanguages": ["en-US", "en-GB"],
-    "win": { "target": ["nsis", "portable"], "icon": "res/icon.ico" },
-    "nsis": { "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "artifactName": "Splicewild-Setup-${version}.${ext}", "deleteAppDataOnUninstall": false },
-    "portable": { "artifactName": "Splicewild-Portable-${version}.${ext}" }
+    "directories": {
+      "output": "out",
+      "buildResources": "res"
+    },
+    "files": [
+      "shell/**",
+      "app/**",
+      "package.json"
+    ],
+    "electronLanguages": [
+      "en-US",
+      "en-GB"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "res/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Splicewild-Setup-${version}.${ext}",
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": {
+      "artifactName": "Splicewild-Portable-${version}.${ext}"
+    }
   }
 }
