@@ -9,11 +9,11 @@ const LB_IDS=HL_BOOKS.map(b=>b[0]).filter(k=>LB_TEXT[k]),lbB_=id=>HL_BOOKS.find(
 const LB_SP={fight:['#b8322a','#f6ead0',.05],worm:['#3b5a2c','#f3e7c8',.062],lad:['#1f2747','#eab0b0',.055],safe:['#d9a520','#15110e',.045],town:['#1f7a78','#fff3dc',.03],soup:['#e9dcc0','#b8322a',.05],cake:['#e8621a','#fff3dc',.058],ghost:['#231640','#cfe0f4',.042],poem:['#e8e0cc','#3d566e',.026],lift:['#5d612e','#fff3dc',.045],wea:['#41607a','#fff3dc',.066],nap:['#c9bbe2','#232a55',.022],bus:['#101c3c','#bfe6f7',.04],bed:['#f0b93a','#4a1f3f',.034]};
 
 /* ---------- the picture on every book: 14 covers, 14 spines, and the edge of the paper ---------- */
-let lbTex_=null;
+let lbTex_=null,LB_ART='';/* the pictures (half a megabyte) come when the first shelf is built */
 function lbTex(){if(lbTex_)return lbTex_;const W_=1024,H_=2048,c=document.createElement('canvas');c.width=W_;c.height=H_;const x=c.getContext('2d'),R=(a,b,w,h)=>[(a+1)/W_,(b+1)/H_,(a+w-1)/W_,(b+h-1)/H_],at={};
   LB_IDS.forEach((id,i)=>{const[k,ink]=LB_SP[id],X=i%4*256,Y=(i>>2)*384,sx=i*64,b=lbB_(id);x.fillStyle=k;x.fillRect(X,Y,256,384);x.fillRect(sx,1540,64,384);x.fillStyle=ink;x.globalAlpha=.5;for(const y of[1558,1900])x.fillRect(sx+8,y,48,4);x.globalAlpha=1;x.save();x.translate(sx+32,1730);x.rotate(PI/2);x.textAlign='center';x.textBaseline='middle';let s=30;do{x.font=`800 ${s}px "Chakra Petch","Arial Narrow",Arial,sans-serif`;s-=1}while(x.measureText(b[1]).width>300&&s>10);x.fillText(b[1],0,2);x.restore();at[id]={f:R(X,Y,256,384),s:R(sx,1540,64,384),b:R(sx+10,1570,44,24)}});
   x.fillStyle='#efe4c8';x.fillRect(900,1540,120,384);x.fillStyle='rgba(120,96,60,.35)';for(let i=0;i<120;i+=4)x.fillRect(900+i,1540,1.4,384);at.pg=R(904,1544,112,376);
-  const t=new THREE.CanvasTexture(c);t.flipY=false;t.magFilter=THREE.LinearFilter;t.minFilter=GL2?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;t.anisotropy=8;const im=new Image;im.onload=()=>{x.drawImage(im,0,0);t.needsUpdate=true};im.src=LB_ART;return lbTex_={t,at,mat:psMat(t),c}}
+  const t=new THREE.CanvasTexture(c);t.flipY=false;t.magFilter=THREE.LinearFilter;t.minFilter=GL2?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;t.anisotropy=8;const im=new Image;im.onload=()=>{x.drawImage(im,0,0);t.needsUpdate=true};const sc=document.createElement('script');sc.src='js/library_covers.js';sc.onload=()=>{im.src=LB_ART};document.head.append(sc);return lbTex_={t,at,mat:psMat(t),c}}
 const LB_W=.245,LB_H=.368,lbGeos={};
 /* a closed book: it stands up, its face is to the front, its spine is on the left */
 function lbBookGeo(id){return lbGeos[id]||(lbGeos[id]=bzPrint(g=>{const A=lbTex().at,a=A[id],w=LB_W/2,h=LB_H,t=LB_SP[id][2]/2,e=.006,q=(p,uv,n)=>g.quad(...p,'x',WHITE,{uv,n});

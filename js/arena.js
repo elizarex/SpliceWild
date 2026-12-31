@@ -273,7 +273,7 @@ function pulseButton(r){
 }
 const beatButtons=two=>{const mk=(c,t,k,h)=>el('button.big'+c,{onpointerdown:e=>{e.preventDefault();e.stopPropagation();hitKey(h,e.timeStamp)},onclick:e=>{if(e.detail===0)hitKey(h,e.timeStamp)}},el('u'),t,el('small',k));arena.btnH=mk('.sun',two==='def'?'Block':'Hit','space','h');arena.btnC=two===true?mk('.coral','Counter','C','c'):null;$('acts').replaceChildren(el('div.beat',arena.btnH,arena.btnC));cam.beat=1};
 const noButtons=()=>{$('acts').replaceChildren();arena.btnH=arena.btnC=null;cam.beat=0};
-const callOut=(side,s,c)=>{const m=body(side);arena.txt.push({x:m.x,y:m.y+.8,z:m.z,s,c,l:.7,sm:1,call:1})};
+const callOut=(side,s,c)=>{if(window.sf2Word)sf2Word(s);const m=body(side);arena.txt.push({x:m.x,y:m.y+.8,z:m.z,s,c,l:.7,sm:1,call:1})};
 /* the instant a press lands: the square bursts, the picture kicks */
 function snap_(at,col,great){arena.pops.push({at,col,t0:bpNow(),great});arena.stop=Math.max(arena.stop||0,great?.045:.03);arena.punch=Math.max(arena.punch,great?.5:.28);const f=front(at,.5);SPK.put('star',f,great?1:.7,great?'ice':'gold')}
 async function combo(q){

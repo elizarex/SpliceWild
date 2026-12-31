@@ -58,9 +58,9 @@ function say(who,lines,look,opts){
     };
     const stop=()=>{clearInterval(tm);tm=null;typing=false;n=1e9;$('said').textContent=lines[i];pic_(false)};
     const draw=()=>{clearInterval(tm);if(window.nbLine)nbLine(who,lines[i],!!opts&&i===lines.length-1);$('who').textContent=who;$('choices').replaceChildren(...(opts&&i===lines.length-1?opts.map((o,k)=>el('button'+(o.t?o.glow?'.sun.known':'':k?'':'.sun'),{onclick:e=>{e.stopPropagation();done(k)}},o.t||o)):[]));pic_(false);
-      if(isStill.matches||S&&S.text==='instant'){stop();return}n=0;typing=true;$('said').textContent='';tm=setInterval(()=>{if(bpPaused())return;n+=2;const l=lines[i];$('said').textContent=l.slice(0,n);if(n%6===0){pic_(n%12===0);snd('blip')}if(n>=l.length)stop()},24)};
+      if(isStill.matches||S&&S.text==='instant'){stop();return}n=0;typing=true;$('said').textContent='';tm=setInterval(()=>{if(bpPaused())return;n+=2;const l=lines[i];$('said').textContent=l.slice(0,n);if(n%6===0)pic_(n%12===0);if(n>=l.length)stop()},24)};
     const done=v=>{clearInterval(tm);typing=false;if(window.nbDone)nbDone();talkNpc=null;box.hidden=true;talkNext=null;res(v)};
-    talkNext=()=>{if(tm){stop();return}if(i<lines.length-1){i++;draw();snd('tap')}else if(!opts){snd('tap');done(0)}};
+    talkNext=()=>{if(tm){stop();return}if(i<lines.length-1){i++;draw()}else if(!opts)done(0)};
     box.hidden=false;draw();
   });
 }

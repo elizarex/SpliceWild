@@ -5,13 +5,10 @@ const SFXB={};
 let aOut_=null;function aOut(){if(!aOut_||aOut_.context!==AC){const c=AC.createDynamicsCompressor(),g=AC.createGain();c.threshold.value=-14;c.knee.value=8;c.ratio.value=14;c.attack.value=.002;c.release.value=.16;g.gain.value=.5;c.connect(g).connect(AC.destination);aOut_=c}return aOut_}
 /* ---------- recorded clips: which event plays which, how loud, how long, and whether the built sound plays under it ---------- */
 const CLP={buf:null,busy:0,last:{},load(){if(CLP.buf||CLP.busy||!AC||typeof CLIPS_MP3==='undefined')return;CLP.busy=1;try{const q=atob(CLIPS_MP3),u=new Uint8Array(q.length);for(let i=0;i<q.length;i++)u[i]=q.charCodeAt(i);const p=AC.decodeAudioData(u.buffer,b=>{CLP.buf=b},()=>{});if(p&&p.catch)p.catch(()=>{})}catch(e){}}};
-const CLP_MAP={hit:{c:['hit','punch','face'],v:.27,d:.42},hit2:{c:['punch','hit','face'],v:.29,d:.45},punch:{c:['strong','punch','face'],v:.3,d:.9},big:{c:['bigdry','strong'],v:.36},smash:{c:['bigwet','bigdry','strong2'],v:.35,d:1.6},ko:{c:['bigwet','strong2'],v:.44,also:1},
-  boom:{c:['boom1','boom2','boom3'],v:.27,d:2.4},thunder:{c:['thunder1','thunder2'],v:.28},
-  beam:{c:['beam'],v:.3,d:1.7},bigbeam:{c:['beam'],v:.36,d:2.9,r:.88},pew:{c:['laser'],v:.2,d:.26,r:1.5},laser:{c:['laser'],v:.26,d:1.5},gain:{c:['gain'],v:.34,d:.9},charge0:{c:['charge'],v:.2,d:2.4},
-  gun:{c:['gun'],v:.26,d:.75},gunlite:{c:['gun'],v:.17,d:.17,r:1.2},blast:{c:['magnum'],v:.25,d:.8,r:.84},crackshot:{c:['magnum'],v:.29},
-  thud:{c:['fall17','fall18'],v:.34},fall:{c:['fall19a','fall19b'],v:.4},squeak:{c:['squeak'],v:.36},zip:{c:['tele1','tele2'],v:.2},warp:{c:['tele2'],v:.3},power:{c:['power'],v:.36},skid:{c:['skid'],v:.28},gong:{c:['bell'],v:.34},ding:{c:['bell'],v:.3,d:.8},
-  miss:{c:['whoosh'],v:.3},whirl:{c:['whoosh'],v:.3,r:.72},dash:{c:['jump'],v:.17,d:.5,r:1.2},leap:{c:['jump'],v:.24},launch:{c:['sjump'],v:.28},jet:{c:['jet'],v:.26,d:1.5},flee:{c:['dash'],v:.3},scamper:{c:['run'],v:.24,d:1.2},
-  cast:{c:['swish'],v:.32,d:1.5},cast2:{c:['swish'],v:.24,d:.7,r:1.25},boing:{c:['boing'],v:.4},siren:{c:['siren'],v:.24},timp:{c:['timp'],v:.42},bite:{c:['jaw'],v:.4},clang:{c:['scrape'],v:.32,d:1.1},draw:{c:['scrape'],v:.3},blat:{c:['fart'],v:.5},inflate:{c:['inflate'],v:.4}};
+const CLP_MAP={boom:{c:['boom1','boom2','boom3'],v:.27,d:2.4},thunder:{c:['thunder1','thunder2'],v:.28},beam:{c:['beam'],v:.3,d:1.7},bigbeam:{c:['beam'],v:.36,d:2.9,r:.88},pew:{c:['laser'],v:.2,d:.26,r:1.5},laser:{c:['laser'],v:.26,d:1.5},
+  gun:{c:['gun'],v:.26,d:.75},gunlite:{c:['gun'],v:.17,d:.17,r:1.2},blast:{c:['magnum'],v:.25,d:.8,r:.84},crackshot:{c:['magnum'],v:.29},squeak:{c:['squeak'],v:.36},gong:{c:['bell'],v:.34},
+  ding:{c:['bell'],v:.3,d:.8},jet:{c:['jet'],v:.26,d:1.5},flee:{c:['dash'],v:.3},scamper:{c:['run'],v:.24,d:1.2},boing:{c:['boing'],v:.4},siren:{c:['siren'],v:.24},
+  timp:{c:['timp'],v:.42},bite:{c:['jaw'],v:.4},clang:{c:['scrape'],v:.32,d:1.1},draw:{c:['scrape'],v:.3},blat:{c:['fart'],v:.5},inflate:{c:['inflate'],v:.4}};
 /* true when the clip stands on its own; false lets the built sound play as well */
 function clipPlay(k,x){
   CLP.load();if(k==='charge'){if(x)return false;k='charge0'}const m=CLP_MAP[k];if(!m||!CLP.buf)return false;const now=AC.currentTime;if(now-(CLP.last[k]??-1)<.045)return true;CLP.last[k]=now;
