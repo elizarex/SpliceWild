@@ -19,18 +19,18 @@ const {pathToFileURL}=require('node:url'),path=require('node:path');
     await page.click('#axLaunch');
     if(!await page.locator('#axStudio').count())throw Error('Studio startup failed '+errors.join());
     if(process.argv[2]){
-      await page.locator('#axWorld input[type=file]').setInputFiles(process.argv[2]);
-      const ready=()=>page.waitForFunction(()=>{const v=document.querySelector('#axWorld>div:nth-child(2)').shadowRoot.querySelector('video');return v.readyState>=2&&!v.seeking});
+      await page.locator('#axRef input[type=file]').setInputFiles(process.argv[2]);
+      const ready=()=>page.waitForFunction(()=>{const v=document.querySelector('#axRef>.axVideo').shadowRoot.querySelector('video');return v.readyState>=2&&!v.seeking});
       await ready();
-      await page.evaluate(()=>{const shadow=$('axWorld').lastChild.shadowRoot;window.ref=shadow;shadow.querySelector('video').currentTime=6});
+      await page.evaluate(()=>{const shadow=$('axRef').querySelector('.axVideo').shadowRoot;window.ref=shadow;shadow.querySelector('video').currentTime=Math.min(6,shadow.querySelector('video').duration*.2)});
       await ready();
       if(process.env.AX_DETECT){
-        await page.evaluate(()=>ref.querySelector('#detect').click());
+        await page.evaluate(()=>ref.querySelector('#detect').onclick());
         await wait(()=>!ref.querySelector('small').textContent.startsWith('Loading'));
         console.log(await page.evaluate(()=>ref.querySelector('small').textContent));
         await page.evaluate(()=>{ref.querySelector('#erase').click();ref.querySelector('#points').click()});
       }
-      await page.evaluate(()=>{const q=s=>ref.querySelector(s);q('#points').click();const c=q('canvas'),b=c.getBoundingClientRect();for(const [i,x,y] of [[0,.45,.4],[3,.48,.53],[4,.5,.56]]){q('select').value=i;c.dispatchEvent(new PointerEvent('pointerdown',{clientX:b.x+x*b.width,clientY:b.y+y*b.height,pointerId:1}))}q('#follow').click()});
+      await page.evaluate(()=>{const q=s=>ref.querySelector(s);q('#points').click();const c=q('canvas'),b=c.getBoundingClientRect();for(const [i,x,y] of [[0,.45,.4],[3,.48,.53],[4,.5,.56]]){q('[aria-label=Joint]').value=i;c.dispatchEvent(new PointerEvent('pointerdown',{clientX:b.x+x*b.width,clientY:b.y+y*b.height,pointerId:1}))}q('#follow').click()});
       await page.waitForFunction(()=>/Review|lost/.test(ref.querySelector('small').textContent));
       console.log(await page.evaluate(()=>{ref.querySelector('#apply').click();return ref.querySelector('small').textContent}));
       await page.click('#axUndo');await page.evaluate(()=>ref.querySelector('#clear').click());
@@ -44,7 +44,7 @@ const {pathToFileURL}=require('node:url'),path=require('node:path');
     assert.equal(JSON.parse(data).tracks.aR[0][1],1.3);
     await page.click('#axUndo');
     await page.setInputFiles('#axFile',{name:'test.anim.json',mimeType:'application/json',buffer:data});
-    await wait(()=>$('axNote').textContent.includes('loaded'));
+    await wait(()=>$('axNote').textContent.includes('is open.'));
     await page.click('#axApply');
     await page.click('#axClose');
     assert.equal(await page.evaluate(()=>{const o=zeroPose();CLIPS.jab(0,o);return o.aR}),1.3);
