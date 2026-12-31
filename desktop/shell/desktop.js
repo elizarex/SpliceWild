@@ -1,0 +1,4 @@
+/* The game asks the page for a place to save and for a way to hand over files. On a computer both are ours. */
+(()=>{const P=window.splicePC;if(!P)return;/* six slots: the page asks for .../save, .../save2 to .../save6 */const slot=p=>{const m=/save([2-6])?$/.exec(String(p||''));return m&&m[1]?+m[1]:1},ref=n=>({get:async()=>{const d=await P.get(n);return{exists:!!d,data:()=>d}},set:d=>P.set({json:d.json,t:d.t},n)}),K={db:{doc:p=>ref(slot(p))},user:{id:async()=>'pc'},downloads:{save:async({filename,data})=>P.file(filename,await(data instanceof Blob?data:new Blob([data])).arrayBuffer())}};
+  window.claude={use:async k=>K[k]||null};
+  window.SPLICE_QUIT=async()=>{try{if(typeof S!=='undefined'&&S&&mode!=='title'){const f=typeof BW!=='undefined'&&BW&&BW.f[0],c=f&&f.own!==undefined&&f.c;if(c)c.w=f.own||undefined;S.t=Date.now();const j=JSON.stringify(snapshot());sltWrite(SLOT,j);await P.set({json:j,t:S.t},SLOT)}}catch(e){}}})();
