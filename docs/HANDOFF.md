@@ -1,4 +1,14 @@
-# Handoff, 31 December, 01:20
+# Handoff, 31 December, 02:55
+- **The live game on claude.ai is `claude/slots`** (version 1798701900-5fe8), a pull request into `claude/studio-live`. To go back: 1798697853-10c0 (before the slots).
+- **Six save slots:** `js/slots.js`, loaded before `game.js`. Slot 1 is the old save, same key and same document. `KEY` moves with `sltUse(n)`: never write a save key yourself. Test: `slots.py`.
+- **Bag:** `js/usebag.js`. A new item that can be used is one entry in `UB`.
+- **Brawl pause:** `js/brawlpause.js` presses the buttons that `bwPause` in `brawl.js` still makes. Change the rules there.
+- **K.O.:** `vqHold` in `plates.js` freezes the fight for three seconds (`VQ_HOLD`), then the word. Tests skip it unless `VQ_TEST` is set.
+- **Windows program 0.3.0:** `claude/desktop`, PR #36. Six files, `save.json` and `save-2.json` to `save-6.json`.
+- **Tested:** `qa_all.py` with the slots, 39 passed, 0 failed. It has not run since the bag, the Brawl pause, the intro names and the K.O. hold; `evening.py` covers those. Never tried: a real controller, the .exe on real Windows. The Boss is testing by hand.
+- **Careful:** a `function` inside `{ }` in a classic script still becomes global. Use `const`.
+
+## Earlier (01:20)
 - **The live game on claude.ai is `claude/studio-live`** (PRs #37 and #38 merged). To go back: 1798692395-48c3 (before PR 38), 1798691330-4bb4 (before the studio camera), 1798690341-19f8 (before the new menus), 1798683995-3a31 (before the hen fix). `main` does not have this yet.
 - **New look for every menu and the fight HUD:** `plates.css`, `js/plates.js` (prefix vq), loaded after `cab.css`. Ink plates with a white line, a bright tunnel, one colour for each section. The motion was timed on a video from the Boss (white, burst from the middle, overshoot, settle; tile wipe; K.O. that breaks). Timing and rhythm only: the shapes, colours and lettering are ours. Keep it so: no screens, logos or art of anybody else.
   - It replaces `cbSlide`, `cbJump` and `cbWipe`. A new big screen made with `cbFill` gets everything for free. New animations: count in frames with `vqF(n)`.
