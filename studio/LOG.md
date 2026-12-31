@@ -82,3 +82,4 @@ Codex hands back monster joints, 30 directional poses, Brawl defense, arena sizi
 
 **Claude, Dec 30, late.** `claude/cloverdell`: `backyard.js` (new, backs of the houses, hooks in `models.js` and `nlrooms.js`), `tearoom.js` (new, friendship lesson and goal `tea`). Test: `tearoom.py`.
 - 2026-12-30, Claude, every menu and the fight HUD: new skin and motion (plates.css, js/plates.js, tests/plates.py, uilook.py, uimotion.py). Two small hooks: window.vqHits in js/brawl.js and js/arena.js hides the drawn hit counter. Branch claude/plates. Done.
+- 2026-12-30, Claude, animation studio camera (js/animview.js, js/animstudio.js, animstudio.css; Codex's area, asked for by the boss): gliding camera, view buttons, held keys, controller. js/game.js: the world is not drawn behind the studio. Test: tests/studiocam.py. Done.

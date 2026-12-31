@@ -28,7 +28,7 @@
       <input id="axFind" type="search" placeholder="Find a movement" aria-label="Find a movement"><select id="axClip" aria-label="Movement"></select>
       <button id="axImport">Open a file</button><input id="axFile" type="file" hidden accept=".json,.fbx,.glb,.smd,.blend,${AXC_OK}" multiple>
       <button id="axExport">Save as a file</button><button id="axApply">Use in fights</button><button id="axClose">Close</button></header>
-      <div id="axRef"></div><div id="axWorld"></div>
+      <div id="axRef"></div><div id="axWorld"><nav id="axCam" aria-label="Camera">${[['front','Front','1'],['right','Right','2'],['back','Back','3'],['left','Left','4'],['above','Above','5']].map(([k,n,q])=>`<button data-cam="${k}" title="${n} (${q})">${n}</button>`).join('')}<button data-cam="close" aria-pressed="false" title="Go close to the one you are posing (C)">Close-up</button><button data-cam="in" title="Closer (+)" aria-label="Closer">+</button><button data-cam="out" title="Further (-)" aria-label="Further">-</button><button data-cam="rest" title="Back to where it was (0)">Reset</button></nav><p id="axPad" hidden></p></div>
       <aside><output id="axNote" role="status"></output>
       <h4>Who</h4><select id="axRole" aria-label="Role"></select><select id="axSpecies" aria-label="Monster"></select>
       <h4>The clip</h4><label>Name<input id="axName" maxlength="96"></label>
@@ -46,7 +46,8 @@
       <div class="axRow"><button id="axCopy">Copy pose</button><button id="axPaste">Paste</button><button id="axFlip">Mirror</button></div>
       <label class="axTick"><input type="checkbox" id="axGhost"> Show where it was a moment ago</label>
       <details id="axRigs"><summary>From Blender and other programs</summary>FBX, GLB and SMD (Source Filmmaker) open straight away. For a .blend: save this script, open your scene in Blender, go to Scripting, open the script there and press Run. It leaves a .anim.json next to your .blend. Drop that here.<button id="axPy">Save the Blender script</button><div id="axBones"></div></details>
-      <details><summary>Keys and mouse</summary>Drag a dot on the monster to pose it. Drag the background to look round, wheel to come closer. Space plays, left and right step a frame, Delete removes a key, Ctrl+Z goes back, F hides everything else.</details></aside>
+      <details><summary>Keys and mouse</summary>Drag a dot on the monster to pose it. Drag the background to look round, drag with the right button (or with Shift) to slide, wheel to come closer, double click to go back. W A S D turns the camera too, + and - zoom, 1 to 5 are the views, C goes close to one of them, 0 goes back. Space plays, left and right step a frame, Delete removes a key, Ctrl+Z goes back, F hides everything else.</details>
+      <details><summary>Controller</summary>Right stick looks round, left stick slides, the triggers zoom. The shoulder buttons go through the views, Y goes close to one of them, press the right stick to go back. A plays, X marks the blow, B closes. The cross: left and right step a frame, up and down change who you pose.</details></aside>
       <footer><button id="axPlay">Play</button><label class="axTick"><input id="axLoop" type="checkbox" checked> Loop</label>
       <select id="axRate" aria-label="Speed"><option value=".1">Speed 1/10</option><option value=".25">Speed 1/4</option><option value=".5">Speed 1/2</option><option value="1" selected>Speed 1</option><option value="2">Speed 2</option></select>
       <div id="axLine"><div id="axKeys"></div><input id="axTime" type="range" min="0" max="1" step=".0001" value="0" aria-label="Time"></div>
@@ -98,10 +99,10 @@
     function seek(t){if(playing)play(false);time=Math.max(0,Math.min(1,t));draw();marks();video?.sync(time,false,1)}
     function mark(t){save();seek(t);const near=(doc.hit||[]).findIndex(q=>Math.abs(q-time)<.012);if(near>=0)doc.hit.splice(near,1);else doc.hit=[...(doc.hit||[]),time].sort((a,b)=>a-b);refresh();note(near>=0?'No blow there any more.':'The blow lands here: sound, spark and freeze follow it.')}
     function dock(on){root.classList.toggle('axRefOn',on);view?.focus(on?role():null);get('Vid').setAttribute('aria-pressed',String(on))}
-    function close(){cancelAnimationFrame(frame);window.removeEventListener('keydown',keyboard,true);window.removeEventListener('pointerup',stopDrag,true);video?.dispose();view?.dispose();root.remove()}
+    function close(){cancelAnimationFrame(frame);window.removeEventListener('keydown',keyboard,true);window.removeEventListener('pointerup',stopDrag,true);window.removeEventListener('keyup',keyUp,true);window.removeEventListener('blur',drop);video?.dispose();view?.dispose();root.remove()}
     click('Close',close);
     try{
-      view=axView(get('World'),record);for(const r of roles)view.set(r,chosen[r]);list();load(draft||copy(axCore.library.get('jab').json));
+      view=axView(get('World'),record);root.axV=view;/* for the tests */for(const r of roles)view.set(r,chosen[r]);list();load(draft||copy(axCore.library.get('jab').json));
       video=axVideo(get('Ref'),mark,(keys,all)=>{
         save();play(false);const t=time;if(all){const o=part(role());if(o){o.tracks={};if(o.root)o.root=[]}doc.len=Math.max(50,Math.min(60000,all.len));doc.hit=all.hits.filter(h=>h>=0&&h<=1);if(role()==='attacker'&&(Object.hasOwn(CLIPS,doc.name)||doc.scene)){doc.name='From a video';delete doc.scene;delete doc.use;get('Kind').value='move';get('For').value='';fields()}}
         const channels=new Set(keys.map(k=>k[1])),target=part(role());
@@ -112,7 +113,7 @@
     note('Choose a movement to change it, or press Video to take one from a clip.');
     click('Vid',()=>dock(!root.classList.contains('axRefOn')));
     get('Find').oninput=()=>{list();const o=[...get('Clip').options].filter(o=>o.value);if(o.length===1){get('Clip').value=o[0].value;get('Clip').onchange()}};
-    get('Role').onchange=()=>{refresh();if(root.classList.contains('axRefOn'))view.focus(role())};get('Species').onchange=()=>run(()=>{if(role()==='attacker'&&+get('Species').value<0){get('Species').value=chosen.attacker;return note('Somebody has to do it.')}chosen[role()]=+get('Species').value;view.set(role(),chosen[role()]);if(role()==='attacker')targets();draw()});
+    get('Role').onchange=()=>{refresh();if(root.classList.contains('axRefOn'))view.focus(role());else if(view.eye)view.closeTo(role())};get('Species').onchange=()=>run(()=>{if(role()==='attacker'&&+get('Species').value<0){get('Species').value=chosen.attacker;return note('Somebody has to do it.')}chosen[role()]=+get('Species').value;view.set(role(),chosen[role()]);if(role()==='attacker')targets();draw()});
     get('Clip').onchange=()=>run(()=>{
       const n=get('Clip').value,models={};if(!n)return;if(n.startsWith('mine:')){const q=mine[n.slice(5)];load({...copy(q.clip),name:n.slice(5)});return}
       try{for(const r of roles)if(chosen[r]>=0)models[r]=monModel(spawn(SP[chosen[r]],20,makeRng('ax')));load(n.startsWith('film:')?axBakeFilm(n.slice(5),models):copy(axCore.library.get(n)?.json||axBake(n,models.attacker?.userData.rig)))}finally{for(const m of Object.values(models))freeModel(m)}});
@@ -172,18 +173,35 @@
       e.stopImmediatePropagation();const typing=t.matches?.('input:not([type=range],[type=checkbox]),select');
       if(e.key==='Escape'){if(typing)t.blur();else if(root.classList.contains('axBare'))root.classList.remove('axBare');else close();return}
       if(typing)return;
+      if(!e.ctrlKey&&!e.metaKey&&!e.altKey){if(/^(Key[WASD]|Equal|Minus|NumpadAdd|NumpadSubtract)$/.test(e.code)){e.preventDefault();held.add(e.code);return}
+        const n=/^(?:Digit|Numpad)([0-5])$/.exec(e.code);if(n){camTo(n[1]==='0'?'rest':VIEWS[n[1]-1]);return}if(e.code==='KeyC'){camTo('close');return}}
       if(e.code==='Space'){e.preventDefault();if(!e.repeat)play(!playing)}
       if(['ArrowLeft','ArrowRight'].includes(e.key)&&t.id!=='axValue'){e.preventDefault();seek(time+(e.key==='ArrowLeft'?-1:1)*1000/60/doc.len)}
       if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();run(cut)}
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();get('Undo').click()}
       if(e.key.toLowerCase()==='f'&&!e.ctrlKey&&!e.metaKey)root.classList.toggle('axBare')}
+    /* ---------- the camera: buttons, held keys, sticks ---------- */
+    const VIEWS=['front','right','back','left','above'],held=new Set();let at=0,camLast=0;
+    const camTo=k=>{if(!view)return;if(k==='close'){view.closeTo(view.eye?null:role());get('Cam').querySelector('[data-cam=close]').setAttribute('aria-pressed',String(!!view.eye));return}
+      if(k==='in'||k==='out'){view.want.near*=k==='in'?.8:1.25;return}if(k==='rest'&&view.eye&&!root.classList.contains('axRefOn'))camTo('close');if(VIEWS.includes(k))at=VIEWS.indexOf(k);if(k==='rest')at=0;view.stand(k)};
+    for(const b of get('Cam').querySelectorAll('button'))b.onclick=()=>camTo(b.dataset.cam);
+    const keyUp=e=>held.delete(e.code),drop=()=>held.clear();window.addEventListener('keyup',keyUp,true);window.addEventListener('blur',drop);
+    function camera(now){
+      if(!view)return;const dt=Math.min(.12,(now-camLast)/1000||.016);camLast=now;const h=(a,b)=>(held.has(a)?1:0)-(held.has(b)?1:0),o={turn:h('KeyD','KeyA'),tilt:h('KeyW','KeyS'),zoom:(held.has('Equal')||held.has('NumpadAdd')?1:0)-(held.has('Minus')||held.has('NumpadSubtract')?1:0),x:0,y:0};
+      /* a controller that has stopped talking to us does not go on turning the camera */
+      const live=PZ.pad&&now-PZ.last<120;if(live){const c=v=>v*Math.abs(v)**.7,a=PZ.ax,b=pzRead(PZ.pad).b;o.turn+=c(a[2]);o.tilt+=c(a[3])*(GP.inv?-1:1);o.x+=c(a[0]);o.y-=c(a[1]);o.zoom+=c((b[7]||0)-(b[6]||0))}
+      const p=get('Pad');if(p.hidden!==!live){p.hidden=!live;if(live)p.textContent=`Right stick: look   Left stick: slide   ${pzLabel(6)} ${pzLabel(7)}: zoom   ${pzLabel(4)} ${pzLabel(5)}: views   ${pzLabel(3)}: close-up   ${pzLabel(0)}: play`}
+      if(o.turn||o.tilt||o.zoom||o.x||o.y)view.steer(o,dt);view.glide(now)}
     window.addEventListener('keydown',keyboard,true);window.addEventListener('pointerup',stopDrag,true);
     /* whatever is still held from opening this does not count */
     let buttons=65535;
     function tick(now){
       if(playing&&last){time+=Math.min(100,now-last)*Number(get('Rate').value)/doc.len;if(time>=1){if(get('Loop').checked){time%=1;video?.sync(time,true,Number(get('Rate').value))}else{time=1;play(false)}}draw()}
       last=now;const pad=PZ.pad&&PZ.now;
-      if(pad){let next=0;for(const i of[0,1,2,14,15])if(pad[i])next|=1<<i;const down=next&~buttons;buttons=next;if(down&2){close();return}if(down&1)play(!playing);if(down&4)mark(time);if(down&16384)seek(time-.016);if(down&32768)seek(time+.016)}
+      if(pad){let next=0;for(const i of[0,1,2,3,4,5,11,12,13,14,15])if(pad[i])next|=1<<i;const down=next&~buttons;buttons=next;if(down&2){close();return}if(down&1)play(!playing);if(down&4)mark(time);if(down&16384)seek(time-.016);if(down&32768)seek(time+.016);
+        if(down&8)camTo('close');if(down&2048)camTo('rest');if(down&48)camTo(VIEWS[(at+(down&16?4:1))%5]);
+        if(down&12288){const R=get('Role'),L=[...R.options].filter(q=>chosen[q.value]>=0),i=L.findIndex(q=>q.value===R.value);R.value=L[(i+(down&4096?L.length-1:1))%L.length].value;R.onchange();note('You are posing: '+R.selectedOptions[0].textContent+'.')}}
+      camera(now);
       frame=requestAnimationFrame(tick)}
     frame=requestAnimationFrame(tick);get('Play').focus({preventScroll:true});
   }
