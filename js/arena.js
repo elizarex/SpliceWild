@@ -14,7 +14,7 @@ function startBattle(pTeam,fTeam,opt){stHint('');
     openStage(opt.biome||'meadow',!!opt.stadium,opt);arena.on=true;mode='battle';$('hud').hidden=true;$('battle').hidden=false;plates();$('acts').replaceChildren();
     const foe=b.a(1).c;arena.pose[0].fade=1;if(opt.trainer)arena.pose[1].fade=1;if(opt.ambush)b.a(1).crumbs=2;
     if(opt.spectate)specBar(opt);line(opt.spectate?`${opt.myName} against ${opt.foeName}!`:opt.trainer?`${opt.foeName} wants to battle!`:opt.queen?fTeam.length>1?`${nameOf(foe)} and the swarm close in!`:`You slip past the court. ${nameOf(foe)} is alone!`:opt.mates?`${nameOf(foe)} and its mate defend their nest!`:opt.ambush?`You catch ${nameOf(foe)} off guard! It will panic less in a ring.`:opt.story?`${nameOf(foe)} gets up. It looks embarrassed, which makes it worse.`:`A wild ${nameOf(foe)} looks up!`,1);
-    if(opt.trainer){cut('crew',1,{again:1});crew(1,'point',900);crew(1,'laugh',900);await wait(S.fast?420:900);line(`${opt.foeName} sends out ${nameOf(foe)}!`,1);await landing(1)}
+    if(opt.trainer){cut('crew',1,{again:1});crew(1,'point',900);crew(1,'laugh',900);await wait(S.fast?420:900);line(opt.beast?`${nameOf(foe)} puts her head down, and runs!`:`${opt.foeName} sends out ${nameOf(foe)}!`,1);await landing(1)}
     else{cut('hero',1,{again:1});act(1,'surprise',560);cry(foe,'ask');await wait(S.fast?180:330);act(1,'roar',900);cry(foe,'call');await wait(S.fast?200:400)}
     line(opt.spectate?`${opt.myName} sends out ${nameOf(b.a(0).c)}!`:`Go, ${nameOf(b.a(0).c)}!`,0);cut('crew',0);crew(0,'point',700);await wait(S.fast?160:opt.trainer?330:200);await landing(0);bm==='brawl'?brawl():menuBack();
   });
