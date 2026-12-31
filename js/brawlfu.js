@@ -3,9 +3,9 @@
 document.head.append(el('style','#battle.cine #cmd{opacity:0!important;pointer-events:none;transition:opacity .12s}'));
 document.head.append(el('style','#battle.bwf .plate{zoom:.68;opacity:.92}#battle.bwf #cmd{background:none!important;padding-bottom:6px!important}#battle.bwf .bwh{gap:4px}#battle.bwf .bwh .dbr{opacity:.8;font-size:12px}#battle.bwf .keys{font-size:11px;opacity:.7}'));
 /* forearm, other forearm, shin, a duck, a lean: nobody blocks the same way twice */
-function bwParried(v,s,heavy,at){const f=BW.f[v];f.blk=(f.blk||0)+1;f.blkT=.8;const k=BW.f[v].blk;act(v,roleOf(v,heavy?'guard':['parryR','parryL','shin','parryR','parryL','guard'][k%6]),heavy?380:230,{at:.12});snd('block');if(k%2)snd('clang');fxBurst(at,heavy?.5:.28,[.8,.92,1],.1);fxShards(at,axes(s).n,heavy?12:6,{col:[.8,.9,1]});SPK.guard(at,heavy);kickCam(axes(s).u,heavy?.1:.04);if(heavy)fxRing(at,1.3,[.8,.9,1],{life:.25})}
+function bwParried(v,s,heavy,at){const f=BW.f[v];f.gAct=performance.now();f.blk=(f.blk||0)+1;f.blkT=.8;const k=BW.f[v].blk;act(v,roleOf(v,heavy?'guard':['parryR','parryL','shin','parryR','parryL','guard'][k%6]),heavy?380:230,{at:.12});snd('block');if(k%2)snd('clang');fxBurst(at,heavy?.5:.28,[.8,.92,1],.1);fxShards(at,axes(s).n,heavy?12:6,{col:[.8,.9,1]});SPK.guard(at,heavy);kickCam(axes(s).u,heavy?.1:.04);if(heavy)fxRing(at,1.3,[.8,.9,1],{life:.25})}
 /* into the edge of the arena and off it again */
-function bwWallHit(f){const a=Math.atan2(f.x,f.z),at={x:f.x,y:f.y+topOf(f.s)*.5,z:f.z};f.vx=-Math.sin(a)*3.4;f.vz=-Math.cos(a)*3.4;f.vy=Math.max(f.vy,4.4);f.stun=Math.max(f.stun,.5);act(f.s,roleOf(f.s,'wall'),340,{});snd('smash');snd('thud');fxRing(at,2.4,WHITE,{dir:[Math.sin(a),Math.cos(a)],life:.4});fxShards(at,[-Math.sin(a),-Math.cos(a)],20,{});dustWall(f.x,f.z,1.1,0);BW.stop=.06;if(!isStill.matches)arena.shake=.22;bwHurt(f.s,bwUnit(1-f.s)*.06);if(BW.t-(BW.wlT||0)>4){BW.wlT=BW.t;BW.slow={t:.22,r:.35}}}
+function bwWallHit(f){const a=Math.atan2(f.x,f.z),at={x:f.x,y:f.y+topOf(f.s)*.5,z:f.z};const back=clamp(Math.hypot(f.vx,f.vz)*.6,3.4,5);f.vx=-Math.sin(a)*back;f.vz=-Math.cos(a)*back;f.vy=Math.max(f.vy,4.9);f.stun=Math.max(f.stun,.5);act(f.s,roleOf(f.s,'wall'),340,{});snd('smash');snd('thud');fxRing(at,2.4,WHITE,{dir:[Math.sin(a),Math.cos(a)],life:.4});fxShards(at,[-Math.sin(a),-Math.cos(a)],20,{});dustWall(f.x,f.z,1.1,0);BW.stop=.06;if(!isStill.matches)arena.shake=.22;bwHurt(f.s,bwUnit(1-f.s)*.06);if(BW.t-(BW.wlT||0)>4){BW.wlT=BW.t;BW.slow={t:.14,r:.55}}}
 /* ---------- which blow it is this time ---------- */
 const BW_STYLE={l1:['jab','jab','elbow'],l2:['cross','hook','cross'],l3:['highkick','knee','sweep','kick'],h:['spinkick','palm','axe','roundhouse'],launch:['upper','handstand'],a1:['kick','jab'],a2:['cross','hook'],a3:['highkick','spinkick'],spike:['hammer','axe'],rush:['fly','knee','fly']};
 function bwStyle(s,n){const L=BW_STYLE[n];if(!L)return null;const f=BW.f[s],t=torsoOf(s);if(!ROLES[t])return null;f.sty=f.sty||{};let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===f.sty[n])i=(i+1)%L.length;f.sty[n]=i;return roleOf(s,L[i])}
@@ -28,6 +28,15 @@ function bwChase(f,o){const a=Math.atan2(o.x-f.x,o.z-f.z),R=.85+bwBig(0)+bwBig(1
 /* ---------- the body between blows ---------- */
 function bwPose(s,R){
   const f=BW.f[s];if(!R)return;let k=null;const o=BW.f[1-s],sp=Math.hypot(f.vx,f.vz),tow=f.vx*(o.x-f.x)+f.vz*(o.z-f.z)>0;if(BW.wait>0||BW.over)return;
+  // The render clock slows on the very frame that needs full extension.
+  // Sample the striking clip from combat time, leaving replacement reactions alone.
+  const a=f.st==='atk'&&f.atk,m=R.clip;
+  if(a&&m&&a.motion===m&&HITP[m.n]>0&&HITP[m.n]<1){
+    const hit=HITP[m.n],start=Math.max(0,hit-a.u/m.d),end=a.u+a.a+a.r;
+    const phase=f.t<a.u?start+(hit-start)*f.t/a.u:
+      hit+(1-hit)*clamp01((f.t-(a.contact??a.u))/(end-(a.contact??a.u)));
+    m.s=arena.clock-phase*m.d;
+  }
   if(f.st==='idle'&&f.y<.05)k='stance';else if(f.st==='run'&&f.y<.05)k=sp>5&&(tow||Math.cos(f.face-Math.atan2(f.vx,f.vz))>.6)?'run':null;else if(f.st==='air')k='air';else if(f.st==='down')k='down';else if(f.st==='hurt'&&R.clip&&R.clip.st)k=R.clip.st;else if(['cine','ko','tell','atk','guard','roll','grab'].includes(f.st))return;
   const c=R.clip;if(!k){if(c&&c.st)R.stop();return}if(c&&(c.st===k||!c.st&&!(k==='down'&&f.t<.05&&f.t>0)))return;
   R.play(roleOf(s,{stance:'stance',run:'run',air:f.vy<-2?'limp':'launched',down:'floored'}[k]),k==='air'?1100:1200,{keep:1,st:k})}
@@ -41,8 +50,12 @@ SHOT.brawl=()=>{
   /* the leaning-in shot on a heavy blow */
   if(w.hc&&!still){const h=w.hc,v=w.f[h.s],a=w.f[h.by],A=Math.atan2(v.x-a.x,v.z-a.z)+h.side*(h.up?1.2:1.75),u=1-h.t/h.d,r=(2.9-u*.5)*Math.max(1,topOf(h.s)/1.5),y=v.y+topOf(h.s)*.5;cam.roll=h.side*(h.up?.2:.13);return{p:[v.x+Math.sin(A)*r,Math.max(.15,y+(h.up>0?-.9:h.up<0?.9:-.15)),v.z+Math.cos(A)*r],l:[(v.x*2+a.x)/3,y+(h.up>0?.25:0),(v.z*2+a.z)/3],f:46-u*4}}
   if(w.koCam&&w.ko>0&&!still){const v=w.f[w.koS],a=w.f[1-w.koS],A=Math.atan2(v.x-a.x,v.z-a.z)+1.9+(1.5-w.ko)*.35,r=3.5*Math.max(1,G/1.5);cam.roll=.12*(w.ko/1.5);return{p:[v.x+Math.sin(A)*r,.35,v.z+Math.cos(A)*r],l:[(v.x+a.x)/2,topOf(w.koS)*.5+v.y*.7,(v.z+a.z)/2],f:46}}
-  const busy=n>=3||sep<2.1&&(p.st==='atk'||q.st==='atk')?1:0,air=clamp01(hi/1.6);L.k+=((busy?.84:1)-L.k)*.05;L.a+=((air>.4?(p.y>q.y?-.1:.1):0)-L.a)*.07;L.h+=(air-L.h)*.09;cam.roll=still?0:L.a+Math.sin(T*.7)*.012;
-  const d=w.cd*L.k*.92,ca=w.ca+(still?0:Math.sin(T*.43)*.2+(busy?Math.sin(T*1.1)*.12:0));return{p:[w.cx+Math.sin(ca)*d,Math.max(.4,(1.35+G*.3+d*.13)*(1-L.h*.55)+lo*.3),w.cz+Math.cos(ca)*d],l:[w.cx,.6+G*.3+airOf(G)+hi*.48,w.cz],f:44+L.h*5}};
+  const busy=n>=3||sep<2.1&&(p.st==='atk'||q.st==='atk')?1:0,air=clamp01(hi/1.6);const dt=clamp(T-(L.time??T),0,.05);L.time=T;
+  const zoom=still?1:1-.16*busy*clamp01((4-sep)/1.9);
+  L.k+=(zoom-L.k)*(1-Math.exp(-dt*3.1));
+  L.a+=((air>.4?(p.y>q.y?-.1:.1):0)-L.a)*(1-Math.exp(-dt*4.4));
+  L.h+=(air-L.h)*(1-Math.exp(-dt*5.7));cam.roll=still?0:L.a+Math.sin(T*.7)*.012;
+  const d=w.cd*Math.max(L.k,clamp01((sep-2)/2))*.92,ca=w.ca+(still?0:Math.sin(T*.43)*.2+Math.sin(T*1.1)*.75*(1-L.k));return{p:[w.cx+Math.sin(ca)*d,Math.max(.4,(1.35+G*.3+d*.13)*(1-L.h*.55)+lo*.3),w.cz+Math.cos(ca)*d],l:[w.cx,.6+G*.3+airOf(G)+hi*.48,w.cz],f:44+L.h*5}};
 /* ---------- films inside the fight ---------- */
 function bwFilm(id,s,o={}){
   const f=BW.f[s],v=BW.f[1-s],b=B.b,D=b.a(1-s),h0=D.c.hp,D_=STUNTS[id];if(!D_)return false;for(const q of[f,v]){q.st='cine';q.t=0;q.atk=null;q.tl=null;q.buf=null;q.guard=0;q.vx=q.vy=q.vz=0;q.dash=0;q.spike=0}
@@ -50,7 +63,7 @@ function bwFilm(id,s,o={}){
   if(o.dmg)o.dmg();const h1=D.c.hp,all=h0-h1;D.c.hp=h0;let part=0;for(const p of BW.props)p.o.visible=false;for(const i of BW.items)if(i.o)i.o.visible=false;arena.db=null;dim(1);BW.hc=BW.slow=null;for(const q of BW.shots)if(q.prop)bwBreak(q.prop);BW.shots=[];BW.gen=(BW.gen||0)+1;
   BW.cine={k:o.k||'film',s,id,all,h0};const R=id=>{const g=rigOf(id);if(g)g.stop()};R(s);
   /* seen it already this fight? then quicker */
-  const seen=BW.seenF=BW.seenF||{};seen[id]=(seen[id]||0)+1;stStart(id,s,{m:o.m,sp:o.k==='clash'?1:/* a throw is a beat, not a film: a second and a half, less when you know it */clamp(((D_.d||2)-(o.from||0))/(o.m?2.5:1.55)*(seen[id]>2?1.35:seen[id]>1?1.18:1),1,2.6),from:o.from,hit:(w,last,lv)=>{part+=w;BW.combo[s]=(BW.combo[s]||0)+1;v.gotT=9;D.c.hp=last?h1:Math.max(h1,Math.round(Math.min(D.c.hp,h0-all*Math.min(1,part))));arena.pose[1-s].hpv=D.c.hp;plate(1-s);if(lv>2)cry(D.c,'hurt',{vol:.6})},end:q=>{if(!BW)return;D.c.hp=h1;arena.pose[1-s].hpv=h1;for(const p of BW.props)p.o.visible=true;for(const i of BW.items)if(i.o)i.o.visible=true;BW.cine=null;for(const x of[f,v]){bwWall(x);x.t=0;x.buf=null;x.vx=x.vz=0;x.stun=0}
+  const seen=BW.seenF=BW.seenF||{};seen[id]=(seen[id]||0)+1;stStart(id,s,{m:o.m,sp:o.k==='clash'?1:/* a throw is a beat, not a film: shorter on repeats */clamp(((D_.d||2)-(o.from||0))/(o.m?2.5:1.32)*(seen[id]>2?1.35:seen[id]>1?1.18:1),1,2.6),from:o.from,hit:(w,last,lv)=>{part+=w;BW.combo[s]=(BW.combo[s]||0)+1;v.gotT=9;D.c.hp=last?h1:Math.max(h1,Math.round(Math.min(D.c.hp,h0-all*Math.min(1,part))));arena.pose[1-s].hpv=D.c.hp;plate(1-s);if(lv>2)cry(D.c,'hurt',{vol:.6})},end:q=>{if(!BW)return;D.c.hp=h1;arena.pose[1-s].hpv=h1;for(const p of BW.props)p.o.visible=true;for(const i of BW.items)if(i.o)i.o.visible=true;BW.cine=null;for(const x of[f,v]){bwWall(x);x.t=0;x.buf=null;x.vx=x.vz=0;x.stun=0}
       f.st=f.y>.1?'idle':'idle';f.vy=0;f.inv=.4;v.st=v.y>.1?'air':'down';v.vy=0;v.got=0;v.juggle=0;v.gotT=.6;v.inv=.6;if(o.even){v.st='idle';v.inv=.1;f.inv=.1}f.face=bwFace(f,v);v.face=bwFace(v,f);
       /* give the game camera the side of the line the film ended on */
       const a=Math.atan2(cam.pos.x-(f.x+v.x)/2,cam.pos.z-(f.z+v.z)/2),l=Math.atan2(v.x-f.x,v.z-f.z),d=x=>Math.abs(((x-a+PI)%(2*PI)+2*PI)%(2*PI)-PI);BW.ca=d(l+PI/2)<d(l-PI/2)?l+PI/2:l-PI/2;BW.cx=(f.x+v.x)/2;BW.cz=(f.z+v.z)/2;bwEvents();plates();if(o.end)o.end()}});return true}
