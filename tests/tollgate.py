@@ -38,7 +38,11 @@ with sync_playwright() as p:
         r=E("()=>{const s=JSON.parse(JSON.stringify(S));s.tg={bits:{head:1,x:2},drop:[['arms',50,50],['arms','a',1],['head',9,9]]};return cleanSave(s).tg}");ok(w+'a save keeps the pieces, and only those',r=={'bits':{'head':1},'drop':[['arms',50,50]]},r);E("()=>{closePanel();S.box=[];S.party=S.party.slice(0,1).concat([spawn(SP[7],22,makeRng('u'))]);delete S.tg;const f=S.sg.flag;delete f.tg_dead;delete f.tg_back;mode='world'}")
     # the first time, on foot
     E("()=>{const g=TG.gates[0];place(g.x+g.s*8,g.y+1);P.path=findPath(g.x+g.s*3,g.y+1).p}")
-    ok('walking up to it starts the scene',until("()=>TG.busy===1",20))
+    ok('approach waits for interaction',until("()=>!P.path.length&&P.t>=1&&!TG.busy&&!!isFree()",20,False))
+    E("()=>{const g=TG.gates[0];place(g.x+g.s,g.y+1);S.dir=g.s>0?1:2;tryStep(S.dir)}")
+    ok('bump does not start the film',E("()=>!TG.busy&&!RS&&!!tgKeeper()"))
+    E("()=>{interact();0}")
+    ok('Bridget starts the scene',until("()=>TG.busy===1",20))
     for i in range(16):
         pg.wait_for_timeout(1100);pic('first')
         if E(choice):break
@@ -50,7 +54,7 @@ with sync_playwright() as p:
     for mode in(['classic'] if '-q' in sys.argv else('classic','death','brawl')):
         for win in(0,1):
             E("m=>{S.bmode=m;S.sg.flag.tg_open=0;S.rest='a';S.coins=1000;healAll();S.party.forEach(c=>c.hp=maxHp(c));const g=TG.gates[0],[x,y]=tgFront(g);place(W.start.x,W.start.y);bootWorld();place(x,y);S.dir=g.s>0?1:2;TG.cool=0}",mode);pg.wait_for_timeout(300)
-            E("()=>{const g=TG.gates[0];S.x=g.x+g.s;Object.assign(P,{fx:S.x,t:1,path:[]});S.dir=g.s>0?1:2;tryStep(S.dir)}")
+            E("()=>{const g=TG.gates[0];S.x=g.x+g.s;Object.assign(P,{fx:S.x,t:1,path:[]});S.dir=g.s>0?1:2;tryStep(S.dir);interact();0}")
             w=f'{mode}, {"win" if win else "lose"}: '
             if not until(choice,30):ok(w+'the scene',0,E("()=>[TG,mode].map(String)"));continue
             E("()=>$('choices').children[0].click()")
