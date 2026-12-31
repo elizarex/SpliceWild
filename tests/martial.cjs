@@ -43,6 +43,12 @@ const {pathToFileURL}=require('node:url'),path=require('node:path');
         const id=bwStyle(0,n);
         if(id!=='mt'+line[0].replaceAll(' ',''))throw Error('routing '+id+' '+n);
         seen.add(id);
+        if(line[0]==='Side thrust'||line[0]==='Needle jab'){
+          const a=zeroPose(),b=zeroPose(),hit=HITP[id];
+          CLIPS[id](hit,a,r);CLIPS[id](hit+(1-hit)*.32,b,r);
+          if(line[0]==='Side thrust'&&b.kB-a.kB<.4)throw Error('kick failed to fold');
+          if(line[0]==='Needle jab'&&b.aR-a.aR<.25)throw Error('jab failed to retract');
+        }
         for(const t of [0,HITP[id]*.4,HITP[id],.65,1]){
           const pose=zeroPose();CLIPS[id](t,pose,r);
           if(Object.values(pose).some(x=>typeof x==='number'&&!Number.isFinite(x)))throw Error('bad pose '+id);

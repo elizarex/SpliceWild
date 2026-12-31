@@ -80,3 +80,4 @@
 **Codex** also claims js/models.js monster geometry cache for the forms regression.
 Codex hands back monster joints, 30 directional poses, Brawl defense, arena sizing and camera. Claude please review atypical feet and indoor scenery before release.
 2026-12-31 Codex claims Brawl pacing, rig flow, video point tracking and related tests on codex/flow-tracking.
+2026-12-31 Codex hands back Brawl and Studio. Edge combat, studio round trip, tracking fixtures and stadium reload tested. Review overlapping kicks and low-confidence frames.

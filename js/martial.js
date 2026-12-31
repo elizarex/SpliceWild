@@ -60,6 +60,12 @@ const mtLines={
       const follow=ease(u/.24)*(1-ease((u-.24)/.76))*carry;
       const guard=ease(t/.13)*(1-ease((t-.67)/.33));
       const delay=ease((t/contact-.46)/.54)*(1-ease((u-.13)/.73));
+      // Keep the thigh raised while the shin folds back, then settle the hip.
+      // The guard hand comes home before the shoulders finish turning.
+      const planted=kick&&!a.air;
+      const fold=planted?ease((u-.05)/.31)*(1-ease((u-.36)/.48)):0;
+      const brace=planted?ease(t/contact)*(1-ease(u/.72)):0;
+      const recoil=!kick&&!headHigh?ease((u-.03)/.27)*(1-ease((u-.3)/.46)):0;
       const reach=kick?.08:.34;
       p.spineX=pitch*.32*hit+.09*wind+.1*follow;
       p.spineY=side*(yaw*.31*hit-.23*wind+.14*follow);
@@ -77,19 +83,21 @@ const mtLines={
       p.rz+=lean*.65*hit-side*.14*wind;
       p.hip+=side*(.63*wind-.55*hit+.34*follow);
       p.hx-=pitch*.57*delay;p.hy-=side*yaw*.55*delay;
-      p.s-=load*wind+follow*.075;
+      p.s-=load*wind+follow*.075+.035*brace;
+      p.rz-=side*.09*brace;
+      p[R?'footB':'footA']=-.11*brace;
       p.z+=hit*(kick?.09:.14)-wind*.07;
-      p[lead]+=arm*hit+(headHigh?-2.62:.48)*wind+follow*.38;
+      p[lead]+=arm*(hit-.28*recoil)+(headHigh?-2.62:.48)*wind+follow*.38;
       p[other]+=name==='Double axe'?arm*hit-2.62*wind:-1.02*guard+.42*hit;
       p[R?'oR':'oL']+=open*hit+.31*wind;
       p[R?'oL':'oR']+=.29*guard+.44*follow;
-      p[R?'eR':'eL']=1.49+(elbow-1.49)*delay;
+      p[R?'eR':'eL']=1.49+(elbow-1.49)*delay+.22*recoil;
       p[R?'eL':'eR']=name==='Double axe'?.25:1.28;
       p.eW=guard;
       p[R?'lA':'lB']+=leg*hit-(kick?.99:.32)*wind;
       p[R?'lB':'lA']+=a.air?(name==='Split kick'?1.23:.54)*hit:-.23*wind+.12*hit;
-      p[R?'kA':'kB']=1.42+(knee-1.42)*delay;
-      p[R?'kB':'kA']=a.air?.83:.24+.53*wind;
+      p[R?'kA':'kB']=1.42+(knee-1.42)*delay+Math.max(0,1.42-knee)*.66*fold;
+      p[R?'kB':'kA']=a.air?.83:.24+.53*wind+.16*brace;
       p[R?'oA':'oB']+=spread*hit;p.kW=guard;
       p.tail+=side*(.74*wind-.87*delay);p.wing+=.41*guard;p.jaw+=.47*hit;
     };
