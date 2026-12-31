@@ -93,3 +93,4 @@ Codex claims Brawl timing, grabs, guard and super counters on codex/brawl-rhythm
 Codex returns Brawl files. Timing, throw links and six-beat reads on codex/brawl-rhythm.
 2026-12-31 Codex claims driving, road margins, roadside sales and toll interaction on codex/motorways.
 2026-12-31 Codex returns the road, dealer and toll files for Claude review on codex/motorways.
+- 2026-12-31, Claude, traffic on the intertown roads (js/traffic.js, one line in index.html, tests/traffic.py). Branch claude/s-road. Done.
