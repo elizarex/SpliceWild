@@ -91,3 +91,5 @@ Codex hands back monster joints, 30 directional poses, Brawl defense, arena sizi
 - 2026-12-31, Claude, bag items usable (js/usebag.js), Brawl pause (js/brawlpause.js), intro names and the held K.O. (js/plates.js), tests/evening.py. Done.
 Codex claims Brawl timing, grabs, guard and super counters on codex/brawl-rhythm.
 Codex returns Brawl files. Timing, throw links and six-beat reads on codex/brawl-rhythm.
+2026-12-31 Codex claims driving, road margins, roadside sales and toll interaction on codex/motorways.
+2026-12-31 Codex returns the road, dealer and toll files for Claude review on codex/motorways.

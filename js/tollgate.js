@@ -32,12 +32,41 @@ function tgWatch(boot){
 {const o=travel;travel=t=>{if(!tgShutTown(t.id))return o(t);if(UN.on)unLeave();if(CT.on)CT.leave();const g=TG.gates[0],[x,y]=tgFront(g);place(x,y);S.dir=g.s>0?1:2;toast(`The gate at ${t.n} is shut. Somebody very large is sitting behind it.`,5200);hud();save()}}
 /* a free tile outside, on the road */
 function tgFront(g){for(let k=3;k<9;k++)for(const y of[g.y+1,g.y+2,g.y,g.y+3]){const x=g.x+g.s*k;if(!solidAt(x,y))return[x,y]}return[g.x+g.s*4,g.y+1]}
-const tgGateNear=()=>TG.gates.find(g=>{const d=(S.x-g.x)*g.s;return d>0&&d<5&&S.y>=g.y-1&&S.y<=g.y+TG_W});
-{const o=arrive;arrive=function(){const r=o();if(TG.shut&&!room&&tgHere()&&isFree()&&!CT.on&&!sgS().flag.tg_met&&tgGateNear())tgMeet(tgGateNear());return r}}
+// Approach only parks the vehicle. Bridget owns the conversation.
+function tgKeeper(){
+  if(!TG.shut||!tgHere()||room||WV.on||TG.busy||!isFree()||P.t<1)return null;
+  return TG.gates.find(g=>{
+    const d=(S.x-g.x)*g.s;
+    return d>=1&&d<=2&&Math.abs(S.y-g.y-1)<=1&&DIRS[S.dir][0]===-g.s;
+  });
+}
+{const tick=whTick;whTick=function(dt){
+  const oldX=S.x,oldY=S.y;
+  tick(dt);
+  if(!WV.on||!TG.shut||!tgHere()||room||!isFree()||TG.busy)return;
+  const g=TG.gates.find(q=>{
+    const d=(S.x-q.x)*q.s;
+    return d>0&&d<=7&&S.y>=q.y-1&&S.y<=q.y+TG_W&&
+      ((oldX-S.x)*q.s>0||Math.abs(oldY-q.y-1)>Math.abs(S.y-q.y-1));
+  });
+  if(!g)return;
+  whOff(false,g);
+  S.dir=g.s>0?1:2;
+  toast('Gate closed. Walk up to Bridget and talk to her.',3800);
+}}
+{const show=actButton;actButton=function(){
+  show();
+  if(tgKeeper()){$('act').hidden=false;$('act').textContent='Talk to Bridget'}
+}}
 function tgBump(x,y){if(!TG.shut||room||!tgHere())return 0;const q=tgTile(x,y);if(!q)return 0;const n=performance.now();if(n<TG.cool)return 1;TG.cool=n+1600;
-  if(q.gate||q.post){const g=TG.gates.find(g=>g.x===x&&y>=g.y-1&&y<=g.y+TG_W);if(g&&isFree()){tgMeet(g);return 1}}toast('The fence goes all the way round. The gate is on the road.',3400);return 1}
+  if(q.gate||q.post){toast('Talk to Bridget at the gate.',2400);return 1}
+  toast('The fence goes all the way round. The gate is on the road.',3400);return 1}
 {const o=tryStep;tryStep=function(d,no){const x=S.x+DIRS[d][0],y=S.y+DIRS[d][1],ok=o(d,no);if(!ok&&!WV.on&&P.t>=1)tgBump(x,y);return ok}}
-{const o=interact;interact=function(){if(isFree()&&P.t>=1&&TG.shut&&!room&&tgHere()){TG.cool=0;if(tgBump(S.x+DIRS[S.dir][0],S.y+DIRS[S.dir][1]))return}return o()}}
+{const o=interact;interact=function(){
+  const g=tgKeeper();
+  if(g)return tgMeet(g);
+  return o();
+}}
 /* ---------- how it looks ---------- */
 function tgBuild(){
   const G_=new THREE.Group(),add=(g,to)=>{const m=new THREE.Mesh(g.build(),worldMat),s=new THREE.Mesh(m.geometry,castProps);s.onBeforeRender=castTick;s.renderOrder=.5;to.add(m,s)},w=[.5,.33,.2],w2=[.38,.25,.16],iron=[.24,.25,.3],red=[.8,.17,.13],pale=[.95,.92,.84];
@@ -69,6 +98,11 @@ function tgDraw(t,dt){
   if(TG.g.parent!==worldScene)worldScene.add(TG.g);TG.g.visible=true;if(!TG.shut&&!TG.busy)TG.to=1;if(TG.shut&&!TG.busy)TG.to=TG.lift=TG.fall=0;
   TG.lift+=clamp(TG.to-TG.lift,-dt*2,dt*(isStill.matches?9:.42));if(TG.lift>.98&&TG.to===1&&!RS)TG.fall=Math.min(1,TG.fall+dt*.6);const u=TG.lift*TG.lift*(3-2*TG.lift);for(const d of TG.g.doors){d.position.y=u*(TG_H+.05);d.position.x=TG.lift>0&&TG.lift<1?Math.sin(t*41)*.02:0}
   TG.g.fence.visible=TG.fall<1&&(!tgOpen()||TG.busy||TG.fall>0);TG.g.fence.position.y=-TG.fall*2.4;
+  if(TG.shut&&!TG.busy&&!RS)for(const gate of TG.gates){
+    const x=gate.x+.5+gate.s*.54,z=gate.y+1.5;
+    if(Math.hypot(x-P.fx,z-P.fy)<36)
+      ent('TG:keeper'+gate.s,()=>personModel(LOOKS.sg_stile,41),x,z,gate.s*PI/2,t,0,{shadow:.72});
+  }
   /* Toll: behind the gate you are nearest to while it is shut, beside it afterwards */
   tgBits(t,dt);if(RS&&(RS.act.toll||TG.busy)||!TG.gates.length||sgS().flag.tg_dead)return;const g=TG.gates.slice().sort((a,b)=>Math.abs(a.x-P.fx)-Math.abs(b.x-P.fx))[0],x=g.x+.5-g.s*(TG.shut?2.1:1.6),z=g.y+TG_W/2+(TG.shut?0:4.4);
   if(Math.hypot(x-P.fx,z-P.fy)<46){const a=Math.atan2(P.fx-x,P.fy-z),f=g.s>0?PI/2:-PI/2;let d=a-f;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;TG.a=TG.a||{};TG.a.e=ent('TG:toll',()=>monModel(tgGiant()),x,z,f+clamp(d,-.8,.8),t,0,{scale:TG.sc||1,shadow:2.2,actor:TG.a});TG.sc=TG_TALL/(TG.a.e.m.userData.top||1.4)}}
