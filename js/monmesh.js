@@ -1,7 +1,17 @@
-﻿/* One rigidly skinned body per monster. The original hierarchy remains the
+﻿/* One skinned body per monster. The original hierarchy remains the
    source of the pose, including the head and wrist equipment sockets.
    Geometry is cached per phenotype. The palette belongs to the instance. */
 const mmLimit=48;
+// All three passes use the same two influences in a shared bind space.
+// Pack the secondary slot and weight into two bytes per vertex.
+const mmSkin=`attribute vec2 mmBlend;
+mat4 mmJoint(){
+  mat4 a=mmPose[int(mmSlot)];
+  if(mmBlend.y==0.)return a;
+  float w=mmBlend.y/255.;
+  return a*(1.-w)+mmPose[int(mmBlend.x)]*w;
+}
+`;
 function mmJoin(b,parts){
   if(b.joined)return b.joined;
   const geo=new THREE.BufferGeometry(),n=parts.reduce((sum,p)=>sum+p.attributes.position.count,0);
@@ -15,6 +25,7 @@ function mmJoin(b,parts){
   let start=0;
   parts.forEach((p,i)=>{const end=start+p.attributes.position.count;slots.fill(i,start,end);const own=p.userData.bone;if(own)for(let j=0;j<own.length;j++)slots[start+j]=i+own[j];start=end});
   geo.setAttribute('mmSlot',new THREE.BufferAttribute(slots,1));
+  geo.setAttribute('mmBlend',new THREE.BufferAttribute(new Uint8Array(n*2),2));
   // Preserve the painted face UVs. Triangles sharing an edge keep some of
   // the old smooth normal so round cheeks don't turn into sharp ridges.
   const {position,normal}=geo.attributes;
@@ -34,12 +45,12 @@ function mmJoin(b,parts){
 function mmBind(root,b,mat,nodes){
   const geo=mmJoin(b,nodes.map(n=>n.geometry));
   const pose=new Float32Array(mmLimit*16),local=new THREE.Matrix4(),inv=new THREE.Matrix4();
-  const prefix='attribute float mmSlot,soft; uniform vec3 mmJig; uniform mat4 mmPose['+mmLimit+'];\n';
+  const prefix='attribute float mmSlot,soft; uniform vec3 mmJig; uniform mat4 mmPose['+mmLimit+'];\n'+mmSkin;
   const jig=root.userData.jig={value:new THREE.Vector3()};
   function bind(material){
     material.uniforms.mmPose={value:pose};material.uniforms.mmJig=jig;
     material.vertexShader=prefix+material.vertexShader
-      .replace('void main(){','void main(){mat4 joint=mmPose[int(mmSlot)];')
+      .replace('void main(){','void main(){mat4 joint=mmJoint();')
       .replace('modelMatrix*vec4(position,1.)','modelMatrix*joint*vec4(position+soft*mmJig,1.)')
       .replace('mat3(modelMatrix)*normal','mat3(modelMatrix)*mat3(joint)*normal')
       .replace('modelViewMatrix*vec4(cen.xyz,1.)','modelViewMatrix*joint*vec4(cen.xyz,1.)');

@@ -228,6 +228,7 @@ function monParts(f){
   if(f.head==='frog'&&!mg)E(H,hx,hy-ry*.62,hz+rz*.3,rx*.7,ry*.5,rz*.66,F,C.pale,{seg:9,ring:5});
 
   Object.assign(X,{H,J,Q,k,mz,nose,mg,hx,hy,hz,rx,ry,rz,r});if(BEAST.head[f.head])BEAST.head[f.head](X);
+  if(typeof hdSculpt==='function')hdSculpt(X);
   /* ---------- crest: ears, horns and the rest ---------- */
   const hc=hz+(M.cz||0);
   const Er=f.ear==='none'?H:part('ears',[hx,(M.cy??hy+ry*(mg?.7:.62)),hc],'ears');

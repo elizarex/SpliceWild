@@ -15,10 +15,14 @@ with sync_playwright() as p:
     go({})
     # four lights and it bounces
     E("()=>SET()")
+    # Observe the whole arc. On fast machines a screenshot after 500 ms misses its peak.
+    E("()=>{window.bouncePeak=0;window.trackBounce=requestAnimationFrame(function sample(){if(!BW)return;bouncePeak=Math.max(bouncePeak,BW.f[1].y);window.trackBounce=requestAnimationFrame(sample)})}")
     for i in range(4):
         K.press('z')
         pg.wait_for_function("n=>BW.f[1].got>n||BW.cine",arg=i,timeout=8000) if i<3 else pg.wait_for_timeout(500)
-    shot('bounce');c=E("()=>CALL.slice()");ok('four lights bounce','BOUNCE!' in c,c);y=watch(500,"BW.f[1].y");ok('  it goes up',max(y)>.35,round(max(y),2))
+    pg.wait_for_function("()=>CALL.includes('BOUNCE!')&&bouncePeak>.35",timeout=8000)
+    c,y=E("()=>{cancelAnimationFrame(trackBounce);return [CALL.slice(),bouncePeak]}")
+    ok('four lights bounce','BOUNCE!' in c,c);ok('  it goes up',y>.35,round(y,2));shot('bounce')
     # never more than two in a string
     r=E("()=>{SET();const o=BW.f[1];o.got=3;const a=[bcBounce(1,0),bcBounce(1,0),bcBounce(1,0)];return a}");ok('two bounces a string',r==[True,True,False],r)
     # a throw bounces, and can be followed

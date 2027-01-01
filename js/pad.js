@@ -113,7 +113,8 @@ function pzTick(now){
   /* a press on the cross that wakes it counts, a leaning stick does not */const cross=woke&&(b[12]||b[13]||b[14]||b[15])?0:1;if(woke)PZ.still=cross;const ctx=pzCtx();if(ctx!==PZ.ctx){pzAllUp();PZ.ctx=ctx;PZ.dir='';PZ.still=cross;PZ.lock=woke?null:b.slice()}/* the press that wakes the controller counts */
   /* a button that opened something does not also press the thing it opened */
   if(PZ.lock)for(let i=0;i<16;i++)if(!b[i])PZ.lock[i]=false;const on=i=>i>=0&&b[i]&&!(PZ.lock&&PZ.lock[i]);
-  let[x,y]=r.ax;const dp=[(b[15]?1:0)-(b[14]?1:0),(b[13]?1:0)-(b[12]?1:0)],menu=ctx==='menu'||ctx==='cmd';if(menu||ctx==='games'||GP.dpad)if(dp[0]||dp[1]){x=dp[0];y=dp[1]}
+  const reading=ctx==='fight'&&window.rrPadChoice?.(hit);
+  let[x,y]=r.ax;const dp=reading?[0,0]:[(b[15]?1:0)-(b[14]?1:0),(b[13]?1:0)-(b[12]?1:0)],menu=ctx==='menu'||ctx==='cmd';if(menu||ctx==='games'||GP.dpad)if(dp[0]||dp[1]){x=dp[0];y=dp[1]}
   const D=GP.inv?-1:1;
   pzMark(menu,ctx,now);
   if(menu){
