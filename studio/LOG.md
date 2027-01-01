@@ -99,3 +99,4 @@ Codex returns Brawl files. Timing, throw links and six-beat reads on codex/brawl
 Codex claims Claude handoff QA, Brawl and scene regression repairs on codex/finish-handoff.
 Codex adds js/pad.js, js/rushread.js and js/traffic.js for the handoff issues.
 Codex returns Brawl, pad, traffic and scene test files for review. See codex/finish-handoff for Edge results.
+Codex claims monster meshes, skeletons, move animation, Brawl, speed UI and Windows packaging on codex/monster-motion.

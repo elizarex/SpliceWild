@@ -26,6 +26,8 @@ const root=path.resolve(__dirname,'..');
         for(const q of w.f)Object.assign(q,bwFighter(q.s,q.s?1.25:0,0));
         w.stop=0;w.cine=null;w.slow=null;w.clT=1e9;w.combo=[0,0];
       }
+      // Isolate the original attack paths here. taglink.cjs covers the new duel and rush.
+      SZ.use.duel=0;SZ.use.rush=0;
       reset();f.vx=9;f.dash=.2;f.in.v=true;bwStep(f,dt);
       check(f.x===0&&f.vx===0&&f.guard,'planted guard');
       reset();e.x=6;bwRollOrGrab(f,'grab');
@@ -59,7 +61,7 @@ const root=path.resolve(__dirname,'..');
       reset();f.vx=15.5;f.dash=.15;bwPress(f,'z');bwStep(f,dt);
       check(f.atk.n==='rush'&&f.vx>11&&f.vx<13,'dash carry');
       for(let i=0;i<5&&!f.hit;i++)bwStep(f,dt);
-      check(f.hit&&w.stop===.08,'rush impact');
+      check(f.hit&&w.stop===.1,'rush impact');
       check(!f.dash,'rush consumes dash');
       const speed=f.vx;bwStep(f,dt);check(f.vx<speed*.8,'plant');
       bwPress(f,'z');for(let i=0;i<6&&f.atk.n==='rush';i++)bwStep(f,dt);
@@ -78,7 +80,9 @@ const root=path.resolve(__dirname,'..');
       reset();bwRollOrGrab(f,'roll');f.t=.245;f.in.v=1;bwStep(f,dt);
       check(f.st==='guard'&&f.guard,'guard recovery');
       reset();e.got=1;bwAttack(f,'l2');bwLand(0,f.atk);
-      check(w.stop>0&&w.stop<=.03,'string hitstop');
+      check(w.stop===.048,'second hitstop');
+      reset();e.got=2;bwAttack(f,'l2');bwLand(0,f.atk);
+      check(w.stop===.034,'string hitstop');
       reset();Object.assign(e,{x:BWR,y:.6,vx:9,st:'air',stun:.2});bwStep(e,dt);
       check(e.vx< -4&&e.vy>=4.9&&e.stun>=.5,'wall return');
       reset();Object.assign(e,{x:BWR,y:.6,vz:9,st:'air',stun:.2});bwStep(e,dt);

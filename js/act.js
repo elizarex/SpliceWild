@@ -122,7 +122,7 @@ class Rig{
   spring(k,target,dt,st=120,dm=11){const s=this.sp[k]=this.sp[k]||{x:0,v:0};s.v+=((target-s.x)*st-s.v*dm)*dt;s.x+=s.v*dt;return s.x}
   tick(t,walk=0,quiet=false){
     /* the worst of them move like something on wires: a pose, a gap, the next pose */
-    this.rt=t;if(this.form>2){const f=this.clip?15:9;t=Math.floor(t*f)/f}
+    this.rt=t;if(this.form>2&&!(typeof BW!=='undefined'&&BW)){const f=this.clip?15:9;t=Math.floor(t*f)/f}
     let dt=t-this.t;if(!(dt>0))dt=0;dt=Math.min(.05,dt);this.t=t;this.w+=((walk?1:0)-this.w)*Math.min(1,dt*12);const o=zeroPose(),q=t+this.seed%9,W=this.w,P=PERSONA[this.persona];
     let env=0,c=this.clip,p=0;if(c){p=(t-c.s)/c.d;if(p>=1&&!c.keep){this.clip=null;c=null}else{p=Math.min(1,p);env=Math.min(1,Math.max(0,p)*7)*(c.keep?1:Math.min(1,(1-p)*7))}}
     /* idle, softened while walking or acting */
@@ -135,7 +135,7 @@ class Rig{
     if(this.rage){o.rx+=.16*this.rage;if(this.rage>1){o.x+=Math.sin(t*55)*.02;o.jaw+=.4}o.jaw+=.5+Math.sin(t*9)*.25;o.aR+=-1.5+Math.sin(t*12)*.4;o.aL+=-1.5-Math.sin(t*12)*.4;o.face='angry'}
     if(this.talk&&!env){const m=t*9;o.jaw+=Math.max(0,Math.sin(m*1.7))*.7;o.aR+=-.8+Math.sin(m*.43)*.7;o.oR+=.3;o.aL+=-.4+Math.sin(m*.31+2)*.5;o.oL+=.25;o.hx+=Math.sin(m*.6)*.1;o.hz+=Math.sin(m*.27)*.14;o.s+=Math.sin(m*.8)*.025;o.face=Math.sin(m*1.7)>0?'talk':''}
     if(this.hold==='tray'){o.aL=-1.42+Math.sin(t*2.2)*.03;o.oL=.12}if(this.hold==='read'){o.hx+=.5;o.aR+=-1.15;o.aL+=-1.15;o.oR-=.2;o.oL-=.2}if(this.hold==='reach'){o.aR+=-2.3+Math.sin(t*4)*.3;o.aL+=-2-Math.sin(t*4)*.3}
-    if(c)CLIPS[c.n](p,o,this);if(this.royal&&o.rx<-.3){const u=1-.7*clamp01((-o.rx-.3)/.5);o.lA*=u;o.lB*=u}if(this.coiled){o.rx*=.45;o.hip*=.4}
+    if(c){CLIPS[c.n](p,o,this);if(c.motionKind&&!isStill.matches)maPose(p,o,c)}if(this.royal&&o.rx<-.3){const u=1-.7*clamp01((-o.rx-.3)/.5);o.lA*=u;o.lB*=u}if(this.coiled){o.rx*=.45;o.hip*=.4}
     if(!c&&!walk&&!quiet&&t>this.next){this.next=t+3+Math.random()*5;const f=(this.fids||P.fid);const n=f[Math.floor(Math.random()*f.length)];if(!this.low&&!this.talk&&!this.hold)this.play(n,{dance:1900,flexing:1500,laugh:1100,yawn:2100,look:1700,scratch:1300,preen:2600,joy:1000,tap:1800,sneeze:1200,roar:1000,flip:1000,stomp:1100}[n]||800,{fid:1})}
     if(this.form)this.curse(o,t,1-env*.8);this.bdt=dt;
     /* loose parts trail behind */

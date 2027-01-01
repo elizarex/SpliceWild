@@ -57,6 +57,15 @@ assert(pose(rigs[0]).rx>0);
 assert.deepEqual(pose(rig()),zeroPose());
 assert.equal(pose(v,{lA:1.2}).lA,1.2);
 assert.equal(pose(v,{kW:1}).lA,0);
+assert.notEqual(p.x,0);
+assert.equal(pose(v,{kW:1}).x,0);
+assert.equal(pose(v,{lA:1,lB:-1}).x,0);
+v.kinSpine=true;
+const split=pose(v,{spineX:.2});
+assert(Math.abs(split.rx+split.spineX-.2-p.rx)<1e-8);
+assert(split.shoulderR!==split.shoulderL);
+v.low4=true;assert.equal(pose(v).x,0);v.low4=false;
+v.kinSpine=false;pose(v);
 const wrist=chain[1].rotation.x,elbow=chain[0].rotation.x;
 BW.pause=true;
 for(let n=0;n<60;n++){

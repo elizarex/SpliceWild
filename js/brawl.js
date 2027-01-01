@@ -93,11 +93,11 @@ function bwCine(dt){
     if(c.t<c.z){if(Math.floor(c.t*10)>c.n){c.n++;const{u:q}=axes(s),d=c.n%2?1:-1;afterImage(s,tcol(m.t[c.n%m.t.length]),.5,[q[0]*d*(.25+.13*c.n),0,q[1]*d*(.25+.13*c.n)])}return}
     if(!c.go){c.go=1;arena.db=null;dim(1);snd('power');arena.punch=1;c.aim={x:o.x,z:o.z};c.y=o.y;
       if(!m.p){[...B.b.useMove(s,m,{free:1,death:1})];bwEvents();act(s,'flexing',800);ring(s,tcol(m.t[0]),true);BW.cine=null;f.st='idle';return}
-      arena.rear=isBD(m)?s:null;if(isBD(m))f.face=bwFace(f,o);c.melee=isMelee(s,m);o.st=['cine'].includes(o.st)?'hurt':o.st;if(c.melee){act(s,'pounce',420);snd('dash');c.fx=f.x;c.fz=f.z;c.d=1.23}else{act(s,isBD(m)?'backdraft':'release',isBD(m)?1250:620,{at:.1});const no=isBD(m)||!axeOf(s);if(no)snd(isBD(m)?'blat':m.d==='beam'?'bigbeam':'laser');if(STORMY.test(m.n))snd('thunder');c.d=isBD(m)?1.15:.85;if(m.d==='beam'&&no)arena.flow={s,m,t0:performance.now(),ms:620}}c.t0=c.t;
+      arena.rear=isBD(m)?s:null;if(isBD(m))f.face=bwFace(f,o);c.melee=isMelee(s,m);o.st=['cine'].includes(o.st)?'hurt':o.st;if(c.melee){act(s,'pounce',420);snd('dash');c.fx=f.x;c.fz=f.z;c.d=1.23}else{act(s,isBD(m)?'backdraft':'release',isBD(m)?1250:620,{at:.1,motionKind:maPlan(m).kind});const no=isBD(m)||!axeOf(s);if(no)snd(isBD(m)?'blat':m.d==='beam'?'bigbeam':'laser');if(STORMY.test(m.n))snd('thunder');c.d=isBD(m)?1.15:.85;if(m.d==='beam'&&no)arena.flow={s,m,t0:performance.now(),ms:620}}c.t0=c.t;
       if(s===1&&!B.b.opt.spectate)callOut(0,'V + C  BREAK  25%','#8cf4ff')}
     const q=(c.t-c.t0),w=armOf(s);
     const R0=s?.41:.32;if(c.melee){if(q<R0){const e=q/R0;if(!c.lock)c.lock={x:o.x,z:o.z,y:o.y};const T=c.lock,a=Math.atan2(T.x-c.fx,T.z-c.fz),L=Math.min(1.35,Math.max(0,Math.hypot(T.x-c.fx,T.z-c.fz)-.95-bwBig(0)-bwBig(1)));f.x=c.fx+Math.sin(a)*L*e;f.z=c.fz+Math.cos(a)*L*e;f.y=Math.min(.65,T.y)*e;f.face=a;if(Math.random()<.5)afterImage(s,tcol(m.t[0]),.3)}
-      else{if(c.miss===undefined){c.miss=o.inv>0||!bwTouches(f,o,1.21,1.05);if(c.miss){callOut(1-s,'DODGED','#8cf4ff');snd('zip')}}if(!c.miss&&(o.inv>0||!bwTouches(f,o,1.21,1.05)))c.miss=true;const n=Math.floor((q-R0)/.135);if(n>c.hits&&n<5){c.hits=n;{const q=['jab','cross','uppercut','overhead'][n%4];act(s,q,240,{at:HITP[q]})};if(!c.miss){snd(n%2?'hit':'hit2');boom(front(body(1-s),.4),m.t[n%m.t.length],.45,{});act(1-s,'flinch',240);arena.pose[1-s].hf=1}}if(n>=5&&!c.done)bwSuper(s,c)}}
+      else{if(c.miss===undefined){c.miss=o.inv>0||!bwTouches(f,o,1.21,1.05);if(c.miss){callOut(1-s,'DODGED','#8cf4ff');snd('zip')}}if(!c.miss&&(o.inv>0||!bwTouches(f,o,1.21,1.05)))c.miss=true;const n=Math.floor((q-R0)/.135);if(n>c.hits&&n<5){c.hits=n;{const q=maStrike(s,m,['jab','cross','uppercut','overhead'][n%4],n);act(s,q,300,{at:HITP[q]||.46,motionKind:maPlan(m).kind,beat:n})};if(!c.miss){snd(n%2?'hit':'hit2');boom(front(body(1-s),.4),m.t[n%m.t.length],.45,{});act(1-s,'flinch',240);arena.pose[1-s].hf=1}}if(n>=5&&!c.done)bwSuper(s,c)}}
     else{/* it bends after somebody strolling off, and cannot keep up with a dash or a roll */if(s&&!c.done&&o.inv<=0){const dx=o.x-c.aim.x,dz=o.z-c.aim.z,l=Math.hypot(dx,dz)||1,k=Math.min(l,6.6*dt);c.aim.x+=dx/l*k;c.aim.z+=dz/l*k}const a=muzzle(s),z={x:c.aim.x,y:mid(1-s).y+c.y,z:c.aim.z},e=Math.min(1,q/(s?.52:.4));if(e<1){if(isBD(m));else if(w&&w.far)for(let i=0;i<3;i++)armShot(w,B.b.a(s).c.w,a,z,e*1.3-i*.15,i,1.2);else if(axeOf(s))flyNotes(m,a,z,e,6);else if(m.d!=='beam')flyShot(m,a,z,e)}else if(!c.done)bwSuper(s,c,z)}
     if(c.done&&c.t-c.t0>c.d){BW.cine=null;arena.flow=null;arena.rear=null;if(f.st==='cine')f.st='idle';f.y=Math.max(0,f.y)}
   }
@@ -289,6 +289,7 @@ const bwDirs=()=>{let x=0,y=0;for(const k of BWK.down){const d=BW_DIR[k];if(d===
 /* neutral, toward, away, or to the side, always as seen from your own fighter */
 function bwSlot(){const f=BW.f[0],o=BW.f[1],{mx,mz}=f.in,l=Math.hypot(mx,mz);if(!l)return 0;const d=Math.hypot(o.x-f.x,o.z-f.z)||1,q=(mx*(o.x-f.x)+mz*(o.z-f.z))/l/d;return q>.6?1:q<-.6?2:3}
 addEventListener('keydown',e=>{
+  if(e.target?.type==='range'&&e.key.startsWith('Arrow'))return;
   if(!BW||mode!=='battle'||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase(),mine=k in BW_DIR||['z','x','c','v',' ','shift','tab','escape','p','r','enter'].includes(k);if(BW.pause&&!['escape','p'].includes(k)){const b=[...document.querySelectorAll('#acts [data-key]')].find(b=>b.dataset.key.toLowerCase()===k);if(b&&!b.disabled&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();b.click()}return}if(!mine)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
   if(k==='escape'||k==='p'){return BW.pause?bwResume():bwPause()}if(BW.pause)return;BWK.down.add(k);const f=BW.f[0];if(BW.mashOn){if(/^[zxc]$/.test(k)){BW.mash++;BW.mashP=performance.now();arena.shake=isStill.matches?0:.06;snd('tap')}return}
   if(k in BW_DIR&&BWK.down.has('v')){bwInput();const q=bwSlot();bwPress(f,q===1?'grab':'roll');BWK.last[k]=0}else if(k in BW_DIR){const n=performance.now();if(n-(BWK.last[k]||0)<240){bwInput();bwPress(f,'dash')}BWK.last[k]=n}
@@ -389,9 +390,29 @@ function bwTick(dt){
 /* the camera stays beside the line between them and drifts round when they circle */
 SHOT.brawl=()=>{const w=BW,[p,q]=w.f,G=Math.max(topOf(0),topOf(1)),sep=Math.hypot(q.x-p.x,q.z-p.z),hi=Math.max(p.y,q.y),d=w.cd;return{p:[w.cx+Math.sin(w.ca)*d,1.55+G*.32+d*.16+hi*.3,w.cz+Math.cos(w.ca)*d],l:[w.cx,.66+G*.3+airOf(G)+hi*.42,w.cz],f:42}};
 SHOT.hold=()=>{const c=BW.cine,s=c.s,h=Math.max(topOf(0),topOf(1)),u=c.t/c.d,a=c.a+1.25+u*2.3,r=(4.0-Math.sin(Math.min(1,u*1.5)*PI)*.7)*Math.max(1,h/1.35);return{p:[c.x+Math.sin(a)*r,.55+h*.25+u*.5,c.z+Math.cos(a)*r],l:[c.x+(BW.f[1-s].x-c.x)*.45,h*.62+airOf(h)+BW.f[1-s].y*.4,c.z+(BW.f[1-s].z-c.z)*.45],f:44}};
+// Both rig sampling and contact simulation consume the same elapsed time.
+// Cinematic prompts, hitstop, KO and the countdown have their own real-time budgets.
+const bwSpeedValue=v=>typeof v==='number'&&Number.isFinite(v)?Math.max(.5,Math.min(2,Math.round(v*10)/10)):1;
+function bwTempo(w){
+  return w.wait>0||w.stop>0||w.ko||w.pause||w.mashOn||w.cine&&w.cine.k!=='throw' ? 1 : .82*bwSpeedValue(S.brawlSpeed);
+}
+function bwSpeedControl(){
+  const text=el('strong'),slider=el('input',{type:'range',min:'.5',max:'2',step:'.1',value:String(bwSpeedValue(S.brawlSpeed)),
+    'aria-label':'Brawl fight speed',style:'flex:1;min-width:90px;width:100%;height:22px;padding:0;accent-color:#52ddfb;cursor:pointer'});
+  function sync(){
+    text.textContent=Number(slider.value).toFixed(1)+'×';
+    slider.setAttribute('aria-valuetext',text.textContent);
+  }
+  sync();
+  slider.addEventListener('input',()=>{S.brawlSpeed=bwSpeedValue(Number(slider.value));sync()});
+  // Never serialize a fight in progress. Its next regular save keeps the preference.
+  slider.addEventListener('change',()=>{if(!BW)save()});
+  return el('label',{style:'display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 10px;padding:6px 10px;font:bold 15px Arial'},
+    'Brawl fight speed',text,el('span',{style:'grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:12px'},'0.5×',slider,'2×'));
+}
 function drawBrawl(now,dt){
-  const w=BW,asp=lowW/lowH,still=isStill.matches,t=now/1000;dt=Math.min(.05,dt);arenaLight();U.uTime.value=t;{let q=dt*bwRate(dt)*(w.wait>0||w.stop>0||w.ko||w.cine?.k==='film'?1:.90);for(;q>.0001&&BW;q-=.0167)bwTick(Math.min(q,.0167))}if(!BW)return;
-  arena.clock+=w.pause?0:w.stop>0||w.ko>.9?dt*.12:dt*(ST.on?Math.max(.25,ST.on.rate||1):w.rate||1);arena.punch=Math.max(0,(arena.punch||0)-dt*4.4);
+  const w=BW,asp=lowW/lowH,still=isStill.matches,t=now/1000;dt=Math.min(.05,dt);arenaLight();U.uTime.value=t;const elapsed=dt*bwRate(dt)*bwTempo(w);{let q=elapsed;for(;q>.0001&&BW;q-=.0167)bwTick(Math.min(q,.0167))}if(!BW)return;
+  arena.clock+=w.pause?0:w.stop>0||w.ko>.9?dt*.12:elapsed*(ST.on?Math.max(.25,ST.on.rate||1):1);arena.punch=Math.max(0,(arena.punch||0)-dt*4.4);
   const[p,q]=w.f,mx=(p.x+q.x)/2,mz=(p.z+q.z)/2,sep=Math.hypot(q.x-p.x,q.z-p.z),k=1-Math.exp(-dt*8);w.cx+=(mx-w.cx)*k;w.cz+=(mz-w.cz)*k;const G=Math.max(topOf(0),topOf(1)),want=bwDistance(sep,asp,Math.max(p.y,q.y),G);w.cd+=(want-w.cd)*(1-Math.exp(-dt*(want>w.cd?7:3.8)));
   if(sep>1.2&&!w.cine){const a=Math.atan2(q.x-p.x,q.z-p.z);let b1=a-PI/2,b2=a+PI/2;const df=b=>((b-w.ca+PI)%(2*PI)+2*PI)%(2*PI)-PI,d1=df(b1),d2=df(b2),d=Math.abs(d1)<Math.abs(d2)?d1:d2;if(Math.abs(d)>.5)w.turn=1;if(Math.abs(d)<.12)w.turn=0;if(w.turn)w.ca+=clamp(d,-1,1)*Math.min(1,dt*1.7)}
   if(w.cine&&['film','clash'].includes(w.cine.k)){cam.k='stunt'}else if(w.cine&&(w.cine.k==='hold'||w.cine.k==='throw')){cam.k=w.cine.k}else if(w.cine&&w.cine.k==='sup'&&!w.cine.go){cam.k='death';cam.s=w.cine.s}else{cam.k='brawl'}cam.from=null;

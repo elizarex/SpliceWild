@@ -65,7 +65,7 @@ function place(D){
   f[0].x=D.x+ux*(k-h);f[0].z=D.z+uz*(k-h);f[1].x=D.x+ux*(k+h);f[1].z=D.z+uz*(k+h);f[0].y=f[1].y=0;f[0].face=Math.atan2(ux,uz);f[1].face=f[0].face+PI}
 function finish(D,skip){
   D.ph=2;D.ft=skip?.12:0;D.w=D.pos>=0?D.s:1-D.s;D.mul=D.w===D.s?1+.2*D.pos:.3;D.end=(D.w===D.s?1:-1)*1.5;for(const e of ui.querySelectorAll('.k'))e.classList.remove('at');
-  const t=ui.querySelector('.top b');if(t)t.textContent=D.w?'IT BREAKS THROUGH':D.s?'TURNED BACK':'THROUGH IT GOES';act(D.w,D.melee?'headbutt':'release',520);act(1-D.w,'stumble',520);snd('gain');if(!calm())arena.lines=.2}
+  const t=ui.querySelector('.top b');if(t)t.textContent=D.w?'IT BREAKS THROUGH':D.s?'TURNED BACK':'THROUGH IT GOES';const move=D.w===D.s?D.c.m:D.meet;act(D.w,D.melee&&move?maStrike(D.w,move,'headbutt'):D.melee?'headbutt':'release',560,move?{motionKind:maPlan(move).kind}:{});act(1-D.w,'stumble',520);snd('gain');if(!calm())arena.lines=.2}
 function duelStep(D,dt){
   D.t+=dt;if(D.ph===0){if(D.t>.5)D.ph=1}
   else if(D.ph===1){D.bt+=dt;if(D.mine&&D.bt>=D.mine.at)push(D,0,D.mine.ok);if(D.bt>=D.ai.at)push(D,1,D.ai.ok);
@@ -114,15 +114,18 @@ function ask(c){c.ph=0;c.t=0;c.pick=0;const i=c.q.index,real=c.q.pattern[i];if(c
   const m=ui.querySelector('.mix');m.children[0].textContent=(c.s?'READ IT  ':'MIX IT UP  ')+(i+1)+' / 3';m.children[1].textContent=c.s?['','It looks up.','It eyes your feet.','Its hands are open.'][c.tell]:'Pick what it does not expect.';for(const e of m.querySelector('.r').children)e.className='';act(c.s,'stance',900);act(1-c.s,'guard',900)}
 function stand(c,k=0){const f=BW.f,o=f[1-c.s],p=f[c.s],r=.66+bwBig(0)+bwBig(1)-k;o.x=c.x;o.z=c.z;p.x=c.x-Math.sin(c.a)*r;p.z=c.z-Math.cos(c.a)*r;p.face=c.a;o.face=c.a+PI;bwWall(o)}
 function choose(c,k){
-  if(c.ph||c.pick)return;c.pick=k;const q=c.q,real=q.pattern[q.index],gain=rrPick(q,k),same=k===real;if(gain)bwGain(0,gain);
-  c.hit=c.s?!same:!same;c.does=c.s?real:k;c.ph=1;c.t=0;c.b=0;if(!c.s)BW.szHab=k;
+  if(c.ph||c.pick)return;c.pick=k;const q=c.q,real=q.pattern[q.index],same=k===real;
+  // Map the current prompt onto its beat in the shared read clock.
+  q.left=q.span*(1-(q.index+clamp01(c.t/c.span))/q.pattern.length);
+  const gain=rrPick(q,k);if(gain)bwGain(0,gain);
+  c.hit=!same;c.does=c.s?real:k;c.ph=1;c.t=0;c.b=0;if(!c.s)BW.szHab=k;
   /* rrPick ends the game at the first miss. Here a wrong guess costs a blow, and the rush goes on */
-  if(c.s&&!same){q.done=false;q.left=q.span}
+  if(c.s&&!same&&q.index<q.pattern.length){q.done=false;q.left=q.span}
   const e=ui.querySelector('.r').children;for(let i=0;i<3;i++)e[i].className=i+1===k?'':'d';const m=MIX[c.does];ui.querySelector('em').textContent=c.s?same?'You read it.':m.n+'.':c.hit?'It lands.':'It saw that coming.';
   c.want=c.does===1?.75:c.does===2?-.7:1.5;c.lw=c.does===2?.35:c.does===1?1.25:.8}
 function rushStep(c,dt){
   c.t+=dt;const s=c.s,v=1-s,k=1-Math.exp(-dt*9);c.yaw+=(c.want-c.yaw)*k;c.low+=(c.lw-c.low)*k;
-  if(!c.ph){if(auto()&&c.t>.4)choose(c,1+Math.floor(Math.random()*3));else if(c.t>=c.span)choose(c,s?c.q.pattern[c.q.index]%3+1/* nothing said is a wrong guess */:1+Math.floor(Math.random()*3));stand(c);if(own===c)ui.querySelector('.t').style.transform=`scaleX(${clamp01(1-c.t/c.span)})`;return}
+  if(!c.ph){if(auto()&&c.t>.4)choose(c,1+Math.floor(Math.random()*3));else if(c.t>=c.span)choose(c,s?c.q.pattern[c.q.index]%3+1:c.q.pattern[c.q.index]);stand(c);if(own===c)ui.querySelector('.t').style.transform=`scaleX(${clamp01(1-c.t/c.span)})`;return}
   if(c.ph===1){const m=MIX[c.does],n=c.t>.2?2:c.t>.04?1:0;stand(c,Math.sin(clamp01(c.t/.4)*PI)*.22);
     if(n>c.b){c.b=n;const at=front(body(v),.4);(m.a[n-1]==='spinkick'?stAct:act)(s,m.a[n-1],250,{at:.3});snd(n>1?'big':'hit');if(n<2){act(v,c.hit?'flinch':'guard',260);if(!c.hit)snd('block')}
       else if(c.hit){c.did=1;bwHurt(v,bwUnit(s)*MIXK[Math.min(2,c.n)]*(s?BW.hard:1)*Math.max(.5,Math.pow(.95,BW.f[v].got)));BW.f[v].got++;BW.f[v].gotT=1.4;BW.combo[s]=BW.f[v].got;arena.pose[v].hf=.8;act(v,m.r,420);boom(at,typesOf(B.b.a(s).c)[0],.75);BW.stop=.06;if(!calm()){arena.shake=.12;arena.punch=.6}c.n++}
@@ -134,8 +137,8 @@ function rushEnd(c,skip){
   if(!skip&&c.hit){const g=c.n>2;Object.assign(o,{st:g?'air':'hurt',stun:.35,vy:g?5.6:0,y:g?.06:0,vx:Math.sin(c.a)*4,vz:Math.cos(c.a)*4});act(1-s,g?'knock':'flinch',g?900:300);if(g){callOut(1-s,'WIDE OPEN','#ffd84a');snd('smash')}}
   else if(!skip){Object.assign(p,{st:'hurt',stun:.6,vx:-Math.sin(c.a)*3,vz:-Math.cos(c.a)*3});o.inv=.15;act(s,'stumble',600)}else{o.inv=p.inv=.2;p.vx=-Math.sin(c.a)*4;p.vz=-Math.cos(c.a)*4}}
 {const o=bwLand;bwLand=function(s,a,q={}){
-  const r=o(s,a,q);if(!r||!BW||!use.rush||a.n!=='rush'||q.shot||BW.cine||BW.ko||BW.over||BW.mashOn||B.b.opt.spectate||BW.t<(BW.szR||4)||cxAl)return r;
-  const p=BW.f[s],v=BW.f[1-s];if(v.y>.4||p.y>.3||['ko','cine','broke','down'].includes(v.st)||v.toBreak||B.b.a(0).c.hp<=0||B.b.a(1).c.hp<=0)return r;rush(s);return r}}
+  const before=BW.f[1-s].got,r=o(s,a,q);if(!r||!BW||!use.rush||a.n!=='rush'||q.shot||BW.cine||BW.ko||BW.over||BW.mashOn||B.b.opt.spectate||BW.t<(BW.szR||4)||cxAl)return r;
+  const p=BW.f[s],v=BW.f[1-s];if((v.got<=before&&!v.guard)||v.y>.4||p.y>.3||['ko','cine','broke','down'].includes(v.st)||v.toBreak||B.b.a(0).c.hp<=0||B.b.a(1).c.hp<=0)return r;rush(s);return r}}
 /* ---------- the clock, the keys, the way out ---------- */
 {const o=bwCine;bwCine=function(dt){
   const c=BW.cine;if(c.k==='szd')return duelStep(c,dt);if(c.k==='szr')return rushStep(c,dt);
@@ -144,8 +147,9 @@ function rushEnd(c,skip){
   return o(dt)}}
 {const o=bwPress;bwPress=function(f,k){
   const c=BW&&BW.cine,z=k[0]==='c'?'c':k;if(c&&f===BW.f[0]){
-    if(c.k==='szd'){if(k==='dash'){if(c.ph===1)finish(c,1);return}if(c.ph===1&&!c.me&&KEYS.includes(z))push(c,0,z===c.keys[c.i]);return}
-    if(c.k==='szr'){if(k==='dash'){if(!c.ph&&c.t>.12)rushEnd(c,1);return}const i=MIX.findIndex(m=>m&&m.k===z);if(i>0&&c.t>.1)choose(c,i);return}
+    if(BW.pause||bpPaused())return;
+    if(c.k==='szd'){if(k==='dash'){if(c.ph<2)finish(c,1);return}if(c.ph===1&&!c.me&&KEYS.includes(z))push(c,0,z===c.keys[c.i]);return}
+    if(c.k==='szr'){if(k==='dash'){if(!c.ph)rushEnd(c,1);return}const i=MIX.findIndex(m=>m&&m.k===z);if(i>0)choose(c,i);return}
     if(z==='c'&&c.k==='sup'&&meetSuper(0,+k[1]||0))return}
   return o(f,k)}}
 {const o=bwTick;bwTick=function(dt){const r=o(dt);if(ui){if(!BW||BW.cine!==own||BW.ko)wipe();else{ui.hidden=!!BW.pause;$('battle').classList.toggle(own.k==='szd'?'cine':'szmix',!BW.pause)}}return r}}

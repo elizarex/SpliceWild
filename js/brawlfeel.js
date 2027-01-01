@@ -161,12 +161,28 @@ FILM('cdAir',{d:1.75,tag:['cdt'],name:'EXPRESS LIFT',enter:.12,grip:[[.06,.62,.5
   f.at('A',0,.25,0,1.5).at('A',.35,.3,0,2.1,'o').at('A',.68,.35,0,.0,'i').at('A',1.75,.2).at('V',0,.9,0,1.6).at('V',.35,.85,0,2.2,'o').at('V',.68,.95,0,0,'i').at('V',.85,1.3,0,.35,'o').at('V',1.05,1.6,0,0,'i').at('V',1.75,1.7);
   f.act('A',0,'grab',420).act('A',.4,'hammer',400).act('A',.95,'stance',500);f.act('V',0,'held',480).act('V',.45,'limp',240).act('V',.68,'floored',1000,{keep:1});
   f.ev(.05,'snd','snap').ev(.4,'snd','dash').ev(.68,'hit',3,{r:0,w:4}).ev(.68,'crater','V',.7).ev(.7,'dust','V',1.1).trail('V',.4,.66);f.shot(0,{yaw:0,r:5.4,h:.1,fov:46,to:{r:5}})});
+{const hud=bwHud;bwHud=function(){
+  hud();
+  const keys=$('acts').querySelector('.keys');
+  if(keys)for(const n of keys.childNodes)if(n.nodeType===3)n.data=n.data.replace('+ toward throw','+ toward or Z throw');
+}}
 /* a grab is an arm's length and one step. The hands have to get there: no more catching from across the ring */
 const cdtTouch=()=>.55+bwBig(0)+bwBig(1);
-bwGrabStep=function(f,dt){const o=BW.f[1-f.s],m=cdtTouch(),dx=o.x-f.x,dz=o.z-f.z,d=Math.hypot(dx,dz)||.01,go=f.t>.03&&f.t<.2&&d>m+.05?3.2:0;f.vx=Math.sin(f.face)*go;f.vz=Math.cos(f.face)*go;
-  if(f.t>=.105&&f.t<=.24&&d<=m+.24&&(dx*Math.sin(f.face)+dz*Math.cos(f.face))/d>.7&&Math.abs(o.y-f.y)<=.45&&o.inv<=0&&!['ko','cine','down','roll','air'].includes(o.st)){f.vx=f.vz=0;return bwThrow(f.s)}
+bwGrabStep=function(f,dt){const o=BW.f[1-f.s],m=cdtTouch(),dx=o.x-f.x,dz=o.z-f.z,d=Math.hypot(dx,dz)||.01,go=f.t>.03&&f.t<.2&&d>m+.05&&d<=m+.72?3.2:0;f.vx=Math.sin(f.face)*go;f.vz=Math.cos(f.face)*go;
+  if(f.t>=.105&&f.t<=.24&&d<=m+.24&&(dx*Math.sin(f.face)+dz*Math.cos(f.face))/d>.7&&Math.abs(o.y-f.y)<=.45&&o.inv<=0&&!['ko','cine','down','roll','air'].includes(o.st)){
+    // Two live grabs break apart. Neither side wins by stepping first.
+    if(o.st==='grab'&&o.t<=.24&&Math.cos(o.face-bwFace(o,f))>.7){
+      for(const p of [f,o]){
+        const a=bwFace(p,BW.f[1-p.s]);
+        Object.assign(p,{st:'hurt',t:0,stun:.16,inv:.18,guard:0,buf:null,vx:-Math.sin(a)*5,vz:-Math.cos(a)*5});
+        act(p.s,'stumble',240);
+      }
+      snd('clang');callOut(f.s,'THROW BREAK','#8cf4ff');return;
+    }
+    f.vx=f.vz=0;return bwThrow(f.s)
+  }
   if(f.t>.45){f.vx=f.vz=0;f.st='idle';f.t=0}};
-function cdtAirGrab(f){const w=BW,o=w.f[1-f.s],d=Math.hypot(o.x-f.x,o.z-f.z);if(w.cine||w.ko||f.y<.35||o.y<.25||o.inv>0||o.st==='ko'||f.st==='hurt'||f.stun>0||armOf(f.s)||d>cdtTouch()+.45||Math.abs(o.y-f.y)>.9)return false;
+function cdtAirGrab(f){const w=BW,o=w.f[1-f.s],d=Math.hypot(o.x-f.x,o.z-f.z);if(w.cine||w.ko||w.busy||w.over||!(bwCan(f)||f.st==='atk'&&f.hit)||f.y<.35||o.y<.25||o.inv>0||o.st==='ko'||f.st==='hurt'||f.stun>0||armOf(f.s)||d>cdtTouch()+.45||Math.abs(o.y-f.y)>.9)return false;
   callOut(f.s,'EXPRESS LIFT','#ffb04a');snd('lock',2);bwGain(f.s,8);return bwFilm('cdAir',f.s,{dmg:()=>B.b.hurt(1-f.s,bwUnit(f.s)*.6*(f.s?w.hard:1),'hit')})}
 /* a fist counts when it could have touched: in front of you, and not over or under */
 {const o=bwLand;bwLand=function(s,a,q={}){if(!q.shot&&!window.WF_OFF){const f=BW.f[s],d=BW.f[1-s],dx=d.x-f.x,dz=d.z-f.z,l=Math.hypot(dx,dz)||.01,gap=Math.max(d.y-f.y-topOf(s)*1.15,f.y-d.y-topOf(1-s));if(l>cdtTouch()+.15&&(dx*Math.sin(f.face)+dz*Math.cos(f.face))/l<.25||gap>.5)return false}return o(s,a,q)}}
@@ -186,7 +202,8 @@ const cdtFrom=q=>{for(const[w,s]of[['A',q.s],['V',q.v]])q.from[w]=stLoc(s,q.x,q.
 function cdtWriggle(){const c=BW.cine,v=BW.f[0],f=BW.f[1],D=B.b.a(0),hp=Math.max(1,D.c.hp);B.b.flush();stStop0();if(!BW)return;D.c.hp=hp;arena.pose[0].hpv=hp;B.b.flush();
   const a=Math.atan2(v.x-f.x,v.z-f.z);Object.assign(v,{st:'idle',t:0,y:0,vy:0,stun:0,inv:.4,vx:Math.sin(a)*7,vz:Math.cos(a)*7});Object.assign(f,{st:'hurt',t:0,y:0,vy:0,stun:.4,inv:0,vx:-Math.sin(a)*3,vz:-Math.cos(a)*3});act(0,'hop',300);act(1,'flinch',380);callOut(0,'LET GO!','#8cf4ff');snd('snap');bwGain(0,6);plate(0);cdtShake(.08)}
 const cdtHeld=()=>{const c=BW&&BW.cine,e=c&&c.cdEsc;return e&&ST.on===e.q&&e.q.t<(e.q.D.grip[0][1]-.08)?e:null};
-{const o=bwPress;bwPress=function(f,k){const e=f&&f.s===0&&cdtHeld();if(e&&(k==='z'||k==='x'||k[0]==='c')){e.n++;e.at=BW.t;snd('tap');cdtShake(.04);if(e.n>=e.need)cdtWriggle();return}
+{const o=bwPress;bwPress=function(f,k){const e=f&&f.s===0&&cdtHeld();if(e&&BW.pause)return;if(e&&(k==='z'||k==='x'||k[0]==='c')){e.n++;e.at=BW.t;snd('tap');cdtShake(.04);if(e.n>=e.need)cdtWriggle();return}
+  if(k==='z'&&f?.s===0&&BW&&!BW.cine&&!BW.pause&&f.in.v&&bwCan(f)&&f.y<.02&&f.stun<=0)k='grab';
   if(k==='grab'&&f&&BW&&!BW.pause&&cdtAirGrab(f)){f.buf=null;return}
   if(f&&f.s===0&&k==='jump'&&BW&&BW.cine&&BW.cine.id==='chalkDebt'&&ST.on){ST.on.t=ST.on.D.d;return}return o(f,k)}}
 {const o=bwOver;bwOver=function(dt){o(dt);const e=cdtHeld();if(!e||BW.pause)return;const f=BW.f[0],p=project(stage.cam,f.x,f.y+topOf(0)+.4,f.z);if(p.w>1)return;const x=clamp(p.x,60,lowW-60),y=clamp(p.y,46,lowH-70);X.save();X.font='italic 700 18px "Chakra Petch","Arial Narrow",sans-serif';X.textAlign='center';X.fillStyle='#0b0820';for(const[a,b]of[[-2,0],[2,0],[0,-2],[0,2]])X.fillText(bwMashWord(),x+a,y+b);X.fillStyle='#fff04a';X.fillText(bwMashWord(),x,y);X.fillStyle='#0b0820';X.fillRect(x-41,y+5,82,7);X.fillStyle='#8cf4ff';X.fillRect(x-40,y+6,80*clamp01(e.n/e.need),5);X.restore()}}
