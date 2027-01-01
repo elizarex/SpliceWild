@@ -36,6 +36,7 @@ function rrPanel(root,q,choose){
   for(let k=1;k<=3;k++){
     const b=document.createElement('button');b.textContent=k;b.type='button';
     b.style.cssText='width:44px;min-width:0;height:36px;min-height:0;margin:2px;padding:0;background:#243953;color:white;font:bold 18px Arial;border:1px solid #9ab8d5;border-radius:5px';
+    if(q.type==='grab')b.textContent=k+[' \u2190',' \u2191',' \u2192'][k-1];
     b.onclick=e=>{e.stopPropagation();choose(k)};keys.append(b);
   }
   return ()=>{
@@ -48,7 +49,7 @@ function rrPanel(root,q,choose){
     keys.style.display=q.done?'none':grab?'flex':'grid';
     const beat=(1-q.left/limit)*q.pattern.length,hot=Math.abs(beat-q.index-.62)<=.19;
     for(const b of keys.children){
-      const target=grab&&!q.side||Number(b.textContent)===q.pattern[q.index];
+      const target=grab&&!q.side||parseInt(b.textContent,10)===q.pattern[q.index];
       b.style.background=target?(hot?'#ffe386':'#145b82'):'#162136';
       b.style.color=target&&hot?'#101424':'white';
     }
@@ -60,11 +61,19 @@ if(typeof bwCine==='function')(()=>{
   let active;
   function clear(){active?.panel.remove();active=null}
   function press(key){
-    if(!active||active.w!==BW||BW.pause||!BW.cine||BW.ko)return;
+    if(!active||active.w!==BW||BW.pause||BW.cine!==active.c||BW.ko)return;
     const amount=rrPick(active.q,key);
     if(amount)bwGain(0,amount);
     active.draw();
   }
+  // Keep movement and attack buttons available outside a live throw choice.
+  window.rrPadChoice=function(hit){
+    if(!active||active.q.type!=='grab'||active.q.done||active.w!==BW||
+       BW.pause||BW.ko||BW.cine!==active.c)return false;
+    const i=[14,12,15].findIndex(hit);
+    if(i>=0)press(i+1);
+    return true;
+  };
   function begin(c,type){
     if(!c||B.b.opt.spectate||BW.mashOn||c.rrSeen)return;
     clear();c.rrSeen=true;
