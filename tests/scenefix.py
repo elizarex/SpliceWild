@@ -24,7 +24,10 @@ with sync_playwright() as p:
     fr=[]
     def pic():
         fr.append(shot(pg));print('head',E("()=>{const w=cnWho(RS.sp),v=new THREE.Vector3(w.e[0],w.e[1]+w.hd*.6,w.e[2]).project(cam3),m=new THREE.Vector3(...w.e).project(cam3);return[RS.sp.id,+(.5-v.y*.5).toFixed(2),+(m.x*.5+.5).toFixed(2),sfG.alt]}"))
-    pg.wait_for_timeout(2500);pic()
-    pg.wait_for_function("()=>sfG.alt===1",timeout=120000);pg.wait_for_timeout(1500);pic()
+    pg.wait_for_function("()=>RS&&RS.words&&RS.sp&&sfG.key===RS.cam&&sfG.n>1")
+    pic()
+    # Advance just the held-shot clock before the actor finishes speaking.
+    E("()=>{sfG.age=performance.now()-6100}")
+    pg.wait_for_function("()=>sfG.alt===1",timeout=8000);pg.wait_for_timeout(250);pic()
     E("()=>{RS.cam={p:[RS.sp.x,.3,RS.sp.z+1.2],q:[RS.sp.x,.2,RS.sp.z],p2:[RS.sp.x,.3,RS.sp.z+1.2],q2:[RS.sp.x,.2,RS.sp.z],f:30,r:0,t:0,d:9}}");pg.wait_for_timeout(1500);pic()
-    sheet(fr,3,out+'/older.png',s=1);print('errors',bad[:3]);b.close()
+    sheet(fr,3,out+'/older.png',s=1);print('errors',bad[:3]);b.close();assert not bad,bad[:3]

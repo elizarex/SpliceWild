@@ -34,11 +34,14 @@ const {pathToFileURL}=require('node:url'),path=require('node:path');
       bwThrow(0,0);
       check(document.getElementById('rrPanel'),'No grab panel '+BW.cine?.k+' '+bwThrow.toString().slice(0,200)+' '+B.b.opt.spectate);
       const panel=document.getElementById('rrPanel');
+      check(window.rrPadChoice(i=>i===14),'left on pad');
+      check(!window.rrPadChoice(i=>i===15),'no second answer');
       panel.querySelector('button').click();
       check(panel.children[2].hidden,'choice');
     });
     await wait(()=>BW&&!BW.cine&&!document.getElementById('rrPanel'));
     await page.evaluate(()=>{
+      SZ.use.duel=0; // Exercise the fallback panel independently of the new duel.
       const c={k:'sup',s:0,m:{p:50},t:0,z:.8,d:1};
       BW.cine=c;bwCine(.001);
       const panel=document.getElementById('rrPanel');

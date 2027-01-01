@@ -181,6 +181,16 @@ function hySigns(){
 
 /* ---------- each frame ---------- */
 const hyOn=()=>!!(S&&W&&W.routes&&W.sidewalk&&!room&&!CT.on&&!UN.on&&!B&&!BW&&!sgBusy&&!TG.busy&&mode!=='title'&&mode!=='battle');
+// Pitch about the car's local axle. A bridge edge may have water below
+// either bumper. Use the deck at the vehicle centre for those samples.
+function hyAlign(c){
+  const {x,z,hx,hz}=c;
+  c.y=heightAt(x,z);
+  const sample=k=>hyAt(x+k*hx,z+k*hz)?heightAt(x+k*hx,z+k*hz):c.y;
+  const slope=clamp((sample(1)-sample(-1))*.5,-.32,.32);
+  c.g.position.set(x,c.y+.02,z);
+  c.g.rotation.set(-Math.atan(slope),Math.atan2(hx,hz),0,'YXZ');
+}
 function hyTick(now,dt){
   if(!hyOn()){if(HY.shown){HY.shown=0;for(const c of HY.cars)hyDrop(c);if(HY.signs)HY.signs.visible=false}return}
   if(HY.w!==W){for(const c of HY.cars){hyDrop(c);worldScene.remove(c.g);if(c.man)worldScene.remove(c.man)}HY.cars=[];if(HY.signs)worldScene.remove(HY.signs);HY.signs=null;HY.v=HY.v||new THREE.Vector3();hyBuild(W);for(let k=0;k<HY.max;k++)HY.cars.push(hyCar(k));HY.signs=hySigns();return}
@@ -197,8 +207,8 @@ function hyTick(now,dt){
       else hyParked(c,go,t);
     }
     if(!c.live)continue;
-    const fwd=heightAt(c.x+c.hx,c.z+c.hz),back=heightAt(c.x-c.hx,c.z-c.hz);c.y=heightAt(c.x,c.z);
-    c.g.visible=true;c.g.position.set(c.x,c.y+.02,c.z);c.g.rotation.set(-Math.atan2(fwd-back,2),Math.atan2(c.hx,c.hz),0);c.lights.visible=night&&c.state==='go';
+    hyAlign(c);
+    c.g.visible=true;c.lights.visible=night&&c.state==='go';
     /* one quiet pass as it goes by */
     const d=Math.hypot(c.x-px,c.z-pz);if(d<5&&c.v>3&&!c.passed){c.passed=1;if(!WV.on)snd('motor')}else if(d>9)c.passed=0;
   }

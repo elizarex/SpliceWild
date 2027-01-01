@@ -59,14 +59,25 @@ with sync_playwright() as p:
         ok('partner '+str(j),E("()=>SZH.filter(h=>h[0]===1).length")==1 and E("()=>!cxAl"),E("()=>SZH"))
     ok('chip',E("()=>{const c=document.getElementById('szchip');return c&&!c.hidden&&/\\d+ s/.test(c.textContent)}"),E("()=>{const c=document.getElementById('szchip');return [c&&c.outerHTML.slice(0,200),B.b.cxBench(0),cxbX().ac[0]-BW.t]}"));fight();E("()=>{const c=spawn(SP[55],30,makeRng('q'));c.hp=maxHp(c);const T=B.b.s[0].team;T[1]={...T[0],c};BW.t=30;cxbAssist(0,1,'shield')}");go("()=>!cxAl");ok('shield',E("()=>B.b.a(0).shield>0"))
     # 6 the ring
-    for win in(1,0):  # the first shows the lock ending of the beats only; the catch itself is not tested
-        fight();E('w=>{window.WANT=w}',win);E("()=>{STEP=null;B.opt.trainer=0;S.bag.ring=3;S.timing='normal';window.szBeat=0;window.SZR0=0;const o=szBeats;window.szB0=window.szB0||o;window.szBeats=(h,z,H)=>szB0(window.WANT?'ok':h,z,H);window.SZQ=0;bwRing().then(()=>window.SZQ=1,e=>{window.SZQ=1;BW&&(BW.szRingErr=String(e.stack).slice(0,300))})}")
-        E("w=>{window.SZI=setInterval(()=>{if(press)w?(performance.now()-(window.SZL||0)>95&&(SZL=performance.now(),press())):press()},w?20:12)}",win);seen=0
+    for win in (0,1):
+        fight()
+        E("""win=>{
+          STEP=null;B.opt.trainer=0;S.bag.ring=3;S.timing=win?'auto':'normal';
+          const foe=B.b.a(1);
+          if(win){foe.c.hp=1;foe.crumbs=20}
+          window.szBeat=0;window.SZQ=0;window.ringResult=null;
+          const original=szBeats;
+          window.szBeats=(how,z,H)=>{window.ringResult=how;return original(how,z,H)};
+          bwRing().then(()=>window.SZQ=1,e=>{window.SZQ=-1;console.error(e)});
+        }""",win)
+        seen=0
         for _ in range(500):
             pg.wait_for_timeout(60);q=E("()=>[szBeat,SZQ]")
             if q[0]>seen:seen=q[0];pic()
             if q[1]:break
-        E("()=>clearInterval(SZI)");ok('ring: three beats, over',seen==3 and q[1]==1,[q,E("()=>[BW?'broke free':'sealed or fled',BW&&BW.say,BW&&BW.szRingErr]")]);pg.wait_for_timeout(300);E("()=>{if($('talk')&&!$('talk').hidden&&talkNext)talkNext()}")
+        ok('real ring result',E("()=>ringResult")==('ok' if win else 'dry'),E("()=>ringResult"))
+        ok('one ring spent',E("()=>S.bag.ring===2"))
+        ok('ring: three beats, over',seen==3 and q[1]==1,[q,E("()=>[BW?'broke free':'sealed or fled',BW&&BW.say,BW&&BW.szRingErr]")]);pg.wait_for_timeout(300);E("()=>{if($('talk')&&!$('talk').hidden&&talkNext)talkNext()}")
     ok('no errors',not bad,bad[:3])
     if pics:sheet(pics,4,os.path.join(OUT,'superside.png'),2)
     b.close()
