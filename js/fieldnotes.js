@@ -118,30 +118,73 @@ function ixBook(n){
   const log=ixJournal(),tab=Math.max(0,W.towns.findIndex(t=>t.id===n.id[1]))%10;
   const board=el('dialog.ix-book'),pages=el('div.ix-pages'),list=el('div.ix-list'),detail=el('div.ix-detail');
   const close=()=>{board.close();board.remove();mode='world';keys.clear();talkNpc=null};
+  const fit=S.party.filter(c=>c.hp>0),recorded=i=>!!log.done['e'+i],required=i=>[5,6].includes(i%10)?2:1;
+  const ready=i=>!recorded(i)&&fit.length>=required(i);
+  const indices=ixStories.map((_,i)=>i),total=indices.filter(recorded).length;
+  const group=i=>['Fight','Fight','Fight','Arcade','Arcade','Fight','Fight','Fight','Memory','Memory'][i%10];
+  let current=tab,selected=-1;
+  const filter=(label,values)=>el('select',{'aria-label':label,onchange:()=>page(current)},values.map(v=>el('option',v)));
+  const state=filter('Progress',['All notes','Ready','Unfinished','Recorded']),kind=filter('Activity',['All activities','Fight','Arcade','Memory']);
+  const matches=i=>(!kind.selectedIndex||kind.value===group(i))&&[true,ready(i),!recorded(i),recorded(i)][state.selectedIndex];
+  function reset(){state.selectedIndex=kind.selectedIndex=0;page(current)}
+  function next(){
+    const i=indices.map(j=>(Math.max(selected,current*10-1)+j+1)%indices.length).find(ready);
+    if(i===undefined)return;
+    state.selectedIndex=kind.selectedIndex=0;page(Math.floor(i/10),i);
+  }
   function show(i){
-    const story=ixStories[i],done=log.done['e'+i],need=[5,6].includes(i%10)&&S.party.filter(c=>c.hp>0).length<2;
-    for(const [j,b] of [...list.children].entries())b.setAttribute('aria-pressed',String(j===i%10));
+    selected=i;
+    const story=ixStories[i],done=log.done['e'+i],need=fit.length<required(i),k=i%10;
+    for(const b of list.children)b.setAttribute('aria-pressed',String(Number(b.value)===i));
     const go=el('button.ix-start',{disabled:!!done||need,onclick:()=>{
       if(ixBusy)return;
       close();ixStart(i,n).catch(e=>{console.error(e);toast('The field note stayed open. Try it again.')});
-    }},done?'Recorded':need?'Bring two fit monsters':'Start event');
+    }},done?'Recorded':!fit.length?'Rest your team first':need?'Bring two fit monsters':'Start event');
+    const tip=done?(k>=8?'You chose “'+story[1+done]+'”.':''):
+      k>=8?'Choose how to answer your partner.':k===3||k===4?ixGames[Math.floor(i/10)*2+k-3][1]:
+      k===5?'Doubles. Take two fit monsters.':k===6?'Tag battle. Take two fit monsters.':
+      k===1&&fit.length>1?'Doubles. Both partners take the field.':k===2?'Two opponents in a row.':'';
     detail.replaceChildren(el('small','No. '+String(i+1).padStart(3,'0')+'   /   '+ixKind(i)),
-      el('h2',story[0]),el('p',story[1]),el('p',done?story[i%10>=8?3+done:3]:i%10>=8?'Choose how to answer your partner.':story[2]),go);
+      el('h2',story[0]),el('p',story[1]),done?el('p',story[k>=8?3+done:3]):k<8?el('p',story[2]):'',
+      tip?el('small',tip):'',el('div',go));
   }
-  function page(k){
-    for(const [j,b] of [...pages.children].entries())b.setAttribute('aria-pressed',String(j===k));
-    list.replaceChildren(...ixStories.slice(k*10,k*10+10).map((story,j)=>{
-      const i=k*10+j;
-      return el('button',{onclick:()=>show(i)},(log.done['e'+i]?'✓ ':String(i+1).padStart(3,'0')+'   ')+story[0]);
-    }));
-    const first=ixStories.findIndex((_,i)=>Math.floor(i/10)===k&&!log.done['e'+i]);
-    show(first>=0?first:k*10);
+  function page(k,target){
+    current=k;
+    for(const [j,b] of [...pages.children].entries()){
+      b.setAttribute('aria-pressed',String(j===k));
+      const ids=indices.slice(j*10,j*10+10);
+      b.lastChild.textContent=state.selectedIndex||kind.selectedIndex?ids.filter(matches).length+' shown':ids.filter(recorded).length+'/10';
+    }
+    const ids=indices.slice(k*10,k*10+10).filter(matches);
+    list.replaceChildren(...ids.map(i=>el('button',{value:String(i),onclick:()=>show(i)},
+      (recorded(i)?'✓ ':'')+String(i+1).padStart(3,'0')+'   '+ixStories[i][0])));
+    if(!ids.length){
+      selected=-1;
+      detail.replaceChildren(el('p','No matching notes in this collection.'),el('button',{onclick:reset},'Clear filters'));
+      return;
+    }
+    show(target??ids.find(ready)??ids.find(i=>!recorded(i))??ids[0]);
   }
-  ixCollections.forEach((t,k)=>pages.append(el('button',{onclick:()=>page(k)},t)));
-  board.append(el('header',el('strong','Field notes'),el('span',n.n+'  /  '+Object.keys(log.done).length+' of 100'),el('button',{onclick:close},'Close')),
-    pages,el('div.ix-body',list,detail));
+  ixCollections.forEach((t,k)=>pages.append(el('button',{onclick:()=>page(k)},t,el('small'))));
+  board.setAttribute('aria-label','Field notes');
+  detail.setAttribute('aria-live','polite');
+  board.append(el('header',el('strong','Field notes'),el('span',n.n+'  /  '+total+' of '+indices.length),el('button',{onclick:close},'Close')),
+    pages,el('div.ix-filters',state,kind,el('button',{onclick:next,disabled:!indices.some(ready),title:'Search every collection and clear filters'},'Next ready'),
+      el('small',fit.length+' fit • PgUp / PgDn to turn')),el('div.ix-body',list,detail));
   board.oncancel=e=>{e.preventDefault();close()};
-  board.onkeydown=e=>e.stopPropagation();
+  board.onkeydown=e=>{
+    e.stopPropagation();
+    if(e.target.tagName==='SELECT'||e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.key==='PageUp'||e.key==='PageDown'){
+      e.preventDefault();page((current+(e.key==='PageUp'?-1:1)+ixCollections.length)%ixCollections.length);
+      pages.children[current].focus();
+    }else if(list.children.length&&(e.key==='ArrowUp'||e.key==='ArrowDown')){
+      e.preventDefault();
+      const rows=[...list.children],j=rows.findIndex(b=>Number(b.value)===selected);
+      const b=rows[(j+(e.key==='ArrowUp'?-1:1)+rows.length)%rows.length];
+      show(Number(b.value));b.focus();
+    }
+  };
   mode='talk';keys.clear();P.path=[];page(tab);document.body.append(board);board.showModal();
 }
 {const talk=talkTo;talkTo=async function(n){

@@ -96,3 +96,7 @@ Codex returns Brawl files. Timing, throw links and six-beat reads on codex/brawl
 - 2026-12-31, Claude, traffic on the intertown roads (js/traffic.js, one line in index.html, tests/traffic.py). Branch claude/s-road. Done.
 
 2026-12-31, Claude, events, Brawl feel and supers, traffic, scenes, outfits, HUD, sounds, branch claude/swarm: done, pull request open. Brawl files are back with Codex.
+
+2027-01-02 | Codex coordinator + Classic, Deathblow, Brawl, settings and field agents | combat, preferences, field guide | codex/field-upgrade | claimed
+
+2027-01-02 | Codex team | codex/field-upgrade | returned combat, preferences and field guide. Hash, story, shared scope and focused Chromium checks passed. Combat tests suppressed WebGL drawing. Full graphics suite timed out.

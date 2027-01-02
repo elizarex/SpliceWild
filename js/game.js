@@ -279,7 +279,10 @@ function start(d){
   if(pcOnly()){document.body.replaceChildren(el('div',{id:'pconly'},el('h1','Splicewild'),el('p','This is a PC game. Open it on a computer with a keyboard and mouse.'),el('p.tiny','Your monsters will wait. Most of them are asleep anyway.')));return}
   if(!R3){$('title').classList.add('nogl');$('titleNote').textContent='This game draws in 3D and your browser has WebGL turned off. Turn on hardware acceleration, or try another browser.';$('btnNew').disabled=true;return}
   toTitle();linkCloud();if(d&&d.resume){const s=d.slot>=1&&d.slot<=SLT_N&&sltRead(d.slot)||sltLatest();if(s&&!s.bad)sltPlay(s.n)}
-  requestAnimationFrame(frame);if(document.fonts&&document.fonts.load)document.fonts.load('20px "Chakra Petch"').catch(()=>{});
+  // Let the remaining scripts finish before the title starts competing for frames.
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(frame),{once:true});
+  else requestAnimationFrame(frame);
+  if(document.fonts&&document.fonts.load)document.fonts.load('20px "Chakra Petch"').catch(()=>{});
 }
 try{window.claude?.hot?.snapshot(()=>({resume:!!S,slot:SLOT}))}catch(e){}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
