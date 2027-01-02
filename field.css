@@ -91,3 +91,9 @@ body #sheet #pbody .list{align-content:start;grid-auto-rows:max-content}
 @media(max-height:700px){.ix-book{padding:13px}.ix-list button{padding:5px 12px}.ix-detail{padding:12px 20px}.ix-pages{margin:9px 0}
 body #hud #ix-notes{top:104px;padding:5px 12px;font-size:13px}}
 @media(max-width:1000px){body #hud #menu button{font-size:13px;padding-inline:6px 23px}#battle .ix-strip{top:25%;font-size:12px}#battle .ix-strip button{padding:5px}}
+:root:not(#_#_#_) .ix-book .ix-pages small{display:block;font:700 12px Arial,sans-serif;opacity:.88}
+:root:not(#_#_#_) .ix-book .ix-filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+:root:not(#_#_#_) .ix-book .ix-filters select{color:white;background:#122957;border:1px solid #81c4ff;border-radius:6px;padding:7px;font:700 15px Arial,sans-serif}
+.ix-filters small{margin-left:auto;color:#81e8ff}
+:root:not(#_#_#_) .ix-book .ix-list{max-height:max(200px,calc(94vh - 260px));overflow-y:auto;padding:3px 6px 5px 3px}
+:root:not(#_#_#_) .ix-book .ix-list button{min-height:32px;padding-block:5px}

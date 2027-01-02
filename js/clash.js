@@ -110,7 +110,16 @@ HK_SAY.splice='Lends your next attack the element of a team-mate. Again for the 
 const clMove=(b,i)=>{const m=b.a(0).c.mv[i],j=b.s[0].clSp;return m&&m.p&&j!=null?clFuse(b,0,m,j):m};
 /* a full combo, against what it is about to do */
 const clGuess=(b,m,k)=>{if(!m.p)return 0;const A=b.a(0),D=b.a(1);return b.raw(A,D,m).d*.95*1.17*(1+.05*(mastery(m)-1))*(k==='guard'&&!clPierce(A,m)?clKind(m)==='heavy'?.45*CL_HOLD:.45:1)};
-function clFirst(b,m,q){if(!q||q.tf||clSeen(q)==='hide')return'';if(q.k==='guard')return'';const v=(k,n,a)=>(n.fx.some(f=>f[0]==='first')?10:0)+(k==='quick'?.5:k==='heavy'?-.5:0)+eff(a,'spd')/1e4;return v(clKind(m),m,b.a(0))>=v(q.k,q.m,b.a(1))?'You go first. ':'It goes first. '}
+function clFirst(b,m,q){
+  if(!q||q.tf||clSeen(q)==='hide')return'';
+  if(q.k==='guard')return'Guard goes first. ';
+  if(!q.m)return'';
+  const v=(k,n,a)=>(n.fx.some(f=>f[0]==='first')?10:0)+(k==='quick'?.5:k==='heavy'?-.5:0)+eff(a,'spd')/1e4;
+  const a=b.a(0),d=b.a(1),delta=v(clKind(m),m,a)-v(q.k,q.m,d);
+  if(has(a,'warp')||has(d,'warp'))return'Warp may change the order. ';
+  if(Math.abs(delta)<1e-6)return'Initiative tied. ';
+  return delta>0?'You go first. ':'It goes first. ';
+}
 function clDress(){
   const b=B.b,A=b.a(0),D=b.a(1),q=b.clPlan(),k=q?clSeen(q):'hide',slot=b.s[0],T=(c,s)=>el('span.'+c,s);if(slot.clSp!=null&&!(clCanSp(b,0)&&ixValid(b,0,slot.clSp)))slot.clSp=null;
   const rows=[...$('acts').querySelectorAll('.moves>button.mv')];
