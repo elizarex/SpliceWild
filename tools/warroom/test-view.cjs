@@ -9,8 +9,9 @@ const requests=[];const state={used:0,limit:12,queue:[],draft:null,here:seats.ma
 await page.addInitScript(()=>{window.SpeechRecognition=class{start(){window.testMic=this}stop(){this.stopped=true}};window.stops=0;window.speechSynthesis.cancel=()=>window.stops++});
 await page.route('**/*',r=>{const p=new URL(r.request().url()).pathname;if(p==='/say'){requests.push(r.request().postDataJSON());return r.fulfill({json:{}})}if(p==='/state'){
 const view=new URL(r.request().url()).searchParams.get('view');
-return r.fulfill({json:{...state,priv:{[view]:state.priv[view]||[]},draft:state.draft?.where===view?state.draft:null,lastPrivate:Object.fromEntries(seats.map(s=>[s.id,state.priv[s.id].at(-1)?.id]))}})}if(p.startsWith('/face/'))return r.fulfill({path:require('path').join(__dirname,'faces',p.slice(6))});return r.fulfill({contentType:'text/html',body:fs.readFileSync(require('path').join(__dirname,'page.html'),'utf8')})});
+return r.fulfill({json:{...state,priv:{[view]:state.priv[view]||[]},draft:state.draft?.where===view?state.draft:null,lastPrivate:Object.fromEntries(seats.map(s=>[s.id,state.priv[s.id].at(-1)?.id]))}})}if(p.startsWith('/face/'))return r.fulfill({path:require('path').join(__dirname,'faces',p.slice(6))});return r.fulfill({contentType:'text/html',body:fs.readFileSync(require('path').join(__dirname,'page.html'),'utf8').replace('/*ATTACHMENT_CACHE*/',()=>fs.readFileSync(require('path').join(__dirname,'attachments.js'),'utf8'))})});
 await page.goto('http://localhost:4173/');
+await page.fill('input[type=password]','fake');await page.press('input[type=password]','Enter');
 await page.waitForSelector('#s_claude',{timeout:5000});
 assert.equal(await page.locator('#warning').innerText(),'Up to 10 of 12 left');
 state.here=seats.slice(0,6).map(s=>s.id);await page.evaluate(()=>poll());

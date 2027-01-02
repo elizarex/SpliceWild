@@ -9,16 +9,23 @@
      the disk only, so a private picture for one of his people is refused, with the reason, before anything is sent.
      A file for the table: a picture lies in a folder of its own while they are reading it, and is deleted when they have answered. */
 const http=require('http'),fs=require('fs'),os=require('os'),path=require('path'),crypto=require('crypto'),{spawn,execFile}=require('child_process');
+const {verifyRoot}=require('./verify.cjs');
+const {effort}=require('./policy');
+if(require.main===module)verifyRoot(__dirname);
 const {stream,floor}=require('./floor');
 const HERE=__dirname,ROOT=path.resolve(HERE,'../..'),PORT=+process.env.PORT||4173,WIN=process.platform==='win32',KEY=crypto.randomBytes(16).toString('hex');
 const DATA=process.env.ROOM_DATA||(WIN?path.join(process.env.LOCALAPPDATA||os.homedir(),'SlopcomWarRoom'):path.join(os.homedir(),'.slopcom-warroom')),FILE=path.join(DATA,'room.json'),TMP=path.join(DATA,'desk');
 fs.mkdirSync(DATA,{recursive:true});fs.rmSync(TMP,{recursive:true,force:true});
 {const old=path.join(HERE,'room.json');if(fs.existsSync(old)){if(!fs.existsSync(FILE))fs.copyFileSync(old,FILE);fs.rmSync(old,{force:true})}}
-const readJ=(f,d)=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch(e){return d}};
-const conf=readJ(path.join(HERE,'warroom.config.json'),{}),MINUTES=conf.minutes||6,MAX_ROUNDS=8,MB=1048576;
+const readJ=(f,d)=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch(e){if(e.code==='ENOENT')return d;throw e}};
+const settings=path.join(HERE,'warroom.config.json');
+const conf=fs.existsSync(settings)?JSON.parse(fs.readFileSync(settings,'utf8')):{},MINUTES=conf.minutes||6,MAX_ROUNDS=8,MB=1048576;
+const level=effort(conf.effort);
+if(conf.claude||conf.codex)throw Error('Unsafe engine override. Use the effort setting.');
+if(!Number.isFinite(MINUTES)||MINUTES<=0||MINUTES>60)throw Error('Invalid minutes');
 const ENGINE={
-  claude:{cmd:'claude',args:({dir,pipe})=>['-p',...(pipe?['--input-format','stream-json']:[]),'--output-format','stream-json','--include-partial-messages','--verbose','--tools','Read,Grep,Glob','--strict-mcp-config','--no-session-persistence','--effort','medium',...(dir?['--add-dir',dir]:[])],...(conf.claude||{})},
-  codex:{cmd:'codex',args:({pics,out})=>['exec','--json','--sandbox','read-only','--ephemeral',...pics.flatMap(p=>['-i',p]),'--color','never',...(out?['-o',out]:[]),'-'],...(conf.codex||{})}
+  claude:{cmd:'claude',args:({dir,pipe})=>['-p',...(pipe?['--input-format','stream-json']:[]),'--output-format','stream-json','--include-partial-messages','--verbose','--tools','Read,Grep,Glob','--strict-mcp-config','--no-session-persistence',...(level?['--effort',level]:[]),...(dir?['--add-dir',dir]:[])]},
+  codex:{cmd:'codex',args:({pics,out})=>['exec','--json','--sandbox','read-only','--ephemeral',...pics.flatMap(p=>['-i',p]),'--color','never',...(out?['-o',out]:[]),'-']}
 };
 const SEATS=readJ(path.join(HERE,'seats.json'),[]).filter(s=>s&&/^[a-z0-9]{1,16}$/.test(s.id)&&ENGINE[s.engine]&&s.name),SEAT=id=>SEATS.find(s=>s.id===id);
 
@@ -27,13 +34,13 @@ const saved=readJ(FILE,{}),room={msgs:Array.isArray(saved.msgs)?saved.msgs:[],ca
 const priv={},files=new Map;for(const s of SEATS)priv[s.id]=[];
 const keep=()=>{room.msgs=room.msgs.slice(-400);const t=FILE+'.new';fs.writeFileSync(t,JSON.stringify(room,null,1));fs.renameSync(t,FILE)};
 let no=0;const add=(where,who,text,x={})=>{const m={id:`${Date.now()}-${++no}`,at:Date.now(),who,text,...x};if(where==='table'){room.msgs.push(m);keep()}else{priv[where].push(m);priv[where]=priv[where].slice(-120)}return m};
-const git=(...a)=>new Promise(r=>execFile('git',a,{cwd:ROOT,timeout:20000,windowsHide:true},(e,o)=>r(e?'':String(o).trim())));
+const git=(...a)=>new Promise((r,reject)=>execFile('git',a,{cwd:ROOT,timeout:20000,windowsHide:true},(e,o)=>e?reject(Error('Git '+a[0]+' failed. Project data may be stale.')):r(String(o).trim())));
 
 /* ---------- what is going on in the project ---------- */
 let news={at:0},looking=null;
 function look(force){if(looking)return looking;if(!force&&Date.now()-news.at<45000)return Promise.resolve(news);
   return looking=(async()=>{await git('fetch','--quiet','origin');const[br,log]=await Promise.all([git('for-each-ref','refs/remotes/origin','--sort=-committerdate','--format=%(refname:lstrip=3)|%(committerdate:relative)|%(subject)'),git('show','origin/main:studio/LOG.md')]);
-    news={at:Date.now(),branches:br.split('\n').map(l=>l.split('|')).filter(b=>b[0]&&b[0]!=='HEAD').slice(0,8),log:log.split('\n').filter(l=>/^- /.test(l)).slice(-6)};return news})().catch(()=>news).finally(()=>looking=null)}
+    news={at:Date.now(),branches:br.split('\n').map(l=>l.split('|')).filter(b=>b[0]&&b[0]!=='HEAD').slice(0,8),log:log.split('\n').filter(l=>/^- /.test(l)).slice(-6)};return news})().catch(e=>news={...news,at:Date.now(),error:e.message}).finally(()=>looking=null)}
 
 /* ---------- what one of them gets to read. The only place where a prompt is made ---------- */
 const nameOf=w=>w==='boss'?'BOSS':(SEAT(w)||{name:w}).name.toUpperCase(),told=m=>`${nameOf(m.who)}: ${m.text}${(m.files||[]).length?` [with: ${m.files.map(f=>f.name).join(', ')}]`:''}${(m.decided||[]).map(d=>`\nDECISION: ${d}`).join('')}`;
@@ -70,8 +77,8 @@ Write only your own next message, without your name in front.`}
 const live=new Map,quote=a=>WIN&&/[\s,"&()^|<>]/.test(a)?`"${a.replace(/"/g,'')}"`:a;
 const TEXTY=/^(text\/|application\/(json|javascript|xml))/,TEXT_EXT=/\.(txt|md|js|json|css|html?|csv|xml|log|py|ini|ya?ml|glsl)$/i,PIC=/^image\/(png|jpe?g|gif|webp)$/,OPENS=/^(image\/(png|jpe?g|gif|webp)|application\/pdf)$/;
 function hand(s,L,secret){/* put files on a desk */
-  const F={texts:[],paths:[],pipe:[],no:[],dir:''};let room_=120000;
-  for(const id of L){const f=files.get(id);if(!f)continue;if(TEXTY.test(f.type)||TEXT_EXT.test(f.name)){const t=f.buf.toString('utf8').slice(0,Math.max(0,Math.min(60000,room_)));room_-=t.length;F.texts.push({name:f.name,text:t+(f.buf.length>t.length+4?'\n(cut here)':'')})}
+  const F={texts:[],paths:[],pipe:[],no:[],dir:''};
+  for(const id of L){const f=files.get(id);if(!f)continue;if(TEXTY.test(f.type)||TEXT_EXT.test(f.name)){const t=f.buf.toString('utf8');F.texts.push({name:f.name,text:t})}
     else if(secret&&s.engine==='claude'&&OPENS.test(f.type))F.pipe.push({name:f.name,type:f.type==='image/jpg'?'image/jpeg':f.type,buf:f.buf});
     else if(!secret&&(PIC.test(f.type)||f.type==='application/pdf'&&s.engine==='claude')){if(!F.dir)F.dir=path.join(TMP,crypto.randomBytes(9).toString('hex'));fs.mkdirSync(F.dir,{recursive:true,mode:0o700});const p=path.join(F.dir,`${F.paths.length+1}${path.extname(f.name).replace(/[^.\w]/g,'')||'.png'}`);fs.writeFileSync(p,f.buf,{mode:0o600});F.paths.push({name:f.name,path:p})}else F.no.push(f.name)}
   return F}
@@ -82,7 +89,7 @@ function ask(s,where,task,L,changed){return new Promise(res=>{
   try{p=spawn(E.cmd,args.map(quote),{cwd:ROOT,env,shell:WIN,windowsHide:true,detached:!WIN})}catch(e){return fin(0,e.message)}
   live.set(s.id,{p,since:Date.now(),where,gone:new Promise(r=>{p.on('close',r);p.on('error',r)})});
   p.stdout.setEncoding('utf8');p.stdout.on('data',d=>output.write(d));p.stderr.on('data',d=>se=(se+d).slice(-20000));p.on('error',e=>fin(0,e.code==='ENOENT'?lost:e.message));
-  p.on('close',c=>{if(timedOut&&live.get(s.id)?.p===p)live.delete(s.id);if(done)return;let t='';if(out)try{t=fs.readFileSync(out,'utf8')}catch(e){}const answer=output.finish();if(output.error)return fin(0,output.error);t=(t||answer).trim();if(c===0&&t)return fin(1,t);const why=(se.trim()||'No assistant text received.').split('\n').slice(-6).join('\n').slice(-600);fin(0,/not (recognized|found)/i.test(why)?lost:/not logged in|please run \/login|codex login/i.test(why)?`"${E.cmd}" is not signed in. Open Command Prompt, type ${E.cmd==='codex'?'codex login':'claude'} and sign in there.`:why||`It stopped without an answer (code ${c}).`)});
+  p.on('close',c=>{if(timedOut&&live.get(s.id)?.p===p)live.delete(s.id);if(done)return;let t='';if(out)try{t=fs.readFileSync(out,'utf8')}catch(e){}const answer=output.finish();if(output.error&&!(c!==0&&se.trim()&&output.error==='Incomplete response stream'))return fin(0,output.error);t=(t||answer).trim();if(c===0&&t)return fin(1,t);const why=(se.trim()||'No assistant text received.').split('\n').slice(-6).join('\n').slice(-600);fin(0,/not (recognized|found)/i.test(why)?lost:/not logged in|please run \/login|codex login/i.test(why)?`"${E.cmd}" is not signed in. Open Command Prompt, type ${E.cmd==='codex'?'codex login':'claude'} and sign in there.`:why||`It stopped without an answer (code ${c}).`)});
   p.stdin.on('error',()=>{});const say=prompt(s,where,task,F);p.stdin.end(pipe?JSON.stringify({type:'user',message:{role:'user',content:[...F.pipe.map(f=>({type:f.type==='application/pdf'?'document':'image',source:{type:'base64',media_type:f.type,data:f.buf.toString('base64')}})),{type:'text',text:say}]}})+'\n':say)})}
 function kill(id){const l=live.get(id);if(!l)return;try{WIN?spawn('taskkill',['/pid',String(l.p.pid),'/T','/F'],{windowsHide:true}):process.kill(-l.p.pid,'SIGTERM')}catch(e){try{l.p.kill()}catch(_){}}}
 
@@ -107,12 +114,12 @@ function snapshot(where){
 }
 async function turn(me,s,where,task,L){
   const r=await ask(s,where,task,L,text=>{
-    if(run.no===me&&run.draft?.who===s.id)run.draft.text=text.split(/^(?:REPLY|FLOOR|CARD|DECISION):/im)[0].slice(0,6000);
+    if(run.no===me&&run.draft?.who===s.id)run.draft.text=text.split(/^(?:REPLY|FLOOR|CARD|DECISION):/im)[0];
   });if(run.no!==me)return'stop';if(!r.ok){add(where,'system',`${s.name} could not answer. ${r.text}`,{of:s.id});return'fail'}
   let t=r.text.replace(new RegExp(`^${s.name}:\\s*`,'i'),'');const decided=[];
   if(where==='table')t=run.chair.finish(s,t);
   t=t.replace(/^[\s>*_-]*DECISION:\s*(.+)$/gim,(_,d)=>{decided.push(d.replace(/[*_]+$/,'').trim().slice(0,400));return''}).replace(/^[\s>*_-]*CARD:\s*(doing|done|stuck)\s*\|\s*(.+)$/gim,(_,st,j)=>{if(where==='table'){room.cards[s.id]={state:st.toLowerCase(),job:j.replace(/[*_]+$/,'').trim().slice(0,240),at:Date.now()};keep()}return''}).trim();
-  if(/^PASS\W*$/i.test(t)||!t&&!decided.length)return'pass';add(where,s.id,(t||'Settled.').slice(0,6000),decided.length?{decided}:{});return'said'}
+  if(/^PASS\W*$/i.test(t)||!t&&!decided.length)return'pass';add(where,s.id,(t||'Settled.'),decided.length?{decided}:{});return'said'}
 async function begin(where,rounds,L,force,exchange=false){
   const me=await halt();
   if(me!==run.no)return;
@@ -160,14 +167,15 @@ const hosts=new Set([`localhost:${PORT}`,`127.0.0.1:${PORT}`]),J=(r,c,o)=>{r.wri
 const clean=n=>String(n||'file').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').slice(-80)||'file';
 const srv=http.createServer((q,r)=>{
   if(!hosts.has(q.headers.host))return J(r,403,{e:'wrong door'});const u=q.url.split('?')[0];
-  if(q.method==='GET'&&u==='/'){r.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store','content-security-policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; font-src 'self'; media-src blob:",'x-frame-options':'DENY','referrer-policy':'no-referrer'});return r.end(fs.readFileSync(path.join(HERE,'page.html'),'utf8').replace('%KEY%',KEY))}
+  if(q.method==='GET'&&u==='/'){r.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store','content-security-policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; font-src 'self'; media-src blob:",'x-frame-options':'DENY','referrer-policy':'no-referrer'});return r.end(fs.readFileSync(path.join(HERE,'page.html'),'utf8').replace('/*ATTACHMENT_CACHE*/',()=>fs.readFileSync(path.join(HERE,'attachments.js'),'utf8')))}
   if(q.method==='GET'&&/^\/face\/[a-z0-9_]{1,24}\.(webp|woff2)$/.test(u)){const f=path.join(HERE,'faces',u.slice(6));if(!fs.existsSync(f))return J(r,404,{});r.writeHead(200,{'content-type':u.endsWith('webp')?'image/webp':'font/woff2','cache-control':'max-age=3600','x-content-type-options':'nosniff'});return r.end(fs.readFileSync(f))}/* our own drawings, nothing of the boss's */
   if(q.headers['x-room']!==KEY)return J(r,403,{e:'no key'});
+  if(q.method==='GET'&&u==='/unlock')return J(r,200,{});
   if(q.method==='GET'&&u==='/state'){look();const view=new URL(q.url,'http://localhost').searchParams.get('view')||'table';return J(r,200,{...snapshot(view),seats:SEATS.map(({id,name,job,engine})=>({id,name,job,engine})),here:room.here,cards:room.cards,table:room.msgs.slice(-200),
     priv:SEAT(view)?{[view]:priv[view]}:{},
     lastPrivate:Object.fromEntries(SEATS.map(({id})=>[id,priv[id].findLast(m=>m.who===id)?.id])),
     busy:Object.fromEntries([...live].map(([k,l])=>[k,l.since])),blocked:!!live.size&&!run.on,on:run.on,left:Math.max(0,run.left),where:run.where,news,now:Date.now()})}
-  if(q.method==='GET'&&u.startsWith('/file/')){const f=files.get(u.slice(6));if(!f)return J(r,404,{});r.writeHead(200,{'content-type':PIC.test(f.type)?f.type:'application/octet-stream','cache-control':'no-store','x-content-type-options':'nosniff'});return r.end(f.buf)}
+  if(q.method==='GET'&&u.startsWith('/file/')){const f=files.get(u.slice(6));if(!f||f.to!==(q.headers['x-view']||'table'))return J(r,404,{});r.writeHead(200,{'content-type':PIC.test(f.type)?f.type:'application/octet-stream','cache-control':'no-store','x-content-type-options':'nosniff'});return r.end(f.buf)}
   if(q.method!=='POST')return J(r,404,{});const B=[];let size=0,big=0;q.on('data',d=>{size+=d.length;if(size>60*MB){big=1;B.length=0}else B.push(d)});q.on('end',()=>{if(big)return J(r,413,{e:'That is too much at once. 40 MB is the most.'});let o={};try{o=JSON.parse(Buffer.concat(B).toString('utf8')||'{}')}catch(e){return J(r,400,{e:'That did not arrive whole.'})}
     const seat=SEAT(o.seat);
     if(u==='/refill'){
@@ -186,7 +194,19 @@ const srv=http.createServer((q,r)=>{
     if(u==='/say'){
       if(o.exchange&&(o.to!=='table'||!['claude','codex'].every(id=>room.here.includes(id)&&SEAT(id))||run.limit-run.used<3))
         return J(r,409,{e:'Seat both leads and allow three answers first.'});
-      const where=o.to==='table'?'table':SEAT(o.to)?o.to:null,t=String(o.text||'').trim().slice(0,12000),n=Math.max(0,Math.min(MAX_ROUNDS,o.rounds|0));if(!where)return J(r,400,{e:'Nobody sits there.'});const L=[];
+      const where=o.to==='table'?'table':SEAT(o.to)?o.to:null,t=String(o.text||'').trim(),n=Math.max(0,Math.min(MAX_ROUNDS,o.rounds|0));if(!where)return J(r,400,{e:'Nobody sits there.'});const L=[];
+      if(t.length>12000)return J(r,413,{e:'Message exceeds 12,000 characters. Split it before sending.'});
+      if(o.files!==undefined&&(!Array.isArray(o.files)||o.files.length>10))return J(r,400,{e:'Choose up to ten files.'});
+      let bytes=0,chars=0;
+      for(const f of o.files||[]){
+        if(!f||typeof f.data!=='string')return J(r,400,{e:'Invalid attachment.'});
+        const buf=Buffer.from(f.data,'base64');
+        if((bytes+=buf.length)>40*MB)return J(r,413,{e:'Attachments exceed 40 MB.'});
+        if(TEXTY.test(f.type)||TEXT_EXT.test(clean(f.name))){
+          const n=buf.toString('utf8').length;
+          if(n>60000||(chars+=n)>120000)return J(r,413,{e:'Split text files before sending. Maximum 60,000 characters each and 120,000 total.'});
+        }
+      }
       if(where!=='table'&&SEAT(where).engine==='codex'&&(Array.isArray(o.files)?o.files:[]).some(f=>OPENS.test(String(f.type||''))))return J(r,400,{e:`${SEAT(where).name} can only open pictures and PDFs from the disk, and private files never go there. Show it to the table, or to one of Claude's people. Text files are fine.`});
       for(const f of(Array.isArray(o.files)?o.files:[]).slice(0,10)){const buf=Buffer.from(String(f.data||''),'base64');if(!buf.length)continue;const id=crypto.randomBytes(9).toString('hex');files.set(id,{name:clean(f.name),type:String(f.type||'').slice(0,80),buf,to:where});L.push(id)}
       let tot=0;for(const[id,f]of[...files].reverse()){tot+=f.buf.length;if(tot>300*MB)files.delete(id)}
@@ -197,6 +217,6 @@ const srv=http.createServer((q,r)=>{
     if(u==='/card'&&seat){const j=String(o.job||'').trim().slice(0,240);if(j)room.cards[seat.id]={state:['doing','done','stuck'].includes(o.state)?o.state:'doing',job:j,at:Date.now()};else delete room.cards[seat.id];keep();return J(r,200,{})}
     if(u==='/clear'){const w=o.where;if(run.where===w)halt();if(w==='table'){publicActions.length=0;room.msgs=[];keep()}else if(SEAT(w))priv[w]=[];else return J(r,400,{});for(const[id,f]of[...files])if(f.to===w)files.delete(id);return J(r,200,{})}J(r,404,{})})});
 srv.on('error',e=>{console.log(e.code==='EADDRINUSE'?`The war room is already open: http://localhost:${PORT}`:e.message);process.exit(1)});
-srv.listen(PORT,'127.0.0.1',()=>{const url=`http://localhost:${PORT}`;console.log(`War room: ${url}\nClose this window to shut it.`);if(process.env.NO_OPEN)return;/* Edge, because dictation works there; Brave has it switched off */
+srv.listen(PORT,'127.0.0.1',()=>{const url=`http://localhost:${PORT}`;console.log('Claude effort:',level||'CLI default');console.log('Owner code (keep private):',KEY);console.log(`War room: ${url}\nClose this window to shut it.`);if(process.env.NO_OPEN)return;/* Edge, because dictation works there; Brave has it switched off */
   const[c,a]=WIN?conf.browser==='default'?['cmd',['/c','start','',url]]:['cmd',['/c','start','','msedge',`--app=${url}`,'--start-maximized']]:process.platform==='darwin'?['open',[url]]:['xdg-open',[url]];spawn(c,a,{stdio:'ignore',windowsHide:true}).on('error',()=>{})});
 const bye=()=>{for(const id of[...live.keys()])kill(id);fs.rmSync(TMP,{recursive:true,force:true});process.exit(0)};for(const s of['SIGINT','SIGTERM','SIGHUP'])process.on(s,bye);

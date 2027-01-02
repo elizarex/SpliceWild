@@ -23,6 +23,12 @@ function shortcut(){
 }
 
 function compare(count){
+  // The late superside wrapper otherwise mounts a rendered ally on a nonexistent
+  // stage. Delegate to this simulation's timed assist callback for both teams.
+  SZ.use.leap=0;
+  // The sound bank selects variants with Math.random on a wall-clock cooldown.
+  // Mute this isolated page so audio cannot consume the seeded contact draws.
+  S.mute=true;
   const pool=SP.filter(c=>c&&c.rar<3&&!c.queen&&!c.titan),random=Math.random;
   const rows=['tag','strikers'].map(style=>({style,win:0,lose:0,limit:0,tags:0,calls:0,seconds:0}));
   const dt=.05;

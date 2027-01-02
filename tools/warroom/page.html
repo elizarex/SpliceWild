@@ -96,8 +96,12 @@ form:has(#go.expensive){grid-template-columns:auto auto minmax(0,1fr) auto auto}
 <div id="opt"><label id="rl">Then let them talk for <select id="n"><option value="0" selected>0 rounds</option><option value="1">1 round</option><option value="2">2 rounds</option><option value="4">4 rounds</option></select></label><span id="cost"></span><label><input type="checkbox" id="tts">Read answers out loud</label><span id="err" role="alert"></span></div></form><input type="file" id="pick" multiple hidden>
 <dialog id="d"><h2></h2><p></p><label>What are they on?<textarea id="dj"></textarea></label><select id="ds" aria-label="State"><option value="doing">Doing</option><option value="done">Done</option><option value="stuck">Stuck</option></select><div class="r"><button class="y" id="dsave">Save card</button><button id="dask">Tell them now</button><button id="dsit"></button><button id="dx">Close</button></div></dialog>
 <script>
-const KEY='%KEY%',$=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-let S=null,to='table',tab='talk',first=1;const seenId={},drafts={},packs={},bub={},urls={},read={};
+/*ATTACHMENT_CACHE*/
+const attachments=cache(URL);
+window.addEventListener('pagehide',()=>attachments.clear());
+let KEY='';
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let S=null,to='table',tab='talk',first=1;const seenId={},drafts={},packs={},bub={},read={};
 const api=async(u,b)=>{const r=await fetch(u,{method:b?'POST':'GET',headers:{'x-room':KEY,'content-type':'application/json'},body:b?JSON.stringify(b):undefined}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.e||'That did not work.');return j},err=t=>{$('err').textContent=t||''};
 
 /* ================= the comic page. The portraits are in faces/: name.webp, and name_talk.webp with an open mouth ================= */
@@ -126,7 +130,7 @@ $('room').ondragover=e=>e.preventDefault();$('room').ondrop=e=>{e.preventDefault
 
 /* ================= who you are talking to ================= */
 const pack=()=>packs[to]=packs[to]||[],nm=i=>i==='table'?'everyone':(S.seats.find(s=>s.id===i)||{}).name||i;
-function choose(w){if(w===to){$('t').focus();return}hush();wipe();/* the words stay with the one they were meant for */drafts[to]=$('t').value;to=w;$('t').value=drafts[to]||'';tab='talk';err('');draw(1);poll();$('t').focus()}
+function choose(w){if(w===to){$('t').focus();return}hush();wipe();/* the words stay with the one they were meant for */attachments.clear();drafts[to]=$('t').value;to=w;$('t').value=drafts[to]||'';tab='talk';err('');draw(1);poll();$('t').focus()}
 function words(){const P=to!=='table',n=Math.min(S.limit-S.used,P?1:S.here.length*(S.here.length>1?+$('n').value+1:1));$('who').className=P?'priv':'';$('who').textContent=P?`A private word with ${nm(to)}`:S.here.length?`Slopcom Studios · CEO`:'Nobody is here. Click a face.';
   $('t').placeholder=P?`Say something to ${nm(to)} only.`:'Say something to the table. Click a face for a private word. Drop pictures and clips on a face to show them.';$('rl').hidden=P;$('cost').textContent=`${n} ${n===1?'answer':'answers'} at most`;const left=S.limit-S.used,high=n*2>left;
   $('warning').hidden=!high;
@@ -147,7 +151,26 @@ function news(){
   }
   for(const w of['table',...S.seats.map(s=>s.id)])for(const m of(w==='table'?S.table:S.priv[w]||[])){if(seenId[m.id])continue;seenId[m.id]=1;if(first||m.who==='system')continue;if(w!==to){if(m.who!=='boss')unread[w]=1;continue}
     pop(m.who,short(m.text),Math.min(16000,2600+m.text.length*48));if(m.who==='boss')continue;const s=$('s_'+m.who);if(s){for(const other of S.seats)if(other.id!==m.who){$('s_'+other.id).dataset.till=0;bub[other.id].e.className='bub'}s.dataset.till=Date.now()+Math.min(6500,900+m.text.length*28);}if($('tts').checked)say(m.who,m.text)}first=0}
-async function show(f,img){try{urls[f.id]=urls[f.id]||URL.createObjectURL(await(await fetch('/file/'+f.id,{headers:{'x-room':KEY}})).blob());img.src=urls[f.id]}catch(e){img.remove()}}
+async function show(f,img){
+  const view=to;
+  try{
+    const url=await attachments.load(f.id,async()=>{
+      const r=await fetch('/file/'+f.id,{headers:{'x-room':KEY,'x-view':view}});
+      if(!r.ok)throw Error('Attachment unavailable');
+      return r.blob();
+    });
+    if(url&&view===to)img.src=url;else img.remove();
+  }catch{img.remove()}
+}
+async function forget(view){
+  await api('/clear',{where:view});
+  ++serial;
+  attachments.clear();
+  delete packs[view];delete drafts[view];
+  if(view===to){wipe();$('t').value='';bits()}
+  await poll();
+}
+
 let sig='';function draw(force){
   if(!S)return;const now=Date.now(),draft=S.draft?.where===to?S.draft:null;delete unread[to];if(now>bub.boss.t)bub.boss.e.className='bub';for(const s of S.seats){const b=$('s_'+s.id),speaking=draft?.who===s.id,busy=speaking&&!draft.text,here=S.here.includes(s.id)||to===s.id,talk=speaking?!!draft.text:!S.on&&+b.dataset.till>now;const call=b.querySelector('.call');call.hidden=to!=='table'||speaking||S.used>=S.limit;call.textContent=here?'You, speak':'+ Seat';call.setAttribute('aria-label',here?'Give '+s.name+' the floor':'Seat '+s.name+' without asking a question');b.classList.toggle('away',!here);b.classList.toggle('dimmed',to!=='table'&&to!==s.id);b.classList.toggle('picked',to===s.id);b.classList.toggle('think',!!busy);b.classList.toggle('talk',talk);const f=b.firstChild;f.setAttribute('aria-pressed',to===s.id);f.setAttribute('aria-label',`${s.name}, ${s.job}. ${busy?'Thinking':here?'Listening':'Away'}. Click for a private word`);f.title=`${s.name}: ${s.job}. ${here?'':'Not at the table. '}Click for a private word.`;
     const u=bub[s.id];if(draft&&!speaking){u.e.className='bub';b.dataset.till=0}else if(speaking&&draft.text){pop(s.id,draft.text.length>106?'…'+draft.text.slice(-103):draft.text,500);u.e.classList.add('writing')}else if(busy){u.e.className='bub on dots';u.e.textContent='(?)';u.t=0}else if(u.e.classList.contains('writing')||u.e.classList.contains('dots')||now>u.t)u.e.className='bub';
@@ -181,11 +204,29 @@ let sig='';function draw(force){
   if(tab==='talk'){if(!L.length&&!draft?.text)to==='table'?none('Good morning, boss','Talk to the whole table, or click somebody for a private word. In here they can read the game and talk, but change nothing.'):none(`Just you and ${nm(to)}`,'This talk stays between the two of you. It is not saved: when you close the war room, it is gone.');
     for(const m of L){const s=S.seats.find(s=>s.id===m.who),d=el('div','m '+(m.who==='boss'?'boss':m.who==='system'?'sys'+(m.of?' bad':''):s?s.engine:''));if(m.who!=='system')d.append(el('b','',m.who==='boss'?'You':s?s.name:m.who));d.append(m.text);for(const f of m.files||[]){if(/^image\//.test(f.type)){const i=el('img','pic');i.alt=f.name;show(f,i);d.append(i)}else d.append(el('span','fn',f.name))}for(const x of m.decided||[])d.append(el('span','dec',x));P.append(d)}
     if(draft?.text){const d=el('div','m live');d.append(el('b','',nm(draft.who)),draft.text);P.append(d)}
-    if(L.length)foot(to==='table'?'Clear the table talk':'Forget this talk',()=>confirm('Delete this conversation?')&&api('/clear',{where:to}).then(poll));if(force||low)P.scrollTop=1e9}
+    if(L.length)foot(to==='table'?'Clear the table talk':'Forget this talk',()=>confirm('Delete this conversation?')&&forget(to).catch(e=>err(e.message)));if(force||low)P.scrollTop=1e9}
   else if(tab==='dec'){const D=S.table.flatMap(m=>(m.decided||[]).map(t=>[t,nm(m.who)]));if(!D.length)none('Nothing decided yet','When somebody at the table agrees to do something, it lands here.');for(const[t,w]of D){const d=el('div','m');d.append(el('span','dec',t));P.append(d)}if(D.length)foot('Copy the last ones',async b=>{const i=S.table.map(m=>m.who).lastIndexOf('boss'),N=S.table.slice(i).flatMap(m=>m.decided||[]);await navigator.clipboard.writeText('Do your war room decisions:\n'+(N.length?N:D.slice(-3).map(d=>d[0])).map(t=>'- '+t).join('\n'));b.textContent='Copied'})}
-  else{const sec=(h,a)=>{P.append(el('h3','',h));if(!a.length)P.append(el('div','m sys','Nothing to show yet.'));for(const[x,y]of a){const d=el('div','m',x);if(y)d.append(el('b','',y));P.append(d)}};sec('Branches',(S.news.branches||[]).map(b=>[b[0],`${b[1]}: ${b[2]}`]));sec('Studio log',(S.news.log||[]).slice().reverse().map(t=>[t.replace(/^- /,'')]))}}
+  else{const sec=(h,a)=>{P.append(el('h3','',h));if(!a.length)P.append(el('div','m sys','Nothing to show yet.'));for(const[x,y]of a){const d=el('div','m',x);if(y)d.append(el('b','',y));P.append(d)}};if(S.news.error)P.append(el('div','m sys',S.news.error));sec('Branches',(S.news.branches||[]).map(b=>[b[0],`${b[1]}: ${b[2]}`]));sec('Studio log',(S.news.log||[]).slice().reverse().map(t=>[t.replace(/^- /,'')]))}}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw(1);$('paper').scrollTop=tab==='talk'?1e9:0});
-let dead=0,serial=0;async function poll(){try{const ticket=++serial,view=to,s=await api('/state?view='+encodeURIComponent(view));if(ticket!==serial||view!==to)return;const f=!S;S=s;if(f)build();news();draw(f);if(dead){dead=0;err('')}}catch(e){if(!dead)err('The war room is shut. Start it again, then reload this page.');dead=1}}(async()=>{for(;;){await poll();await new Promise(r=>setTimeout(r,S?.on?140:700))}})();
+function unlock(){
+  const box=document.createElement('dialog');
+  box.innerHTML='<form autocomplete="off"><h2>War room</h2><label>Owner code from the terminal<br><input type="password" autocomplete="off" required autofocus></label><p role="alert"></p><button>Enter room</button></form>';
+  const form=box.querySelector('form'),input=form.querySelector('input'),note=form.querySelector('p');
+  document.body.append(box);box.oncancel=e=>e.preventDefault();box.showModal();
+  return new Promise(resolve=>{
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      const code=input.value.trim();
+      input.value='';input.disabled=true;
+      try{
+        const r=await fetch('/unlock',{headers:{'x-room':code}});
+        if(!r.ok)throw Error(r.status===403?'Incorrect owner code.':'Room unavailable.');
+        KEY=code;box.close();box.remove();resolve();
+      }catch(e){input.disabled=false;note.textContent=e.message;input.focus()}
+    };
+  });
+}
+let dead=0,serial=0;async function poll(){try{const ticket=++serial,view=to,s=await api('/state?view='+encodeURIComponent(view));if(ticket!==serial||view!==to)return;const f=!S;S=s;if(f)build();news();draw(f);if(dead){dead=0;err('')}}catch(e){if(!dead)err('Check your owner code and reload, or restart the room.');dead=1}}(async()=>{await unlock();for(;;){await poll();await new Promise(r=>setTimeout(r,S?.on?140:700))}})();
 
 /* ================= sending ================= */
 async function send(exchange=false){err('');hush();const text=$('t').value.trim(),L=pack();if(!text&&!L.length){$('t').focus();return err(exchange?'Type a topic for the two leads.':'Say something first.')}if(to==='table'&&!S.here.length)return err('There is nobody at the table.');const w=to;wipe();$('go').disabled=true;try{await api('/say',{text,to:w,exchange,rounds:w==='table'?+$('n').value:0,files:L.map(f=>({name:f.name,type:f.type,data:f.data}))});packs[w]=[];drafts[w]='';if(to===w)$('t').value='';bits();await poll()}catch(e){err(e.message)}$('go').disabled=false}

@@ -100,3 +100,5 @@ Codex claims Claude handoff QA, Brawl and scene regression repairs on codex/fini
 Codex adds js/pad.js, js/rushread.js and js/traffic.js for the handoff issues.
 Codex returns Brawl, pad, traffic and scene test files for review. See codex/finish-handoff for Edge results.
 Codex claims monster meshes, skeletons, move animation, Brawl, speed UI and Windows packaging on codex/monster-motion.
+Codex on codex/audit-45. Transferring war room isolation, CLI checks and regression gates onto a932ab2 for review.
+Codex releases audit files. Full Edge regression 44 passes with five legacy saves, 16 audit checks, four negative gates, two CLI preflights, floor, Edge session, UI, story and hash passed. Isolated assist presentation and audio randomness in the balance harness, 500 paired seeds passed.

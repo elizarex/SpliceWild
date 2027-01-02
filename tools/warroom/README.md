@@ -3,7 +3,14 @@ You in the big red chair, your two studios in the panels round you, on your own 
 
 Designed in Subframe: https://app.subframe.com/036220df91f5, canvas "Studio tools".
 
-**Start:** double-click `start.bat`. It opens in its own window (Microsoft Edge, because dictation works there). Close the black window to shut it.
+**Start from the approved checkout.** In PowerShell, set the path once for this terminal session. Replace the example with your approved game folder.
+
+```powershell
+$env:SPLICE_ROOT = 'E:\Games\SW-audit45'
+& "$env:SPLICE_ROOT\tools\warroom\start.bat"
+```
+
+Check the printed folder and Git revision. Enter the temporary owner code from the terminal into the Edge sign-in box. Keep the terminal private. Anyone with this code can access every conversation in this room. Restart the server to change the code. Never redirect startup output to a shared log. Older launchers in other folders do not enforce this check.
 
 **You need** Node, Claude Code (`claude`) and Codex (`codex`), both signed in.
 
@@ -38,14 +45,23 @@ The person addressed gets first refusal. Otherwise the chair favours people who 
 
 ## Who hears what
 - **The table** is heard by everybody at it, and saved in `%LOCALAPPDATA%\SlopcomWarRoom`, outside the project.
-- **A private word** goes only to the one that you said it to. It is never put in front of the others, not even later, and it is never saved. When you close the war room it is gone.
+- **Private words** stay in the room process and go to the selected seat. The server excludes private conversations from room.json. The owner has access to all seats.
 - **On the screen** a balloon shows only while you are in the talk that it belongs to. Turn to somebody else and it is gone, and so is the voice. If somebody answers in private while you are elsewhere, his name says NEW and nothing more.
-- **A private file** goes only to the same one, and it never touches the disk: text goes into the question, pictures and PDFs go down the same pipe as the words. Codex's program can only open pictures from the disk, so his people do not take private pictures. The room says so and sends nothing. Show it to the table, or to one of Claude's people.
-- **A file for the table** lies on the disk while they read it (pictures only), and is deleted when they have answered.
+- **Private files** go through memory. Private images and PDFs use Claude's input stream. Codex seats reject private images and PDFs. Switching conversations or forgetting one revokes the browser's preview URLs.
+- **Public files** can use temporary disk storage for images and Claude PDFs. The server removes the temporary folder when the call finishes.
 - **Dictation** in Edge is done by Microsoft: your voice goes to them to be turned into words. Windows key + H does the same. Type if that is not all right.
 - What you say goes to Anthropic (the orange names) or OpenAI (the blue ones), as in their own apps.
 - **The limit:** all of this runs under your own Windows account. Codex is asked not to look outside the project, but its sandbox stops it from writing, not from reading.
 
 **Change the people:** `seats.json`. A new face: put `name.webp` and, with an open mouth, `name_talk.webp` into `faces/` (about 600 x 760). Without a picture he gets his first letter. The faces are our own, made with Subframe's picture maker. The lettering is Dosis, under the SIL Open Font License. **Settings:** `warroom.config.json`, for example `{"minutes":6,"browser":"default"}`.
 
-**Testing:** from the repository root, run `node tools/warroom/test-floor.js`. For the Edge check run `node tools/warroom/test-view.cjs` with playwright-core installed. Both use stand-ins. On Windows the two real programs answered once each on main before this change. The new streaming flags, microphone and image interpretation have not been tested with paid providers.
+**Response settings.** Claude uses its CLI default unless the configuration specifies an effort of `low`, `medium` or `high`. Custom engine commands and argument overrides are rejected. Split messages longer than 12,000 characters and text files longer than 60,000 characters before sending. The combined text file limit is 120,000 characters. The room reports incomplete or malformed streams as errors.
+
+**Checks.** Run from the pinned checkout with Node, Edge and playwright-core available.
+
+- `node --test tools/warroom/audit.test.js` tests policies and stream handling.
+- `node tools/warroom/test-floor.js` uses simulated provider processes. `node tools/warroom/test-view.cjs` uses simulated server responses.
+- `node tools/warroom/session.test.cjs` runs a temporary local server and Edge with isolated data.
+- `node tools/warroom/verify-live.cjs` checks installed CLI versions, supported flags and authentication. It sends no model prompts.
+
+**Game regression.** Set `QA_BROWSER=msedge` to run on Edge. Set `QA_LEGACY` to the parent folder of the five archives named in `tests/qa_all.py`, or provide the four original game folders in `tests/old`. Run `python tests/audit_gate.py` and `python tests/qa_all.py`. Missing required checks, browser failures and skipped sections return nonzero. The game runner skips film playback to advance through the endings.

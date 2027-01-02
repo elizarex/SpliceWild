@@ -21,13 +21,14 @@ assert.equal(tokens.finish(),'one two');assert.deepEqual(frames,['one','one two'
 for(const engine of ['claude','codex']){
  const seen=[],pass=stream(engine,t=>seen.push(t)),fail=stream(engine,()=>{});
  const message='Usage limit, resets at 8pm';
- const rows=engine==='claude'?[...Array.from('PASS',delta),{type:'result',result:'PASS'}]:[{type:'item.completed',item:{type:'agent_message',text:'PASS'}}];
+ const rows=engine==='claude'?[...Array.from('PASS',delta),{type:'result',result:'PASS'}]:[{type:'item.completed',item:{type:'agent_message',text:'PASS'}},{type:'turn.completed'}];
  pass.write(rows.map(e=>JSON.stringify(e)).join('\n'));assert.equal(pass.finish(),'PASS');assert.deepEqual(seen,[]);
  fail.write(JSON.stringify(engine==='claude'?{type:'result',is_error:true,result:message}:{type:'turn.failed',error:{message}}));
  assert.equal(fail.finish(),'');assert.equal(fail.error,message);
 }
 const data=fs.mkdtempSync(path.join(os.tmpdir(),'floor-'));
 const secrets=seats.map(s=>({id:s.id,q:randomUUID(),file:randomUUID(),pic:randomUUID(),pdf:randomUUID(),answer:randomUUID()}));
+secrets[0].answer='x'.repeat(6800)+'END-OF-PRIVATE-REPLY';
 const markers=secrets.flatMap(({id,...rest})=>Object.values(rest).flatMap(t=>[t,Buffer.from(t).toString('base64')]));
 function clean(value){assert(!markers.some(m=>String(value).includes(m)),'private marker outside its seat')}
 function checkDisk(){for(const f of fs.readdirSync(data,{recursive:true})){
@@ -57,19 +58,20 @@ function spawn(cmd,args){
      row({type:'item.completed',item:{type:'agent_message',text:answer}});
    }
    if(s.includes('hold-open')&&secret)return;
-   setTimeout(()=>{if(active!==p)return;checkDisk();if(cmd==='claude')row({type:'result',result:answer});close(0)},120);
+   setTimeout(()=>{if(active!==p)return;checkDisk();if(cmd==='claude')row({type:'result',result:answer});else row({type:'turn.completed'});close(0)},120);
  });
  return p;
 }
 // Isolate both the old-room migration and model processes. Run the real HTTP handlers.
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'chairs-'));
 fs.copyFileSync(path.join(__dirname,'seats.json'),path.join(dir,'seats.json'));
+for(const f of ['page.html','attachments.js'])fs.copyFileSync(path.join(__dirname,f),path.join(dir,f));
 function boot(){
  const source=fs.readFileSync(path.join(__dirname,'server.js'),'utf8').split("srv.on('error'")[0];
  const disk={...fs,writeFileSync(p,d,...a){clean(p);clean(d);assert(!p.includes(path.sep+'desk'+path.sep));fs.writeFileSync(p,d,...a)}};
  const load=k=>k==='child_process'?{spawn,execFile:(_cmd,_args,_opt,cb)=>cb(null,'')}:k==='fs'?disk:require(k);
  const proc={platform:'win32',env:{ROOM_DATA:data}};
- return new Function('require','__dirname','process',source+'\nreturn {srv,hosts,KEY,priv,room,files,run,SEATS}')(load,dir,proc);
+ return new Function('require','__dirname','process','module',source+'\nreturn {srv,hosts,KEY,priv,room,files,run,SEATS,ENGINE}')(load,dir,proc,{});
 }
 const delay=n=>new Promise(r=>setTimeout(r,n));
 (async()=>{
@@ -89,6 +91,29 @@ const delay=n=>new Promise(r=>setTimeout(r,n));
  const idle=()=>until(()=>!a.run.on&&!active);
  const file=(name,type,t)=>({name,type,data:Buffer.from(t).toString('base64')});
  try{
+   fs.writeFileSync(path.join(dir,'warroom.config.json'),JSON.stringify({effort:'high'}));
+   const other=boot();
+   assert(other.ENGINE.claude.args({}).join(' ').includes('--effort high'));
+   assert(!a.ENGINE.claude.args({}).includes('--effort'));
+   fs.writeFileSync(path.join(dir,'warroom.config.json'),JSON.stringify({claude:{cmd:'arbitrary'}}));
+   assert.throws(()=>boot(),/override/);
+   fs.writeFileSync(path.join(dir,'warroom.config.json'),'{}');
+   const base='http://'+host;
+   const html=await (await fetch(base)).text();
+   assert(!html.includes(a.KEY));
+   assert(html.includes('function cache(api)'));
+   for(const key of ['', 'wrong']){
+     for(const endpoint of ['/state?view=claude','/state','/file/unknown']){
+       const result=await fetch(base+endpoint,{headers:{'x-room':key}});
+       assert.equal(result.status,403);
+     }
+   }
+   const before=a.room.msgs.length;
+   await api('say',{to:'table',text:'x'.repeat(12001)},413);
+   await api('say',{to:'table',files:[file('a.txt','text/plain','x'.repeat(60001))]},413);
+   assert.equal(a.room.msgs.length,before);
+   assert.equal(a.files.size,0);
+   console.log('PASS owner key withheld, unauthenticated requests denied, oversized requests rejected atomically');
    for(const [i,{id:to,engine}] of seats.entries()){
      const o=secrets[i],pics=[file('photo.png','image/png',o.pic),file('brief.pdf','application/pdf',o.pdf)];
      const files=[file('note.txt','text/plain',o.file)];
@@ -96,6 +121,13 @@ const delay=n=>new Promise(r=>setTimeout(r,n));
      if(engine==='claude')files.push(...pics);
      else for(const f of pics){await api('say',{to,text:o.q,files:[f]},400);assert.equal(calls.length,prev)}
      await api('say',{to,text:o.q,files});await until(()=>a.run.draft?.text);
+     const fid=[...a.files].find(([,f])=>f.to===to)?.[0];
+     assert(fid);
+     for(const view of ['table',to]){
+       const response=await fetch(base+'/file/'+fid,{headers:{'x-room':a.KEY,'x-view':view}});
+       assert.equal(response.status,view===to?200:404);
+       if(view===to)assert.equal(await response.text(),o.file);
+     }
      const s=calls.at(-1);
      assert(s.includes(o.q)&&s.includes(o.file));
      if(engine==='claude')for(const f of pics)assert(s.includes(f.data));
@@ -136,7 +168,7 @@ const delay=n=>new Promise(r=>setTimeout(r,n));
    const b=boot();clean(JSON.stringify([b.room,b.priv]));
    for(const seat of seats)await api('clear',{where:seat.id});
    assert.equal(a.files.size,0);
-   console.log('PASS: ten seats and public exchange, both CLI streams, isolated drafts and files, disk, stop, interruption, floor, budget, refill, reload');
+   console.log('PASS (simulated CLIs): ten seats and public exchange, both CLI streams, isolated drafts and files, disk, stop, interruption, floor, budget, refill, reload');
  }finally{
    a.srv.close();
    for(const p of [dir,data])fs.rmSync(p,{recursive:true,force:true});

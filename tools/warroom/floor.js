@@ -1,18 +1,23 @@
 'use strict';
 // Only assistant text is public. Never forward thinking, tools, stderr or raw JSON.
 function stream(engine,changed){
+  let terminal=false,invalid='';
   let pending='',full='',partial='',final='',answer='',bad=false,reason='';
   const show=t=>{if(!/^(?:P|PA|PAS|PASS\W*)?$/i.test(t.trim()))changed(t)};
   function line(row){
     let e;
-    try{e=JSON.parse(row)}catch{return}
-    if(!e)return;
+    if(!row.trim()||invalid)return;
+    if(row.length>4000000){invalid='Oversized response record';return}
+    try{e=JSON.parse(row)}catch{invalid='Malformed response record';return}
+    if(typeof e?.type!=='string'){invalid='Malformed response event';return}
+    if(terminal&&['result','turn.failed','turn.completed'].includes(e.type)){invalid='Conflicting terminal events';return}
     if(engine==='codex'){
       if(e.type==='item.completed'&&e.item?.type==='agent_message'&&typeof e.item.text==='string'){
         full+=(full?'\n':'')+e.item.text;
         show(full);
       }
-      if(e.type==='turn.failed'){bad=true;reason=String(e.error?.message||e.message||'')}
+      if(e.type==='turn.completed')terminal=true;
+      if(e.type==='turn.failed'){terminal=true;bad=true;reason=String(e.error?.message||e.message||'')}
       return;
     }
     if(e.type==='stream_event'){
@@ -25,21 +30,28 @@ function stream(engine,changed){
       const t=e.message.content.filter(b=>b.type==='text').map(b=>b.text).join('');
       if(t){full+=t+'\n';partial='';show(full.trimEnd())}
     }else if(e.type==='result'){
-      bad=!!e.is_error;
-      if(bad)reason=String(e.result||e.error?.message||e.errors?.join?.(' ')||'');
+      terminal=true;
+      bad=bad||!!e.is_error;
+      if(e.stop_reason==='max_tokens')invalid='Output token limit reached';
+      if(bad)reason=String(e.result||e.error?.message||e.errors?.join?.(' ')||'Claude returned an error');
       if(typeof e.result==='string')final=e.result;
     }
   }
   return {
     write(chunk){
+      if(invalid)return;
       pending+=chunk;
       const lines=pending.split('\n');
       pending=lines.pop();
-      for(const row of lines)line(row);
-      if(pending.length>4000000){bad=true;pending=''}
+      for(const row of lines){
+        line(row);
+        if(full.length+partial.length+final.length>1000000)invalid='Response exceeded the room limit';
+        if(invalid)break;
+      }
+      if(pending.length>4000000){invalid='Oversized response record';pending=''}
     },
-    get error(){return reason.slice(0,600)},
-    finish(){if(pending)line(pending);answer=final||full;return bad?'':answer.trim()}
+    get error(){return invalid||reason.slice(0,600)},
+    finish(){if(pending)line(pending);if(full.length+partial.length+final.length>1000000)invalid="Response exceeded the room limit";if(!terminal&&!bad&&!invalid)invalid='Incomplete response stream';answer=final||full;return bad||invalid?'':answer.trim()}
   };
 }
 

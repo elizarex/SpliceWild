@@ -2,19 +2,25 @@ import os
 """One quick regression for the whole game.  python3 qa_all.py [game folder] [section ...]
 Sections: opening bonds dread forms ring bad good old.  Prints PASS, FAIL or SKIP (a feature that is not there yet); exit code is the number of FAILs."""
 import sys,time,json
+from pathlib import Path
+from playwright.sync_api import Error as BrowserError
 from playwright.sync_api import sync_playwright
 from cbase import R
 a=sys.argv[1:];ROOT=a.pop(0) if a and '/' in a[0] else os.path.dirname(os.path.dirname(os.path.abspath(__file__)));ONLY=set(a);T0=time.time();LIMIT=int(os.environ.get("LIMIT","900"))
-bad=0;cur=['']
+bad=0;cur=[''];counts={}
+if ONLY-set('opening bonds dread forms ring bad good old'.split()):sys.exit('UNKNOWN section')
+def launch(p,**kw):
+    return p.chromium.launch(channel=os.getenv('QA_BROWSER') or None, **kw)
+
 def out(k,name,info=''):
-    global bad;bad+=k=='FAIL';print(f'{k} [{time.time()-T0:3.0f}s] {cur[0]}: {name}',str(info)[:600] if info!='' else '',flush=True)
+    global bad;k='INCOMPLETE' if k=='SKIP' else k;counts[k]=counts.get(k,0)+1;bad+=k!='PASS';print(f'{k} [{time.time()-T0:3.0f}s] {cur[0]}: {name}',str(info)[:600] if info!='' else '',flush=True)
 def check(ok,name,info=''):out('PASS' if ok else 'FAIL',name,info);return ok
 class Game:
     def __init__(s,p,skip=True,W=960,H=600,save=None):
-        s.b=p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required']);s.pg=pg=s.b.new_context(viewport={'width':W,'height':H}).new_page();pg.route('**/three.min.js',R);pg.route('**fonts.g*/**',lambda r:r.abort());s.errs=[]
+        s.b=launch(p,args=['--autoplay-policy=no-user-gesture-required']);s.pg=pg=s.b.new_context(viewport={'width':W,'height':H}).new_page();pg.route('**/three.min.js',R);pg.route('**fonts.g*/**',lambda r:r.abort());s.errs=[]
         pg.add_init_script('window.GFX_LOW=1;window.SKIP_INTRO='+('1' if skip else '0'))
         pg.on('pageerror',lambda e:s.errs.append(str(e)[:200]+' '+' '.join(str(getattr(e,'stack','')).split())[:300]));pg.on('console',lambda m:s.errs.append('console: '+m.text[:250]) if m.type=='error' and 'ERR_' not in m.text else None)
-        pg.goto(f'file://{ROOT}/index.html');pg.wait_for_timeout(500);s.E=pg.evaluate
+        pg.goto(Path(ROOT,'index.html').resolve().as_uri());pg.wait_for_timeout(500);s.E=pg.evaluate
         if save:s.E('j=>localStorage.setItem(KEY,j)',save);s.cont()
         else:pg.fill('#seed','demo');pg.click('#btnNew')
     def cont(s):
@@ -132,9 +138,12 @@ def good_(p,save=None):
 def old(p):
     import os
     J="()=>{for(let i=0;i<8;i++)S.box.push(spawn(SP[i*2],9));if(typeof SLOTS==='undefined')S.box.push(fuse(spawn(SP[2],9),spawn(SP[9],9),live,1).c);S.eggs.push({c:spawn(SP[4],4),steps:3,need:70,label:'x'});S.chips.push(chipOf(BASE_MOVES[5]),chipOf(fuseMoves(chipOf(BASE_MOVES[1]),chipOf(BASE_MOVES[14]),live,1).move));S.react={'Ember+Tide':1};S.coins=777;S.visited.c=1;save(true);return localStorage.getItem(KEY)}"
-    for ver in('game_v1','game_v2','game_v3','game_v5'):
+    base=os.getenv('QA_LEGACY')
+    versions=('legacy-353c941','legacy-53bebeb','legacy-691aa92','legacy-cccf2d3','legacy-f3aae00') if base else ('game_v1','game_v2','game_v3','game_v5')
+    for name in versions:
+        ver=str(Path(base,name).resolve()) if base else name
         if not os.path.isdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'old',ver)):out('SKIP',ver);continue
-        b=p.chromium.launch();pg=b.new_page();pg.route('**/three.min.js',R);pg.add_init_script('window.GFX_LOW=1;window.SKIP_INTRO=1');pg.goto('file://'+os.path.join(os.path.dirname(os.path.abspath(__file__)),'old',ver,'index.html'));pg.wait_for_timeout(400);pg.fill('#seed','old-one');pg.click('#btnNew');t=time.time()
+        b=launch(p);pg=b.new_page();pg.route('**/three.min.js',R);pg.add_init_script('window.GFX_LOW=1;window.SKIP_INTRO=1');pg.goto(Path(__file__).resolve().parent.joinpath('old',ver,'index.html').as_uri());pg.wait_for_timeout(400);pg.fill('#seed','old-one');pg.click('#btnNew');t=time.time()
         while time.time()-t<25:
             pg.wait_for_timeout(70)
             if pg.is_visible('.pick'):pg.click('.pick >> nth=1')
@@ -153,6 +162,10 @@ if __name__=='__main__':
             cur[0]=name
             if name=='bad' and _sh[0]:_sh[0].close();_sh[0]=None
             if time.time()-T0>LIMIT:out('SKIP','out of time');continue
-            try:f()
+            before=sum(counts.values())
+            try:
+                f()
+                if sum(counts.values())==before:out('SKIP','no checks executed')
+            except BrowserError as e:out('INFRA','browser error',str(e)[:300])
             except Exception as e:out('FAIL','the test itself stopped',repr(e)[:500])
-    print(f'{bad} failed, {time.time()-T0:.0f} seconds');sys.exit(min(bad,99))
+    print(counts);print(f'{bad} failed, {time.time()-T0:.0f} seconds');sys.exit(min(bad,99))
